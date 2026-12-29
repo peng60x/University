@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.6 Tracing e verifica degli algoritmi — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva su tracing passo per passo, moltiplicazione mediante somme ripetute, quattro raffinamenti successivi e verifica della correttezza.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/01.6">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+<div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 12</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Che cos'è il tracing</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Somme ripetute</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>1ª sol.: do...while</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Tracing passo-passo</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Errore per Y ≤ 0</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>2ª sol.: while (Y ≥ 0)</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Raffinamenti successivi</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>3ª sol.: rifiuta Y &lt; 0</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>4ª sol.: tutti gli interi</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Confronto finale</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.6</span><span class="dot-sep">·</span><span>Slide 35–57</span></p>
+        <h1>Tracing e verifica degli algoritmi</h1>
+        <p class="lead">
+          Come scoprire bug prima di scrivere codice: <strong>simulare manualmente ogni istruzione</strong> come farebbe il calcolatore e migliorare la moltiplicazione mediante somme ripetute attraverso <strong>quattro raffinamenti successivi</strong>.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 900 148" role="img" aria-label="Evoluzione delle quattro soluzioni: da do while per Y maggiore di 0 fino alla soluzione generale per tutti gli interi">
+
+                <path class="edge-path is-hot" d="M214 74 H244" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M438 74 H468" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M662 74 H692" marker-end="url(#ah-ok)"/>
+
+                <a href="#sec-3">
+                  <g class="node-group">
+                    <rect class="node-box is-risk" x="20" y="34" width="194" height="80" rx="8"/>
+                    <text class="mono-t risk-t" x="117" y="56" text-anchor="middle" font-size="10.5" font-weight="600">1ª SOLUZIONE</text>
+                    <text x="117" y="79" text-anchor="middle" font-size="13" font-weight="600">do...while</text>
+                    <text class="mono-t dim-t" x="117" y="100" text-anchor="middle" font-size="11">valida solo per Y &gt; 0</text>
+                  </g>
+                </a>
+                <a href="#sec-6">
+                  <g class="node-group">
+                    <rect class="node-box is-warn" x="244" y="34" width="194" height="80" rx="8"/>
+                    <text class="mono-t warn-t" x="341" y="56" text-anchor="middle" font-size="10.5" font-weight="600">2ª SOLUZIONE</text>
+                    <text x="341" y="79" text-anchor="middle" font-size="13" font-weight="600">while</text>
+                    <text class="mono-t dim-t" x="341" y="100" text-anchor="middle" font-size="11">valida per Y ≥ 0</text>
+                  </g>
+                </a>
+                <a href="#sec-8">
+                  <g class="node-group">
+                    <rect class="node-box is-key" x="468" y="34" width="194" height="80" rx="8"/>
+                    <text class="mono-t accent-t" x="565" y="56" text-anchor="middle" font-size="10.5" font-weight="600">3ª SOLUZIONE</text>
+                    <text x="565" y="79" text-anchor="middle" font-size="13" font-weight="600">while + controllo</text>
+                    <text class="mono-t dim-t" x="565" y="100" text-anchor="middle" font-size="11">rifiuta Y &lt; 0</text>
+                  </g>
+                </a>
+                <a href="#sec-9">
+                  <g class="node-group">
+                    <rect class="node-box is-ok" x="692" y="34" width="188" height="80" rx="8"/>
+                    <text class="mono-t ok-t" x="786" y="56" text-anchor="middle" font-size="10.5" font-weight="600">4ª SOLUZIONE</text>
+                    <text x="786" y="79" text-anchor="middle" font-size="13" font-weight="600">NS = |Y|, segno CS</text>
+                    <text class="mono-t dim-t" x="786" y="100" text-anchor="middle" font-size="11">tutti gli interi (W, Y)</text>
+                  </g>
+                </a>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La progressione completa della lezione: il tracing rivela prima l'errore con <code>Y = 0</code>, poi guida il controllo dell'input e infine la gestione generale dei segni senza mai usare <code>*</code>.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Che cos'è il tracing?</h2>
+        <div class="prose">
+          <p>
+            Il <strong>tracing</strong> consiste nel simulare manualmente l'esecuzione di un algoritmo, eseguendo ogni istruzione una dopo l'altra e osservando l'evoluzione delle variabili. Serve a comprendere il funzionamento, verificare l'ordine delle istruzioni, individuare errori logici, controllare i risultati su dati diversi e verificare la terminazione dei cicli.
+          </p>
+        </div>
+        <div class="callout">
+          <span class="label">Regola d'oro</span>
+          <p>Durante il tracing bisogna <strong>comportarsi come il calcolatore</strong>: eseguire esattamente le istruzioni scritte, senza correggere mentalmente eventuali errori.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Moltiplicazione mediante somme ripetute</h2>
+        <div class="prose">
+          <p>
+            Acquisire due interi <code>W</code> e <code>Y</code> e calcolarne il prodotto <strong>senza usare l'operatore <code>*</code></strong> (es. <code>5 · 3 = 5 + 5 + 5 = 15</code>). Usiamo quattro variabili:
+          </p>
+        </div>
+        <div class="strip-4" aria-label="Variabili dell'algoritmo">
+          <div><span class="label">Input 1</span><h3><code>W</code></h3><p>Primo fattore: il numero da sommare ripetutamente.</p></div>
+          <div><span class="label">Input 2</span><h3><code>Y</code></h3><p>Secondo fattore: numero di ripetizioni richiesto.</p></div>
+          <div><span class="label">Accumulatore</span><h3><code>SP</code></h3><p>Somma parziale, inizializzata a <code>0</code>.</p></div>
+          <div><span class="label">Contatore</span><h3><code>NS</code></h3><p>Numero di somme ancora da eseguire, inizializzato a <code>Y</code>.</p></div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 & 4 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezioni 03–04 · Tracing interattivo</p>
+        <h2>Prima soluzione (do...while) e tracing passo per passo</h2>
+        <div class="prose">
+          <p>
+            La prima soluzione usa un ciclo a <strong>condizione finale</strong>: esegue <code>SP = SP + W</code> e <code>NS = NS - 1</code>, poi verifica <code>NS &gt; 0</code>. Nelle slide, il simbolo <code>#</code> indica una variabile non ancora inizializzata.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tracer interattivo · 1ª soluzione (do...while)</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="t1-w">W:</label><input class="num-input" id="t1-w" type="number" min="-20" max="20" value="5"></span>
+                <span class="ctrl-field"><label for="t1-y">Y:</label><input class="num-input" id="t1-y" type="number" min="-6" max="6" value="3"></span>
+                <div class="preset-row">
+                  <button type="button" class="player-btn" data-t1="5,3">5, 3</button>
+                  <button type="button" class="player-btn" data-t1="5,0">5, 0 (bug!)</button>
+                  <button type="button" class="player-btn" data-t1="5,-3">5, -3 (bug!)</button>
+                  <button type="button" class="player-btn" data-t1="-5,3">-5, 3</button>
+                </div>
+              </div>
+            </div>
+            <div class="ex-grid is-branch">
+              <div class="ex-pane">
+                <svg class="diagram" id="t1-svg" viewBox="0 0 420 390" role="img" aria-label="Diagramma di flusso della prima soluzione con evidenziazione dell'istruzione corrente"></svg>
+              </div>
+              <div class="ex-pane">
+                <div class="strip-4" id="t1-regs" aria-label="Valori correnti delle variabili"></div>
+                <div class="ex-output-box" id="t1-verdict"></div>
+                <div class="table-wrap" style="max-height: 290px; overflow-y: auto;">
+                  <table class="data-table" id="t1-table">
+                    <thead>
+                      <tr>
+                        <th class="num">Passo</th>
+                        <th>Istruzione</th>
+                        <th class="num">W</th>
+                        <th class="num">Y</th>
+                        <th class="num">SP</th>
+                        <th class="num">NS</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="player-bar">
+              <div class="player-caption">
+                <span class="player-step-num" id="t1-badge">15 / 15</span>
+                <span id="t1-text"></span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="t1-prev" aria-label="Passo precedente">←</button>
+                <button type="button" class="player-btn" id="t1-play" aria-label="Avvia tracing automatico">▶ Play</button>
+                <input type="range" class="ve-range player-scrub" id="t1-scrub" min="0" max="14" value="14" aria-label="Passo corrente del tracing">
+                <button type="button" class="player-btn" id="t1-next" aria-label="Passo successivo">→</button>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Con <code>W = 5, Y = 3</code> servono esattamente 15 stati (passi 0–14) e il risultato è <code>15</code>. Prova subito il preset <strong>5, 0 (bug!)</strong> per vedere l'errore in azione.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Individuare il problema della prima soluzione</h2>
+        <div class="prose" id="sec-5">
+          <p>
+            Poiché usa un ciclo a condizione finale, il corpo viene eseguito <strong>almeno una volta</strong> anche quando <code>Y = 0</code>. Per <code>W = 5, Y = 0</code> il risultato matematico è <code>0</code>, ma la prima soluzione esegue comunque <code>SP = 0 + 5 = 5</code> e <code>NS = 0 - 1 = -1</code>, stampando <strong>5</strong>!
+          </p>
+          <p class="muted">
+            La prima soluzione è corretta in generale solo per <strong>Y &gt; 0</strong> (mentre <code>W</code> può essere positivo, negativo o zero). Un caso isolato come <code>W = 0, Y = 0</code> restituisce 0 casualmente, senza rendere l'algoritmo corretto per quel dominio.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Istruzione (con W = 5, Y = 0)</th><th class="num">SP</th><th class="num">NS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>SP = 0</code> e <code>NS = Y</code></td><td class="num">0</td><td class="num">0</td></tr>
+              <tr><td><code>SP = SP + W</code> (eseguita comunque!)</td><td class="num">5</td><td class="num">0</td></tr>
+              <tr><td><code>NS = NS - 1</code></td><td class="num">5</td><td class="num">-1</td></tr>
+              <tr><td><code>NS &gt; 0</code> → Falso</td><td class="num">5</td><td class="num">-1</td></tr>
+              <tr class="trace-row-active"><td><code>Scrivi(SP)</code> → errato! (atteso 0)</td><td class="num">5</td><td class="num">-1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Seconda soluzione: ciclo a condizione iniziale (while)</h2>
+        <div class="prose">
+          <p>
+            Spostando la condizione <code>NS &gt; 0</code> <em>prima</em> del corpo del ciclo, se <code>Y = 0</code> non viene eseguita alcuna addizione e il risultato è correttamente <code>0</code>. Dopo <code>k</code> iterazioni valgono le relazioni invarianti <strong>SP = k · W</strong> e <strong>NS = Y − k</strong>: quando <code>k = Y</code>, <code>NS = 0</code>, il ciclo termina e <code>SP = Y · W</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-stage is-plain">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="num">W</th><th class="num">Y</th>
+                      <th class="num">1ª sol. (do...while)</th>
+                      <th class="num">2ª sol. (while)</th>
+                      <th class="num">Corretto</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="num">5</td><td class="num">3</td><td class="num"><span class="chip ok">15</span></td><td class="num"><span class="chip ok">15</span></td><td class="num">15</td></tr>
+                    <tr><td class="num">5</td><td class="num">1</td><td class="num"><span class="chip ok">5</span></td><td class="num"><span class="chip ok">5</span></td><td class="num">5</td></tr>
+                    <tr><td class="num">5</td><td class="num">0</td><td class="num"><span class="chip risk">5 ✕</span></td><td class="num"><span class="chip ok">0</span></td><td class="num">0</td></tr>
+                    <tr><td class="num">5</td><td class="num">-3</td><td class="num"><span class="chip risk">5 ✕</span></td><td class="num"><span class="chip risk">0 ✕</span></td><td class="num">-15</td></tr>
+                    <tr><td class="num">-5</td><td class="num">3</td><td class="num"><span class="chip ok">-15</span></td><td class="num"><span class="chip ok">-15</span></td><td class="num">-15</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>I due algoritmi non sono funzionalmente equivalenti: coincidono per <code>Y &gt; 0</code>, ma divergono su <code>Y = 0</code>. La 2ª soluzione è corretta in generale per <strong>Y ≥ 0</strong>, non ancora per <code>Y &lt; 0</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Raffinamenti successivi e controllo dell'input</h2>
+        <div class="prose">
+          <p>
+            Il <strong>raffinamento successivo</strong> consiste nel partire da una prima soluzione semplice, testarla su dati diversi, individuare errori e casi limite e migliorarla progressivamente. Di fronte a <code>Y &lt; 0</code> la scelta dipende dalla specifica: rifiutare il dato (3ª soluzione) oppure estendere l'algoritmo a tutti gli interi (4ª soluzione).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 176" role="img" aria-label="Ciclo dei raffinamenti successivi: progettazione, simulazione, verifica, correzione e controllo dei casi limite">
+                <path class="edge-path is-hot" d="M180 76 H220" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M390 76 H430" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-risk flow-dash" d="M510 104 V142 H305 V104" marker-end="url(#ah-risk)"/>
+                <path class="edge-path is-ok" d="M590 76 H634" marker-end="url(#ah-ok)"/>
+                <path class="edge-path is-ok" d="M776 104 V128" marker-end="url(#ah-ok)"/>
+                <text class="mono-t risk-t halo" x="408" y="159" text-anchor="middle" font-size="11" font-weight="600">No → individua il problema e modifica</text>
+                <text class="mono-t ok-t halo" x="612" y="66" text-anchor="middle" font-size="11" font-weight="600">Sì</text>
+
+                <rect class="node-box" x="20" y="50" width="160" height="52" rx="6"/>
+                <text x="100" y="73" text-anchor="middle" font-size="12" font-weight="600">1. Prima soluzione</text>
+                <text class="dim-t" x="100" y="90" text-anchor="middle" font-size="10.5">versione iniziale</text>
+
+                <rect class="node-box is-key" x="220" y="50" width="170" height="52" rx="6"/>
+                <text class="accent-t" x="305" y="73" text-anchor="middle" font-size="12" font-weight="600">2. Simula (tracing)</text>
+                <text class="dim-t" x="305" y="90" text-anchor="middle" font-size="10.5">con dati diversi</text>
+
+                <polygon class="node-box is-key" points="448,48 572,48 592,76 572,104 448,104 428,76"/>
+                <text class="accent-t" x="510" y="73" text-anchor="middle" font-size="11.5" font-weight="600">Risultati</text>
+                <text class="accent-t" x="510" y="89" text-anchor="middle" font-size="11.5" font-weight="600">corretti?</text>
+
+                <rect class="node-box is-ok" x="634" y="50" width="226" height="52" rx="6"/>
+                <text class="ok-t" x="747" y="73" text-anchor="middle" font-size="12" font-weight="600">3. Casi limite e input</text>
+                <text class="dim-t" x="747" y="90" text-anchor="middle" font-size="10.5">zero, negativi, non validi</text>
+
+                <rect class="node-box is-ok" x="688" y="130" width="172" height="34" rx="17"/>
+                <text class="ok-t" x="774" y="152" text-anchor="middle" font-size="11.5" font-weight="600">Soluzione verificata ✓</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Il ciclo di raffinamento successivo porta dalla prima versione incompleta a una soluzione verificata rispetto a tutti i casi analizzati.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 & 9 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezioni 08–09 · Laboratorio delle 4 soluzioni</p>
+        <h2>Terza e quarta soluzione: confrontale tutte dal vivo</h2>
+        <div class="prose" id="sec-9">
+          <p>
+            La <strong>3ª soluzione</strong> rifiuta <code>Y &lt; 0</code> con il messaggio «secondo fattore negativo». La <strong>4ª soluzione</strong> gestisce invece <strong>tutti gli interi</strong> senza usare <code>*</code>: usa <code>NS = |Y|</code>, il coefficiente di segno <code>CS</code> (<code>1</code> oppure <code>-1</code>) e la negazione finale <code>Z = -SP</code> quando <code>CS == -1</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto live delle 4 soluzioni · qualsiasi (W, Y)</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="all-w">W:</label><input class="num-input" id="all-w" type="number" min="-20" max="20" value="5"></span>
+                <span class="ctrl-field"><label for="all-y">Y:</label><input class="num-input" id="all-y" type="number" min="-6" max="6" value="-3"></span>
+                <div class="preset-row">
+                  <button type="button" class="player-btn" data-all="5,3">5,3</button>
+                  <button type="button" class="player-btn" data-all="5,-3">5,-3</button>
+                  <button type="button" class="player-btn" data-all="-5,3">-5,3</button>
+                  <button type="button" class="player-btn" data-all="-5,-3">-5,-3</button>
+                  <button type="button" class="player-btn" data-all="5,0">5,0</button>
+                  <button type="button" class="player-btn" data-all="0,-3">0,-3</button>
+                  <button type="button" class="player-btn" data-all="0,0">0,0</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="strip-4" id="all-cards"></div>
+            </div>
+            <div class="ex-grid is-branch" style="border-top: 1px solid var(--border);">
+              <div class="ex-pane">
+                <svg class="diagram" id="sol4-svg" viewBox="0 0 500 456" role="img" aria-label="Diagramma di flusso della quarta soluzione con gestione del segno CS"></svg>
+              </div>
+              <div class="ex-pane">
+                <div>
+                  <p class="label">Tracing · 4ª soluzione (tutti gli interi)</p>
+                  <h3 id="sol4-title">W = 5, Y = −3</h3>
+                </div>
+                <div class="ex-output-box" id="sol4-summary"></div>
+                <div class="table-wrap">
+                  <table class="data-table" id="sol4-table">
+                    <thead>
+                      <tr><th>Passaggio</th><th class="num">SP</th><th class="num">NS</th><th class="num">CS</th><th class="num">Z</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Prova in particolare <code>(5, -3)</code> e <code>(-5, -3)</code>: la 4ª soluzione esegue sempre <code>|Y|</code> addizioni e poi corregge il segno di <code>SP</code> tramite <code>CS</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 10 & 11 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezioni 10–11</p>
+        <h2>Confronto delle quattro soluzioni e metodo di verifica</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Soluzione</th><th>Struttura</th><th>Comportamento</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Prima</td><td>Ciclo a condizione finale (<code>do...while</code>)</td><td>Corretta in generale per <code>Y &gt; 0</code></td></tr>
+              <tr><td class="prop-name">Seconda</td><td>Ciclo a condizione iniziale (<code>while</code>)</td><td>Corretta in generale per <code>Y &gt;= 0</code></td></tr>
+              <tr><td class="prop-name">Terza</td><td>Controllo dell'input + <code>while</code></td><td>Calcola il prodotto per <code>Y &gt;= 0</code> e rifiuta <code>Y &lt; 0</code></td></tr>
+              <tr><td class="prop-name">Quarta</td><td>Selezioni, segno <code>CS</code> + <code>while</code></td><td>Calcola il prodotto per ogni coppia di interi nel modello matematico</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="strip-3" style="margin-top: var(--s-5);" aria-label="Sei passi per verificare un algoritmo">
+          <div><span class="label">Passi 1–2</span><h3>Dati e stato iniziale</h3><p>Scegli dati rappresentativi e annota tutte le variabili con i rispettivi valori iniziali (<code>#</code> se non inizializzate).</p></div>
+          <div><span class="label">Passi 3–4</span><h3>Esecuzione fedele</h3><p>Aggiorna le variabili solo quando vengono modificate e registra il risultato di ogni condizione.</p></div>
+          <div><span class="label">Passi 5–6</span><h3>Confronto e casi limite</h3><p>Confronta con il risultato atteso e ripeti su positivi, negativi, zero, uguali e non validi. Ricorda: test finiti scoprono errori ma non dimostrano la correttezza universale.</p></div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Il tracing consiste nell'eseguire manualmente un algoritmo e osservare l'evoluzione delle variabili.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Nel prodotto mediante somme ripetute, <code>SP</code> è l'accumulatore e <code>NS</code> conta le somme rimanenti.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>La prima soluzione (<code>do...while</code>) esegue sempre almeno un'addizione ed è corretta solo per <code>Y &gt; 0</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>La seconda soluzione (<code>while</code>) verifica prima del corpo e gestisce anche <code>Y = 0</code>.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>I due algoritmi non sono funzionalmente equivalenti su tutti gli input.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>I raffinamenti successivi migliorano progressivamente la soluzione considerando errori e casi particolari.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>Il controllo dell'input verifica il rispetto della specifica prima di eseguire le operazioni.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span>La terza soluzione rifiuta i secondi fattori negativi.</span></div>
+          <div class="summary-item"><span class="s-num">09</span><span>La quarta soluzione usa <code>NS = |Y|</code>, il segno <code>CS</code> e la negazione finale se <code>Y &lt; 0</code>, senza usare <code>*</code>.</span></div>
+          <div class="summary-item"><span class="s-num">10</span><span>Il tracing deve includere casi limite, condizioni vere/false, risultati attesi e verifica della terminazione.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="prose">
+          <p class="muted">Cinque domande mirate sul tracing, sulle quattro soluzioni e sulla verifica degli algoritmi.</p>
+        </div>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/01-6.js"></script>
+</body>
+</html>

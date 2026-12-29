@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.3 Variabili, tipi di dato, costanti e operatori — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva su variabili, tipi int/float/double/char, IEEE 754, ASCII, macro #define, operatori, precedenza, cast e operazioni sui caratteri in C.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/02.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+<div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 12</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Che cos'è una variabile</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Dichiarazione e nomi</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Tipi di dato e ASCII</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Costanti e #define</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Sequenze e blocchi</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Operatori e precedenza</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Assegnamento</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Conversioni e cast</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Operazioni sui caratteri</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Programma completo</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.3 (Unità 2 PDF)</span><span class="dot-sep">·</span><span>PDF 01 (pag. 24–43, 52–58)</span></p>
+        <h1>Variabili, tipi di dato, costanti e operatori</h1>
+        <p class="lead">
+          Come il C rappresenta i dati in memoria e li trasforma in sicurezza: <strong>dichiarazioni, <code>int / float / double / char</code>, IEEE 754, ASCII, macro <code>#define</code>, precedenza e associatività, cast esplicito</strong> e conversioni sui caratteri.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 132" role="img" aria-label="Ciclo di vita della variabile numero: dichiarazione con valore indeterminato, assegnamento a 10 e riassegnamento a 25">
+                <path class="edge-path is-hot" d="M278 66 H322" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M562 66 H606" marker-end="url(#ah-ok)"/>
+                <rect class="node-box is-dashed" x="38" y="23" width="240" height="86" rx="8"/>
+                <text class="mono-t muted-t" x="158" y="51" text-anchor="middle" font-size="12.5" font-weight="600">int numero;</text>
+                <text class="dim-t" x="158" y="79" text-anchor="middle" font-size="11.5">Valore indeterminato (non leggere!)</text>
+                <rect class="node-box is-key" x="324" y="23" width="238" height="86" rx="8"/>
+                <text class="mono-t accent-t" x="443" y="51" text-anchor="middle" font-size="12.5" font-weight="600">numero = 10;</text>
+                <text class="mono-t" x="443" y="80" text-anchor="middle" font-size="16" font-weight="600">Valore: 10</text>
+                <rect class="node-box is-ok" x="608" y="23" width="234" height="86" rx="8"/>
+                <text class="mono-t ok-t" x="725" y="48" text-anchor="middle" font-size="12.5" font-weight="600">numero = 25;</text>
+                <text class="mono-t ok-t" x="725" y="74" text-anchor="middle" font-size="16" font-weight="600">Valore: 25</text>
+                <text class="dim-t" x="725" y="95" text-anchor="middle" font-size="11">(sostituisce 10)</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Ogni variabile associa identificatore, tipo, posizione/dimensione in memoria e valore. Una variabile locale automatica non inizializzata non va mai letta prima di assegnarle un valore.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Che cos'è una variabile in C?</h2>
+        <div class="strip-4" aria-label="Quattro proprietà di una variabile">
+          <div><span class="label">01</span><h3>Identificatore</h3><p>Il nome con cui il programma utilizza la variabile.</p></div>
+          <div><span class="label">02</span><h3>Tipo</h3><p>Stabilisce valori rappresentabili e operazioni ammesse.</p></div>
+          <div><span class="label">03</span><h3>Memoria</h3><p>Posizione e dimensione dipendono dal tipo e dall'implementazione.</p></div>
+          <div><span class="label">04</span><h3>Valore</h3><p>Il dato memorizzato (cambiabile nel tempo).</p></div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Dichiarazione, nomi e inizializzazione</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Valido</th><th>Non valido</th><th>Motivo</th></tr></thead>
+            <tbody>
+              <tr><td><code>numero1</code></td><td><code>1numero</code></td><td>Non può iniziare con una cifra</td></tr>
+              <tr><td><code>somma_totale</code></td><td><code>somma-totale</code></td><td>Il trattino è un operatore (<code>-</code>)</td></tr>
+              <tr><td><code>raggio</code></td><td><code>raggio cerchio</code></td><td>Non sono ammessi spazi nel nome</td></tr>
+              <tr><td><code>valore</code></td><td><code>int</code></td><td>È una parola chiave riservata</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip warn">Attenzione</span>
+          <p>In <code>int a, b = 5;</code> <strong>soltanto <code>b</code> viene inizializzata</strong>. Per inizializzarle entrambe occorre scrivere <code>int a = 0, b = 5;</code>.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Tipi di dato, IEEE 754, ASCII ed escape</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-stage is-plain">
+              <div class="bar-compare" aria-label="Confronto dimensioni tipiche in byte dei quattro tipi fondamentali">
+                <div class="bar-row"><div class="bar-label"><code>char</code><small>1 byte · 8 bit (sizeof = 1 garantito)</small></div><div class="bar-track"><div class="bar-fill" style="width: 12.5%;"></div></div><div class="bar-val">1 byte</div></div>
+                <div class="bar-row"><div class="bar-label"><code>int</code><small>tipicamente 32 bit (−2³¹..2³¹−1)</small></div><div class="bar-track"><div class="bar-fill" style="width: 50%;"></div></div><div class="bar-val">4 byte</div></div>
+                <div class="bar-row"><div class="bar-label"><code>float</code><small>IEEE 754 · ~6–7 cifre · suffisso f</small></div><div class="bar-track"><div class="bar-fill" style="width: 50%;"></div></div><div class="bar-val">4 byte</div></div>
+                <div class="bar-row"><div class="bar-label"><code>double</code><small>IEEE 754 · ~15–16 cifre</small></div><div class="bar-track"><div class="bar-fill is-best" style="width: 100%;"></div></div><div class="bar-val">8 byte</div></div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Dimensioni tipiche sui sistemi moderni. Lo standard garantisce <code>sizeof(char) == 1</code> (almeno 8 bit) e un intervallo tradizionale minimo per <code>int</code> di <code>[-32767, 32767]</code>. In C il separatore decimale è sempre il <strong>punto</strong>.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Carattere</th><th class="num">ASCII dec.</th><th>Carattere</th><th class="num">ASCII dec.</th></tr></thead>
+              <tbody>
+                <tr><td>Spazio</td><td class="num">32</td><td><code>'A'</code></td><td class="num">65</td></tr>
+                <tr><td><code>'0'</code></td><td class="num">48</td><td><code>'Z'</code></td><td class="num">90</td></tr>
+                <tr><td><code>'1'</code></td><td class="num">49</td><td><code>'a'</code></td><td class="num">97</td></tr>
+                <tr><td><code>'7'</code></td><td class="num">55</td><td><code>'g'</code></td><td class="num">103</td></tr>
+                <tr><td><code>'9'</code></td><td class="num">57</td><td><code>'z'</code></td><td class="num">122</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Sequenza escape</th><th>Significato</th></tr></thead>
+              <tbody>
+                <tr><td><code>'\n'</code></td><td>Nuova riga</td></tr>
+                <tr><td><code>'\t'</code></td><td>Tabulazione</td></tr>
+                <tr><td><code>'\\'</code></td><td>Barra inversa</td></tr>
+                <tr><td><code>'\''</code></td><td>Apostrofo</td></tr>
+                <tr><td><code>'\0'</code></td><td>Carattere nullo</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-dim);">Nota: ASCII standard comprende i codici <code>0–127</code>. Un letterale ordinario tra apici singoli come <code>'A'</code> ha tecnicamente tipo <code>int</code>; le stringhe usano doppi apici (<code>"A"</code>) e non si assegnano a un singolo <code>char</code>.</p>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Costanti letterali e macro <code>#define</code></h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 120" role="img" aria-label="Sostituzione effettuata dal preprocessore: #define PI 3.14 trasforma area = raggio * raggio * PI in area = raggio * raggio * 3.14">
+                <path class="edge-path is-hot" d="M238 60 H282" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M566 60 H608" marker-end="url(#ah-ok)"/>
+                <rect class="node-box" x="28" y="28" width="210" height="64" rx="6"/>
+                <text class="mono-t muted-t" x="133" y="51" text-anchor="middle" font-size="10">SENZA PUNTO E VIRGOLA</text>
+                <text class="mono-t accent-t" x="133" y="75" text-anchor="middle" font-size="12.5" font-weight="600">#define PI 3.14</text>
+                <rect class="node-box is-key" x="284" y="28" width="282" height="64" rx="6"/>
+                <text class="mono-t muted-t" x="425" y="51" text-anchor="middle" font-size="10">PREPROCESSORE (PRIMA DI COMPILARE)</text>
+                <text class="mono-t" x="425" y="75" text-anchor="middle" font-size="11.5" font-weight="600">area = raggio * raggio * PI;</text>
+                <rect class="node-box is-ok" x="610" y="28" width="244" height="64" rx="6"/>
+                <text class="mono-t ok-t" x="732" y="51" text-anchor="middle" font-size="10">CODICE SOSTITUITO</text>
+                <text class="mono-t ok-t" x="732" y="75" text-anchor="middle" font-size="11.2" font-weight="600">area = raggio * raggio * 3.14;</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Una macro <code>#define</code> non è una variabile: non riserva memoria propria e <code>PI = 3.14159;</code> è un errore.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Parte esecutiva: sequenze e blocchi</h2>
+        <div class="prose">
+          <p>
+            Nella sequenza le istruzioni si eseguono in ordine. Ogni istruzione di espressione termina con <code>;</code>. Più istruzioni si raggruppano tra parentesi graffe <code>{ ... }</code> in un blocco (che non richiede punto e virgola dopo la graffa di chiusura).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Operatori aritmetici, precedenza e associatività</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th class="num">Precedenza</th><th>Operatori</th><th>Associatività</th><th>Esempio</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td>Parentesi <code>( )</code></td><td>Determinano il raggruppamento</td><td><code>(2 + 3) * 4 = 20</code></td></tr>
+              <tr><td class="num">2</td><td>Cast, <code>-</code> e <code>+</code> unari</td><td>Da destra a sinistra</td><td><code>(float)5 / 2 = 2.5</code></td></tr>
+              <tr><td class="num">3</td><td><code>*</code>, <code>/</code>, <code>%</code></td><td>Da sinistra a destra</td><td><code>20 / 5 * 2 = 8</code></td></tr>
+              <tr><td class="num">4</td><td><code>+</code>, <code>-</code> binari</td><td>Da sinistra a destra</td><td><code>2 + 3 * 4 = 14</code></td></tr>
+              <tr><td class="num">5</td><td><code>=</code></td><td>Da destra a sinistra</td><td><code>a = b = 3;</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="label">Nota su precedenza e resto %</span>
+          <p>Precedenza e associatività definiscono il <em>raggruppamento</em> sintattico (non necessariamente l'ordine temporale di valutazione degli operandi). Per interi con divisore non nullo vale <code>a = (a / b) * b + (a % b)</code>; ad esempio <code>-7 % 3 = -1</code>. Evitare divisione per zero e overflow.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Assegnamento</h2>
+        <div class="prose">
+          <p>
+            L'operatore <code>=</code> valuta prima la destra, converte se serve nel tipo della variabile a sinistra e memorizza il risultato. <code>3 = x;</code> è errato perché a sinistra serve un oggetto modificabile. È possibile concatenare: <code>a = b = 3;</code> (assegna 3 a <code>b</code>, poi ad <code>a</code>).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8: CAST ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08 · Conversioni implicite e cast</p>
+        <h2>Compatibilità dei tipi e cast esplicito</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore · f1 = a / b  vs  f2 = (float)a / b</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="cst-a">int a:</label><input class="num-input" id="cst-a" type="number" value="5"></span>
+                <span class="ctrl-field"><label for="cst-b">int b:</label><input class="num-input" id="cst-b" type="number" value="2"></span>
+                <button type="button" class="player-btn" data-cs="5,2">5, 2</button>
+                <button type="button" class="player-btn" data-cs="4,5">4, 5</button>
+                <button type="button" class="player-btn" data-cs="7,2">7, 2</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="cst-svg" viewBox="0 0 860 194" role="img" aria-label="Confronto tra f1 = a / b che esegue divisione intera prima della conversione e f2 = (float)a / b che converte prima della divisione"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Il tipo della variabile di destinazione a sinistra di <code>=</code> non modifica come viene calcolata la divisione a destra. Il cast <code>(float)</code> va scritto <em>prima</em> della divisione (<code>(float)(5 / 2)</code> dà ancora <code>2.0</code>!).</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Istruzione (<code>#define D 5.0; float a, b=-11, c=0; int e;</code>)</th><th class="num">Risultato</th><th>Spiegazione</th></tr></thead>
+            <tbody>
+              <tr><td><code>a = D;</code></td><td class="num">5.0</td><td>La macro è sostituita da <code>5.0</code></td></tr>
+              <tr><td><code>D = a;</code></td><td class="num"><span class="chip risk">Errore</span></td><td>Il letterale <code>5.0</code> non è modificabile</td></tr>
+              <tr><td><code>a = 4 / 5;</code></td><td class="num">0.0</td><td>Divisione intera (<code>0</code>), poi conversione</td></tr>
+              <tr><td><code>b = 4 / 5.0;</code></td><td class="num">~0.8</td><td>Divisione in <code>double</code>, poi conversione in <code>float</code></td></tr>
+              <tr><td><code>b = 4 / 5 / 6.0;</code></td><td class="num">0.0</td><td>Prima <code>4 / 5 = 0</code>, poi <code>0 / 6.0</code></td></tr>
+              <tr><td><code>b = 3 / (float)5 / 6;</code></td><td class="num">~0.1</td><td>Prima <code>3 / 5.0f = 0.6f</code>, poi <code>/ 6</code></td></tr>
+              <tr><td><code>e = (float)4 / 5;</code></td><td class="num">0</td><td>Divisione reale <code>0.8f</code>, poi troncamento in <code>int</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 9: ASCII ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09 · Aritmetica sui caratteri</p>
+        <h2>Operazioni sui caratteri (ASCII)</h2>
+        <div class="prose">
+          <p>
+            Il tipo <code>char</code> è un intero: <code>'1'</code> vale <strong>49</strong> in ASCII, mentre <code>1</code> è il codice numerico di controllo. Su sistemi compatibili con ASCII possiamo passare da una lettera minuscola alla maiuscola con <strong><code>lettera - 'a' + 'A'</code></strong>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Convertitore ASCII · maiuscola = lettera - 'a' + 'A'</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="asc-ch">Lettera (a–z):</label><input class="num-input" style="width:62px; text-align:center;" id="asc-ch" type="text" maxlength="1" value="g"></span>
+                <button type="button" class="player-btn" data-ac="a">'a'</button>
+                <button type="button" class="player-btn" data-ac="g">'g'</button>
+                <button type="button" class="player-btn" data-ac="m">'m'</button>
+                <button type="button" class="player-btn" data-ac="z">'z'</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="strip-3" id="asc-steps"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Con <code>'g'</code> (codice <code>103</code>): <code>103 − 97 = 6</code>, poi <code>6 + 65 = 71</code> → <strong><code>'G'</code></strong>. Presuppone input minuscolo e codifica compatibile con ASCII.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 10: ESEMPIO COMPLETO ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10 · Riepilogo pratico</p>
+        <h2>Programma completo ed espressioni da ricordare</h2>
+        <div class="split-2">
+          <pre><code>#include &lt;stdio.h&gt;
+#define PI 3.14
+
+int main(void)
+{
+    int a = 5, b = 2;
+    float divisione_intera = a / b;
+    float divisione_reale = (float)a / b;
+    double raggio = 3.0;
+    double area = raggio * raggio * PI;
+    char minuscola = 'g';
+    char maiuscola = minuscola - 'a' + 'A';
+
+    printf("Divisione intera: %.1f\n",
+           divisione_intera);
+    printf("Divisione reale: %.1f\n",
+           divisione_reale);
+    printf("Area: %.2f\n", area);
+    printf("Maiuscola: %c\n", maiuscola);
+    return 0;
+}</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Espressione</th><th class="num">Risultato</th></tr></thead>
+              <tbody>
+                <tr><td><code>5 / 2</code></td><td class="num">2</td></tr>
+                <tr><td><code>5 % 2</code></td><td class="num">1</td></tr>
+                <tr><td><code>5.0 / 2</code></td><td class="num">2.5</td></tr>
+                <tr><td><code>(float)(5 / 2)</code></td><td class="num">2.0</td></tr>
+                <tr><td><code>(float)5 / 2</code></td><td class="num">2.5</td></tr>
+                <tr><td><code>(int)4.9</code></td><td class="num">4</td></tr>
+                <tr><td><code>(int)-4.9</code></td><td class="num">-4</td></tr>
+                <tr><td><code>'1'</code> (ASCII)</td><td class="num">49</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Le variabili vanno dichiarate prima dell'uso e inizializzate prima della lettura.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>int</code> (interi), <code>float</code> e <code>double</code> (virgola mobile finita), <code>char</code> (caratteri come codici numerici).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>In <code>int a, b = 5;</code> solo <code>b</code> viene inizializzata.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>#define</code> crea una macro sostituita dal preprocessore (senza <code>;</code> e non modificabile).</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>Divisione tra interi e cast a <code>int</code> troncano verso zero; <code>%</code> richiede interi.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span><code>'1'</code> è il carattere (49 in ASCII); <code>1</code> è il valore numerico.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>Il cast converte nel punto in cui è scritto: <code>(float)a / b</code> ≠ <code>(float)(a / b)</code>.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span>In ASCII, <code>lettera - 'a' + 'A'</code> trasforma una minuscola nella corrispondente maiuscola.</span></div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Materiale di riferimento:</strong> <code>01_intro_linguaggio_c(2).pdf</code>, pagine 24–43 e 52–58. Prossima unità: Input, output e programmazione sequenziale.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/02-3.js"></script>
+</body>
+</html>

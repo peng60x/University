@@ -1,0 +1,125 @@
+:root {
+  --bg: #F8F6F1;
+  --surface: #FFFFFF;
+  --surface-2: #F1EEE7;
+  --surface-sunk: #ECE8DF;
+
+  --text: #171A1F;
+  --text-dim: #535963;
+  --text-muted: #6C727E;
+
+  --border: #DDD8CE;
+  --border-bright: #9E988C;
+
+  --accent: #1E50A2;
+  --accent-strong: #163E80;
+  --accent-dim: #E7EEF9;
+  --accent-line: #B8CCF0;
+
+  --ok: #1B6E46;
+  --ok-dim: #E6F4EC;
+  --warn: #945800;
+  --warn-dim: #FBF1DF;
+  --risk: #AD281D;
+  --risk-dim: #FCEAE8;
+
+  --grid-dot: rgba(23, 26, 31, 0.055);
+  --grid-line: rgba(23, 26, 31, 0.04);
+
+  --tok-kw: #1E4D99;
+  --tok-type: #0F6A62;
+  --tok-str: #1B6E46;
+  --tok-num: #9C4221;
+  --tok-comment: #767C87;
+  --tok-preproc: #7A3E9D;
+  --tok-fn: #6B46C1;
+  --tok-const: #8C5200;
+  --tok-fmt: #AD281D;
+
+  --shadow-lift: 0 8px 24px -12px rgba(23, 26, 31, 0.14), 0 1px 2px rgba(23, 26, 31, 0.06);
+
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+
+  --t-label: 0.72rem;
+  --t-small: 0.875rem;
+  --t-body: 1rem;
+  --t-lead: 1.15rem;
+  --t-h3: 1.15rem;
+  --t-h2: clamp(1.45rem, 2.2vw, 1.85rem);
+  --t-h1: clamp(2rem, 3.6vw, 2.95rem);
+
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+
+  --r-1: 4px;
+  --r-2: 8px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drawer: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 140ms;
+  --med: 260ms;
+  --drawer-dur: 300ms;
+  --slow: 480ms;
+
+  --measure: 100%;
+  --page-max: min(94vw, 1680px);
+  --topbar-h: 56px;
+}
+
+[data-theme="dark"] {
+  --bg: #121418;
+  --surface: #1A1D24;
+  --surface-2: #22262F;
+  --surface-sunk: #15181E;
+
+  --text: #ECE9E2;
+  --text-dim: #A6ACB8;
+  --text-muted: #848B98;
+
+  --border: #2C313C;
+  --border-bright: #5B6373;
+
+  --accent: #74A4F5;
+  --accent-strong: #94BAF8;
+  --accent-dim: #1C2940;
+  --accent-line: #344D78;
+
+  --ok: #5BC48E;
+  --ok-dim: #172B22;
+  --warn: #E8AC46;
+  --warn-dim: #2E2414;
+  --risk: #F27568;
+  --risk-dim: #331B1A;
+
+  --grid-dot: rgba(236, 233, 226, 0.065);
+  --grid-line: rgba(236, 233, 226, 0.045);
+
+  --tok-kw: #7FB2FF;
+  --tok-type: #63D2C6;
+  --tok-str: #7BD89E;
+  --tok-num: #F6A270;
+  --tok-comment: #7E8796;
+  --tok-preproc: #C99DF0;
+  --tok-fn: #D2B8FF;
+  --tok-const: #F0C46B;
+  --tok-fmt: #F58A7E;
+
+  --shadow-lift: 0 10px 28px -12px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fast: 0ms;
+    --med: 0ms;
+    --drawer-dur: 0ms;
+    --slow: 0ms;
+  }
+}

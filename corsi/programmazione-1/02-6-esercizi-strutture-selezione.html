@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.6 Esercizi sulle strutture di selezione — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Svolgimento completo e interattivo dei dieci esercizi C sulle strutture di selezione: multipli, caratteri consecutivi, triangolo, valore assoluto, anno bisestile, esame, massimo, segno, equazione e voto.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .ex-panel[hidden] { display: none; }
+    #fig-2 .ex-grid { grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); }
+    #fig-2 .ex-pane:last-child pre { font-size: 0.81rem; }
+    #fig-2 .ex-pane:first-child {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: var(--s-2);
+      background-image: none;
+    }
+    #fig-2 .ex-pane:first-child svg.diagram {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 280px;
+      margin: var(--s-1) 0;
+      flex-shrink: 0;
+    }
+    @media (max-width: 980px) {
+      #fig-2 .ex-grid { grid-template-columns: 1fr; }
+      #fig-2 .ex-pane:first-child { border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.87rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .div-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dim);
+    }
+    .div-badge.is-yes { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); font-weight: 600; }
+    .div-badge.is-no { border-color: var(--border); color: var(--text-muted); }
+
+    .tri-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--s-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+    }
+    .tri-preview svg { width: 100%; max-width: 240px; height: 130px; display: block; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/02.6">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 4</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Metodo risolutivo</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>I dieci esercizi svolti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.6 (Unità 5 PDF)</span><span class="dot-sep">·</span><span>PDF 02 (3 es.) · PDF 03 (7 es.)</span></p>
+        <h1>Esercizi sulle strutture di selezione</h1>
+        <p class="lead">
+          Svolgimento completo e interattivo di <strong>tutti i dieci esercizi assegnati</strong> in C standard: multipli con corto circuito, caratteri consecutivi, classificazione dei triangoli, valore assoluto sicuro, anno bisestile, esame promosso/bocciato, maggiore, segno, equazione di primo grado e voto con casi limite.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 120" role="img" aria-label="Metodo in sei passi per gli esercizi condizionali">
+                <defs><marker id="ah-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                <path class="edge-path is-hot" d="M140 60 H156" marker-end="url(#ah-m)"/>
+                <path class="edge-path is-hot" d="M284 60 H300" marker-end="url(#ah-m)"/>
+                <path class="edge-path is-hot" d="M428 60 H444" marker-end="url(#ah-m)"/>
+                <path class="edge-path is-hot" d="M572 60 H588" marker-end="url(#ah-m)"/>
+                <path class="edge-path is-hot" d="M716 60 H732" marker-end="url(#ah-m)"/>
+
+                <rect class="node-box is-key" x="14" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t accent-t" x="77" y="48" text-anchor="middle" font-size="10.5" font-weight="600">01</text>
+                <text x="77" y="66" text-anchor="middle" font-size="11.5">Comprendere</text>
+                <text class="dim-t" x="77" y="81" text-anchor="middle" font-size="10.5">la consegna</text>
+
+                <rect class="node-box" x="158" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t muted-t" x="221" y="48" text-anchor="middle" font-size="10.5" font-weight="600">02</text>
+                <text x="221" y="66" text-anchor="middle" font-size="11.5">Identificare</text>
+                <text class="dim-t" x="221" y="81" text-anchor="middle" font-size="10.5">input e output</text>
+
+                <rect class="node-box" x="302" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t muted-t" x="365" y="48" text-anchor="middle" font-size="10.5" font-weight="600">03</text>
+                <text x="365" y="66" text-anchor="middle" font-size="11.5">Individuare</text>
+                <text class="dim-t" x="365" y="81" text-anchor="middle" font-size="10.5">i casi possibili</text>
+
+                <rect class="node-box" x="446" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t muted-t" x="509" y="48" text-anchor="middle" font-size="10.5" font-weight="600">04</text>
+                <text x="509" y="66" text-anchor="middle" font-size="11.5">Scrivere</text>
+                <text class="dim-t" x="509" y="81" text-anchor="middle" font-size="10.5">le condizioni</text>
+
+                <rect class="node-box" x="590" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t muted-t" x="653" y="48" text-anchor="middle" font-size="10.5" font-weight="600">05</text>
+                <text x="653" y="66" text-anchor="middle" font-size="11.5">Tradurre</text>
+                <text class="dim-t" x="653" y="81" text-anchor="middle" font-size="10.5">in C</text>
+
+                <rect class="node-box is-ok" x="734" y="28" width="132" height="64" rx="7"/>
+                <text class="mono-t ok-t" x="800" y="48" text-anchor="middle" font-size="10.5" font-weight="600">06</text>
+                <text class="ok-t" x="800" y="66" text-anchor="middle" font-size="11.5" font-weight="600">Verificare</text>
+                <text class="dim-t" x="800" y="81" text-anchor="middle" font-size="10.5">e casi limite</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Ogni programma è indipendente e va compilato separatamente. Il controllo su <code>scanf</code> intercetta molti input non validi, ma non ogni overflow o testo residuo; nei calcoli reali si assumono valori finiti e rappresentabili.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Fonti e organizzazione degli esercizi</h2>
+        <div class="strip-3">
+          <div><span class="label">PDF 02 · 3 esercizi</span><h3>Assegnati</h3><p>Es. 1 (multipli), Es. 2 (caratteri consecutivi) ed Es. 3 (triangolo).</p></div>
+          <div><span class="label">PDF 03 · 7 esercizi</span><h3>Altri esercizi</h3><p>Es. 4–10: valore assoluto, bisestile, esame, massimo, segno, equazione e voto.</p></div>
+          <div><span class="label">C standard</span><h3>Controlli di sicurezza</h3><p>Verifica di <code>scanf</code>, corto circuito sui divisori e casi <code>INT_MIN</code> / degeneri.</p></div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2: 10 ESERCIZI ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Banco di prova interattivo</p>
+        <h2>I dieci esercizi sulle strutture di selezione</h2>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame" style="padding: var(--s-4);">
+            <div class="ex-tabs is-10" id="ex-tabs" role="tablist" aria-label="Elenco dei dieci esercizi">
+              <button type="button" class="ex-tab is-active" data-ex="1" role="tab" aria-selected="true"><span class="ex-num">Es. 1</span>Multipli</button>
+              <button type="button" class="ex-tab" data-ex="2" role="tab" aria-selected="false"><span class="ex-num">Es. 2</span>Caratteri consec.</button>
+              <button type="button" class="ex-tab" data-ex="3" role="tab" aria-selected="false"><span class="ex-num">Es. 3</span>Triangolo</button>
+              <button type="button" class="ex-tab" data-ex="4" role="tab" aria-selected="false"><span class="ex-num">Es. 4</span>Valore assoluto</button>
+              <button type="button" class="ex-tab" data-ex="5" role="tab" aria-selected="false"><span class="ex-num">Es. 5</span>Anno bisestile</button>
+              <button type="button" class="ex-tab" data-ex="6" role="tab" aria-selected="false"><span class="ex-num">Es. 6</span>Promosso / bocciato</button>
+              <button type="button" class="ex-tab" data-ex="7" role="tab" aria-selected="false"><span class="ex-num">Es. 7</span>Maggiore di due</button>
+              <button type="button" class="ex-tab" data-ex="8" role="tab" aria-selected="false"><span class="ex-num">Es. 8</span>Segno del numero</button>
+              <button type="button" class="ex-tab" data-ex="9" role="tab" aria-selected="false"><span class="ex-num">Es. 9</span>Equazione 1° grado</button>
+              <button type="button" class="ex-tab" data-ex="10" role="tab" aria-selected="false"><span class="ex-num">Es. 10</span>Voto e confini</button>
+            </div>
+
+            <div id="ex-panels">
+              <!-- ES 1 -->
+              <div class="ex-panel" data-ex-panel="1" role="tabpanel">
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Analisi</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Acquisire due interi $a$ e $b$ e verificare se $a$ è multiplo di $b$ ($a = b \cdot k$) oppure $b$ è multiplo di $a$. Possono essere vere entrambe.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e1-a">a:</label><input class="num-input" style="width:72px;" id="e1-a" type="number" value="12"></span>
+                        <span class="ctrl-field"><label for="e1-b">b:</label><input class="num-input" style="width:72px;" id="e1-b" type="number" value="4"></span>
+                        <button type="button" class="player-btn" data-e1="4,12">4,12</button>
+                        <button type="button" class="player-btn" data-e1="6,6">6,6</button>
+                        <button type="button" class="player-btn" data-e1="7,3">7,3</button>
+                        <button type="button" class="player-btn" data-e1="0,5">0,5</button>
+                        <button type="button" class="player-btn" data-e1="0,0">0,0</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e1-out"></div>
+                    </div>
+                    <div class="callout" style="margin-top: var(--s-2);">
+                      <span class="chip">Corto circuito &amp; -1</span>
+                      <p><code>b != 0</code> evita la divisione per zero; <code>b == -1</code> evita anche il caso <code>INT_MIN % -1</code> (possibile comportamento indefinito). Zero è multiplo di ogni intero non nullo.</p>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a, b;
+    int a_mult_b, b_mult_a;
+
+    printf("Due interi: ");
+    if (scanf("%d %d", &amp;a, &amp;b) != 2) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    a_mult_b = b != 0 &amp;&amp;
+               (b == -1 || a % b == 0);
+    b_mult_a = a != 0 &amp;&amp;
+               (a == -1 || b % a == 0);
+
+    if (a == 0 &amp;&amp; b == 0) {
+        printf("Entrambi nulli: "
+               "non applicabile\n");
+    } else if (a_mult_b &amp;&amp; b_mult_a) {
+        printf("Multipli l'uno "
+               "dell'altro\n");
+    } else if (a_mult_b) {
+        printf("%d e' multiplo di %d\n",
+               a, b);
+    } else if (b_mult_a) {
+        printf("%d e' multiplo di %d\n",
+               b, a);
+    } else {
+        printf("Nessuno e' multiplo\n");
+    }
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 2 -->
+              <div class="ex-panel" data-ex-panel="2" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Analisi</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Verificare se due caratteri sono consecutivi secondo la codifica (es. <code>'a'</code> = 97 e <code>'b'</code> = 98, differenza $98 - 97 = 1$ o $-1$).</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e2-a">a:</label><input class="num-input" style="width:54px;text-align:center;" id="e2-a" type="text" maxlength="1" value="a"></span>
+                        <span class="ctrl-field"><label for="e2-b">b:</label><input class="num-input" style="width:54px;text-align:center;" id="e2-b" type="text" maxlength="1" value="b"></span>
+                        <button type="button" class="player-btn" data-e2="b,a">b,a</button>
+                        <button type="button" class="player-btn" data-e2="a,c">a,c</button>
+                        <button type="button" class="player-btn" data-e2="4,5">4,5</button>
+                        <button type="button" class="player-btn" data-e2="A,B">A,B</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e2-out"></div>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-dim); margin: 0;">Il cast a <code>unsigned char</code> evita problemi legati alla <em>signedness</em> di <code>char</code> (valori 0–255). Lo spazio prima di <code>%c</code> ignora gli spazi bianchi.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char a, b;
+    int diff;
+
+    printf("Due caratteri: ");
+    if (scanf(" %c %c", &amp;a, &amp;b) != 2) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    diff = (int)(unsigned char)a
+         - (int)(unsigned char)b;
+
+    if (diff == 1 || diff == -1) {
+        printf("Consecutivi\n");
+    } else {
+        printf("Non consecutivi\n");
+    }
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 3 -->
+              <div class="ex-panel" data-ex-panel="3" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Esistenza</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Lati positivi e disuguaglianza triangolare: $a + b &gt; c$, $a + c &gt; b$, $b + c &gt; a$. Controllare <strong>equilatero prima di isoscele</strong>.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e3-a">a:</label><input class="num-input" style="width:62px;" id="e3-a" type="number" step="0.5" value="3"></span>
+                        <span class="ctrl-field"><label for="e3-b">b:</label><input class="num-input" style="width:62px;" id="e3-b" type="number" step="0.5" value="4"></span>
+                        <span class="ctrl-field"><label for="e3-c">c:</label><input class="num-input" style="width:62px;" id="e3-c" type="number" step="0.5" value="5"></span>
+                        <button type="button" class="player-btn" data-e3="3,3,3">3,3,3</button>
+                        <button type="button" class="player-btn" data-e3="5,5,3">5,5,3</button>
+                        <button type="button" class="player-btn" data-e3="1,2,3">1,2,3</button>
+                        <button type="button" class="player-btn" data-e3="-1,4,4">-1,4,4</button>
+                      </div>
+                      <div class="tri-preview" id="e3-svg-wrap"></div>
+                      <div class="sim-out is-ok" id="e3-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    double a, b, c;
+
+    printf("Tre lati: ");
+    if (scanf("%lf %lf %lf",
+              &amp;a, &amp;b, &amp;c) != 3) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    if (a &lt;= 0 || b &lt;= 0 || c &lt;= 0 ||
+        a + b &lt;= c || a + c &lt;= b ||
+        b + c &lt;= a) {
+        printf("Non valido\n");
+    } else if (a == b &amp;&amp; b == c) {
+        printf("Equilatero\n");
+    } else if (a == b || a == c ||
+               b == c) {
+        printf("Isoscele\n");
+    } else {
+        printf("Scaleno\n");
+    }
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 4 -->
+              <div class="ex-panel" data-ex-panel="4" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Analisi</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Valore assoluto di un intero con un solo <code>if</code>: $|n| = -n$ se $n &lt; 0$, altrimenti $n$.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e4-n">n =</label><input class="num-input" style="width:118px;" id="e4-n" type="number" value="-12"></span>
+                        <button type="button" class="player-btn" data-e4="-12">-12</button>
+                        <button type="button" class="player-btn" data-e4="7">7</button>
+                        <button type="button" class="player-btn" data-e4="0">0</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e4-out"></div>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-dim); margin: 0;">Su <code>int</code> a 32 bit in complemento a due, <code>|-2147483648|</code> (<code>INT_MIN</code>) non è rappresentabile: il controllo <code>n &lt; -INT_MAX</code> lo intercetta.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    int n;
+
+    printf("Inserisci un intero: ");
+    if (scanf("%d", &amp;n) != 1) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    if (n &lt; -INT_MAX) {
+        printf("Non rappresentabile "
+               "in int\n");
+        return 1;
+    }
+
+    if (n &lt; 0) {
+        n = -n;
+    }
+
+    printf("Valore assoluto: %d\n", n);
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 5 -->
+              <div class="ex-panel" data-ex-panel="5" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Regola gregoriana</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Stampa <code>1</code> se l'anno è bisestile, <code>0</code> altrimenti: divisibile per 4 e non per 100, oppure divisibile per 400.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e5-y">anno:</label><input class="num-input" style="width:92px;" id="e5-y" type="number" value="2024"></span>
+                        <button type="button" class="player-btn" data-e5="2024">2024</button>
+                        <button type="button" class="player-btn" data-e5="2025">2025</button>
+                        <button type="button" class="player-btn" data-e5="1900">1900</button>
+                        <button type="button" class="player-btn" data-e5="2000">2000</button>
+                        <button type="button" class="player-btn" data-e5="2100">2100</button>
+                        <button type="button" class="player-btn" data-e5="2400">2400</button>
+                      </div>
+                      <div class="badge-row" id="e5-badges"></div>
+                      <div class="sim-out is-ok" id="e5-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int anno;
+
+    printf("Inserisci un anno: ");
+    if (scanf("%d", &amp;anno) != 1 ||
+        anno &lt;= 0) {
+        printf("Anno non valido\n");
+        return 1;
+    }
+
+    if ((anno % 4 == 0 &amp;&amp;
+         anno % 100 != 0) ||
+        anno % 400 == 0) {
+        printf("1\n");
+    } else {
+        printf("0\n");
+    }
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 6 -->
+              <div class="ex-panel" data-ex-panel="6" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Ipotesi dichiarata</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">La consegna non specifica scala e regola: adottiamo come <strong>ipotesi didattica</strong> (non regola ufficiale UniVR) voti in <code>[0, 30]</code> e $M = \frac{p_1 + p_2}{2} \ge 18$.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e6-p1">p1:</label><input class="num-input" style="width:68px;" id="e6-p1" type="number" step="0.5" value="16"></span>
+                        <span class="ctrl-field"><label for="e6-p2">p2:</label><input class="num-input" style="width:68px;" id="e6-p2" type="number" step="0.5" value="20"></span>
+                        <button type="button" class="player-btn" data-e6="20,24">20,24</button>
+                        <button type="button" class="player-btn" data-e6="16,20">16,20</button>
+                        <button type="button" class="player-btn" data-e6="15,20">15,20</button>
+                        <button type="button" class="player-btn" data-e6="31,20">31,20</button>
+                      </div>
+                      <div class="sim-out" id="e6-out"></div>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-dim); margin: 0;">Con <code>16</code> e <code>20</code>, la regola della media promuove, mentre richiedere entrambe le prove <code>&gt;= 18</code> boccia.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+#define VOTO_MAX 30.0
+#define SOGLIA 18.0
+
+int main(void)
+{
+    double p1, p2, media;
+
+    printf("Due punteggi: ");
+    if (scanf("%lf %lf",
+              &amp;p1, &amp;p2) != 2) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    if (p1 &lt; 0 || p1 &gt; VOTO_MAX ||
+        p2 &lt; 0 || p2 &gt; VOTO_MAX) {
+        printf("Punteggi non validi\n");
+        return 1;
+    }
+
+    media = (p1 + p2) / 2.0;
+    printf("Media: %.2f\n", media);
+
+    if (media &gt;= SOGLIA) {
+        printf("Promosso\n");
+    } else {
+        printf("Bocciato\n");
+    }
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 7 -->
+              <div class="ex-panel" data-ex-panel="7" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Tre casi</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Acquisire due interi e visualizzare il maggiore dei due, gestendo esplicitamente il caso di uguaglianza.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e7-a">a:</label><input class="num-input" style="width:74px;" id="e7-a" type="number" value="8"></span>
+                        <span class="ctrl-field"><label for="e7-b">b:</label><input class="num-input" style="width:74px;" id="e7-b" type="number" value="3"></span>
+                        <button type="button" class="player-btn" data-e7="2,10">2,10</button>
+                        <button type="button" class="player-btn" data-e7="-5,-2">-5,-2</button>
+                        <button type="button" class="player-btn" data-e7="7,7">7,7</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e7-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a, b;
+
+    printf("Due interi: ");
+    if (scanf("%d %d", &amp;a, &amp;b) != 2) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    if (a &gt; b) {
+        printf("Maggiore: %d\n", a);
+    } else if (b &gt; a) {
+        printf("Maggiore: %d\n", b);
+    } else {
+        printf("Uguali: %d\n", a);
+    }
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 8 -->
+              <div class="ex-panel" data-ex-panel="8" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Flusso</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Tre casi mutuamente esclusivi: <code>positivo</code>, <code>negativo</code> o <code>nullo</code> (l'ultimo <code>else</code> non richiede <code>n == 0</code>).</p>
+                    <svg class="diagram" viewBox="0 0 380 120" role="img" aria-label="Flusso per determinare il segno di un intero">
+                      <defs><marker id="ah-e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--border-bright)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                      <path class="edge-path is-ok" d="M88 38 V76" marker-end="url(#ah-e8)"/>
+                      <path class="edge-path" d="M142 38 H164" marker-end="url(#ah-e8)"/>
+                      <path class="edge-path is-risk" d="M218 62 V76" marker-end="url(#ah-e8)"/>
+                      <path class="edge-path" d="M272 38 H292" marker-end="url(#ah-e8)"/>
+                      <polygon class="node-box is-key" points="88,12 142,38 88,64 34,38"/>
+                      <text class="mono-t accent-t" x="88" y="42" text-anchor="middle" font-size="11" font-weight="600">n &gt; 0?</text>
+                      <rect class="node-box is-ok" x="44" y="78" width="88" height="30" rx="5"/>
+                      <text class="mono-t ok-t" x="88" y="97" text-anchor="middle" font-size="11">positivo</text>
+                      <polygon class="node-box is-key" points="218,12 272,38 218,64 164,38"/>
+                      <text class="mono-t accent-t" x="218" y="42" text-anchor="middle" font-size="11" font-weight="600">n &lt; 0?</text>
+                      <rect class="node-box is-risk" x="174" y="78" width="88" height="30" rx="5"/>
+                      <text class="mono-t risk-t" x="218" y="97" text-anchor="middle" font-size="11">negativo</text>
+                      <rect class="node-box" x="294" y="23" width="76" height="30" rx="5"/>
+                      <text class="mono-t" x="332" y="42" text-anchor="middle" font-size="11">nullo</text>
+                    </svg>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e8-n">n =</label><input class="num-input" style="width:82px;" id="e8-n" type="number" value="12"></span>
+                        <button type="button" class="player-btn" data-e8="12">12</button>
+                        <button type="button" class="player-btn" data-e8="-3">-3</button>
+                        <button type="button" class="player-btn" data-e8="0">0</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e8-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n;
+
+    printf("Inserisci un intero: ");
+    if (scanf("%d", &amp;n) != 1) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    if (n &gt; 0) {
+        printf("positivo\n");
+    } else if (n &lt; 0) {
+        printf("negativo\n");
+    } else {
+        printf("nullo\n");
+    }
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 9 -->
+              <div class="ex-panel" data-ex-panel="9" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Equazione $ax + b = 0$</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Se $a \ne 0$: $x = -\frac{b}{a}$. Se $a = 0$ e $b = 0$: indeterminata. Se $a = 0$ e $b \ne 0$: impossibile.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e9-a">a:</label><input class="num-input" style="width:70px;" id="e9-a" type="number" step="0.5" value="2"></span>
+                        <span class="ctrl-field"><label for="e9-b">b:</label><input class="num-input" style="width:70px;" id="e9-b" type="number" step="0.5" value="-6"></span>
+                        <button type="button" class="player-btn" data-e9="4,2">4,2</button>
+                        <button type="button" class="player-btn" data-e9="0,5">0,5</button>
+                        <button type="button" class="player-btn" data-e9="0,0">0,0</button>
+                        <button type="button" class="player-btn" data-e9="3,0">3,0</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e9-out"></div>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-dim); margin: 0;">Con $b = 0$, la virgola mobile può stampare <code>-0</code>: numericamente coincide con <code>0</code>.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    double a, b, x;
+
+    printf("Coeff. a e b: ");
+    if (scanf("%lf %lf",
+              &amp;a, &amp;b) != 2) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    if (a != 0.0) {
+        x = -b / a;
+        printf("x = %.10g\n", x);
+    } else if (b == 0.0) {
+        printf("Indeterminata\n");
+    } else {
+        printf("Impossibile\n");
+    }
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 10 -->
+              <div class="ex-panel" data-ex-panel="10" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Validazione e confini [0, 30]</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Primo ramo: controlla fuori intervallo (<code>&lt; 0 || &gt; 30</code>). Poi categorie in ordine crescente.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e10-v">voto:</label><input class="num-input" style="width:70px;" id="e10-v" type="number" value="25"></span>
+                        <button type="button" class="player-btn" data-e10="-1">-1</button>
+                        <button type="button" class="player-btn" data-e10="0">0</button>
+                        <button type="button" class="player-btn" data-e10="9">9</button>
+                        <button type="button" class="player-btn" data-e10="10">10</button>
+                        <button type="button" class="player-btn" data-e10="17">17</button>
+                        <button type="button" class="player-btn" data-e10="18">18</button>
+                        <button type="button" class="player-btn" data-e10="24">24</button>
+                        <button type="button" class="player-btn" data-e10="25">25</button>
+                        <button type="button" class="player-btn" data-e10="30">30</button>
+                        <button type="button" class="player-btn" data-e10="31">31</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e10-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int voto;
+
+    printf("Voto (0-30): ");
+    if (scanf("%d", &amp;voto) != 1) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    if (voto &lt; 0 || voto &gt; 30) {
+        printf("Voto non valido\n");
+    } else if (voto &lt; 10) {
+        printf("grav. insuff.\n");
+    } else if (voto &lt;= 17) {
+        printf("insuff.\n");
+    } else if (voto &lt;= 24) {
+        printf("suff.\n");
+    } else {
+        printf("ottimo\n");
+    }
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Tutti i dieci esercizi di <code>02_esercizi_assegnati_costrutti_condizionali(1).pdf</code> e <code>03_altri_esercizi(1).pdf</code> con controlli sui casi limite e valori predefiniti allineati alle tabelle di verifica.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità 5</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Esercizio</th><th>Concetto fondamentale</th></tr></thead>
+            <tbody>
+              <tr><td>1. Multipli</td><td>Resto, corto circuito, caso <code>(0, 0)</code> e <code>-1</code></td></tr>
+              <tr><td>2. Caratteri consecutivi</td><td>Codifica numerica (<code>unsigned char</code>) e confronto</td></tr>
+              <tr><td>3. Triangolo</td><td>Validazione, disuguaglianza e precedenza dei casi</td></tr>
+              <tr><td>4. Valore assoluto</td><td><code>if</code> semplice e controllo <code>INT_MAX</code></td></tr>
+              <tr><td>5. Anno bisestile</td><td><code>&amp;&amp;</code>, <code>||</code> e divisibilità per 4, 100, 400</td></tr>
+              <tr><td>6. Promosso / bocciato</td><td>Definizione esplicita del criterio e soglia</td></tr>
+              <tr><td>7. Maggiore di due</td><td><code>if-else if-else</code> con caso di uguaglianza</td></tr>
+              <tr><td>8. Segno</td><td>Tre casi mutuamente esclusivi</td></tr>
+              <tr><td>9. Equazione 1° grado</td><td>Casi particolari (impossibile / indeterminata)</td></tr>
+              <tr><td>10. Voto</td><td>Validazione e test degli estremi di intervallo</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: var(--s-5);">Regole da ricordare</h3>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Verificare sempre i divisori prima di eseguire divisione o resto.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Individuare i casi in cui più condizioni possono essere vere insieme.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Controllare prima i casi più specifici (es. equilatero prima di isoscele).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Non dimenticare mai l'uguaglianza e lo zero.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>Testare gli estremi degli intervalli (<code>-1, 0, 9, 10, …</code>).</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Usare <code>else if</code> quando si deve scegliere una sola alternativa.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>Se la consegna omette una regola essenziale, dichiarare l'ipotesi.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span>Un programma che compila va sempre verificato con dati di prova.</span></div>
+        </div>
+
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Materiale di riferimento:</strong> tutti i dieci esercizi in <code>02_esercizi_assegnati_costrutti_condizionali(1).pdf</code> e <code>03_altri_esercizi(1).pdf</code>. <strong>Prossima unità:</strong> Unità 6 — Iterazione (<code>while</code>, <code>for</code>, <code>do-while</code>, contatori, autoincremento, fattoriale e combinazione dei costrutti).
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/02-6.js"></script>
+</body>
+</html>

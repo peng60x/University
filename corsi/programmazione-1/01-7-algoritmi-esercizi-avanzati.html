@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.7 Algoritmi ed esercizi avanzati — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva sulle strategie algoritmiche fondamentali e 11 problemi completi svolti con simulazioni e tracing passo per passo.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/01.7">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+<div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 15</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Strategie fondamentali</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Media di 15 numeri</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Massimo di sequenza</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Somma tra estremi</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>MCD e mcm</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Statistiche con sentinella</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Numero primo</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Filtro solo vocali</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Massimo e frequenza</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Terne consecutive</a></li>
+        <li><a href="#sec-11"><span class="toc-num">11</span>Distributore automatico</a></li>
+        <li><a href="#sec-12"><span class="toc-num">12</span>Potenza con esp. intero</a></li>
+        <li><a href="#sec-13"><span class="toc-num">13</span>Scegliere la strategia</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.7</span><span class="dot-sep">·</span><span>PDF 03 e 04 (11 esercizi avanzati)</span></p>
+        <h1>Algoritmi ed esercizi avanzati</h1>
+        <p class="lead">
+          L'obiettivo non è memorizzare singoli diagrammi, ma <strong>riconoscere le strategie risolutive ricorrenti</strong> — contatori, accumulatori, estremi progressivi, sentinelle, ricerca dei divisori e finestre scorrevoli — applicate a <strong>11 problemi completi e interattivi</strong>.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 900 132" role="img" aria-label="Quattro famiglie di strategie: contatori e accumulatori, divisibilità e primi, sentinella e finestra scorrevole, simulazioni e casi speciali">
+                <a href="#sec-2">
+                  <g class="node-group">
+                    <rect class="node-box is-key" x="18" y="24" width="204" height="84" rx="8"/>
+                    <text class="mono-t accent-t" x="120" y="48" text-anchor="middle" font-size="10.5" font-weight="600">CONTATORI E INTERVALLI</text>
+                    <text x="120" y="72" text-anchor="middle" font-size="13" font-weight="600">Sez. 02 · 03 · 04</text>
+                    <text class="dim-t" x="120" y="92" text-anchor="middle" font-size="10.5">media · max · somma [A,B]</text>
+                  </g>
+                </a>
+                <a href="#sec-5">
+                  <g class="node-group">
+                    <rect class="node-box" x="238" y="24" width="204" height="84" rx="8"/>
+                    <text class="mono-t muted-t" x="340" y="48" text-anchor="middle" font-size="10.5" font-weight="600">DIVISIBILITÀ E RICERCA</text>
+                    <text x="340" y="72" text-anchor="middle" font-size="13" font-weight="600">Sez. 05 · 07</text>
+                    <text class="dim-t" x="340" y="92" text-anchor="middle" font-size="10.5">MCD / mcm · numero primo</text>
+                  </g>
+                </a>
+                <a href="#sec-6">
+                  <g class="node-group">
+                    <rect class="node-box" x="458" y="24" width="204" height="84" rx="8"/>
+                    <text class="mono-t muted-t" x="560" y="48" text-anchor="middle" font-size="10.5" font-weight="600">SENTINELLA E FINESTRA</text>
+                    <text x="560" y="72" text-anchor="middle" font-size="13" font-weight="600">Sez. 06 · 08 · 09 · 10</text>
+                    <text class="dim-t" x="560" y="92" text-anchor="middle" font-size="10.5">stat · vocali · freq · terne</text>
+                  </g>
+                </a>
+                <a href="#sec-11">
+                  <g class="node-group">
+                    <rect class="node-box is-ok" x="678" y="24" width="204" height="84" rx="8"/>
+                    <text class="mono-t ok-t" x="780" y="48" text-anchor="middle" font-size="10.5" font-weight="600">SIMULAZIONI E CASI SPECIALI</text>
+                    <text x="780" y="72" text-anchor="middle" font-size="13" font-weight="600">Sez. 11 · 12</text>
+                    <text class="dim-t" x="780" y="92" text-anchor="middle" font-size="10.5">distributore · potenza Nᴹ</text>
+                  </g>
+                </a>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Gli 11 problemi dell'unità raggruppati per pattern algoritmico. In questa unità usiamo <code>←</code> per l'assegnamento e <code>%</code> per il resto della divisione intera.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Strategie fondamentali</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Tecnica</th><th>Funzione</th><th>Inizializzazione tipica</th></tr></thead>
+            <tbody>
+              <tr><td class="prop-name">Contatore</td><td>Conta eventi o elementi</td><td><code>0</code></td></tr>
+              <tr><td class="prop-name">Accumulatore additivo</td><td>Calcola una somma</td><td><code>0</code></td></tr>
+              <tr><td class="prop-name">Accumulatore moltiplicativo</td><td>Calcola un prodotto</td><td><code>1</code></td></tr>
+              <tr><td class="prop-name">Massimo progressivo</td><td>Memorizza il massimo incontrato</td><td>Primo elemento</td></tr>
+              <tr><td class="prop-name">Minimo progressivo</td><td>Memorizza il minimo incontrato</td><td>Primo elemento</td></tr>
+              <tr><td class="prop-name">Sentinella</td><td>Segnala la fine dell'inserimento</td><td>Dipende dal problema</td></tr>
+              <tr><td class="prop-name">Variabile booleana</td><td>Memorizza uno stato logico</td><td>Vero o falso</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="strip-3">
+          <div><span class="label">Passi 1–2</span><h3>Dati e risultato</h3><p>Individua i dati in ingresso e il risultato esatto richiesto dalla traccia.</p></div>
+          <div><span class="label">Passi 3–4</span><h3>Variabili e ciclo</h3><p>Scegli le variabili necessarie e quali operazioni ripetere nel corpo.</p></div>
+          <div><span class="label">Passi 5–6</span><h3>Uscita e casi limite</h3><p>Fissa la condizione di terminazione e verifica sequenze vuote, negativi e zero.</p></div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2: MEDIA 15 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Accumulatore + contatore</p>
+        <h2>Calcolare la media di 15 numeri</h2>
+        <div class="prose">
+          <p>Non serve memorizzare tutti i 15 numeri: bastano <code>SOMMA ← 0</code> e <code>CONT ← 0</code>. Quando <code>CONT = 15</code> si calcola <code>MEDIA ← SOMMA / 15</code> con <strong>divisione reale</strong> (es. somma <code>122</code> → <code>8,133</code>).</p>
+        </div>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore · Media aritmetica (divisione reale vs intera)</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" id="m15-p1">1..15 (somma 120)</button>
+                <button type="button" class="player-btn" id="m15-p2">Somma 122 (decimale)</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ctrl-row" style="margin-bottom: var(--s-3);">
+                <span class="ctrl-field"><label for="m15-seq">Numeri:</label><input class="num-input" style="width: 340px;" id="m15-seq" type="text" value="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15"></span>
+              </div>
+              <div class="ex-output-box" id="m15-out"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Con gli interi da 1 a 15 si ottiene <code>SOMMA = 120</code> e <code>MEDIA = 8</code>. Usando la divisione intera al posto di quella reale, una media di <code>8,133</code> verrebbe troncata a <code>8</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 3: MAX ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Massimo progressivo</p>
+        <h2>Determinare il massimo di una sequenza</h2>
+        <div class="prose">
+          <p>
+            Il primo elemento va letto prima del ciclo per inizializzare <code>MAX ← N</code> e <code>CONT ← 1</code> (restano 49 letture su 50). <strong>Non inizializzare <code>MAX</code> a 0:</strong> su <code>-7, -2, -9</code> il massimo corretto è <code>-2</code>, non <code>0</code>! (Per 3 numeri bastano anche due selezioni successive.)
+          </p>
+        </div>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tracer · Confronto inizializzazione MAX</span>
+              <div class="ctrl-row">
+                <div class="seg-group" id="mx-init-mode">
+                  <button type="button" class="seg-btn is-active" data-mxim="first">Corretto: MAX ← primo</button>
+                  <button type="button" class="seg-btn" data-mxim="zero">Errore: MAX ← 0</button>
+                </div>
+                <button type="button" class="player-btn" data-mxseq="-7,-2,-9,4,1">-7,-2,-9,4,1</button>
+                <button type="button" class="player-btn" data-mxseq="-7,-2,-9">Solo negativi</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="table-wrap"><table class="data-table" id="mx-table"><thead><tr><th class="num">Passo</th><th class="num">N acquisito</th><th class="num">MAX</th><th>Aggiornato?</th></tr></thead><tbody></tbody></table></div>
+              <div class="ex-output-box" id="mx-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Clicca <strong>Solo negativi</strong> e poi <strong>Errore: MAX ← 0</strong> per vedere il bug classico: l'algoritmo restituisce <code>0</code>, un valore che non appartiene nemmeno alla sequenza!</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4: SOMMA TRA ESTREMI ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Scambio e intervallo</p>
+        <h2>Sommare gli interi compresi tra due estremi</h2>
+        <div class="prose">
+          <p>
+            Dati due interi <code>A</code> e <code>B</code> in qualunque ordine, se <code>A &gt; B</code> li scambiamo usando <code>TEMP</code>. Poi sommiamo tutti gli interi con <code>I</code> da <code>A</code> a <code>B</code> inclusi (vietata la formula <code>N(N+1)/2</code> per il caso particolare da 1 a N).
+          </p>
+        </div>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore · Somma da A a B (con scambio automatico)</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="rng-a">A:</label><input class="num-input" id="rng-a" type="number" min="-20" max="20" value="2"></span>
+                <span class="ctrl-field"><label for="rng-b">B:</label><input class="num-input" id="rng-b" type="number" min="-20" max="20" value="5"></span>
+                <button type="button" class="player-btn" data-rng="2,5">2, 5</button>
+                <button type="button" class="player-btn" data-rng="5,2">5, 2 (scambio)</button>
+                <button type="button" class="player-btn" data-rng="-2,2">-2, 2</button>
+                <button type="button" class="player-btn" data-rng="4,4">4, 4</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ex-output-box" id="rng-out" style="margin-bottom: var(--s-3);"></div>
+              <div class="table-wrap" style="max-height: 220px; overflow-y: auto;"><table class="data-table" id="rng-table"><thead><tr><th class="num">I</th><th class="num">SOMMA dopo I</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Prova <code>5, 2</code>: grazie allo scambio con <code>TEMP</code> il risultato è ancora <code>14</code>. Su <code>-2, 2</code> la somma simmetrica vale <code>0</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5: MCD E MCM ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Ricerca dei divisori</p>
+        <h2>Calcolare MCD e mcm</h2>
+        <div class="prose">
+          <p>
+            Per interi positivi <code>A</code> e <code>B</code>, un numero <code>D</code> divide <code>A</code> se <code>A % D = 0</code>. Trovato il <strong>MCD</strong>, il minimo comune multiplo si ricava da <strong>mcm(A, B) = (A · B) / MCD(A, B)</strong> (precondizione: <code>A &gt; 0</code> e <code>B &gt; 0</code>).
+          </p>
+        </div>
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto · Ricerca decrescente vs crescente</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="gcd-a">A:</label><input class="num-input" id="gcd-a" type="number" min="1" max="100" value="12"></span>
+                <span class="ctrl-field"><label for="gcd-b">B:</label><input class="num-input" id="gcd-b" type="number" min="1" max="100" value="18"></span>
+                <div class="seg-group" id="gcd-mode">
+                  <button type="button" class="seg-btn is-active" data-gm="desc">Decrescente (si ferma subito)</button>
+                  <button type="button" class="seg-btn" data-gm="asc">Crescente (1..min)</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ex-output-box" id="gcd-out" style="margin-bottom: var(--s-3);"></div>
+              <div class="table-wrap" style="max-height: 240px; overflow-y: auto;"><table class="data-table" id="gcd-table"><thead><tr><th class="num">D</th><th class="num">A % D</th><th class="num">B % D</th><th>Comune?</th><th class="num">MCD corr.</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Con <code>12</code> e <code>18</code> la ricerca decrescente si arresta al primo divisore comune trovato (<code>6</code>); quella crescente attraversa tutti i candidati da <code>1</code> a <code>12</code> aggiornando <code>MCD</code> a <code>1, 2, 3, 6</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6: SENTINELLA 0 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Ciclo con sentinella</p>
+        <h2>Statistiche di una sequenza terminata da 0</h2>
+        <div class="prose">
+          <p>
+            Lo <code>0</code> è una <strong>sentinella</strong>: segnala la fine e non fa parte dei voti. Se il primo elemento è <code>0</code> la sequenza è vuota e va segnalato l'errore (media, max e min non definiti). Nella <em>variante solo somma</em> (es. <code>3, -2, 5, 0 → 6</code>) la somma vuota restituisce <code>0</code>.
+          </p>
+        </div>
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore · Sequenza voti fino a sentinella 0</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" data-st="24,18,30,20,0">24,18,30,20,0</button>
+                <button type="button" class="player-btn" data-st="28,0">Un voto (28,0)</button>
+                <button type="button" class="player-btn" data-st="0">Vuota (0)</button>
+                <button type="button" class="player-btn" data-st="3,-2,5,0">Solo somma (3,-2,5,0)</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ctrl-row" style="margin-bottom: var(--s-3);">
+                <span class="ctrl-field"><label for="st-seq">Sequenza:</label><input class="num-input" style="width: 240px;" id="st-seq" type="text" value="24,18,30,20,0"></span>
+              </div>
+              <div class="ex-output-box" id="st-out" style="margin-bottom: var(--s-3);"></div>
+              <div class="table-wrap"><table class="data-table" id="st-table"><thead><tr><th class="num">N</th><th class="num">SOMMA</th><th class="num">CONT</th><th class="num">MIN</th><th class="num">MAX</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Lo zero finale non altera mai <code>SOMMA</code>, <code>CONT</code>, <code>MIN</code> né <code>MAX</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7: PRIMO ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07 · Ricerca del primo divisore</p>
+        <h2>Verificare se un numero è primo</h2>
+        <div class="prose">
+          <p>
+            Un intero <code>N</code> è primo se <code>N &gt; 1</code> e ha esattamente due divisori positivi: <code>1</code> e <code>N</code>. Proviamo <code>D</code> da <code>2</code> finché <code>N % D = 0</code>: se <code>D = N</code> è primo, altrimenti composto. <strong>Controlliamo <code>N ≤ 1</code> prima del ciclo</strong> (altrimenti per <code>N = 1</code> il ciclo del PDF non termina!).
+          </p>
+        </div>
+        <figure class="fig" id="fig-7">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Test di primalità · divisori provati</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="pr-n">N:</label><input class="num-input" id="pr-n" type="number" min="-10" max="200" value="7"></span>
+                <button type="button" class="player-btn" data-pr="2">2</button>
+                <button type="button" class="player-btn" data-pr="7">7</button>
+                <button type="button" class="player-btn" data-pr="9">9</button>
+                <button type="button" class="player-btn" data-pr="1">1 (limite)</button>
+                <button type="button" class="player-btn" data-pr="0">0</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ex-output-box" id="pr-out"></div>
+              <div id="pr-divs" class="token-grid" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 7.</span>I divisori provati partono da <code>2</code> e si fermano al primo che divide esattamente <code>N</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8: VOCALI ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08 · Filtro con sentinella #</p>
+        <h2>Filtrare una sequenza di caratteri: solo vocali</h2>
+        <div class="prose">
+          <p>
+            Si legge fino al carattere sentinella <code>#</code> e si stampano solo le vocali (<code>a, e, i, o, u</code> e maiuscole). L'operatore corretto è <strong>OR</strong> (basta che il carattere sia una qualunque delle vocali), non <code>AND</code>!
+          </p>
+        </div>
+        <figure class="fig" id="fig-8">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Filtro caratteri fino a #</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="vow-in">Sequenza:</label><input class="num-input" style="width: 240px;" id="vow-in" type="text" value="Ciao#Mondo"></span>
+                <button type="button" class="player-btn" data-vw="Ciao#">Ciao#</button>
+                <button type="button" class="player-btn" data-vw="AEIOU#">AEIOU#</button>
+                <button type="button" class="player-btn" data-vw="#abc">#abc (vuota)</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div id="vow-tokens" class="token-grid" style="margin-bottom: var(--s-3);"></div>
+              <div class="ex-output-box" id="vow-out"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 8.</span>Ogni carattere dopo la sentinella <code>#</code> non viene nemmeno letto.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 9: MAX E FREQUENZA ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09 · Stato doppio (MAX + FREQ)</p>
+        <h2>Massimo e frequenza del massimo</h2>
+        <div class="prose">
+          <p>
+            Quando compare un nuovo massimo (<code>N &gt; MAX</code>), <code>FREQ</code> va <strong>reimpostata a 1</strong> (non a 0, perché il nuovo valore è già comparso una volta!). Quando <code>N = MAX</code> si incrementa <code>FREQ ← FREQ + 1</code>.
+          </p>
+        </div>
+        <figure class="fig" id="fig-9">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tracer · MAX e FREQ (sentinella #)</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" data-mf="6,9,9,5,9,2,#">6,9,9,5,9,2,#</button>
+                <button type="button" class="player-btn" data-mf="-4,-2,-2,-9,#">Negativi</button>
+                <button type="button" class="player-btn" data-mf="5,5,5,#">Tutti uguali</button>
+                <button type="button" class="player-btn" data-mf="#">Vuota (#)</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ctrl-row" style="margin-bottom: var(--s-3);">
+                <span class="ctrl-field"><label for="mf-seq">Sequenza:</label><input class="num-input" style="width: 240px;" id="mf-seq" type="text" value="6,9,9,5,9,2,#"></span>
+              </div>
+              <div class="ex-output-box" id="mf-out" style="margin-bottom: var(--s-3);"></div>
+              <div class="table-wrap"><table class="data-table" id="mf-table"><thead><tr><th class="num">Elemento</th><th class="num">MAX</th><th class="num">FREQ</th><th>Azione</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 9.</span>Con <code>6, 9, 9, 5, 9, 2, #</code> il primo <code>9</code> azzera e riporta <code>FREQ</code> a <code>1</code>; i due successivi la portano a <code>3</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 10: FINESTRA SCORREVOLE ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10 · Finestra scorrevole</p>
+        <h2>Contare le terne pitagoriche consecutive</h2>
+        <div class="prose">
+          <p>
+            Controlliamo tre elementi <em>nell'ordine di inserimento</em>: <strong>N₁² + N₂² = N₃²</strong> (quindi <code>(3,4,5)</code> conta, <code>(5,3,4)</code> no). Basta una finestra scorrevole di 3 variabili: a ogni passo <code>N₁ ← N₂</code>, <code>N₂ ← N₃</code> e si legge un nuovo <code>N₃</code>.
+          </p>
+        </div>
+        <figure class="fig" id="fig-10">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Finestra scorrevole (N₁, N₂, N₃) su 1, 6, 8, 10, 24, 26, 5, 0</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" id="tp-prev">←</button>
+                <span class="chip accent num" id="tp-pos">Terna 1 / 5</span>
+                <button type="button" class="player-btn" id="tp-next">→</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div id="tp-strip" class="token-grid" style="margin-bottom: var(--s-4);"></div>
+              <div class="table-wrap"><table class="data-table" id="tp-table"><thead><tr><th>Terna consecutiva</th><th>Verifica</th><th class="num">CONT</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 10.</span>Le terne possono sovrapporsi: <code>(6, 8, 10)</code> e <code>(10, 24, 26)</code> sono entrambe valide, dando <code>CONT = 2</code>. La sentinella <code>0</code> non partecipa mai al controllo.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 11: DISTRIBUTORE ================= -->
+      <section class="unit" id="sec-11">
+        <p class="sec-kicker">Sezione 11 · Condizione composta AND</p>
+        <h2>Distributore automatico di bottigliette</h2>
+        <div class="prose">
+          <p>
+            Si acquista una bottiglietta finché <strong>S ≥ P AND D &gt; 0</strong> (valori espressi in <em>centesimi interi</em> per evitare arrotondamenti). Esiste anche la soluzione diretta senza ciclo: <code>Q = min(D, ⌊S / P⌋)</code>, <code>D_res = D − Q</code>, <code>R = S − Q·P</code>.
+          </p>
+        </div>
+        <div class="callout">
+          <span class="chip warn">Correzione del materiale</span>
+          <p>Nel PDF <code>04_es_algoritmi_con_soluzioni_02.pdf</code>, a pagina 2, il diagramma dell'esercizio 1.2 ripete quello della somma da 1 a N della pagina precedente e non risolve il distributore. Qui è mostrata la soluzione corretta.</p>
+        </div>
+        <figure class="fig" id="fig-11">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore distributore (centesimi interi)</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="vm-p">Prezzo P:</label><input class="num-input" id="vm-p" type="number" min="1" max="500" value="40"></span>
+                <span class="ctrl-field"><label for="vm-d">Disp. D:</label><input class="num-input" id="vm-d" type="number" min="0" max="20" value="3"></span>
+                <span class="ctrl-field"><label for="vm-s">Denaro S:</label><input class="num-input" id="vm-s" type="number" min="0" max="1000" value="150"></span>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ex-output-box" id="vm-out" style="margin-bottom: var(--s-3);"></div>
+              <div class="table-wrap"><table class="data-table" id="vm-table"><thead><tr><th class="num">Acquistate</th><th class="num">Disponibilità D</th><th class="num">Denaro residuo S (cent.)</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 11.</span>Con <code>P = 40</code>, <code>D = 3</code> e <code>S = 150</code> si acquistano <code>3</code> bottigliette, la disponibilità va a <code>0</code> e il resto è <code>30</code> centesimi.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 12: POTENZA ================= -->
+      <section class="unit" id="sec-12">
+        <p class="sec-kicker">Sezione 12 · Casi speciali + reciproco</p>
+        <h2>Calcolare una potenza con esponente intero (Nᴹ)</h2>
+        <div class="prose">
+          <p>
+            Gestiamo separatamente <code>0⁰</code> (indeterminato secondo la traccia) e <code>0</code> elevato a esponente negativo (divisione per zero). Negli altri casi: <code>RES ← 1</code>, <code>K ← |M|</code>, moltiplichiamo <code>RES</code> per <code>N</code> per <code>K</code> volte e, se <code>M &lt; 0</code>, eseguiamo <code>RES ← 1 / RES</code> (divisione reale).
+          </p>
+        </div>
+        <div class="callout">
+          <span class="chip warn">Correzione del materiale</span>
+          <p>Il diagramma a pagina 3 del PDF delle soluzioni usa <code>N ≠ 0 AND M ≠ 0</code> per proseguire, respingendo erroneamente anche <code>5⁰</code> e <code>0⁴</code>. La condizione che isola il solo caso <code>0⁰</code> è <strong>N = 0 AND M = 0</strong> (più il controllo per <code>N = 0 AND M &lt; 0</code>).</p>
+        </div>
+        <figure class="fig" id="fig-12">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Calcolatore &amp; tracing Nᴹ</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="pw-n">N:</label><input class="num-input" id="pw-n" type="number" min="-10" max="10" value="2"></span>
+                <span class="ctrl-field"><label for="pw-m">M:</label><input class="num-input" id="pw-m" type="number" min="-6" max="8" value="-3"></span>
+                <button type="button" class="player-btn" data-pw="2,3">2³</button>
+                <button type="button" class="player-btn" data-pw="2,-3">2⁻³</button>
+                <button type="button" class="player-btn" data-pw="-2,3">(-2)³</button>
+                <button type="button" class="player-btn" data-pw="5,0">5⁰</button>
+                <button type="button" class="player-btn" data-pw="0,4">0⁴</button>
+                <button type="button" class="player-btn" data-pw="0,0">0⁰</button>
+                <button type="button" class="player-btn" data-pw="0,-2">0⁻²</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ex-output-box" id="pw-out" style="margin-bottom: var(--s-3);"></div>
+              <div class="table-wrap"><table class="data-table" id="pw-table"><thead><tr><th class="num" style="width:76px;">K</th><th class="num" style="width:120px;">RES</th><th>Nota</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 12.</span>Con <code>N = 2, M = -3</code> il ciclo accumula <code>RES = 8</code>, poi il reciproco reale restituisce <code>1 / 8 = 0,125</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 13: SCEGLIERE LA STRATEGIA ================= -->
+      <section class="unit" id="sec-13">
+        <p class="sec-kicker">Sezione 13 · Mappa decisionale</p>
+        <h2>Come scegliere la strategia corretta</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Se il problema richiede…</th><th>Strategia</th></tr></thead>
+            <tbody>
+              <tr><td>Una quantità prestabilita di elementi</td><td>Ciclo con contatore</td></tr>
+              <tr><td>Tutti gli interi di un intervallo</td><td>Contatore inizializzato all'estremo inferiore</td></tr>
+              <tr><td>Una quantità sconosciuta di elementi</td><td>Ciclo con sentinella</td></tr>
+              <tr><td>La somma</td><td>Accumulatore inizializzato a <code>0</code></td></tr>
+              <tr><td>Un prodotto ripetuto</td><td>Accumulatore inizializzato a <code>1</code></td></tr>
+              <tr><td>Massimo o minimo</td><td>Inizializzazione al primo elemento</td></tr>
+              <tr><td>Frequenza del massimo</td><td>Massimo progressivo e contatore aggiornato o reinizializzato a 1</td></tr>
+              <tr><td>Un divisore comune</td><td>Ricerca progressiva tra candidati</td></tr>
+              <tr><td>Gruppi consecutivi</td><td>Finestra scorrevole</td></tr>
+              <tr><td>Ripetere finché due requisiti valgono</td><td>Condizione composta con <code>AND</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Un contatore misura quante volte avviene un evento; un accumulatore conserva il risultato progressivo.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Per la media occorrono somma, numero di elementi e una divisione reale.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Massimo e minimo vanno inizializzati al primo dato valido, non arbitrariamente a zero.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Nei cicli con sentinella, il segnale di fine non appartiene alla sequenza e va gestita l'eventuale sequenza vuota.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>Il MCD si trova cercando il maggiore divisore comune; il mcm si ricava da <code>(A · B) / MCD</code>.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Un numero primo è maggiore di 1 e ha esattamente due divisori positivi.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>Una frequenza associata al massimo deve tornare a <code>1</code> ogni volta che compare un massimo più grande.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span>Le terne consecutive si controllano con una finestra scorrevole di tre elementi.</span></div>
+          <div class="summary-item"><span class="s-num">09</span><span>Nel distributore occorre rispettare contemporaneamente disponibilità e denaro (<code>AND</code>).</span></div>
+          <div class="summary-item"><span class="s-num">10</span><span>Per le potenze con esponente negativo si calcola il reciproco; i casi con base o esponente zero vanno distinti.</span></div>
+          <div class="summary-item"><span class="s-num">11</span><span>Verificare sempre inizializzazione, condizioni, aggiornamenti, terminazione e casi limite.</span></div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Materiale trattato:</strong> <code>03_es_assegnati_algoritmi.pdf</code> (Iterazione 7–16); <code>04_es_algoritmi_con_soluzioni_01.pdf</code> (esercizi 5–8); <code>04_es_algoritmi_con_soluzioni_02.pdf</code> (esercizi 1.1–1.3). Le soluzioni in linguaggio C saranno trattate nella prossima unità.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/01-7.js"></script>
+</body>
+</html>

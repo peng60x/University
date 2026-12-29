@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.3 Algebra di Boole — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva su algebra di Boole, operatori AND/OR/NOT, tabelle di verità, equivalenza logica, leggi di De Morgan e proprietà booleane.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/01.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+<div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 12</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Che cos'è l'algebra di Boole</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Variabili logiche</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>AND, OR e NOT</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Condizioni e intervalli</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Precedenza degli operatori</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Tabelle di verità (2ⁿ)</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Esercizi svolti</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Equivalenza logica</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Leggi di De Morgan</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Proprietà booleane</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.3</span><span class="dot-sep">·</span><span>Slide 62–74</span></p>
+        <h1>Algebra di Boole</h1>
+        <p class="lead">
+          La logica che permette agli algoritmi di decidere: due soli valori di verità (<strong>0 = Falso</strong>, <strong>1 = Vero</strong>), tre operatori fondamentali (<strong>AND, OR, NOT</strong>) e le regole per costruire, verificare e semplificare qualsiasi condizione.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 900 144" role="img" aria-label="Mappa dell'unità: valori 0 e 1, variabili logiche, operatori AND OR NOT, tabelle di verità, leggi di De Morgan e proprietà booleane">
+
+                <path class="edge-path is-hot" d="M142 72 H170" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M302 72 H330" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M466 72 H494" marker-end="url(#ah-accent)"/>
+                <path class="edge-path" d="M626 72 H654" marker-end="url(#ah-main)"/>
+                <path class="edge-path is-ok" d="M776 72 H798" marker-end="url(#ah-ok)"/>
+
+                <a href="#sec-1">
+                  <g class="node-group">
+                    <rect class="node-box" x="18" y="38" width="124" height="68" rx="6"/>
+                    <text x="80" y="66" text-anchor="middle" font-size="12.5" font-weight="600">Valori logici</text>
+                    <text class="mono-t dim-t" x="80" y="86" text-anchor="middle" font-size="10.5">0 / 1</text>
+                  </g>
+                </a>
+                <a href="#sec-2">
+                  <g class="node-group">
+                    <rect class="node-box" x="172" y="38" width="130" height="68" rx="6"/>
+                    <text x="237" y="66" text-anchor="middle" font-size="12.5" font-weight="600">Variabili</text>
+                    <text class="mono-t dim-t" x="237" y="86" text-anchor="middle" font-size="10.5">A = (x &gt; 2)</text>
+                  </g>
+                </a>
+                <a href="#sec-3">
+                  <g class="node-group">
+                    <rect class="node-box is-key" x="332" y="38" width="134" height="68" rx="6"/>
+                    <text class="accent-t" x="399" y="66" text-anchor="middle" font-size="12.5" font-weight="600">Operatori</text>
+                    <text class="mono-t dim-t" x="399" y="86" text-anchor="middle" font-size="10.5">NOT · AND · OR</text>
+                  </g>
+                </a>
+                <a href="#sec-6">
+                  <g class="node-group">
+                    <rect class="node-box" x="496" y="38" width="130" height="68" rx="6"/>
+                    <text x="561" y="66" text-anchor="middle" font-size="12.5" font-weight="600">Tabelle</text>
+                    <text class="mono-t dim-t" x="561" y="86" text-anchor="middle" font-size="10.5">2ⁿ righe</text>
+                  </g>
+                </a>
+                <a href="#sec-9">
+                  <g class="node-group">
+                    <rect class="node-box" x="656" y="38" width="120" height="68" rx="6"/>
+                    <text x="716" y="66" text-anchor="middle" font-size="12.5" font-weight="600">De Morgan</text>
+                    <text class="dim-t" x="716" y="86" text-anchor="middle" font-size="10.5">equivalenze</text>
+                  </g>
+                </a>
+                <a href="#sec-10">
+                  <g class="node-group">
+                    <rect class="node-box is-ok" x="800" y="38" width="84" height="68" rx="6"/>
+                    <text class="ok-t" x="842" y="66" text-anchor="middle" font-size="12" font-weight="600">Proprietà</text>
+                    <text class="dim-t" x="842" y="86" text-anchor="middle" font-size="10">identità</text>
+                  </g>
+                </a>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Percorso completo dell'algebra di Boole: ogni blocco è collegato alla propria sezione, dai due valori binari <code>0/1</code> fino alle leggi di trasformazione.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Che cos'è l'algebra di Boole?</h2>
+        <div class="prose">
+          <p>
+            Introdotta dal matematico britannico <strong>George Boole</strong> nel XIX secolo, l'algebra di Boole permette di rappresentare ed elaborare informazioni logiche. A differenza dell'algebra tradizionale (che opera sui numeri), lavora su due soli valori di verità:
+          </p>
+        </div>
+
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Valore logico</th>
+                  <th style="text-align:right;">Rappresentazione</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Falso</td><td class="num"><span class="truth-bit is-0">0</span></td></tr>
+                <tr><td>Vero</td><td class="num"><span class="truth-bit is-1">1</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <span class="label">Perché è fondamentale</span>
+            <p>Permette di costruire le <strong>condizioni</strong> con cui gli algoritmi prendono decisioni. Ad esempio, <code>x &gt;= 2 and x &lt;= 5</code> verifica se <code>x</code> appartiene all'intervallo chiuso [2, 5]: è vera per <code>x = 3</code> e falsa per <code>x = 7</code>.</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Intervallo sulla retta · verifica x</span>
+              <div class="seg-group" id="int-mode" role="group" aria-label="Tipo di intervallo">
+                <button type="button" class="seg-btn is-active" data-imode="closed" aria-pressed="true">[2, 5] chiuso</button>
+                <button type="button" class="seg-btn" data-imode="open" aria-pressed="false">(2, 5) aperto</button>
+                <button type="button" class="seg-btn" data-imode="outside" aria-pressed="false">Esterno a [2, 5]</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="int-svg" viewBox="0 0 820 154" role="img" aria-label="Retta numerica interattiva per verificare l'appartenenza di x all'intervallo chiuso [2,5], aperto (2,5) o esterno"></svg>
+            </div>
+            <div class="fig-toolbar fig-toolbar-bottom">
+              <div class="ctrl-row">
+                <span class="ctrl-field">
+                  <label for="int-x">x = <strong id="int-x-val">3</strong></label>
+                  <input type="range" class="ve-range" id="int-x" min="0" max="8" step="1" value="3">
+                </span>
+                <button type="button" class="player-btn" data-set-ix="1">1</button>
+                <button type="button" class="player-btn" data-set-ix="2">2</button>
+                <button type="button" class="player-btn" data-set-ix="3">3</button>
+                <button type="button" class="player-btn" data-set-ix="5">5</button>
+                <button type="button" class="player-btn" data-set-ix="7">7</button>
+              </div>
+              <span class="chip ok" id="int-res-chip">Vero (1)</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Nota la differenza sugli estremi <code>2</code> e <code>5</code>: il cerchio pieno indica estremo incluso (<code>&gt;=</code>, <code>&lt;=</code>), il cerchio vuoto indica estremo escluso (<code>&gt;</code>, <code>&lt;</code>).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Le variabili logiche</h2>
+        <div class="prose">
+          <p>
+            Una <strong>variabile logica</strong> — chiamata <em>letterale</em> nelle slide — può assumere soltanto i valori <code>0</code> e <code>1</code>. Spesso conserva il risultato di un confronto: per esempio <code>A = (5 &gt; 2)</code> produce <code>A = 1</code>.
+          </p>
+          <p class="muted">
+            Se il confronto dipende da un'altra variabile, come <code>A = (x &gt; 2)</code>, il valore booleano di <code>A</code> cambia al variare di <code>x</code>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">x</th>
+                <th>Condizione <code>x &gt; 2</code></th>
+                <th class="num">A</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">1</td><td><span class="chip risk">Falsa</span></td><td class="num"><span class="truth-bit is-0">0</span></td></tr>
+              <tr><td class="num">2</td><td><span class="chip risk">Falsa</span></td><td class="num"><span class="truth-bit is-0">0</span></td></tr>
+              <tr><td class="num">3</td><td><span class="chip ok">Vera</span></td><td class="num"><span class="truth-bit is-1">1</span></td></tr>
+              <tr><td class="num">7</td><td><span class="chip ok">Vera</span></td><td class="num"><span class="truth-bit is-1">1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Gli operatori logici fondamentali</h2>
+        <div class="prose">
+          <p>
+            Esistono tre operatori fondamentali: <strong>AND</strong> (prodotto logico, binario, simbolo <code>∧</code>), <strong>OR</strong> (somma logica, binario e <em>inclusivo</em>, simbolo <code>∨</code>) e <strong>NOT</strong> (negazione, unario, simbolo <code>¬</code>).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Porte logiche interattive · attiva o disattiva A e B</span>
+              <div class="ctrl-row">
+                <button type="button" class="bit-btn is-off" id="g-a" aria-pressed="false">A = 0</button>
+                <button type="button" class="bit-btn is-on" id="g-b" aria-pressed="true">B = 1</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="gates-svg" viewBox="0 0 840 164" role="img" aria-label="Tre porte logiche affiancate: AND, OR e NOT con ingressi interattivi A e B"></svg>
+            </div>
+            <div class="fig-stage is-plain" style="padding-top: 0;">
+              <div class="gate-tables" id="gate-tables"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span><strong>AND</strong> vale 1 solo se entrambi gli ingressi sono 1; <strong>OR</strong> è inclusivo (vale 1 anche quando entrambi sono 1); <strong>NOT</strong> inverte l'unico ingresso <code>A</code>. Le tabelle sotto evidenziano la riga attiva.</figcaption>
+        </figure>
+
+        <div class="strip-3" aria-label="Esempi pratici dei tre operatori">
+          <div>
+            <span class="label">AND · A ∧ B</span>
+            <p><code>voto1 &gt;= 8 and voto2 &gt;= 8</code><br>Vera solo quando entrambi i voti sono almeno 8.</p>
+          </div>
+          <div>
+            <span class="label">OR · A ∨ B (inclusivo)</span>
+            <p><code>voto1 &gt;= 8 or voto2 &gt;= 8</code><br>Vera se almeno uno dei due voti è almeno 8 (anche entrambi).</p>
+          </div>
+          <div>
+            <span class="label">NOT · ¬A</span>
+            <p><code>not (x &gt; 5)</code><br>Inverte il confronto: è vera quando <code>x &lt;= 5</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Condizioni semplici e composte</h2>
+        <div class="prose">
+          <p>
+            Una condizione <strong>semplice</strong> contiene un solo confronto (es. <code>x &gt; 2</code>). Una condizione <strong>composta</strong> combina più confronti con <code>and</code>, <code>or</code> e <code>not</code>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">x</th>
+                <th>Appartiene a [2, 5]</th>
+                <th>Appartiene a (2, 5)</th>
+                <th>Esterno a [2, 5]</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">1</td><td><span class="chip risk">Falso</span></td><td><span class="chip risk">Falso</span></td><td><span class="chip ok">Vero</span></td></tr>
+              <tr><td class="num">2</td><td><span class="chip ok">Vero</span></td><td><span class="chip risk">Falso</span></td><td><span class="chip risk">Falso</span></td></tr>
+              <tr><td class="num">3</td><td><span class="chip ok">Vero</span></td><td><span class="chip ok">Vero</span></td><td><span class="chip risk">Falso</span></td></tr>
+              <tr><td class="num">5</td><td><span class="chip ok">Vero</span></td><td><span class="chip risk">Falso</span></td><td><span class="chip risk">Falso</span></td></tr>
+              <tr><td class="num">6</td><td><span class="chip risk">Falso</span></td><td><span class="chip risk">Falso</span></td><td><span class="chip ok">Vero</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Condizione composta · voti e somma</span>
+              <div class="ctrl-row">
+                <div class="seg-group" id="sum-op-toggle" role="group" aria-label="Scegli confronto somma">
+                  <button type="button" class="seg-btn is-active" data-sop="ge" aria-pressed="true">Slide expr: somma &gt;= 18</button>
+                  <button type="button" class="seg-btn" data-sop="gt" aria-pressed="false">Testo: somma &gt; 18</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ctrl-row" style="margin-bottom: var(--s-4);">
+                <span class="ctrl-field"><label for="voto1">voto1:</label><input class="num-input" id="voto1" type="number" min="0" max="30" value="8"></span>
+                <span class="ctrl-field"><label for="voto2">voto2:</label><input class="num-input" id="voto2" type="number" min="0" max="30" value="10"></span>
+                <div class="preset-row">
+                  <button type="button" class="player-btn" data-vpair="8,8">8 e 8</button>
+                  <button type="button" class="player-btn" data-vpair="8,10">8 e 10</button>
+                  <button type="button" class="player-btn" data-vpair="7,15">7 e 15</button>
+                  <button type="button" class="player-btn" data-vpair="10,12">10 e 12</button>
+                </div>
+              </div>
+              <div id="voti-eval-box" style="margin-bottom: var(--s-4);"></div>
+              <div class="table-wrap">
+                <table class="data-table" id="voti-table">
+                  <thead>
+                    <tr>
+                      <th class="num">voto1</th>
+                      <th class="num">voto2</th>
+                      <th class="num">Somma</th>
+                      <th>Risultato</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span><strong>Nota dalla slide 62:</strong> la descrizione testuale parla di somma «maggiore di 18», ma l'espressione usa <code>&gt;= 18</code>. Prova la coppia <code>8 e 10</code> (somma = 18) e alterna <code>&gt;= 18</code> / <code>&gt; 18</code> per vedere la differenza.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Espressioni logiche e precedenza degli operatori</h2>
+        <div class="prose">
+          <p>
+            L'ordine di precedenza dal più alto al più basso è: <strong>1. Parentesi</strong>, <strong>2. NOT</strong>, <strong>3. AND</strong>, <strong>4. OR</strong>. Così <code>A or B and C</code> equivale a <code>A or (B and C)</code>, e <code>A and not B or B and C</code> equivale a <code>(A and (not B)) or (B and C)</code>.
+          </p>
+          <p class="muted">
+            Le slide associano OR all'addizione, AND alla moltiplicazione e NOT all'inversione per ricordare la priorità. Sono analogie comode, ma <strong>1 OR 1 = 1</strong>, non 2!
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Scene Player · Valutazione di A and not B or B and C</span>
+              <div class="ctrl-row">
+                <button type="button" class="bit-btn is-on" id="p-a" aria-pressed="true">A = 1</button>
+                <button type="button" class="bit-btn is-off" id="p-b" aria-pressed="false">B = 0</button>
+                <button type="button" class="bit-btn is-on" id="p-c" aria-pressed="true">C = 1</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="prec-bool-svg" viewBox="0 0 840 212" role="img" aria-label="Valutazione passo passo con precedenza: prima NOT B, poi A AND NOT B e B AND C, infine OR"></svg>
+            </div>
+            <div class="player-bar">
+              <div class="player-caption">
+                <span class="player-step-num" id="pb-badge">4 / 4</span>
+                <span id="pb-text"></span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="pb-prev" aria-label="Passo precedente">←</button>
+                <button type="button" class="player-btn" id="pb-play" aria-label="Avvia animazione precedenza">▶ Play</button>
+                <input type="range" class="ve-range player-scrub" id="pb-scrub" min="0" max="3" value="3" aria-label="Passo di valutazione">
+                <button type="button" class="player-btn" id="pb-next" aria-label="Passo successivo">→</button>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Con i valori dell'esempio (<code>A = 1, B = 0, C = 1</code>): <code>NOT B = 1</code>, <code>A AND NOT B = 1</code>, <code>B AND C = 0</code> e infine <code>1 OR 0 = 1</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Le tabelle di verità</h2>
+        <div class="prose">
+          <p>
+            Una tabella di verità elenca tutte le possibili combinazioni delle variabili logiche e il risultato corrispondente. Poiché ogni variabile può valere 0 o 1, con <code>n</code> variabili distinte servono <strong>2ⁿ combinazioni</strong>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-stage is-plain">
+              <div class="bar-compare" aria-label="Crescita esponenziale 2 elevato a n delle righe in una tabella di verità">
+                <div class="bar-row">
+                  <div class="bar-label">1 variabile<small>2¹ combinazioni</small></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 12.5%;"></div></div>
+                  <div class="bar-val">2 righe</div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label">2 variabili<small>2² combinazioni</small></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 25%;"></div></div>
+                  <div class="bar-val">4 righe</div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label">3 variabili<small>2³ combinazioni</small></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 50%;"></div></div>
+                  <div class="bar-val">8 righe</div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label">4 variabili<small>2⁴ combinazioni</small></div>
+                  <div class="bar-track"><div class="bar-fill is-best" style="width: 100%;"></div></div>
+                  <div class="bar-val">16 righe</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Ogni variabile aggiuntiva raddoppia il numero di righe della tabella. Procedimento: identifica le variabili, elenca le combinazioni di 0 e 1, scomponi rispettando la precedenza, calcola le colonne intermedie e infine il risultato.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07 · Esercizi svolti</p>
+        <h2>Tabelle di verità interattive</h2>
+        <div class="prose">
+          <p>
+            Clicca qualsiasi riga delle due tabelle seguenti per tracciare i valori intermedi fino all'uscita finale <code>F</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-7">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esercizio 1 · F = ¬((A ∨ B) ∧ ¬A)</span>
+              <span class="chip accent" id="ex1-chip">Riga selezionata: A = 0, B = 1</span>
+            </div>
+            <div class="truth-split">
+              <div>
+                <svg class="diagram" id="ex1-svg" viewBox="0 0 360 278" role="img" aria-label="Scomposizione dell'espressione ¬((A ∨ B) ∧ ¬A) in quattro passaggi"></svg>
+              </div>
+              <div style="display:flex; flex-direction:column; gap: var(--s-3); justify-content:center;">
+                <div class="table-wrap">
+                  <table class="data-table truth-table" id="ex1-table">
+                    <thead>
+                      <tr>
+                        <th>A</th><th>B</th><th>X=A∨B</th><th>Y=¬A</th><th>Z=X∧Y</th><th>F=¬Z</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p id="ex1-explain" style="font-size: 0.88rem; color: var(--text-dim);"></p>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 7.</span>L'espressione <code>¬((A ∨ B) ∧ ¬A)</code> è falsa <strong>esclusivamente</strong> quando <code>A = 0</code> e <code>B = 1</code>.</figcaption>
+        </figure>
+
+        <figure class="fig" id="fig-8">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esercizio 2 · F = (B ∨ ¬C) ∧ (A ∨ ¬C)</span>
+              <div class="seg-group" id="ex2-filter" role="group" aria-label="Filtra righe per C">
+                <button type="button" class="seg-btn is-active" data-cfilt="all" aria-pressed="true">Tutte (8 righe)</button>
+                <button type="button" class="seg-btn" data-cfilt="0" aria-pressed="false">Solo C = 0</button>
+                <button type="button" class="seg-btn" data-cfilt="1" aria-pressed="false">Solo C = 1</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="table-wrap">
+                <table class="data-table truth-table" id="ex2-table">
+                  <thead>
+                    <tr>
+                      <th class="num">A</th><th class="num">B</th><th class="num">C</th>
+                      <th class="num">¬C</th><th class="num">B ∨ ¬C</th><th class="num">A ∨ ¬C</th><th class="num">F</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <p id="ex2-note" style="font-size: 0.9rem; color: var(--text-dim); margin-top: var(--s-3);"></p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 8.</span>Filtra per <code>C = 0</code> e <code>C = 1</code> per cogliere subito la struttura: se <code>C = 0</code> allora <code>F</code> è sempre 1; se <code>C = 1</code> allora <code>F</code> coincide con <code>A ∧ B</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Equivalenza tra espressioni logiche</h2>
+        <div class="prose">
+          <p>
+            Due espressioni sono <strong>equivalenti</strong> (simbolo <code>⇔</code> oppure <code>≡</code>) quando producono lo stesso risultato per <strong>tutte</strong> le possibili combinazioni delle stesse variabili. Per <em>dimostrarlo</em> serve controllare ogni riga; per <em>smentirlo</em> basta un solo controesempio.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">A</th>
+                <th class="num">B</th>
+                <th style="text-align:center;">F₁ = NOT A AND NOT B</th>
+                <th style="text-align:center;">F₂ = NOT (A OR B)</th>
+                <th style="text-align:center;">Confronto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">0</td><td class="num">0</td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td><td style="text-align:center;"><span class="chip ok">identiche</span></td></tr>
+              <tr><td class="num">0</td><td class="num">1</td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="chip ok">identiche</span></td></tr>
+              <tr><td class="num">1</td><td class="num">0</td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="chip ok">identiche</span></td></tr>
+              <tr><td class="num">1</td><td class="num">1</td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="chip ok">identiche</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 9 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Le leggi di De Morgan</h2>
+        <div class="prose">
+          <p>
+            Quando si distribuisce la negazione su un'espressione composta, ogni operando viene negato e <strong>AND diventa OR, mentre OR diventa AND</strong>.
+          </p>
+        </div>
+
+        <div class="dm-pair">
+          <div class="dm-box">
+            <span class="label">Prima legge</span>
+            <div class="eq-big">¬(A ∧ B) ≡ ¬A ∨ ¬B</div>
+            <p style="font-size: 0.88rem; color: var(--text-dim);"><code>not (x &gt;= 2 and x &lt;= 5)</code> equivale a <code>x &lt; 2 or x &gt; 5</code> (valori esterni all'intervallo [2, 5]).</p>
+          </div>
+          <div class="dm-box">
+            <span class="label">Seconda legge</span>
+            <div class="eq-big">¬(A ∨ B) ≡ ¬A ∧ ¬B</div>
+            <p style="font-size: 0.88rem; color: var(--text-dim);"><code>not (x &lt; 2 or x &gt; 5)</code> equivale a <code>x &gt;= 2 and x &lt;= 5</code> (valori dentro l'intervallo [2, 5]).</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-9">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verifica interattiva delle leggi di De Morgan</span>
+              <div class="ctrl-row">
+                <div class="seg-group" id="dm-law" role="group" aria-label="Scegli legge di De Morgan">
+                  <button type="button" class="seg-btn is-active" data-law="1" aria-pressed="true">1ª legge: ¬(A ∧ B)</button>
+                  <button type="button" class="seg-btn" data-law="2" aria-pressed="false">2ª legge: ¬(A ∨ B)</button>
+                </div>
+                <button type="button" class="bit-btn is-on" id="dm-a" aria-pressed="true">A = 1</button>
+                <button type="button" class="bit-btn is-off" id="dm-b" aria-pressed="false">B = 0</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="dm-svg" viewBox="0 0 820 144" role="img" aria-label="Confronto simultaneo tra lato sinistro e lato destro delle leggi di De Morgan"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 9.</span>Cambia i valori di <code>A</code> e <code>B</code>: il lato sinistro e quello destro restituiscono sempre lo stesso bit di uscita.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">A</th><th class="num">B</th>
+                <th style="text-align:center;">¬(A ∧ B)</th><th style="text-align:center;">¬A ∨ ¬B</th>
+                <th style="text-align:center;">¬(A ∨ B)</th><th style="text-align:center;">¬A ∧ ¬B</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">0</td><td class="num">0</td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td></tr>
+              <tr><td class="num">0</td><td class="num">1</td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td></tr>
+              <tr><td class="num">1</td><td class="num">0</td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td><td style="text-align:center;"><span class="truth-bit is-1">1</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td></tr>
+              <tr><td class="num">1</td><td class="num">1</td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td><td style="text-align:center;"><span class="truth-bit is-0">0</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Proprietà dell'algebra di Boole</h2>
+        <div class="prose">
+          <p>
+            Le seguenti identità valgono per <strong>qualsiasi</strong> combinazione delle variabili e permettono di trasformare o semplificare espressioni complesse — esattamente come nell'esercizio 2.
+          </p>
+        </div>
+
+        <div class="props-grid" aria-label="Proprietà principali dell'algebra di Boole">
+          <div class="prop-cell">
+            <div class="prop-head"><h3>Commutativa</h3><span class="chip">Ordine</span></div>
+            <div class="prop-formula">A ∨ B ≡ B ∨ A &nbsp;·&nbsp; A ∧ B ≡ B ∧ A</div>
+            <p>L'ordine degli operandi non modifica il risultato di AND o OR.</p>
+          </div>
+          <div class="prop-cell">
+            <div class="prop-head"><h3>Associativa</h3><span class="chip">Gruppi</span></div>
+            <div class="prop-formula">A ∨ (B ∨ C) ≡ (A ∨ B) ∨ C</div>
+            <p>Vale analogamente per AND: il raggruppamento non cambia il risultato.</p>
+          </div>
+          <div class="prop-cell">
+            <div class="prop-head"><h3>Distributiva</h3><span class="chip accent">Doppia</span></div>
+            <div class="prop-formula">A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C)</div>
+            <p>AND distribuisce su OR e — diversamente dall'algebra numerica — anche <strong>OR distribuisce su AND</strong>.</p>
+          </div>
+          <div class="prop-cell">
+            <div class="prop-head"><h3>Assorbimento</h3><span class="chip">Semplifica</span></div>
+            <div class="prop-formula">A ∨ (A ∧ B) ≡ A</div>
+            <p>Se <code>A = 1</code> l'OR è vero; se <code>A = 0</code> anche <code>A ∧ B</code> è falso.</p>
+          </div>
+          <div class="prop-cell">
+            <div class="prop-head"><h3>Doppia negazione</h3><span class="chip">Inversa</span></div>
+            <div class="prop-formula">¬(¬A) ≡ A</div>
+            <p>Negare due volte un valore logico restituisce il valore di partenza.</p>
+          </div>
+          <div class="prop-cell">
+            <div class="prop-head"><h3>Esempio (da Es. 2)</h3><span class="chip ok">Riduzione</span></div>
+            <div class="prop-formula">(B ∨ ¬C) ∧ (A ∨ ¬C) ≡ ¬C ∨ (A ∧ B)</div>
+            <p>Applicando la distributività di OR rispetto ad AND si vede subito il risultato dell'esercizio 2.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Identità</th>
+                <th>Significato</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name"><code>¬A ∨ A = 1</code></td><td>Almeno una tra una proposizione e la sua negazione è vera (complemento).</td></tr>
+              <tr><td class="prop-name"><code>A ∧ ¬A = 0</code></td><td>Derivata dalle proprietà e dalle tabelle: una proposizione e la sua negazione non possono essere entrambe vere.</td></tr>
+              <tr><td class="prop-name"><code>A ∧ 1 = A</code></td><td>AND con 1 lascia invariato il valore.</td></tr>
+              <tr><td class="prop-name"><code>A ∨ 0 = A</code></td><td>OR con 0 lascia invariato il valore.</td></tr>
+              <tr><td class="prop-name"><code>A ∧ 0 = 0</code></td><td>AND con 0 restituisce sempre 0.</td></tr>
+              <tr><td class="prop-name"><code>A ∨ 1 = 1</code></td><td>OR con 1 restituisce sempre 1.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>L'algebra di Boole opera su due valori di verità: <code>0</code> (falso) e <code>1</code> (vero).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Una variabile logica rappresenta un valore di verità, ad esempio il risultato di un confronto.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>AND</code> restituisce 1 soltanto quando entrambi gli operandi sono 1.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>OR</code> restituisce 1 quando almeno uno degli operandi è 1 (inclusivo).</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span><code>NOT</code> inverte il valore logico.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>L'ordine di valutazione è: parentesi, <code>NOT</code>, <code>AND</code>, <code>OR</code>.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>Una tabella di verità con <code>n</code> variabili distinte contiene <strong>2ⁿ</strong> righe.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span>Due espressioni sono equivalenti se coincidono su tutte le combinazioni possibili.</span></div>
+          <div class="summary-item"><span class="s-num">09</span><span>Prima legge di De Morgan: <code>¬(A ∧ B) ≡ ¬A ∨ ¬B</code>.</span></div>
+          <div class="summary-item"><span class="s-num">10</span><span>Seconda legge di De Morgan: <code>¬(A ∨ B) ≡ ¬A ∧ ¬B</code>.</span></div>
+          <div class="summary-item"><span class="s-num">11</span><span>Le proprietà commutativa, associativa, distributiva, assorbimento, doppia negazione e 0/1 semplificano le espressioni.</span></div>
+          <div class="summary-item"><span class="s-num">12</span><span>Prestare attenzione a confronti stretti (<code>&gt;</code>) vs non stretti (<code>&gt;=</code>), parentesi e scelta tra AND e OR.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="prose">
+          <p class="muted">Cinque domande mirate sui concetti chiave dell'algebra di Boole, con spiegazione immediata.</p>
+        </div>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/01-3.js"></script>
+</body>
+</html>

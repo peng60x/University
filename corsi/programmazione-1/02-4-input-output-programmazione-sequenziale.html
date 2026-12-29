@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.4 Input, output e programmazione sequenziale — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva su printf, scanf, operatore &, %lf, buffer con %c, errori di programmazione e nove esercizi sequenziali svolti in C.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .ex-tabs.is-9 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 780px) { .ex-tabs.is-9 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .ex-tabs.is-9 { grid-template-columns: 1fr; } }
+
+    .ex-panel[hidden] { display: none; }
+    #fig-6 .ex-grid { grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr); }
+    #fig-6 .ex-pane:first-child {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: var(--s-2);
+      background-image: none;
+    }
+    #fig-6 .ex-pane:first-child svg.diagram {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: none;
+      margin: var(--s-1) 0 var(--s-2);
+      flex-shrink: 0;
+    }
+    @media (max-width: 980px) {
+      #fig-6 .ex-grid { grid-template-columns: 1fr; }
+      #fig-6 .ex-pane:first-child { border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+
+    .buf-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .buf-cell {
+      min-width: 58px;
+      padding: 8px 10px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+    .buf-cell small {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+    }
+    .buf-cell.is-first { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+    .buf-cell.is-second-ok { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); font-weight: 600; }
+    .buf-cell.is-second-bug { border-color: var(--risk); background: var(--risk-dim); color: var(--risk); font-weight: 600; }
+    .buf-cell.is-skip { border-style: dashed; opacity: 0.68; }
+
+    .wallet-bars { display: flex; flex-direction: column; gap: 8px; }
+    .wallet-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 74px;
+      gap: var(--s-2);
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .wallet-track {
+      height: 18px;
+      background: var(--surface-2);
+      border-radius: var(--r-1);
+      overflow: hidden;
+    }
+    .wallet-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: var(--r-1);
+      transition: width var(--med) var(--ease);
+    }
+    .fmt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .fmt-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fmt-card .fmt-spec {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .fmt-card .fmt-val {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .fmt-card small {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      line-height: 1.35;
+    }
+    @media (max-width: 780px) { .fmt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .fmt-grid { grid-template-columns: 1fr; } }
+
+    .err-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .err-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .err-card h3 { font-size: 1rem; margin: 0; }
+    .err-card p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.48; margin: 0; }
+    @media (max-width: 900px) { .err-grid { grid-template-columns: 1fr; } }
+
+    .flow-svg-wrap svg.diagram {
+      max-height: 460px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/02.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 9</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Modello IPO</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Output con printf</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Input con scanf</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Programmazione sequenziale</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Errori di programmazione</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>I nove esercizi svolti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.4 (Unità 3 PDF)</span><span class="dot-sep">·</span><span>PDF 01 (pag. 44–51, 59–61) · PDF 02</span></p>
+        <h1>Input, output e programmazione sequenziale</h1>
+        <p class="lead">
+          Come far dialogare un programma C con l'utente secondo il modello <strong>Input – Process – Output (IPO)</strong>: <code>printf()</code>, <code>scanf()</code>, l'operatore <code>&amp;</code>, la differenza tra <code>%f</code> e <code>%lf</code>, il comportamento di <code>%c</code> con gli a capo e <strong>tutti i nove esercizi sequenziali svolti e interattivi</strong>.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 132" role="img" aria-label="Modello IPO: Input con scanf, Process con elaborazione in memoria, Output con printf">
+                <path class="edge-path is-hot" d="M276 66 H320" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M560 66 H604" marker-end="url(#ah-ok)"/>
+                <rect class="node-box is-key" x="36" y="23" width="240" height="86" rx="8"/>
+                <text class="mono-t accent-t" x="156" y="48" text-anchor="middle" font-size="12" font-weight="600">INPUT · scanf()</text>
+                <text x="156" y="74" text-anchor="middle" font-size="14" font-weight="600">Acquisizione dei dati</text>
+                <text class="mono-t dim-t" x="156" y="95" text-anchor="middle" font-size="11">es. a = 5, b = 8</text>
+                <rect class="node-box" x="322" y="23" width="238" height="86" rx="8"/>
+                <text class="mono-t muted-t" x="441" y="48" text-anchor="middle" font-size="12" font-weight="600">PROCESS</text>
+                <text x="441" y="74" text-anchor="middle" font-size="14" font-weight="600">Elaborazione</text>
+                <text class="mono-t dim-t" x="441" y="95" text-anchor="middle" font-size="11">somma = a + b;</text>
+                <rect class="node-box is-ok" x="606" y="23" width="238" height="86" rx="8"/>
+                <text class="mono-t ok-t" x="725" y="48" text-anchor="middle" font-size="12" font-weight="600">OUTPUT · printf()</text>
+                <text x="725" y="74" text-anchor="middle" font-size="14" font-weight="600">Visualizzazione</text>
+                <text class="mono-t ok-t" x="725" y="95" text-anchor="middle" font-size="11">Somma: 13</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Il modello fondamentale <strong>Input – Process – Output (IPO)</strong>. Le funzioni <code>scanf()</code> e <code>printf()</code> sono dichiarate nell'header standard <code>&lt;stdio.h&gt;</code>.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Input, elaborazione e output</h2>
+        <div class="prose">
+          <p>Un programma deve spesso acquisire informazioni dall'utente, elaborarle e restituire un risultato. Per esempio, per calcolare la somma di due numeri:</p>
+        </div>
+        <div class="strip-3" style="margin-top: var(--s-3);">
+          <div><span class="label">1 · Input</span><h3>Leggere due numeri</h3><p>Acquisizione da standard input tramite <code>scanf()</code>.</p></div>
+          <div><span class="label">2 · Elaborazione</span><h3>Calcolare la somma</h3><p>Assegnamento <code>somma = a + b;</code> in memoria.</p></div>
+          <div><span class="label">3 · Output</span><h3>Visualizzare il risultato</h3><p>Stampa su standard output tramite <code>printf()</code>.</p></div>
+        </div>
+        <div class="callout" style="margin-top: var(--s-4);">
+          <span class="chip">Header richiesto</span>
+          <p>Entrambe le funzioni sono dichiarate nella libreria standard di input/output: includere sempre <code>#include &lt;stdio.h&gt;</code> all'inizio del sorgente.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Output: la funzione <code>printf</code></h2>
+        <div class="prose">
+          <p><code>printf()</code> scrive informazioni sullo standard output, normalmente visualizzato nel terminale. La sintassi generale è <code>printf("stringa di formato", espressioni_da_stampare);</code>: la stringa tra doppi apici può contenere testo diretto, <strong>specificatori di conversione</strong> introdotti da <code>%</code> e <strong>sequenze di escape</strong> (ad es. <code>\n</code> e <code>\t</code>).</p>
+        </div>
+
+        <h3 style="margin-top: var(--s-5);">Specificatori di formato</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Specificatore</th><th>Valore atteso da <code>printf</code></th><th class="num">Esempio</th></tr></thead>
+            <tbody>
+              <tr><td><code>%d</code></td><td><code>int</code></td><td class="num"><code>42</code></td></tr>
+              <tr><td><code>%f</code></td><td><code>double</code> (anche un <code>float</code>, promosso a <code>double</code>)</td><td class="num"><code>3.140000</code></td></tr>
+              <tr><td><code>%.2f</code></td><td>Numero in virgola mobile, due cifre dopo il punto</td><td class="num"><code>3.14</code></td></tr>
+              <tr><td><code>%c</code></td><td><code>int</code>, interpretato come carattere</td><td class="num"><code>A</code></td></tr>
+              <tr><td><code>%g</code></td><td><code>double</code>, formato compatto</td><td class="num"><code>3.14</code></td></tr>
+              <tr><td><code>%%</code></td><td>Nessun argomento: stampa il simbolo <code>%</code></td><td class="num"><code>%</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="split-2" style="margin-top: var(--s-4);">
+          <pre><code>int numero = 10;
+float prezzo = 3.5f;
+char lettera = 'A';
+
+printf("Benvenuto!\n");
+printf("Numero: %d\n", numero);
+printf("Prezzo: %.2f euro\n", prezzo);
+printf("Lettera: %c\n", lettera);</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th class="num">Riga</th><th>Testo visualizzato</th></tr></thead>
+              <tbody>
+                <tr><td class="num">1</td><td><code>Benvenuto!</code></td></tr>
+                <tr><td class="num">2</td><td><code>Numero: 10</code></td></tr>
+                <tr><td class="num">3</td><td><code>Prezzo: 3.50 euro</code></td></tr>
+                <tr><td class="num">4</td><td><code>Lettera: A</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p><code>printf</code> sostituisce ogni specificatore con la rappresentazione del corrispondente argomento. I tipi e l'ordine degli argomenti devono rispettare il formato. È possibile stampare anche più valori nella stessa chiamata: <code>printf("a = %d, b = %d, somma = %d\n", a, b, a + b);</code> (con <code>a = 5, b = 8</code> produce <code>a = 5, b = 8, somma = 13</code>).</p>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip warn">Attenzione</span>
+          <p>Un formato incompatibile con il tipo dell'argomento, ad esempio <code>printf("%d", 3.14);</code>, può causare <strong>comportamento indefinito</strong>. Il compilatore può segnalarlo con un avviso (usare sempre <code>-Wall -Wextra</code>).</p>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-5);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Precisione nella visualizzazione · il valore in memoria non cambia</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field">
+                  <label for="fmt-num">double numero =</label>
+                  <input class="num-input" style="width:128px;" id="fmt-num" type="number" step="0.0001" value="3.14159265">
+                </span>
+                <button type="button" class="player-btn" data-fn="3.14159265">π</button>
+                <button type="button" class="player-btn" data-fn="2.71828182">e</button>
+                <button type="button" class="player-btn" data-fn="12.5">12.5</button>
+                <button type="button" class="player-btn" data-fn="-4.14">-4.14</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="fmt-grid" id="fmt-cards"></div>
+              <p id="fmt-mem-note" style="font-size: 0.84rem; color: var(--text-dim); margin: var(--s-3) 0 0;"></p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Con <code>%.2f</code> si chiedono due cifre dopo il separatore decimale: l'operazione <strong>arrotonda soltanto la rappresentazione visualizzata</strong>, senza modificare il valore salvato nella variabile <code>numero</code>.</figcaption>
+        </figure>
+
+        <h3 style="margin-top: var(--s-5);">Caratteri di controllo (sequenze di escape)</h3>
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Sequenza</th><th>Significato</th></tr></thead>
+              <tbody>
+                <tr><td><code>\n</code></td><td>Nuova riga</td></tr>
+                <tr><td><code>\t</code></td><td>Tabulazione</td></tr>
+                <tr><td><code>\\</code></td><td>Barra inversa</td></tr>
+                <tr><td><code>\"</code></td><td>Doppi apici all'interno di una stringa</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code>printf("Nome\tVoto\n");
+printf("Mario\t28\n");
+printf("Anna\t30\n");
+
+/* Output allineato a colonne:
+   Nome    Voto
+   Mario   28
+   Anna    30   */</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Input: la funzione <code>scanf</code></h2>
+        <div class="prose">
+          <p><code>scanf()</code> legge dati formattati dallo standard input, normalmente associato alla tastiera. Sintassi: <code>scanf("stringa di formato", &amp;variabile);</code>. L'operatore <code>&amp;</code>, in questo contesto, restituisce <strong>l'indirizzo di memoria</strong> della variabile così che <code>scanf</code> possa scrivervi il valore letto.</p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 156" role="img" aria-label="Confronto tra scanf con indirizzo &numero e printf con valore numero">
+                <defs>
+                  <marker id="ah-sc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                  <marker id="ah-pr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--ok)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                </defs>
+                <!-- Row 1: scanf -->
+                <rect class="bnd-rect" x="20" y="12" width="840" height="60" rx="8"/>
+                <path class="edge-path is-hot" d="M238 42 H316" marker-end="url(#ah-sc)"/>
+                <path class="edge-path is-hot" d="M566 42 H642" marker-end="url(#ah-sc)"/>
+                <rect class="node-box" x="36" y="22" width="202" height="40" rx="6"/>
+                <text x="137" y="47" text-anchor="middle" font-size="13" font-weight="600">Utente digita: 42</text>
+                <rect class="node-box is-key" x="318" y="22" width="248" height="40" rx="6"/>
+                <text class="mono-t accent-t" x="442" y="47" text-anchor="middle" font-size="12.5" font-weight="600">scanf("%d", &amp;numero);</text>
+                <rect class="node-box is-ok" x="644" y="22" width="200" height="40" rx="6"/>
+                <text class="mono-t ok-t" x="744" y="47" text-anchor="middle" font-size="12.5" font-weight="600">Memoria: numero = 42</text>
+                <!-- Row 2: printf -->
+                <rect class="bnd-rect" x="20" y="84" width="840" height="60" rx="8"/>
+                <path class="edge-path is-ok" d="M238 114 H316" marker-end="url(#ah-pr)"/>
+                <path class="edge-path is-ok" d="M566 114 H642" marker-end="url(#ah-pr)"/>
+                <rect class="node-box" x="36" y="94" width="202" height="40" rx="6"/>
+                <text class="mono-t" x="137" y="119" text-anchor="middle" font-size="12.5" font-weight="600">Memoria: numero = 42</text>
+                <rect class="node-box is-ok" x="318" y="94" width="248" height="40" rx="6"/>
+                <text class="mono-t ok-t" x="442" y="119" text-anchor="middle" font-size="12.5" font-weight="600">printf("%d", numero);</text>
+                <rect class="node-box" x="644" y="94" width="200" height="40" rx="6"/>
+                <text x="744" y="119" text-anchor="middle" font-size="13" font-weight="600">Terminale mostra: 42</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Nelle acquisizioni di variabili scalari: <code>scanf("%d", &amp;numero);</code> riceve <strong>l'indirizzo</strong> per memorizzare il dato letto; <code>printf("%d", numero);</code> legge direttamente <strong>il valore</strong> per visualizzarlo.</figcaption>
+        </figure>
+
+        <h3 style="margin-top: var(--s-5);">Formati di acquisizione e valori multipli</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Tipo della variabile</th><th>Formato <code>scanf</code></th><th>Esempio</th></tr></thead>
+            <tbody>
+              <tr><td><code>int</code></td><td><code>%d</code></td><td><code>scanf("%d", &amp;numero);</code></td></tr>
+              <tr><td><code>float</code></td><td><code>%f</code></td><td><code>scanf("%f", &amp;prezzo);</code></td></tr>
+              <tr><td><code>double</code></td><td><code>%lf</code></td><td><code>scanf("%lf", &amp;distanza);</code></td></tr>
+              <tr><td><code>char</code></td><td><code>" %c"</code></td><td><code>scanf(" %c", &amp;lettera);</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip">Importante</span>
+          <p>Per leggere un <code>double</code> con <code>scanf</code> bisogna utilizzare <strong><code>%lf</code></strong>, non <code>%f</code>. Per stampare un <code>double</code> con <code>printf</code> si usa normalmente <code>%f</code>: cambia il significato perché <code>scanf</code> riceve un indirizzo, mentre <code>printf</code> riceve un valore.</p>
+        </div>
+
+        <div class="split-2" style="margin-top: var(--s-4);">
+          <pre><code>/* Stesso tipo (spazio o Invio) */
+int a, b;
+scanf("%d %d", &amp;a, &amp;b);
+
+/* Tipi differenti insieme */
+int numero;
+float prezzo;
+char lettera;
+scanf("%d %f %c",
+      &amp;numero, &amp;prezzo, &amp;lettera);</code></pre>
+          <div class="table-wrap">
+            <p style="font-size: 0.84rem; color: var(--text-dim); margin: 0 0 var(--s-2);">Con input di esempio <code>1 0.2 r</code>:</p>
+            <table class="data-table">
+              <thead><tr><th>Variabile</th><th class="num">Valore acquisito</th></tr></thead>
+              <tbody>
+                <tr><td><code>numero</code></td><td class="num"><code>1</code></td></tr>
+                <tr><td><code>prezzo</code></td><td class="num">Circa <code>0.2</code></td></tr>
+                <tr><td><code>lettera</code></td><td class="num"><code>'r'</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 style="margin-top: var(--s-5);">Il problema degli spazi e dell'Invio con <code>%c</code></h3>
+        <div class="prose">
+          <p><code>%d</code>, <code>%f</code> e <code>%lf</code> ignorano automaticamente gli spazi bianchi iniziali. <code>%c</code> invece legge il <strong>prossimo carattere assoluto</strong>, incluso uno spazio o un a capo residuo (<code>'\n'</code>). Inserire uno spazio prima di <code>%c</code> (<code>scanf(" %c", &amp;b);</code>) consuma zero o più caratteri di spaziatura prima di attendere la lettera successiva.</p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore buffer stdin · Input digitato: A, Invio, B, Invio</span>
+              <div class="ctrl-row" role="group" aria-label="Scegli formato seconda scanf">
+                <button type="button" class="player-btn is-playing" id="buf-mode-bug" aria-pressed="true">scanf("%c", &amp;b)</button>
+                <button type="button" class="player-btn" id="buf-mode-fix" aria-pressed="false">scanf(" %c", &amp;b)</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <p class="label" style="margin-bottom: 8px;">Buffer di ingresso (standard input)</p>
+              <div class="buf-cells" id="buf-cells"></div>
+              <div class="sim-out" id="buf-result" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Se si vuole leggere proprio uno spazio o un a capo, non va usato lo spazio iniziale prima di <code>%c</code>. Evitare inoltre spazi <strong>finali</strong> come <code>scanf("%d ", &amp;n);</code>: nel terminale possono bloccare il programma in attesa di un ulteriore carattere non bianco.</figcaption>
+        </figure>
+
+        <h3 style="margin-top: var(--s-5);">Esito della lettura (valore restituito da <code>scanf</code>)</h3>
+        <div class="prose">
+          <p><code>scanf</code> restituisce il numero di assegnamenti effettuati con successo, oppure <code>EOF</code> in caso di errore di input o fine file prima della prima conversione: in <code>int letti = scanf("%d", &amp;numero);</code>, se l'utente inserisce un intero valido <code>letti</code> vale <code>1</code>; se scrive testo non convertibile può valere <code>0</code>. Nei nove esercizi di questa unità si suppone che l'utente inserisca dati validi, rappresentabili e conformi ai vincoli del problema (i controlli condizionali arriveranno nell'Unità 4).</p>
+        </div>
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip">Nota</span>
+          <p>La visualizzazione dei tasti premuti e l'attesa dell'Invio dipendono normalmente dal terminale: non sono un comportamento universale imposto da <code>scanf</code>. I flussi di input possono provenire anche da file.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Programmazione sequenziale</h2>
+        <div class="prose">
+          <p>La programmazione sequenziale esegue le istruzioni una dopo l'altra, senza ricorrere ancora a decisioni o ripetizioni. Ecco l'esempio completo per calcolare la somma di due interi (input <code>5</code> e <code>8</code> → output <code>Somma: 13</code>).</p>
+        </div>
+        <div class="split-2" style="margin-top: var(--s-4); align-items: center;">
+          <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a, b, somma;
+
+    printf("Inserisci il primo numero: ");
+    scanf("%d", &amp;a);
+
+    printf("Inserisci il secondo numero: ");
+    scanf("%d", &amp;b);
+
+    somma = a + b;
+
+    printf("Somma: %d\n", somma);
+
+    return 0;
+}</code></pre>
+          <figure class="fig" id="fig-5" style="margin: 0;">
+            <div class="fig-frame">
+              <div class="fig-stage flow-svg-wrap">
+                <svg class="diagram" viewBox="0 0 320 408" role="img" aria-label="Diagramma di flusso sequenziale per la somma di due interi">
+                  <defs>
+                    <marker id="ah-fl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--border-bright)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                  </defs>
+                  <path class="edge-path" d="M160 54 V78" marker-end="url(#ah-fl)"/>
+                  <path class="edge-path" d="M160 120 V144" marker-end="url(#ah-fl)"/>
+                  <path class="edge-path" d="M160 186 V210" marker-end="url(#ah-fl)"/>
+                  <path class="edge-path" d="M160 256 V280" marker-end="url(#ah-fl)"/>
+                  <path class="edge-path" d="M160 322 V348" marker-end="url(#ah-fl)"/>
+
+                  <rect class="node-box is-key" x="88" y="16" width="144" height="38" rx="19"/>
+                  <text class="accent-t" x="160" y="40" text-anchor="middle" font-size="13" font-weight="600">Inizio</text>
+
+                  <polygon class="node-box" points="78,80 258,80 242,120 62,120"/>
+                  <text class="mono-t" x="160" y="105" text-anchor="middle" font-size="12.5">Leggi a</text>
+
+                  <polygon class="node-box" points="78,146 258,146 242,186 62,186"/>
+                  <text class="mono-t" x="160" y="171" text-anchor="middle" font-size="12.5">Leggi b</text>
+
+                  <rect class="node-box" x="68" y="212" width="184" height="44" rx="6"/>
+                  <text class="mono-t" x="160" y="239" text-anchor="middle" font-size="12.5" font-weight="600">somma = a + b</text>
+
+                  <polygon class="node-box is-ok" points="64,282 272,282 256,322 48,322"/>
+                  <text class="mono-t ok-t" x="160" y="307" text-anchor="middle" font-size="12.5">Visualizza somma</text>
+
+                  <rect class="node-box is-key" x="88" y="350" width="144" height="38" rx="19"/>
+                  <text class="accent-t" x="160" y="374" text-anchor="middle" font-size="13" font-weight="600">Fine</text>
+                </svg>
+              </div>
+            </div>
+            <figcaption><span class="fig-n">Fig. 5.</span>Flusso strettamente lineare: ogni blocco esegue una sola azione e passa al successivo.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Errori di programmazione</h2>
+        <div class="err-grid">
+          <div class="err-card">
+            <span class="chip warn">Compilazione</span>
+            <h3>Errori sintattici</h3>
+            <p>Il codice viola la grammatica del C. Il compilatore segnala l'errore e blocca la compilazione. Correggere sempre <strong>a partire dal primo</strong> errore riportato.</p>
+          </div>
+          <div class="err-card">
+            <span class="chip">Verifica risultati</span>
+            <h3>Errori semantici / logici</h3>
+            <p>Sintassi valida, calcolo errato: <code>somma = a * b;</code> compila ma con <code>a = 2, b = 3</code> produce <code>6</code> invece di <code>5</code> (<code>a + b</code>).</p>
+          </div>
+          <div class="err-card">
+            <span class="chip risk">Esecuzione</span>
+            <h3>Errori di esecuzione / input</h3>
+            <p>Divisione intera per zero, uso di variabile non inizializzata oppure acquisizione fallita (es. testo non numerico letto come intero).</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: var(--s-4);">Esempi comuni di errori sintattici</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Codice errato</th><th>Problema</th><th>Codice corretto</th></tr></thead>
+            <tbody>
+              <tr><td><code>printf("Ciao\n);</code></td><td>Mancano i doppi apici finali</td><td><code>printf("Ciao\n");</code></td></tr>
+              <tr><td><code>printf("Ciao")</code></td><td>Manca il punto e virgola</td><td><code>printf("Ciao");</code></td></tr>
+              <tr><td><code>printf("%d", somma;</code></td><td>Manca la parentesi finale</td><td><code>printf("%d", somma);</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip ok">Suggerimento</span>
+          <p>Un programma che compila non è necessariamente corretto. Bisogna sempre testarlo con dati noti e confrontare il risultato con quello calcolato a mano.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6: 9 ESERCIZI ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Esercitazione completa</p>
+        <h2>I nove esercizi sequenziali svolti</h2>
+        <div class="prose">
+          <p>Per tutti i programmi seguiamo la strategia <strong>Input – Elaborazione – Output</strong>. I nove sorgenti sono indipendenti e vanno compilati separatamente. Seleziona un esercizio per vedere formula, codice C standard e simulatore interattivo.</p>
+        </div>
+
+        <figure class="fig" id="fig-6" style="margin-top: var(--s-4);">
+          <div class="fig-frame" style="padding: var(--s-4);">
+            <div class="ex-tabs is-9" id="ex-tabs" role="tablist" aria-label="Elenco dei nove esercizi">
+              <button type="button" class="ex-tab is-active" data-ex="1" role="tab" aria-selected="true"><span class="ex-num">Es. 1</span>Area del cerchio</button>
+              <button type="button" class="ex-tab" data-ex="2" role="tab" aria-selected="false"><span class="ex-num">Es. 2</span>Celsius → Fahrenheit</button>
+              <button type="button" class="ex-tab" data-ex="3" role="tab" aria-selected="false"><span class="ex-num">Es. 3</span>Minuti e secondi</button>
+              <button type="button" class="ex-tab" data-ex="4" role="tab" aria-selected="false"><span class="ex-num">Es. 4</span>Somma di due durate</button>
+              <button type="button" class="ex-tab" data-ex="5" role="tab" aria-selected="false"><span class="ex-num">Es. 5</span>Media di due interi</button>
+              <button type="button" class="ex-tab" data-ex="6" role="tab" aria-selected="false"><span class="ex-num">Es. 6</span>Parte intera/decimale</button>
+              <button type="button" class="ex-tab" data-ex="7" role="tab" aria-selected="false"><span class="ex-num">Es. 7</span>Minuscolo → maiuscolo</button>
+              <button type="button" class="ex-tab" data-ex="8" role="tab" aria-selected="false"><span class="ex-num">Es. 8</span>Due caratteri (%c)</button>
+              <button type="button" class="ex-tab" data-ex="9" role="tab" aria-selected="false"><span class="ex-num">Es. 9</span>Denaro nel portafoglio</button>
+            </div>
+
+            <div id="ex-panels">
+              <!-- ES 1 -->
+              <div class="ex-panel" data-ex-panel="1" role="tabpanel">
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; IPO</p>
+                    <p style="margin: 6px 0 10px; font-size: 0.92rem;">Acquisire il raggio di un cerchio, calcolare e visualizzare l'area.</p>
+                    <p style="font-size: 0.86rem; color: var(--text-dim); margin: 0 0 8px;">Formula: $A = \pi r^2$ (con <code>#define PI 3.14</code> come nelle slide; raggio non negativo).</p>
+                    <div class="sim-box">
+                      <span class="ctrl-field"><label for="e1-r">raggio =</label><input class="num-input" style="width:96px;" id="e1-r" type="number" step="0.5" min="0" value="3"></span>
+                      <div class="sim-out is-ok" id="e1-out"></div>
+                    </div>
+                    <div class="callout" style="margin-top: var(--s-3);">
+                      <span class="chip warn">Attenzione</span>
+                      <p>In C si usa <code>raggio * raggio</code>, <strong>non</strong> <code>raggio ^ 2</code> (che indica XOR bit a bit).</p>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+#define PI 3.14
+
+int main(void)
+{
+    double raggio, area;
+
+    printf("Inserisci il raggio: ");
+    scanf("%lf", &amp;raggio);
+
+    area = PI * raggio * raggio;
+
+    printf("Area: %.2f\n", area);
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 2 -->
+              <div class="ex-panel" data-ex-panel="2" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Formula</p>
+                    <p style="margin: 6px 0 10px; font-size: 0.92rem;">Acquisire una temperatura in gradi Celsius, convertirla in Fahrenheit e visualizzare il risultato.</p>
+                    <p style="font-size: 0.86rem; color: var(--text-dim); margin: 0 0 8px;">$$F = C \cdot 1{,}8 + 32$$</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e2-c">Celsius =</label><input class="num-input" style="width:96px;" id="e2-c" type="number" step="1" value="20"></span>
+                        <button type="button" class="player-btn" data-e2="0">0</button>
+                        <button type="button" class="player-btn" data-e2="20">20</button>
+                        <button type="button" class="player-btn" data-e2="100">100</button>
+                        <button type="button" class="player-btn" data-e2="-40">-40</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e2-out"></div>
+                    </div>
+                    <div class="table-wrap" style="margin-top: var(--s-3);">
+                      <table class="data-table">
+                        <thead><tr><th class="num">Celsius</th><th class="num">Fahrenheit</th></tr></thead>
+                        <tbody>
+                          <tr><td class="num">0</td><td class="num">32</td></tr>
+                          <tr><td class="num">20</td><td class="num">68</td></tr>
+                          <tr><td class="num">100</td><td class="num">212</td></tr>
+                          <tr><td class="num">-40</td><td class="num">-40</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    double celsius, fahrenheit;
+
+    printf("Inserisci i gradi Celsius: ");
+    scanf("%lf", &amp;celsius);
+
+    fahrenheit = celsius * 1.8 + 32;
+
+    printf("Gradi Fahrenheit: %.2f\n",
+           fahrenheit);
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 3 -->
+              <div class="ex-panel" data-ex-panel="3" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Idea</p>
+                    <p style="margin: 6px 0 8px; font-size: 0.92rem;">Acquisire una durata in minuti e secondi (interi non negativi) e normalizzarla: <code>secondi / 60</code> dà il riporto, <code>secondi % 60</code> il resto (0–59).</p>
+                    <svg class="diagram" viewBox="0 0 420 78" role="img" aria-label="2 minuti 80 secondi normalizzati in 3 minuti 20 secondi" style="margin-bottom: var(--s-3);">
+                      <defs><marker id="ah-e3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                      <path class="edge-path is-hot" d="M114 39 H138" marker-end="url(#ah-e3)"/>
+                      <path class="edge-path is-hot" d="M276 39 H300" marker-end="url(#ah-e3)"/>
+                      <rect class="node-box" x="6" y="13" width="108" height="52" rx="6"/>
+                      <text class="mono-t" x="60" y="34" text-anchor="middle" font-size="11.5" font-weight="600">2 min</text>
+                      <text class="mono-t dim-t" x="60" y="52" text-anchor="middle" font-size="11">80 sec</text>
+                      <rect class="node-box is-key" x="140" y="13" width="136" height="52" rx="6"/>
+                      <text class="mono-t accent-t" x="208" y="34" text-anchor="middle" font-size="11">80 / 60 = 1</text>
+                      <text class="mono-t accent-t" x="208" y="52" text-anchor="middle" font-size="11">80 % 60 = 20</text>
+                      <rect class="node-box is-ok" x="302" y="13" width="112" height="52" rx="6"/>
+                      <text class="mono-t ok-t" x="358" y="34" text-anchor="middle" font-size="11.5" font-weight="600">3 min</text>
+                      <text class="mono-t ok-t" x="358" y="52" text-anchor="middle" font-size="11">20 sec</text>
+                    </svg>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e3-m">min:</label><input class="num-input" style="width:74px;" id="e3-m" type="number" min="0" value="2"></span>
+                        <span class="ctrl-field"><label for="e3-s">sec:</label><input class="num-input" style="width:74px;" id="e3-s" type="number" min="0" value="80"></span>
+                        <button type="button" class="player-btn" data-e3="0,120">0 120</button>
+                        <button type="button" class="player-btn" data-e3="5,30">5 30</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e3-out"></div>
+                    </div>
+                    <div class="callout" style="margin-top: var(--s-3);">
+                      <span class="chip warn">Ordine</span>
+                      <p>Aggiornare <strong>prima</strong> <code>minuti</code> e <strong>poi</strong> <code>secondi</code>: calcolando prima il resto si perderebbe il riporto.</p>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int minuti, secondi;
+
+    printf("Inserisci minuti "
+           "e secondi: ");
+    scanf("%d %d",
+          &amp;minuti, &amp;secondi);
+
+    minuti = minuti + secondi / 60;
+    secondi = secondi % 60;
+
+    printf("Durata: %d minuti e "
+           "%d secondi\n",
+           minuti, secondi);
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 4 -->
+              <div class="ex-panel" data-ex-panel="4" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna</p>
+                    <p style="margin: 6px 0 10px; font-size: 0.92rem;">Acquisire due durate in minuti e secondi, calcolare la loro somma e normalizzare il risultato.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e4-m1">m1:</label><input class="num-input" style="width:66px;" id="e4-m1" type="number" min="0" value="3"></span>
+                        <span class="ctrl-field"><label for="e4-s1">s1:</label><input class="num-input" style="width:66px;" id="e4-s1" type="number" min="0" value="40"></span>
+                        <span class="ctrl-field"><label for="e4-m2">m2:</label><input class="num-input" style="width:66px;" id="e4-m2" type="number" min="0" value="2"></span>
+                        <span class="ctrl-field"><label for="e4-s2">s2:</label><input class="num-input" style="width:66px;" id="e4-s2" type="number" min="0" value="50"></span>
+                      </div>
+                      <div class="sim-out is-ok" id="e4-out"></div>
+                    </div>
+                    <p style="font-size: 0.84rem; color: var(--text-dim); margin: var(--s-3) 0 0;">Il metodo funziona anche se i secondi iniziali sono <code>&gt;= 60</code>, purché i valori siano non negativi e rappresentabili.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int min1, sec1, min2, sec2;
+    int minuti, secondi;
+
+    printf("Prima durata "
+           "(min sec): ");
+    scanf("%d %d", &amp;min1, &amp;sec1);
+
+    printf("Seconda durata "
+           "(min sec): ");
+    scanf("%d %d", &amp;min2, &amp;sec2);
+
+    minuti = min1 + min2;
+    secondi = sec1 + sec2;
+
+    minuti = minuti + secondi / 60;
+    secondi = secondi % 60;
+
+    printf("Durata totale: %d min "
+           "e %d sec\n",
+           minuti, secondi);
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 5 -->
+              <div class="ex-panel" data-ex-panel="5" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Formula</p>
+                    <p style="margin: 6px 0 8px; font-size: 0.92rem;">Acquisire due interi, calcolare e visualizzare la loro media reale: $M = \dfrac{a + b}{2}$.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e5-a">a =</label><input class="num-input" style="width:76px;" id="e5-a" type="number" step="1" value="5"></span>
+                        <span class="ctrl-field"><label for="e5-b">b =</label><input class="num-input" style="width:76px;" id="e5-b" type="number" step="1" value="6"></span>
+                      </div>
+                      <div class="sim-out is-ok" id="e5-out"></div>
+                    </div>
+                    <div class="callout" style="margin-top: var(--s-3);">
+                      <span class="chip warn">Evita l'errore</span>
+                      <p>Non scrivere <code>(a + b) / 2</code>: la divisione sarebbe intera. Il cast <code>(double)a</code> prima della somma evita anche che la somma avvenga in <code>int</code>.</p>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a, b;
+    double media;
+
+    printf("Inserisci due numeri interi: ");
+    scanf("%d %d", &amp;a, &amp;b);
+
+    media = ((double)a + b) / 2.0;
+
+    printf("Media: %.2f\n", media);
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 6 -->
+              <div class="ex-panel" data-ex-panel="6" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna</p>
+                    <p style="margin: 6px 0 8px; font-size: 0.92rem;">Acquisire un numero in virgola mobile e visualizzare su due righe la parte intera e quella decimale (troncamento verso zero).</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e6-n">numero =</label><input class="num-input" style="width:96px;" id="e6-n" type="number" step="0.01" value="4.14"></span>
+                        <button type="button" class="player-btn" data-e6="4.14">4.14</button>
+                        <button type="button" class="player-btn" data-e6="7.5">7.5</button>
+                        <button type="button" class="player-btn" data-e6="2.0">2.0</button>
+                        <button type="button" class="player-btn" data-e6="-4.14">-4.14</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e6-out"></div>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-dim); margin: var(--s-3) 0 0;"><code>%.10g</code> mostra fino a 10 cifre significative in forma compatta; la virgola mobile resta approssimata. Si assume la parte intera rappresentabile in <code>int</code>.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    double numero, parte_decimale;
+    int parte_intera;
+
+    printf("Inserisci un numero reale: ");
+    scanf("%lf", &amp;numero);
+
+    parte_intera = (int)numero;
+    parte_decimale = numero - parte_intera;
+
+    printf("%d\n", parte_intera);
+    printf("%.10g\n", parte_decimale);
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 7 -->
+              <div class="ex-panel" data-ex-panel="7" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; ASCII</p>
+                    <p style="margin: 6px 0 8px; font-size: 0.92rem;">Acquisire una lettera minuscola e visualizzare la corrispondente maiuscola: <code>minuscola - 'a' + 'A'</code> (es. <code>103 - 97 + 65 = 71</code>).</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e7-ch">minuscola =</label><input class="num-input" style="width:62px; text-align:center;" id="e7-ch" type="text" maxlength="1" value="g"></span>
+                        <button type="button" class="player-btn" data-e7="a">'a'</button>
+                        <button type="button" class="player-btn" data-e7="g">'g'</button>
+                        <button type="button" class="player-btn" data-e7="z">'z'</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e7-out"></div>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-dim); margin: var(--s-3) 0 0;">Valido per lettere latine minuscole in codifica ASCII. La validazione dell'input verrà introdotta con la selezione.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char minuscola, maiuscola;
+
+    printf("Inserisci una minuscola: ");
+    scanf(" %c", &amp;minuscola);
+
+    maiuscola = minuscola - 'a' + 'A';
+
+    printf("Lettera maiuscola: %c\n",
+           maiuscola);
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 8 -->
+              <div class="ex-panel" data-ex-panel="8" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna</p>
+                    <p style="margin: 6px 0 8px; font-size: 0.92rem;">Acquisire un carattere e visualizzarlo; poi acquisire un secondo carattere e visualizzarlo. Con input <code>A</code>, Invio, <code>B</code>, Invio:</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e8-c1">1°:</label><input class="num-input" style="width:54px; text-align:center;" id="e8-c1" type="text" maxlength="1" value="A"></span>
+                        <span class="ctrl-field"><label for="e8-c2">2°:</label><input class="num-input" style="width:54px; text-align:center;" id="e8-c2" type="text" maxlength="1" value="B"></span>
+                      </div>
+                      <div class="sim-out is-ok" id="e8-out"></div>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-dim); margin: var(--s-3) 0 0;">Lo spazio prima di <code>%c</code> impedisce che la seconda lettura catturi l'a capo residuo. I caratteri richiesti si intendono non bianchi.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char primo, secondo;
+
+    printf("Inserisci il primo carattere: ");
+    scanf(" %c", &amp;primo);
+    printf("Primo carattere: %c\n", primo);
+
+    printf("Inserisci il secondo carattere: ");
+    scanf(" %c", &amp;secondo);
+    printf("Secondo carattere: %c\n", secondo);
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 9 -->
+              <div class="ex-panel" data-ex-panel="9" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Consegna &amp; Formula</p>
+                    <p style="margin: 6px 0 8px; font-size: 0.92rem;">Acquisire il numero di banconote da 50, 20, 10 e 5 euro e calcolare il valore totale: $T = 50 n_{50} + 20 n_{20} + 10 n_{10} + 5 n_5$.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e9-50">50€:</label><input class="num-input" style="width:60px;" id="e9-50" type="number" min="0" value="2"></span>
+                        <span class="ctrl-field"><label for="e9-20">20€:</label><input class="num-input" style="width:60px;" id="e9-20" type="number" min="0" value="3"></span>
+                        <span class="ctrl-field"><label for="e9-10">10€:</label><input class="num-input" style="width:60px;" id="e9-10" type="number" min="0" value="1"></span>
+                        <span class="ctrl-field"><label for="e9-5">5€:</label><input class="num-input" style="width:60px;" id="e9-5" type="number" min="0" value="4"></span>
+                      </div>
+                      <div class="wallet-bars" id="e9-bars"></div>
+                      <div class="sim-out is-ok" id="e9-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n50, n20, n10, n5;
+    int totale;
+
+    printf("Banconote da 50 euro: ");
+    scanf("%d", &amp;n50);
+    printf("Banconote da 20 euro: ");
+    scanf("%d", &amp;n20);
+    printf("Banconote da 10 euro: ");
+    scanf("%d", &amp;n10);
+    printf("Banconote da 5 euro: ");
+    scanf("%d", &amp;n5);
+
+    totale = 50 * n50 + 20 * n20
+           + 10 * n10 + 5 * n5;
+
+    printf("Totale: %d euro\n", totale);
+
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Banco di prova interattivo dei nove esercizi di <code>02_esercizi_assegnati(2).pdf</code>. Valori predefiniti allineati agli esempi delle slide.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità 3</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>printf()</code> visualizza informazioni sullo standard output.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>scanf()</code> acquisisce dati dallo standard input.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>I formati devono corrispondere ai tipi e all'ordine degli argomenti.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>scanf</code> richiede gli indirizzi delle variabili scalari, ottenuti con <code>&amp;</code>.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>Per leggere un <code>float</code> si usa <code>%f</code>; per leggere un <code>double</code> si usa <code>%lf</code>.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Per stampare i valori in virgola mobile si usa normalmente <code>%f</code>.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>Lo spazio prima di <code>%c</code> ignora gli spazi bianchi e gli a capo iniziali.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span>I programmi sequenziali organizzano input, elaborazione e output in linea retta.</span></div>
+          <div class="summary-item"><span class="s-num">09</span><span>Gli operatori <code>/</code> e <code>%</code> calcolano quozienti e resti (es. normalizzare tempi).</span></div>
+          <div class="summary-item"><span class="s-num">10</span><span>Il cast evita la divisione intera o ricava la parte intera di un numero.</span></div>
+          <div class="summary-item"><span class="s-num">11</span><span>Gli errori sintattici bloccano la compilazione; quelli logici restano anche a programma compilato.</span></div>
+          <div class="summary-item"><span class="s-num">12</span><span>Per verificare un algoritmo, confrontare l'output con un risultato calcolato a mano.</span></div>
+        </div>
+
+        <h3 style="margin-top: var(--s-5);">Tabella essenziale per input e output</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Tipo</th><th><code>scanf</code></th><th><code>printf</code></th></tr></thead>
+            <tbody>
+              <tr><td><code>int</code></td><td><code>scanf("%d", &amp;n);</code></td><td><code>printf("%d", n);</code></td></tr>
+              <tr><td><code>float</code></td><td><code>scanf("%f", &amp;f);</code></td><td><code>printf("%f", f);</code></td></tr>
+              <tr><td><code>double</code></td><td><code>scanf("%lf", &amp;d);</code></td><td><code>printf("%.2f", d);</code></td></tr>
+              <tr><td><code>char</code></td><td><code>scanf(" %c", &amp;c);</code></td><td><code>printf("%c", c);</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="fig" id="fig-7" style="margin-top: var(--s-5);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 120" role="img" aria-label="Metodo riutilizzabile in sei passi per gli esercizi sequenziali">
+                <defs><marker id="ah-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                <path class="edge-path is-hot" d="M140 60 H156" marker-end="url(#ah-m)"/>
+                <path class="edge-path is-hot" d="M284 60 H300" marker-end="url(#ah-m)"/>
+                <path class="edge-path is-hot" d="M428 60 H444" marker-end="url(#ah-m)"/>
+                <path class="edge-path is-hot" d="M572 60 H588" marker-end="url(#ah-m)"/>
+                <path class="edge-path is-hot" d="M716 60 H732" marker-end="url(#ah-m)"/>
+
+                <rect class="node-box is-key" x="14" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t accent-t" x="77" y="48" text-anchor="middle" font-size="10.5" font-weight="600">01</text>
+                <text x="77" y="66" text-anchor="middle" font-size="11.5">Comprendere</text>
+                <text class="dim-t" x="77" y="81" text-anchor="middle" font-size="10.5">la consegna</text>
+
+                <rect class="node-box" x="158" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t muted-t" x="221" y="48" text-anchor="middle" font-size="10.5" font-weight="600">02</text>
+                <text x="221" y="66" text-anchor="middle" font-size="11.5">Identificare</text>
+                <text class="dim-t" x="221" y="81" text-anchor="middle" font-size="10.5">input e output</text>
+
+                <rect class="node-box" x="302" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t muted-t" x="365" y="48" text-anchor="middle" font-size="10.5" font-weight="600">03</text>
+                <text x="365" y="66" text-anchor="middle" font-size="11.5">Scegliere</text>
+                <text class="dim-t" x="365" y="81" text-anchor="middle" font-size="10.5">variabili e tipi</text>
+
+                <rect class="node-box" x="446" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t muted-t" x="509" y="48" text-anchor="middle" font-size="10.5" font-weight="600">04</text>
+                <text x="509" y="66" text-anchor="middle" font-size="11.5">Scrivere</text>
+                <text class="dim-t" x="509" y="81" text-anchor="middle" font-size="10.5">formule e codice</text>
+
+                <rect class="node-box" x="590" y="28" width="126" height="64" rx="7"/>
+                <text class="mono-t muted-t" x="653" y="48" text-anchor="middle" font-size="10.5" font-weight="600">05</text>
+                <text x="653" y="66" text-anchor="middle" font-size="11.5">Compilare</text>
+                <text class="dim-t" x="653" y="81" text-anchor="middle" font-size="10.5">ed eseguire</text>
+
+                <rect class="node-box is-ok" x="734" y="28" width="132" height="64" rx="7"/>
+                <text class="mono-t ok-t" x="800" y="48" text-anchor="middle" font-size="10.5" font-weight="600">06</text>
+                <text class="ok-t" x="800" y="66" text-anchor="middle" font-size="11.5" font-weight="600">Confrontare</text>
+                <text class="dim-t" x="800" y="81" text-anchor="middle" font-size="10.5">risultati attesi</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 7.</span>Metodo riutilizzabile in sei passi per risolvere e verificare qualsiasi esercizio sequenziale in C.</figcaption>
+        </figure>
+
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Materiale di riferimento:</strong> <code>01_intro_linguaggio_c(2).pdf</code>, pagine 44–51 e 59–61; <code>02_esercizi_assegnati(2).pdf</code>, tutti i nove esercizi. <strong>Prossima unità:</strong> Unità 4 — Strutture di selezione (<code>if</code>, <code>else</code>, <code>else if</code>, operatori relazionali e logici, annidamento).
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/02-4.js"></script>
+</body>
+</html>

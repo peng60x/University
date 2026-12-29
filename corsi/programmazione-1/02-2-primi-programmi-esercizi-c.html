@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.2 Primi programmi ed esercizi in C (1.4–1.8) — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Corrispondenza pseudocodice–C, tipi di dato, scanf/printf, divisione e cast, #define, compilazione GCC e cinque programmi C17 completi (Es. 1.4–1.8).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/02.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+<div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 12</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Pseudocodice → C</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Tipi e specificatori</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Divisione e cast</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Costanti #define</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 1.4 · Radianti</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 1.5 · Velocità</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Es. 1.6 · Distributore</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Es. 1.7 · Intera / dec.</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Es. 1.8 · Pari / dispari</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Compilazione GCC</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.2</span><span class="dot-sep">·</span><span>PDF 04 (pag. 4–6, Es. 1.4–1.8)</span></p>
+        <h1>Primi programmi ed esercizi in C (1.4–1.8)</h1>
+        <p class="lead">
+          La traduzione concreta dagli algoritmi al codice C17 eseguibile: <strong>tipi di dato, <code>scanf</code>/<code>printf</code>, divisione intera e cast, <code>#define</code></strong> e i <strong>cinque programmi completi</strong> della sezione introduttiva con simulatori interattivi e correzioni rispetto al PDF.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 900 132" role="img" aria-label="Cinque esercizi C collegati: 1.4 Radianti, 1.5 Velocità, 1.6 Distributore, 1.7 Parte intera e decimale, 1.8 Pari o dispari">
+                <a href="#sec-5"><g class="node-group"><rect class="node-box" x="18" y="26" width="160" height="80" rx="8"/><text class="mono-t muted-t" x="98" y="50" text-anchor="middle" font-size="10.5" font-weight="600">ES. 1.4</text><text x="98" y="73" text-anchor="middle" font-size="13" font-weight="600">Gradi → Rad</text><text class="mono-t dim-t" x="98" y="92" text-anchor="middle" font-size="10">double · #define</text></g></a>
+                <a href="#sec-6"><g class="node-group"><rect class="node-box" x="194" y="26" width="160" height="80" rx="8"/><text class="mono-t muted-t" x="274" y="50" text-anchor="middle" font-size="10.5" font-weight="600">ES. 1.5</text><text x="274" y="73" text-anchor="middle" font-size="13" font-weight="600">Velocità</text><text class="mono-t dim-t" x="274" y="92" text-anchor="middle" font-size="10">km/h → m/s, mph</text></g></a>
+                <a href="#sec-7"><g class="node-group"><rect class="node-box is-key" x="370" y="26" width="160" height="80" rx="8"/><text class="mono-t accent-t" x="450" y="50" text-anchor="middle" font-size="10.5" font-weight="600">ES. 1.6</text><text class="accent-t" x="450" y="73" text-anchor="middle" font-size="13" font-weight="600">Distributore</text><text class="mono-t dim-t" x="450" y="92" text-anchor="middle" font-size="10">/ · % · monete</text></g></a>
+                <a href="#sec-8"><g class="node-group"><rect class="node-box" x="546" y="26" width="160" height="80" rx="8"/><text class="mono-t muted-t" x="626" y="50" text-anchor="middle" font-size="10.5" font-weight="600">ES. 1.7</text><text x="626" y="73" text-anchor="middle" font-size="13" font-weight="600">Intera / Dec.</text><text class="mono-t dim-t" x="626" y="92" text-anchor="middle" font-size="10">(int)n · troncamento</text></g></a>
+                <a href="#sec-9"><g class="node-group"><rect class="node-box is-ok" x="722" y="26" width="160" height="80" rx="8"/><text class="mono-t ok-t" x="802" y="50" text-anchor="middle" font-size="10.5" font-weight="600">ES. 1.8</text><text class="ok-t" x="802" y="73" text-anchor="middle" font-size="13" font-weight="600">Pari / Dispari</text><text class="mono-t dim-t" x="802" y="92" text-anchor="middle" font-size="10">!(num % 2)</text></g></a>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I cinque programmi completi che chiudono il ponte dagli algoritmi (01.1–01.7) al linguaggio C standard (<code>int main(void)</code>, C17).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1: MAPPING ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Corrispondenza tra pseudocodice e C</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Pseudocodice</th><th>Linguaggio C</th></tr></thead>
+            <tbody>
+              <tr><td><code>X ← 5</code></td><td><code>x = 5;</code></td></tr>
+              <tr><td><code>LEGGI X</code></td><td><code>scanf("%d", &amp;x);</code></td></tr>
+              <tr><td><code>VISUALIZZA X</code></td><td><code>printf("%d", x);</code></td></tr>
+              <tr><td><code>X ← X + 1</code></td><td><code>x = x + 1;</code> oppure <code>x++;</code></td></tr>
+              <tr><td><code>X = Y?</code></td><td><code>x == y</code></td></tr>
+              <tr><td><code>AND</code> / <code>OR</code> / <code>NOT</code></td><td><code>&amp;&amp;</code> / <code>||</code> / <code>!</code></td></tr>
+              <tr><td>Selezione</td><td><code>if</code>, <code>else</code></td></tr>
+              <tr><td>Iterazione</td><td><code>while</code>, <code>do...while</code>, <code>for</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2: TIPI & FORMATI ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Tipi di dato e specificatori di formato</h2>
+        <div class="prose">
+          <p>
+            In C ogni variabile va dichiarata con il proprio tipo. I numeri in virgola mobile (<code>float</code>, <code>double</code>) rappresentano molti decimali in forma approssimata: non sono ideali per gestire direttamente somme di denaro al centesimo. In <code>scanf</code> occorre quasi sempre <strong><code>&amp;</code></strong> (indirizzo della variabile) e controllare il valore restituito (<code>scanf(...) != 1</code>).
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Tipo</th><th>Significato</th><th><code>scanf</code></th><th><code>printf</code></th><th>Esempio</th></tr></thead>
+            <tbody>
+              <tr><td class="prop-name"><code>int</code></td><td>Numero intero</td><td><code>%d</code></td><td><code>%d</code></td><td><code>15</code></td></tr>
+              <tr><td class="prop-name"><code>float</code></td><td>Virgola mobile</td><td><code>%f</code></td><td><code>%f</code></td><td><code>3.14f</code></td></tr>
+              <tr><td class="prop-name"><code>double</code></td><td>Virgola mobile (più preciso)</td><td><strong><code>%lf</code></strong></td><td><code>%f</code></td><td><code>3.141592653589793</code></td></tr>
+              <tr><td class="prop-name"><code>char</code></td><td>Carattere</td><td><code>%c</code></td><td><code>%c</code></td><td><code>'A'</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3: DIVISIONE E CAST ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Trappole frequenti</p>
+        <h2>Divisione intera, resto e cast</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto interattivo · divisione e cast in C</span>
+              <div class="seg-group" id="cast-tabs">
+                <button type="button" class="seg-btn is-active" data-ct="div">7 / 2 (trappola!)</button>
+                <button type="button" class="seg-btn" data-ct="cast">Cast (int)n</button>
+                <button type="button" class="seg-btn" data-ct="mod">Resto % negativo</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain" id="cast-stage"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>In C il cast a intero <strong>tronca verso zero</strong> (non arrotonda): <code>(int)4.99 = 4</code> e <code>(int)(-4.99) = -4</code>. Inoltre <code>double b = 7 / 2;</code> produce <code>3.0</code>, perché la divisione intera avviene prima dell'assegnazione.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4: #DEFINE ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Costanti simboliche con #define</h2>
+        <div class="prose">
+          <p>
+            <code>#define</code> associa un nome (per convenzione maiuscolo, <strong>senza punto e virgola</strong>) a un testo sostituito prima della compilazione. Le macro non occupano memoria propria e non si modificano con <code>=</code>. Se contengono un'espressione, racchiudila sempre tra parentesi: <code>#define FATTORE (1.0 / 3.6)</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5: ES 1.4 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Esercizio 1.4</p>
+        <h2>Conversione da gradi a radianti</h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore · α_rad = α_gradi · π / 180</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="rad-g">Gradi:</label><input class="num-input" id="rad-g" type="number" step="15" value="90"></span>
+                <button type="button" class="player-btn" data-rg="0">0°</button>
+                <button type="button" class="player-btn" data-rg="90">90°</button>
+                <button type="button" class="player-btn" data-rg="180">180°</button>
+                <button type="button" class="player-btn" data-rg="360">360°</button>
+              </div>
+            </div>
+            <div class="code-stage">
+              <div style="display:flex; flex-direction:column; gap: var(--s-3);">
+                <div class="ex-output-box" id="rad-out"></div>
+                <p style="font-size:0.88rem;color:var(--text-dim);">Il PDF usa <code>float</code> e <code>PI = 3.14</code>; qui usiamo <code>double</code> e <code>3.141592653589793</code>.</p>
+                <div class="table-wrap"><table class="data-table"><thead><tr><th class="num">Gradi</th><th class="num">Radianti (circa)</th></tr></thead><tbody><tr><td class="num">0</td><td class="num">0</td></tr><tr><td class="num">90</td><td class="num">1,570796</td></tr><tr><td class="num">180</td><td class="num">3,141593</td></tr><tr><td class="num">360</td><td class="num">6,283185</td></tr></tbody></table></div>
+              </div>
+              <pre><code>#include &lt;stdio.h&gt;
+
+#define PI 3.141592653589793
+#define ANGOLO_PIATTO 180
+
+int main(void)
+{
+    double gradi, radianti;
+
+    printf("Inserisci i gradi: ");
+    if (scanf("%lf", &amp;gradi) != 1)
+    {
+        printf("Dato non valido.\n");
+        return 1;
+    }
+
+    radianti = gradi * PI / ANGOLO_PIATTO;
+    printf("%.2f gradi = %.6f radianti\n",
+           gradi, radianti);
+    return 0;
+}</code></pre>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Esercizio 1.4 completo con controllo dell'acquisizione <code>scanf("%lf", &amp;gradi) != 1</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6: ES 1.5 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Esercizio 1.5</p>
+        <h2>Conversione della velocità (km/h → m/s e mph)</h2>
+        <div class="callout">
+          <span class="chip warn">Correzione del materiale</span>
+          <p>Nel PDF manca il punto e virgola dopo <code>conv2 = speed * CMi</code> ed è usato il fattore approssimato <code>0,64</code> mph per 1 km/h (100 km/h diventerebbero 64 mph anziché <strong>62,14 mph</strong>). Qui usiamo il fattore fisico accurato <code>1.0 / 1.609344</code>.</p>
+        </div>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore · Convertitore velocità</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="spd-k">km/h:</label><input class="num-input" id="spd-k" type="number" min="0" value="100"></span>
+                <button type="button" class="player-btn" data-sk="0">0</button>
+                <button type="button" class="player-btn" data-sk="36">36</button>
+                <button type="button" class="player-btn" data-sk="72">72</button>
+                <button type="button" class="player-btn" data-sk="100">100</button>
+              </div>
+            </div>
+            <div class="code-stage">
+              <div style="display:flex; flex-direction:column; gap: var(--s-3);">
+                <div class="ex-output-box" id="spd-out"></div>
+                <div class="table-wrap"><table class="data-table"><thead><tr><th class="num">km/h</th><th class="num">m/s</th><th class="num">mph (circa)</th></tr></thead><tbody><tr><td class="num">0</td><td class="num">0,00</td><td class="num">0,00</td></tr><tr><td class="num">36</td><td class="num">10,00</td><td class="num">22,37</td></tr><tr><td class="num">72</td><td class="num">20,00</td><td class="num">44,74</td></tr><tr><td class="num">100</td><td class="num">27,78</td><td class="num">62,14</td></tr></tbody></table></div>
+              </div>
+              <pre><code>#include &lt;stdio.h&gt;
+
+#define CMt (1.0 / 3.6)
+#define CMi (1.0 / 1.609344)
+
+int main(void)
+{
+    double speed, conv1, conv2;
+
+    printf("Inserisci la velocita in km/h: ");
+    if (scanf("%lf", &amp;speed) != 1)
+    {
+        printf("Dato non valido.\n");
+        return 1;
+    }
+
+    conv1 = speed * CMt;
+    conv2 = speed * CMi;
+    printf("m/s: %.2f\n", conv1);
+    printf("mph: %.2f\n", conv2);
+    return 0;
+}</code></pre>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Se la traccia imponesse il fattore 0,64, basta sostituire <code>#define CMi 0.64</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7: ES 1.6 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07 · Esercizio 1.6</p>
+        <h2>Distributore automatico e resto in monete</h2>
+        <div class="prose">
+          <p>
+            Prezzo fisso <strong>40 centesimi</strong> e disponibilità illimitata. Attenzione alla conversione da euro a centesimi: <code>(int)cifra * 100</code> tronca prima i centesimi (<code>1,57 → 100</code>!), mentre <strong><code>(int)(cifra * 100.0 + 0.5)</code></strong> arrotonda correttamente al centesimo più vicino (<code>1,57 → 157</code>).
+          </p>
+        </div>
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore · Bottigliette (40 cent.) e monete 20, 10, 5, 1</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="d-eur">Importo (€):</label><input class="num-input" style="width:88px;" id="d-eur" type="number" min="0.01" step="0.01" value="1.57"></span>
+                <button type="button" class="player-btn" data-de="1.57">1,57 €</button>
+                <button type="button" class="player-btn" data-de="0.40">0,40 €</button>
+                <button type="button" class="player-btn" data-de="0.29">0,29 €</button>
+                <button type="button" class="player-btn" data-de="2.00">2,00 €</button>
+              </div>
+            </div>
+            <div class="code-stage">
+              <div style="display:flex; flex-direction:column; gap: var(--s-3);">
+                <div class="ex-output-box" id="d-out"></div>
+                <div id="d-coins" class="token-grid"></div>
+                <div class="table-wrap"><table class="data-table"><thead><tr><th class="num">€</th><th class="num">Bott.</th><th class="num">Resto (c)</th><th>20, 10, 5, 1 c</th></tr></thead><tbody><tr><td class="num">1,57</td><td class="num">3</td><td class="num">37</td><td>1, 1, 1, 2</td></tr><tr><td class="num">0,40</td><td class="num">1</td><td class="num">0</td><td>0, 0, 0, 0</td></tr><tr><td class="num">0,29</td><td class="num">0</td><td class="num">29</td><td>1, 0, 1, 4</td></tr><tr><td class="num">2,00</td><td class="num">5</td><td class="num">0</td><td>0, 0, 0, 0</td></tr></tbody></table></div>
+              </div>
+              <pre><code>#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+#define PREZZO 40
+#define VENTI 20
+#define DIECI 10
+#define CINQUE 5
+
+int main(void)
+{
+    double cifra;
+    int cifraCent, resto, restoTemp;
+    int nBott, nVenti, nDieci, nCinque, nUno;
+
+    printf("Cifra disponibile (euro): ");
+    if (scanf("%lf", &amp;cifra) != 1 ||
+        !(cifra &gt; 0.0 &amp;&amp;
+          cifra &lt;= (INT_MAX - 1.0) / 100.0))
+    {
+        printf("Importo non valido.\n");
+        return 1;
+    }
+
+    cifraCent = (int)(cifra * 100.0 + 0.5);
+    nBott = cifraCent / PREZZO;
+    resto = cifraCent % PREZZO;
+
+    nVenti = resto / VENTI;
+    restoTemp = resto % VENTI;
+    nDieci = restoTemp / DIECI;
+    restoTemp = restoTemp % DIECI;
+    nCinque = restoTemp / CINQUE;
+    nUno = restoTemp % CINQUE;
+
+    printf("Bott.: %d | Resto: %d c\n",
+           nBott, resto);
+    printf("20c:%d 10c:%d 5c:%d 1c:%d\n",
+           nVenti, nDieci, nCinque, nUno);
+    return 0;
+}</code></pre>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span><code>limits.h</code> fornisce <code>INT_MAX</code> per verificare che la conversione in centesimi resti rappresentabile in un <code>int</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8: ES 1.7 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08 · Esercizio 1.7</p>
+        <h2>Parte intera e parte decimale</h2>
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore · intero = (int)n; decimale = n - intero;</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="sp-n">n:</label><input class="num-input" style="width:88px;" id="sp-n" type="number" step="0.01" value="4.14"></span>
+                <button type="button" class="player-btn" data-sp="4.14">4,14</button>
+                <button type="button" class="player-btn" data-sp="0.75">0,75</button>
+                <button type="button" class="player-btn" data-sp="5.00">5,00</button>
+                <button type="button" class="player-btn" data-sp="-4.14">-4,14</button>
+              </div>
+            </div>
+            <div class="code-stage">
+              <div style="display:flex; flex-direction:column; gap: var(--s-3);">
+                <div class="ex-output-box" id="sp-out"></div>
+                <p style="font-size:0.88rem;color:var(--text-dim);">Con il cast verso zero, <code>-4,14</code> produce <code>-4</code> e <code>-0,14</code> (diversamente dal <em>floor</em> matematico che darebbe <code>-5</code> e <code>0,86</code>).</p>
+              </div>
+              <pre><code>#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    double n, decimale;
+    int intero;
+
+    if (scanf("%lf", &amp;n) != 1 ||
+        !(n &gt;= INT_MIN &amp;&amp; n &lt;= INT_MAX))
+        return 1;
+
+    intero = (int)n;
+    decimale = n - intero;
+    printf("%d\n%.10g\n", intero, decimale);
+    return 0;
+}</code></pre>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span><code>%.10g</code> mostra fino a dieci cifre significative eliminando di solito gli zeri finali superflui.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 9: ES 1.8 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09 · Esercizio 1.8</p>
+        <h2>Pari o dispari senza if-else</h2>
+        <div class="split-2">
+          <div class="callout">
+            <span class="label">Espressione booleana diretta</span>
+            <p><code>pari = !(num % 2);</code> è equivalente a <code>pari = (num % 2 == 0);</code>: restituisce <strong>1</strong> se pari, <strong>0</strong> se dispari (funziona anche con <code>0</code> e interi negativi!).</p>
+            <div class="preset-row" style="margin-top: var(--s-2);">
+              <span class="ctrl-field"><label for="eo-n">num:</label><input class="num-input" id="eo-n" type="number" value="6"></span>
+              <button type="button" class="player-btn" data-eo="6">6</button>
+              <button type="button" class="player-btn" data-eo="7">7</button>
+              <button type="button" class="player-btn" data-eo="0">0</button>
+              <button type="button" class="player-btn" data-eo="-6">-6</button>
+              <button type="button" class="player-btn" data-eo="-7">-7</button>
+            </div>
+            <div class="ex-output-box" id="eo-out" style="margin-top: var(--s-2);"></div>
+          </div>
+          <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int num, pari;
+
+    printf("Inserisci un numero intero: ");
+    if (scanf("%d", &amp;num) != 1)
+    {
+        printf("Dato non valido.\n");
+        return 1;
+    }
+
+    pari = !(num % 2);
+    printf("%d\n", pari);
+    return 0;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 10: COMPILAZIONE & ERRORI ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Compilazione GCC ed errori comuni</h2>
+        <pre><code>gcc -std=c17 -Wall -Wextra -pedantic radianti.c -o radianti</code></pre>
+        <p style="font-size: 0.9rem; color: var(--text-dim);">Su Windows in PowerShell usa <code>-o radianti.exe</code> ed esegui con <code>.\radianti.exe</code>. La compilazione da sola non dimostra la correttezza dell'algoritmo.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Errore tipico</th><th>Conseguenza</th></tr></thead>
+            <tbody>
+              <tr><td>Usare <code>=</code> invece di <code>==</code> in una condizione</td><td>Assegnazione anziché confronto</td></tr>
+              <tr><td>Dimenticare <code>&amp;</code> in <code>scanf</code> per un intero</td><td>La funzione non riceve l'indirizzo necessario</td></tr>
+              <tr><td>Usare un formato incompatibile con il tipo</td><td>Comportamento non valido, potenzialmente indefinito</td></tr>
+              <tr><td>Divisione intera quando serve risultato reale</td><td>Perdita della parte frazionaria</td></tr>
+              <tr><td>Cast prima di moltiplicare per 100</td><td>Perdita dei centesimi</td></tr>
+              <tr><td>Dimenticare il punto e virgola</td><td>Possibile errore di compilazione</td></tr>
+              <tr><td>Usare una variabile non inizializzata</td><td>Risultati non affidabili o indefiniti</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Il codice sorgente C viene compilato e collegato prima dell'esecuzione.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>#include &lt;stdio.h&gt;</code> fornisce <code>printf</code> e <code>scanf</code>; usiamo lo standard <code>int main(void)</code>.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>double</code> richiede <code>%lf</code> in <code>scanf</code> e <code>%f</code> in <code>printf</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>La divisione intera e il cast a <code>int</code> troncano verso zero.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>Per gli importi monetari è meglio lavorare in centesimi interi.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Gli operatori logici/relazionali restituiscono direttamente <code>0</code> o <code>1</code>.</span></div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Materiale di riferimento:</strong> <code>04_es_algoritmi_con_soluzioni_02.pdf</code>, pagine 4–6, esercizi 1.4–1.8.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/02-2.js"></script>
+</body>
+</html>
