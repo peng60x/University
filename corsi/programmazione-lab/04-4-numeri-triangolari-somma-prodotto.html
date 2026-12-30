@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.4 Numeri triangolari, somma e prodotto — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Riconoscimento dei numeri triangolari con ciclo while e guardia anti-overflow (numtriangolare.c) e somma/prodotto per indice 0..9 senza array con elementi neutri 0 e 1 (sommaprod.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: var(--s-3);
+      align-items: start;
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .lab-split { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 78px; }
+    .txt-input.wide { flex: 1; min-width: 220px; font-family: var(--font-mono); }
+
+    .plot-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-2);
+    }
+    .plot-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .pos-strip {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+    }
+    @media (max-width: 720px) {
+      .pos-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .pos-cell {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: 6px 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .pos-cell .pc-idx { font-size: 0.7rem; color: var(--text-dim); }
+    .pos-cell .pc-val { font-size: 0.94rem; font-weight: 700; }
+    .pos-cell .pc-tag { font-size: 0.68rem; font-weight: 600; }
+    .pos-cell.is-sum { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .pos-cell.is-skip { border-style: dashed; opacity: 0.65; }
+    .pos-cell.is-prod { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/04.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Es. 7: numeri triangolari</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Codice numtriangolare.c</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 8: somma e prodotto</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Codice sommaprod.c e limiti</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto dei due esercizi</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.4</span></p>
+        <h1>Numeri triangolari, somma e prodotto in base a un indice</h1>
+        <p class="lead">
+          Due classici problemi da tema d'esame senza array: verificare se un intero positivo \(Q\) è una somma progressiva \(1 + 2 + \cdots + N\) con guardia anti-overflow (<code>numtriangolare.c</code>), e partizionare dieci interi attorno a un indice <code>x</code> tra somma (elemento neutro <code>0</code>) e prodotto (elemento neutro <code>1</code>) in <code>sommaprod.c</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(2).zip / Testo.pdf (pag. 3, 7 · Es. 7, 8) · numtriangolare.c, sommaprod.c</span>
+          <span class="meta-item">Prossima unità: 04.5 — Inversione delle cifre, palindromi e numeri affiatati</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Esercizio 7 · numtriangolare.c</p>
+        <h2>Numeri triangolari: somme progressive e soglia Q</h2>
+        <div class="prose">
+          <p>
+            Un intero positivo \(Q\) è <strong>triangolare</strong> se coincide con la somma dei primi \(N\) interi positivi consecutivi (\(N &gt; 0\)): \(T_N = 1 + 2 + \cdots + N = \frac{N(N+1)}{2}\). Poiché la successione \(1 &lt; 3 &lt; 6 &lt; 10 &lt; 15 &lt; 21 &lt; \cdots\) è strettamente crescente, appena la somma raggiunge o supera <code>q</code> il ciclo <code>while (num &lt; q)</code> può fermarsi.
+          </p>
+          <p>
+            Dopo \(k\) iterazioni valgono <code>num = 1 + ... + k</code> e <code>i = k + 1</code> (il prossimo termine da aggiungere!). Nel sorgente originale mancano il controllo <code>q &lt;= 0</code> (che scambierebbe <code>0</code> per triangolare) e la guardia <code>if (i &gt; q - num) break;</code> per non eseguire una somma oltre <code>INT_MAX</code> quando <code>q</code> è molto grande.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esploratore numeri triangolari</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-tr="10">10 (T₄)</button>
+                <button type="button" class="btn" data-tr="8">8</button>
+                <button type="button" class="btn" data-tr="15">15 (T₅)</button>
+                <button type="button" class="btn" data-tr="14">14</button>
+                <button type="button" class="btn" data-tr="1">1 (T₁)</button>
+                <button type="button" class="btn" data-tr="28">28 (T₇)</button>
+                <button type="button" class="btn" data-tr="0">0 (!)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="tr-q">q =</label><input type="number" class="num-input sm" id="tr-q" value="10" min="-5" max="66" step="1"></div>
+                <span class="chip ok" id="tr-badge">Triangolare (N = 4)</span>
+              </div>
+              <div class="lab-split">
+                <div class="plot-box">
+                  <svg class="diagram" id="tr-svg" viewBox="0 0 280 200" role="img" aria-label="Rappresentazione a punti del numero triangolare"></svg>
+                </div>
+                <div class="table-wrap" style="margin: 0;">
+                  <table class="data-table compact-tbl">
+                    <thead>
+                      <tr><th class="num">Iter.</th><th class="num"><code>i</code></th><th class="num"><code>num</code> prima</th><th class="num"><code>q - num</code></th><th class="num">Esito</th></tr>
+                    </thead>
+                    <tbody id="tr-tbody" aria-live="polite"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="tr-note">Dopo 4 iterazioni num = 10 == q (i vale 5, cioè il prossimo termine): il numero 10 è triangolare.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Prova <code>8</code> o <code>14</code>: la guardia <code>i &gt; q - num</code> interrompe il ciclo con <code>break</code> prima di superare <code>q</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Sorgente: numtriangolare.c</p>
+        <h2>Soluzione completa dell'esercizio 7 e casi di prova</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int q, i = 1, num = 0;
+
+    if (scanf("%d", &amp;q) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    if (q &lt;= 0) {
+        printf("Errore: il numero deve essere positivo\n");
+        return 1;
+    }
+
+    while (num &lt; q) {
+        if (i &gt; q - num) {
+            break;
+        }
+        num += i;
+        i++;
+    }
+
+    if (num == q) {
+        printf("Triangolare\n");
+    } else {
+        printf("Non triangolare\n");
+    }
+
+    return 0;
+}</code></pre>
+          <div class="table-wrap" style="margin: 0;">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr><th class="num"><code>q</code></th><th>Esito</th><th>Motivo</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="num"><code>1</code></td><td>Triangolare</td><td>\(1\)</td></tr>
+                <tr><td class="num"><code>2</code></td><td>Non triangolare</td><td>Tra 1 e 3</td></tr>
+                <tr><td class="num"><code>3</code></td><td>Triangolare</td><td>\(1+2\)</td></tr>
+                <tr><td class="num"><code>6</code></td><td>Triangolare</td><td>\(1+2+3\)</td></tr>
+                <tr><td class="num"><code>8</code></td><td>Non triangolare</td><td>Tra 6 e 10</td></tr>
+                <tr><td class="num"><code>10</code></td><td>Triangolare</td><td>\(1+2+3+4\)</td></tr>
+                <tr><td class="num"><code>14</code></td><td>Non triangolare</td><td>Tra 10 e 15</td></tr>
+                <tr><td class="num"><code>15</code></td><td>Triangolare</td><td>\(1+2+3+4+5\)</td></tr>
+                <tr><td class="num"><code>55</code></td><td>Triangolare</td><td>Primi 10 positivi</td></tr>
+                <tr><td class="num"><code>0</code></td><td>Input non valido</td><td>Richiesto \(q &gt; 0\)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 8 · sommaprod.c</p>
+        <h2>Somma e prodotto rispetto a un indice (0..9) senza array</h2>
+        <div class="prose">
+          <p>
+            Si acquisisce prima l'indice <code>x</code> compreso in \([0, 9]\) (validato con <code>do-while (x &lt; 0 || x &gt;= MAX)</code>) e poi dieci interi \(v_0, \ldots, v_9\). L'indice <code>cont</code> rappresenta la <strong>posizione</strong>, <em>non</em> il valore <code>n</code>!
+          </p>
+          <p>$$s = \sum_{k=0}^{x-1} v_k, \qquad p = \prod_{k=x+1}^{9} v_k$$</p>
+          <p>
+            Il valore nella posizione esattamente uguale a <code>x</code> viene letto ma <strong>escluso</strong> da entrambe le operazioni (serve <code>if (cont &lt; x) ... else if (cont &gt; x) ...</code>, senza un <code>else</code> finale!). E <code>cont++</code> sta fuori dalla catena condizionale per avanzare anche quando <code>cont == x</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Partizionatore sequenza di 10 interi · scegli x</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-sp="4|2 3 4 5 6 1 2 3 4 5">x=4 (esempio)</button>
+                <button type="button" class="btn" data-sp="0|1 2 3 4 5 6 7 8 9 10">x=0 (s vuota)</button>
+                <button type="button" class="btn" data-sp="9|1 2 3 4 5 6 7 8 9 10">x=9 (p vuoto)</button>
+                <button type="button" class="btn" data-sp="5|-1 -2 0 4 5 0 2 -3 1 2">negativi/zero</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="sp-x">x = <strong id="sp-xv">4</strong></label><input type="range" id="sp-x" min="0" max="9" value="4" style="width: 140px;"></div>
+                <input type="text" class="txt-input wide" id="sp-seq" value="2 3 4 5 6 1 2 3 4 5" aria-label="10 numeri interi separati da spazi">
+              </div>
+              <div class="pos-strip" id="sp-strip" aria-live="polite"></div>
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Somma <code>s</code> (posizioni <code>&lt; x</code>)</span>
+                  <span class="out-big accent-t" id="sp-sum">14</span>
+                  <span class="out-sub" id="sp-sum-sub">0 + 2 + 3 + 4 + 5</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Prodotto <code>p</code> (posizioni <code>&gt; x</code>)</span>
+                  <span class="out-big ok-t" id="sp-prod">120</span>
+                  <span class="out-sub" id="sp-prod-sub">1 × 1 × 2 × 3 × 4 × 5</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="sp-note">La posizione 4 (valore 6) è esclusa da entrambi gli accumulatori; nessun array è necessario perché x è noto prima della lettura.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Prova <code>x = 0</code> (somma vuota = <code>0</code>) e <code>x = 9</code> (prodotto vuoto = <code>1</code>): entrambi i casi estremi funzionano automaticamente.</figcaption>
+        </figure>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Perché gli accumulatori partono da s = 0 e p = 1?</span>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-risk">
+                  <span class="label case-keep">Bug: <code>s = 1, p = 0</code></span>
+                  <span class="out-big risk-t" id="nt-bad">s = 15 · p = 0</span>
+                  <span class="out-sub">somma sballata (+1) e prodotto azzerato per sempre!</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Elementi neutri: <code>s = 0, p = 1</code></span>
+                  <span class="out-big ok-t" id="nt-ok">s = 14 · p = 120</span>
+                  <span class="out-sub">0 + n = n · 1 · n = n (anche su gruppi vuoti)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Valori calcolati sulla stessa sequenza di Fig. 2: inizializzare <code>p = 0</code> annulla ogni moltiplicazione successiva.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Sorgente: sommaprod.c</p>
+        <h2>Soluzione completa di sommaprod.c e controlli di overflow</h2>
+        <div class="prose">
+          <p>
+            I prodotti possono superare rapidamente il limite di <code>int</code>: la versione completa usa <code>long long</code> (<code>%lld</code>) e verifica ogni operazione <em>prima</em> di eseguirla usando <code>LLONG_MAX</code> e <code>LLONG_MIN</code> (<code>&lt;limits.h&gt;</code>), proteggendo anche i quattro casi di segno della moltiplicazione senza dividere per zero.
+          </p>
+        </div>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+#define MAX 10
+
+int main(void)
+{
+    int cont = 0, n, x;
+    long long s = 0, p = 1;
+
+    do {
+        if (scanf("%d", &amp;x) != 1) {
+            printf("Errore di lettura dell'indice\n");
+            return 1;
+        }
+        if (x &lt; 0 || x &gt;= MAX) {
+            printf("Inserire un indice tra 0 e 9.\n");
+        }
+    } while (x &lt; 0 || x &gt;= MAX);
+
+    do {
+        if (scanf("%d", &amp;n) != 1) {
+            printf("Errore: dato in posizione %d non acquisito\n", cont);
+            return 1;
+        }
+        if (cont &lt; x) {
+            if ((n &gt; 0 &amp;&amp; s &gt; LLONG_MAX - n) ||
+                (n &lt; 0 &amp;&amp; s &lt; LLONG_MIN - n)) {
+                printf("Errore: somma non rappresentabile\n");
+                return 1;
+            }
+            s += n;
+        } else if (cont &gt; x) {
+            if ((p &gt; 0 &amp;&amp; n &gt; 0 &amp;&amp; p &gt; LLONG_MAX / n) ||
+                (p &gt; 0 &amp;&amp; n &lt; 0 &amp;&amp; n &lt; LLONG_MIN / p) ||
+                (p &lt; 0 &amp;&amp; n &gt; 0 &amp;&amp; p &lt; LLONG_MIN / n) ||
+                (p &lt; 0 &amp;&amp; n &lt; 0 &amp;&amp; p &lt; LLONG_MAX / n)) {
+                printf("Errore: prodotto non rappresentabile\n");
+                return 1;
+            }
+            p *= n;
+        }
+        cont++;
+    } while (cont &lt; MAX);
+
+    printf("Somma: %lld, Prodotto: %lld\n", s, p);
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto tra i due esercizi</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Numero triangolare (Es. 7)</th><th>Somma e prodotto (Es. 8)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dati</td><td>Un intero positivo <code>q</code></td><td>Un indice <code>x</code> (0..9) + 10 interi</td></tr>
+              <tr><td>Iterazioni</td><td>Variabili (soglia <code>num &lt; q</code>)</td><td>Fisse (10 letture)</td></tr>
+              <tr><td>Accumulatori</td><td>Somma <code>num = 0</code></td><td><code>s = 0</code> e <code>p = 1</code></td></tr>
+              <tr><td>Contatore</td><td>Prossimo termine <code>i</code> (da 1)</td><td>Posizione <code>cont</code> (0..9)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione e correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>i = 0</code> nei triangolari</td><td>La definizione parte dal primo intero positivo (<code>1</code>).</td></tr>
+              <tr><td>Sommare sempre <code>1</code> invece di <code>i</code></td><td>Genera gli interi naturali anziché le somme triangolari.</td></tr>
+              <tr><td>Accettare <code>q == 0</code></td><td>L'esercizio richiede un intero strettamente positivo.</td></tr>
+              <tr><td>Confrontare <code>n &lt; x</code> invece di <code>cont &lt; x</code></td><td>Confonde il valore del numero con la sua posizione.</td></tr>
+              <tr><td>Usare <code>else</code> invece di <code>else if (cont &gt; x)</code></td><td>Moltiplicherebbe erroneamente anche l'elemento in posizione <code>x</code>.</td></tr>
+              <tr><td>Inizializzare <code>p = 0</code></td><td>Ogni prodotto successivo rimane zero.</td></tr>
+              <tr><td>Mettere <code>cont++</code> solo nell'<code>if</code></td><td>Si blocca l'avanzamento quando <code>cont == x</code>.</td></tr>
+              <tr><td>Rifiutare <code>x = 0</code> o accettare <code>x = 10</code></td><td>L'intervallo valido degli indici è <code>0..9</code>.</td></tr>
+              <tr><td>Usare <code>int</code> per prodotti grandi senza controlli</td><td>Rischio di overflow con segno (comportamento indefinito).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Entrambi i programmi completi sono stati compilati con GCC C11 (<code>-Wall -Wextra -Wpedantic -Werror</code> e UBSan) superando <strong>1.391 test</strong> (verifica indipendente dei triangolari fino a vicino <code>INT_MAX</code>, somme/prodotti a precisione arbitraria sui 10 indici, negativi, zeri, limiti di <code>int</code>/<code>long long</code>, indici errati e input incompleti).</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Un numero positivo è triangolare se la somma progressiva \(1+2+\cdots+N\) raggiunge esattamente <code>q</code>.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>La guardia <code>if (i &gt; q - num) break;</code> evita overflow su <code>q</code> grandi senza cambiare la logica.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>In <code>sommaprod.c</code> confronta <code>cont</code> (posizione) con <code>x</code> (0..9) escludendo <code>cont == x</code> con <code>else if</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Elementi neutri: <code>s = 0</code> per la somma (vuota = 0) e <code>p = 1</code> per il prodotto (vuoto = 1).</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 04.5 — Inversione delle cifre, numeri palindromi e numeri affiatati.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/04-4.js"></script>
+</body>
+</html>

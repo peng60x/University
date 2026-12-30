@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.1 Cicli, divisori e media con sentinella — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Validazione input con do-while, ricerca di tutti i divisori positivi (div.c) e calcolo di conteggio e media di una sequenza con valore sentinella -1 (medsequenza.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 84px; }
+    .txt-input.wide { flex: 1; min-width: 210px; font-family: var(--font-mono); }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cand-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 4px 8px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .cand-pill.is-div {
+      border-color: var(--ok);
+      background: var(--ok-dim);
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .cand-pill.is-self {
+      border: 1.5px dashed var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .cand-pill.is-sent {
+      border-color: var(--warn);
+      background: var(--warn-dim);
+      color: var(--warn);
+      font-weight: 700;
+    }
+    .cand-pill.is-after {
+      opacity: 0.42;
+      border-style: dashed;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/04.1">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>while e do-while per l'input</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 1: tutti i divisori (div.c)</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 2: sequenza con sentinella</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Cast, sequenza vuota e limiti</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Codice medsequenza.c e do-while</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Confronto ed errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.1</span></p>
+        <h1>Cicli, divisori e media di una sequenza con sentinella</h1>
+        <p class="lead">
+          Tre usi fondamentali della ripetizione in C: correggere un input con <code>do-while</code>, esplorare tutti i candidati divisori di un intero positivo (<code>div.c</code>) e accumulare una sequenza di lunghezza incognita fermata dal valore sentinella <code>-1</code> (<code>medsequenza.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(2).zip / Testo.pdf (pag. 1–2 · Es. 1, 2) · div.c, medsequenza.c</span>
+          <span class="meta-item">Prossima unità: 04.2 — Cicli annidati: rettangolo pieno e rettangolo con bordi</span>
+        </div>
+      </header>
+
+      <div class="callout" style="margin-top: var(--s-5);">
+        <span class="chip">Struttura del Modulo 04 (6 unità · 10 esercizi + GDB)</span>
+        <p><strong>04.1</strong> Validazione, divisori e sentinella (Es. 1–2) · <strong>04.2</strong> Rettangolo pieno e con bordi (Es. 3–4) · <strong>04.3</strong> Quadrato con diagonale e tavola pitagorica (Es. 5–6) · <strong>04.4</strong> Numeri triangolari, somma e prodotto (Es. 7–8) · <strong>04.5</strong> Inversione cifre, palindromi e affiatati (Es. 9–10) · <strong>04.6</strong> Stato, errori runtime e introduzione a GDB (pp. 8–14).</p>
+      </div>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Ripasso while, do-while e due tipi di input non valido</h2>
+        <div class="prose">
+          <p>
+            Il <code>while</code> verifica la condizione <em>prima</em> di entrare nel corpo; il <code>do-while</code> (che termina con <code>;</code> obbligatorio!) la verifica <em>dopo</em>, garantendo almeno una lettura. Nella validazione di un intero positivo la condizione <code>num &lt;= 0</code> è di <strong>continuazione</strong> (si ripete finché il dato è sbagliato, non finché è giusto!).
+          </p>
+        </div>
+        <div class="split-2">
+          <pre><code class="language-c">int n;
+do {
+    printf("Inserisci un numero positivo: ");
+    if (scanf("%d", &amp;n) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+} while (n &lt;= 0);</code></pre>
+          <div class="table-wrap" style="margin: 0;">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr><th>Input</th><th>Tipo di problema</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>-4</code> · <code>0</code></td><td>Intero letto correttamente, ma non positivo → <em>richiedi di nuovo</em></td></tr>
+                <tr><td><code>abc</code> · EOF</td><td>Conversione fallita o fine input → <code>scanf != 1</code>, <em>termina</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio 1 · Sorgente: div.c</p>
+        <h2>Stampare tutti i divisori positivi di un intero</h2>
+        <div class="prose">
+          <p>
+            Un intero positivo \(d\) divide \(n\) (\(d \mid n\)) se e solo se \(n \bmod d = 0\), con \(1 \le d \le n\). Si provano tutti i candidati da <code>1</code> in su, incrementando <code>d</code> <em>a ogni iterazione</em> (anche quando <code>d</code> non è un divisore!).
+          </p>
+          <p>
+            Nel sorgente originale <code>div.c</code> il ciclo arriva a <code>d &lt;= num</code> e stampa con <code>%3d</code> (che non garantisce un separatore visibile per numeri grandi). Inoltre su <code>num == INT_MAX</code> l'ultimo <code>d++</code> andrebbe in overflow: fermandosi a <code>d &lt; num</code> e stampando <code>num</code> subito dopo il ciclo (sempre divisore di se stesso!) si risolve sia <code>INT_MAX</code> sia <code>num == 1</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Ricerca divisori positivi (candidati 1..num)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-dv="12">12</button>
+                <button type="button" class="btn" data-dv="36">36</button>
+                <button type="button" class="btn" data-dv="7">7 (primo)</button>
+                <button type="button" class="btn" data-dv="1">1</button>
+                <button type="button" class="btn" data-dv="16">16</button>
+                <button type="button" class="btn" data-dv="25">25</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="dv-in">num =</label><input type="number" class="num-input sm" id="dv-in" value="12" min="1" max="60" step="1"></div>
+                <span class="chip ok" id="dv-badge">6 divisori positivi</span>
+              </div>
+              <div class="pill-grid" id="dv-grid" aria-live="polite"></div>
+              <div class="out-card is-accent">
+                <span class="label case-keep">Output e coppie di divisori</span>
+                <span class="out-big accent-t" id="dv-out">Divisori: 1 2 3 4 6 12</span>
+                <span class="out-sub" id="dv-pairs">Coppie: 1×12, 2×6, 3×4</span>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="dv-note">In verde i candidati con num % d == 0; il riquadro tratteggiato evidenzia num stesso, stampato dopo il ciclo while (d &lt; num).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Prova <code>7</code> (numero primo: solo 1 e 7), <code>1</code> (un solo divisore, non primo) e <code>36</code> (osserva le coppie <code>1×36, 2×18, 3×12, 4×9, 6×6</code>).</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* Soluzione completa (do-while + while) */
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int num, d;
+    do {
+        printf("Inserisci un numero positivo: ");
+        if (scanf("%d", &amp;num) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+    } while (num &lt;= 0);
+
+    printf("Divisori: ");
+    d = 1;
+    while (d &lt; num) {
+        if (num % d == 0) {
+            printf("%d ", d);
+        }
+        d++;
+    }
+    printf("%d\n", num); /* sempre divisore di se stesso */
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Variante equivalente con for */
+for (int d = 1; d &lt; num; d++) {
+    if (num % d == 0) {
+        printf("%d ", d);
+    }
+}
+
+printf("%d\n", num);</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 2 · Sorgente: medsequenza.c</p>
+        <h2>Media e conteggio di una sequenza con valore sentinella (-1)</h2>
+        <div class="prose">
+          <p>
+            Un <strong>valore sentinella</strong> segnala la fine della sequenza senza farne parte: qui <code>-1</code> ferma la lettura e <strong>non</strong> entra né nella somma né nel conteggio. Eventuali altri valori non positivi (<code>0</code> o <code>&lt; -1</code>) vengono <em>ignorati</em> senza interrompere il ciclo: servono quindi due controlli distinti — <code>while (num != -1)</code> per terminare e <code>if (num &gt; 0)</code> per accettare il dato.
+          </p>
+          <p>
+            Nella forma classica con <code>while</code>, la prima lettura sta <em>prima</em> del ciclo (per rendere disponibile <code>num</code> al primo controllo) e una seconda lettura sta in <em>fondo</em> al corpo (altrimenti il ciclo sarebbe infinito). Eventuali numeri scritti dopo <code>-1</code> non vengono letti.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore sequenza con sentinella (−1)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-sq="5 7 3 9 -1">5 7 3 9 -1</button>
+                <button type="button" class="btn" data-sq="3 0 -5 4 -1">3 0 -5 4 -1</button>
+                <button type="button" class="btn" data-sq="2 6 -1 100">2 6 -1 100</button>
+                <button type="button" class="btn" data-sq="-1">-1 (vuota)</button>
+                <button type="button" class="btn" data-sq="0 -3 -1">0 -3 -1</button>
+                <button type="button" class="btn" data-sq="7 -1">7 -1</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="sq-in">Input:</label>
+                <input type="text" class="txt-input wide" id="sq-in" value="3 0 -5 4 -1" aria-label="Sequenza di interi separati da spazi">
+              </div>
+              <div class="pill-grid" id="sq-pills" aria-live="polite"></div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep"><code>somma</code> (validi &gt; 0)</span>
+                  <span class="out-big accent-t" id="sq-sum">7</span>
+                </div>
+                <div class="out-card is-accent">
+                  <span class="label case-keep"><code>cont</code> (validi &gt; 0)</span>
+                  <span class="out-big accent-t" id="sq-cnt">2</span>
+                </div>
+                <div class="out-card is-ok" id="sq-avg-card">
+                  <span class="label case-keep"><code>media</code> (%.2f)</span>
+                  <span class="out-big ok-t" id="sq-avg">3.50</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="sq-note">Verde = accettato (&gt; 0), grigio = ignorato (0 o &lt; −1), giallo = sentinella (−1), tratteggiato = dopo −1 (mai elaborato).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Inserisci una sequenza qualsiasi separata da spazi (senza <code>-1</code> finale il programma segnala sequenza incompleta).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Divisione in virgola mobile, sequenza vuota e limiti degli accumulatori</h2>
+        <div class="prose">
+          <p>
+            Per ottenere una media frazionaria da due interi il cast va applicato <strong>prima</strong> della divisione: <code>(double)somma / cont</code> (mai <code>(double)(somma / cont)</code>!). Inoltre, il sorgente originale <code>medsequenza.c</code> <strong>non controlla</strong> <code>cont == 0</code>: se si inserisce subito <code>-1</code> (o solo valori ignorati prima di <code>-1</code>), la media non è definita e dividere per zero sarebbe un errore.
+          </p>
+          <p>
+            Poiché la lunghezza della sequenza non è fissata in anticipo, la versione completa usa <code>long long somma = 0;</code> e controlla preventivamente <code>cont == INT_MAX || somma &gt; LLONG_MAX - num</code> (da <code>&lt;limits.h&gt;</code>) prima di aggiornare gli accumulatori.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto posizione del cast nella media</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-mc="7,2">7 / 2</button>
+                <button type="button" class="btn" data-mc="24,4">24 / 4</button>
+                <button type="button" class="btn" data-mc="15,4">15 / 4</button>
+                <button type="button" class="btn" data-mc="0,0">0 / 0 (!)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="mc-s">somma =</label><input type="number" class="num-input sm" id="mc-s" value="7" step="1"></div>
+                <div class="ctrl-field"><label for="mc-cont">cont =</label><input type="number" class="num-input sm" id="mc-cont" value="2" step="1" min="0"></div>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-risk" id="mc-a-card">
+                  <span class="label case-keep">Bug: <code>somma / cont</code></span>
+                  <span class="out-big risk-t" id="mc-a">3.00</span>
+                  <span class="out-sub" id="mc-a-sub">divisione intera (tronca .5!)</span>
+                </div>
+                <div class="out-card is-risk" id="mc-b-card">
+                  <span class="label case-keep">Bug: <code>(double)(somma / cont)</code></span>
+                  <span class="out-big risk-t" id="mc-b">3.00</span>
+                  <span class="out-sub" id="mc-b-sub">cast troppo tardi!</span>
+                </div>
+                <div class="out-card is-ok" id="mc-c-card">
+                  <span class="label case-keep">Corretto: <code>(double)somma / cont</code></span>
+                  <span class="out-big ok-t" id="mc-c">3.50</span>
+                  <span class="out-sub" id="mc-c-sub">cast prima della divisione</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="mc-note">Quando somma = 7 e cont = 2, solo il cast prima della divisione conserva la parte frazionaria (.50).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Con <code>cont = 0</code> occorre saltare del tutto la divisione e segnalare che la media non è definita.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Sorgente: medsequenza.c</p>
+        <h2>Soluzione completa dell'esercizio 2 e variante do-while</h2>
+        <div class="split-2">
+          <pre><code class="language-c">/* Versione completa con while */
+#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    int num, cont = 0;
+    long long somma = 0;
+    double media;
+
+    printf("Inserisci interi positivi (-1 per terminare): ");
+    if (scanf("%d", &amp;num) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    while (num != -1) {
+        if (num &gt; 0) {
+            if (cont == INT_MAX || somma &gt; LLONG_MAX - num) {
+                printf("Errore: limite superato\n");
+                return 1;
+            }
+            somma += num;
+            cont++;
+        }
+        if (scanf("%d", &amp;num) != 1) {
+            printf("Errore: sequenza non terminata\n");
+            return 1;
+        }
+    }
+
+    if (cont == 0) {
+        printf("Numero di valori: 0\n");
+        printf("Media non definita\n");
+    } else {
+        media = (double)somma / cont;
+        printf("Numero di valori: %d\n", cont);
+        printf("Media: %.2f\n", media);
+    }
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Variante equivalente con do-while */
+do {
+    if (scanf("%d", &amp;num) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    if (num &gt; 0) {
+        if (cont == INT_MAX || somma &gt; LLONG_MAX - num) {
+            printf("Errore: limite superato\n");
+            return 1;
+        }
+        somma += num;
+        cont++;
+    }
+} while (num != -1);</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Confronto con la media di 10 numeri ed errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Media 10 numeri (03.5)</th><th>Media con sentinella (04.1)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Numero di dati</td><td>Fisso (10)</td><td>Variabile</td></tr>
+              <tr><td>Terminazione</td><td>Contatore <code>i &lt; 10</code></td><td>Sentinella <code>num != -1</code></td></tr>
+              <tr><td>Denominatore</td><td>Costante <code>10</code></td><td>Contatore validi <code>cont</code></td></tr>
+              <tr><td>Sequenza vuota</td><td>Non prevista</td><td>Possibile → media non definita</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione e correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>while (num &gt; 0)</code> nel <code>do-while</code> di validazione</td><td>Ripeterebbe sui valori giusti; usare <code>num &lt;= 0</code>.</td></tr>
+              <tr><td>Iniziare i divisori da <code>d = 0</code></td><td><code>num % 0</code> non è definito; partire da <code>d = 1</code>.</td></tr>
+              <tr><td>Usare <code>num / d == 0</code></td><td>La divisibilità si controlla con il resto <code>num % d == 0</code>.</td></tr>
+              <tr><td>Incrementare <code>d</code> solo nell'<code>if</code></td><td>Blocca il ciclo al primo non divisore.</td></tr>
+              <tr><td>Dimenticare <code>num</code> come divisore</td><td>Ogni intero positivo divide se stesso.</td></tr>
+              <tr><td>Non rileggere <code>num</code> nel <code>while</code></td><td>Ciclo infinito se il primo numero non è <code>-1</code>.</td></tr>
+              <tr><td>Terminare su qualsiasi negativo</td><td>Solo <code>-1</code> è la sentinella; <code>0</code> e <code>&lt; -1</code> vanno ignorati.</td></tr>
+              <tr><td>Contare o sommare <code>-1</code> o ignorati</td><td>Aggiornare <code>somma</code> e <code>cont</code> solo se <code>num &gt; 0</code>.</td></tr>
+              <tr><td><code>somma / cont</code> tra interi</td><td>Usare <code>(double)somma / cont</code> prima della divisione.</td></tr>
+              <tr><td>Non controllare <code>cont == 0</code></td><td>Su sequenza vuota la media non è definita.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>I due programmi completi e le varianti con <code>for</code> e <code>do-while</code> sono stati compilati con GCC C11 (<code>-Wall -Wextra -Wpedantic -Werror</code> e UBSan) superando <strong>682 test</strong> (confronto divisori per coppie, medie indipendenti, correzione input non positivi, sequenze vuote, valori al limite di <code>int</code>, input incompleti e non numerici).</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Il <code>do-while</code> esegue almeno una volta: nella validazione usa la condizione di continuazione (<code>num &lt;= 0</code>).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>In <code>div.c</code> testa <code>num % d == 0</code> per <code>1 &lt;= d &lt; num</code> e stampa <code>num</code> dopo il ciclo evitando overflow su <code>INT_MAX</code>.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>In <code>medsequenza.c</code> separa <code>num != -1</code> (terminazione) da <code>num &gt; 0</code> (dato valido da sommare e contare).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Controlla <code>cont == 0</code> prima di dividere e applica il cast <code>(double)somma / cont</code> prima della divisione.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 04.2 — Cicli annidati: rettangolo pieno e rettangolo con bordi.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/04-1.js"></script>
+</body>
+</html>

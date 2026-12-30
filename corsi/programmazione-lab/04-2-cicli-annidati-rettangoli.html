@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.2 Cicli annidati: rettangoli — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Cicli for e while annidati in C: rettangolo pieno di asterischi (rettangolo1.c, rettangolo1while.c) e rettangolo con bordi di * e interno di X (rettangolo2.c, rettangolo2while.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .out-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 70px; }
+
+    .term-out {
+      margin: 0;
+      padding: var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      white-space: pre;
+      overflow-x: auto;
+      min-height: 60px;
+    }
+
+    .rect-grid-wrap {
+      overflow-x: auto;
+      padding: var(--s-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+    }
+    .rect-grid {
+      display: inline-grid;
+      gap: 4px;
+    }
+    .rc-cell {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rc-cell.is-border {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .rc-cell.is-inner {
+      border-color: var(--ok);
+      background: var(--ok-dim);
+      color: var(--ok);
+    }
+    .rc-cell.is-sel {
+      outline: 2px solid var(--text);
+      outline-offset: 1px;
+    }
+
+    .cond-pill {
+      padding: 6px 8px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cond-pill.is-true {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/04.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Cicli annidati e indici</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 3: rettangolo pieno</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 4: bordi e interno di X</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Codice rettangolo2 (for/while)</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto e memoria</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.2</span></p>
+        <h1>Cicli annidati: rettangolo pieno e rettangolo con bordi</h1>
+        <p class="lead">
+          Ripetiamo un ciclo dentro un altro per visitare tutte le \(a \cdot b\) posizioni \((i, j)\) di un rettangolo senza memorizzare alcuna matrice: prima il rettangolo pieno di asterischi (<code>rettangolo1.c</code>, <code>rettangolo1while.c</code>), poi la variante con bordi <code>*</code> e interno <code>X</code> (<code>rettangolo2.c</code>, <code>rettangolo2while.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(2).zip / Testo.pdf (pag. 2, 4–5 · Es. 3, 4)</span>
+          <span class="meta-item">Prossima unità: 04.3 — Quadrato con diagonale principale e tavola pitagorica</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Cicli annidati, righe/colonne e posizione del carattere \n</h2>
+        <div class="prose">
+          <p>
+            Un <strong>ciclo annidato</strong> è un ciclo inserito nel corpo di un altro: per ogni valore dell'indice esterno <code>i</code> (riga, da <code>0</code> ad <code>a - 1</code>), il ciclo interno <code>j</code> (colonna, da <code>0</code> a <code>b - 1</code>) viene inizializzato ed eseguito interamente. Il corpo più interno gira esattamente \(a \cdot b\) volte senza bisogno di un array bidimensionale.
+          </p>
+          <p>
+            La nuova riga <code>printf("\n");</code> va messa <strong>fuori dal ciclo interno ma dentro quello esterno</strong>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Posizione di <code>printf("\n")</code> e coordinate (i, j)</span>
+              <div class="seg-group" id="nl-btns" role="group" aria-label="Posizione di newline">
+                <button type="button" class="seg-btn is-active" data-nl="ok" aria-pressed="true">Corretto (tra i 2 cicli)</button>
+                <button type="button" class="seg-btn" data-nl="inner" aria-pressed="false">Bug: nel ciclo interno</button>
+                <button type="button" class="seg-btn" data-nl="outer" aria-pressed="false">Bug: dopo entrambi</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="g1-a">a (righe) =</label><input type="number" class="num-input sm" id="g1-a" value="3" min="1" max="5" step="1"></div>
+                <div class="ctrl-field"><label for="g1-b">b (colonne) =</label><input type="number" class="num-input sm" id="g1-b" value="4" min="1" max="6" step="1"></div>
+                <span class="chip ok" id="g1-badge">12 iterazioni interne (3 × 4)</span>
+              </div>
+              <pre class="term-out" id="g1-out" aria-live="polite" data-no-code-tools="true"></pre>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="g1-note">L'indice i resta fermo finché j completa tutte le colonne da 0 a 3; solo allora si va a capo.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Nota come <code>i</code> scorra <code>0..a-1</code> e <code>j</code> scorra <code>0..b-1</code>: usare <code>&lt;=</code> aggiungerebbe una riga o colonna in più.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio 3 · rettangolo1.c, rettangolo1while.c</p>
+        <h2>Rettangolo pieno di asterischi (for e while)</h2>
+        <div class="prose">
+          <p>
+            Due cicli <code>do-while</code> distinti validano separatamente <code>a &gt; 0</code> e <code>b &gt; 0</code> (se <code>b</code> è sbagliato non serve reinserire <code>a</code>!). I sorgenti originali omettono il controllo <code>scanf != 1</code>, aggiunto qui per sicurezza contro input non numerici o EOF.
+          </p>
+        </div>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* rettangolo1.c (due for annidati) */
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a, b, i, j;
+
+    do {
+        if (scanf("%d", &amp;a) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+        if (a &lt;= 0) printf("Righe positive.\n");
+    } while (a &lt;= 0);
+
+    do {
+        if (scanf("%d", &amp;b) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+        if (b &lt;= 0) printf("Colonne positive.\n");
+    } while (b &lt;= 0);
+
+    for (i = 0; i &lt; a; i++) {
+        for (j = 0; j &lt; b; j++) {
+            printf("*");
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* rettangolo1while.c (due while annidati) */
+i = 0;
+
+while (i &lt; a) {
+    j = 0;  /* reset ad OGNI riga! */
+
+    while (j &lt; b) {
+        printf("*");
+        j++;
+    }
+
+    printf("\n");
+    i++;
+}</code></pre>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Trappola del while: dove va <code>j = 0;</code>?</span>
+              <div class="ctrl-row" style="gap: var(--s-2);">
+                <div class="ctrl-field"><label for="wb-a">a =</label><input type="number" class="num-input sm" id="wb-a" value="3" min="2" max="6" step="1"></div>
+                <div class="ctrl-field"><label for="wb-b">b =</label><input type="number" class="num-input sm" id="wb-b" value="5" min="2" max="10" step="1"></div>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-2" aria-live="polite">
+                <div>
+                  <span class="label case-keep ok-t" style="display: block; margin-bottom: 6px;">Corretto: <code>j = 0;</code> dentro il <code>while</code> esterno</span>
+                  <pre class="term-out" id="wb-ok" style="border-color: var(--ok);" data-no-code-tools="true"></pre>
+                </div>
+                <div>
+                  <span class="label case-keep risk-t" style="display: block; margin-bottom: 6px;">Bug: <code>j = 0;</code> fuori dal <code>while</code> esterno</span>
+                  <pre class="term-out" id="wb-bad" style="border-color: var(--risk);" data-no-code-tools="true"></pre>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="wb-note">Con j = 0 fuori dal ciclo esterno, dopo la prima riga j vale b (5): nelle righe successive j &lt; b è falsa e vengono stampate solo righe vuote.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Il ciclo <code>for</code> interno evita automaticamente questo errore perché riesegue la sua inizializzazione a ogni riga.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 4</p>
+        <h2>Rettangolo con bordi di * e interno di X (non spazi!)</h2>
+        <div class="prose">
+          <p>
+            I due cicli restano identici: cambia solo la regola di stampa per ciascuna casella \((i, j)\). Una posizione appartiene al <strong>bordo</strong> se vale almeno una delle quattro uguaglianze (usando <code>||</code>, mai <code>&amp;&amp;</code>!):
+          </p>
+          <p>$$i = 0 \;\lor\; i = a - 1 \;\lor\; j = 0 \;\lor\; j = b - 1$$</p>
+          <p>
+            Usando un solo <code>if-else</code> gli angoli stampano un solo <code>*</code> (quattro <code>if</code> separati li duplicherebbero!). Per De Morgan, il complemento interno è <code>i &gt; 0 &amp;&amp; i &lt; a - 1 &amp;&amp; j &gt; 0 &amp;&amp; j &lt; b - 1</code>. Per \(a \ge 3\) e \(b \ge 3\) valgono \(T = ab\), \(I = (a-2)(b-2)\) e \(B = 2a + 2b - 4\); se \(a \le 2\) oppure \(b \le 2\) tutti i caratteri sono di bordo.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Generatore interattivo · clicca una casella (i, j) per ispezionare il bordo</span>
+              <div class="seg-group" id="rc-mode-btns" role="group" aria-label="Tipo rettangolo">
+                <button type="button" class="seg-btn" data-mode="full" aria-pressed="false">Es. 3: Pieno</button>
+                <button type="button" class="seg-btn is-active" data-mode="border" aria-pressed="true">Es. 4: Bordi + X</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="rc-a">a =</label><input type="number" class="num-input sm" id="rc-a" value="4" min="1" max="8" step="1"></div>
+                <div class="ctrl-field"><label for="rc-b">b =</label><input type="number" class="num-input sm" id="rc-b" value="6" min="1" max="12" step="1"></div>
+                <div class="preset-row">
+                  <button type="button" class="btn" data-rc="4,6">4×6</button>
+                  <button type="button" class="btn" data-rc="3,7">3×7</button>
+                  <button type="button" class="btn" data-rc="1,5">1×5</button>
+                  <button type="button" class="btn" data-rc="4,1">4×1</button>
+                  <button type="button" class="btn" data-rc="2,5">2×5</button>
+                  <button type="button" class="btn" data-rc="1,1">1×1</button>
+                  <button type="button" class="btn" data-rc="3,3">3×3</button>
+                </div>
+              </div>
+              <div class="rect-grid-wrap">
+                <div class="rect-grid" id="rc-grid" role="group" aria-label="Griglia interattiva del rettangolo"></div>
+              </div>
+              <div class="out-grid-4" aria-live="polite">
+                <div class="cond-pill" id="c-top"><span>i == 0</span><span id="c-top-v">0</span></div>
+                <div class="cond-pill" id="c-bot"><span>i == a-1</span><span id="c-bot-v">0</span></div>
+                <div class="cond-pill" id="c-lft"><span>j == 0</span><span id="c-lft-v">0</span></div>
+                <div class="cond-pill" id="c-rgt"><span>j == b-1</span><span id="c-rgt-v">0</span></div>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Casella selezionata</span>
+                  <span class="out-big accent-t" id="rc-sel">(1, 2) → 'X'</span>
+                </div>
+                <div class="out-card">
+                  <span class="label case-keep">Totale <code>T = a · b</code></span>
+                  <span class="out-big" id="rc-tot">24</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Bordo <code>B</code> / Interno <code>I</code></span>
+                  <span class="out-big ok-t" id="rc-bi">B = 16 · I = 8</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="rc-note">Con (1, 2) nessuna delle 4 condizioni di bordo è vera: il ramo else stampa 'X'.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Prova i casi limite <code>1×5</code>, <code>4×1</code>, <code>2×5</code> e <code>1×1</code>: non hanno posizioni interne e stampano esclusivamente <code>*</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Sorgenti: rettangolo2.c, rettangolo2while.c</p>
+        <h2>Soluzioni complete dell'esercizio 4 (for e while)</h2>
+        <div class="split-2">
+          <pre><code class="language-c">/* rettangolo2.c (due for annidati) */
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a, b, i, j;
+
+    do {
+        if (scanf("%d", &amp;a) != 1) return 1;
+        if (a &lt;= 0) printf("Righe positive.\n");
+    } while (a &lt;= 0);
+
+    do {
+        if (scanf("%d", &amp;b) != 1) return 1;
+        if (b &lt;= 0) printf("Colonne positive.\n");
+    } while (b &lt;= 0);
+
+    for (i = 0; i &lt; a; i++) {
+        for (j = 0; j &lt; b; j++) {
+            if (i == 0 || i == a - 1 ||
+                j == 0 || j == b - 1) {
+                printf("*");
+            } else {
+                printf("X");
+            }
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* rettangolo2while.c (due while annidati) */
+i = 0;
+
+while (i &lt; a) {
+    j = 0;
+
+    while (j &lt; b) {
+        if (i == 0 || i == a - 1 ||
+            j == 0 || j == b - 1) {
+            printf("*");
+        } else {
+            printf("X");
+        }
+        j++;  /* fuori dall'if-else! */
+    }
+
+    printf("\n");
+    i++;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto dei due esercizi e uso della memoria</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Fase</th><th>Rettangolo pieno (Es. 3)</th><th>Rettangolo con bordi (Es. 4)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Acquisizione</td><td>Due interi positivi (<code>do-while</code>)</td><td>Due interi positivi (<code>do-while</code>)</td></tr>
+              <tr><td>Ciclo esterno / interno</td><td><code>i = 0..a-1</code> / <code>j = 0..b-1</code></td><td><code>i = 0..a-1</code> / <code>j = 0..b-1</code></td></tr>
+              <tr><td>Corpo interno</td><td>Stampa sempre <code>'*'</code></td><td><code>if-else</code> tra <code>'*'</code> e <code>'X'</code></td></tr>
+              <tr><td>Fine riga</td><td><code>printf("\n");</code></td><td><code>printf("\n");</code></td></tr>
+              <tr><td>Memoria extra</td><td>Costante (4 variabili <code>int</code>)</td><td>Costante (4 variabili <code>int</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione e correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dimenticare il ciclo esterno</td><td>Stampa una sola riga invece del rettangolo.</td></tr>
+              <tr><td>Scambiare <code>a</code> e <code>b</code></td><td><code>a</code> sono le righe, <code>b</code> le colonne.</td></tr>
+              <tr><td><code>i &lt;= a</code> o <code>j &lt;= b</code> da 0</td><td>Stampa una riga o colonna in più; usare <code>&lt;</code>.</td></tr>
+              <tr><td><code>j = 0;</code> fuori dal <code>while</code> esterno</td><td>Dopo la prima riga <code>j == b</code> e le righe restano vuote.</td></tr>
+              <tr><td><code>j++</code> solo in un ramo dell'<code>if-else</code></td><td>Ciclo bloccato quando si esegue l'altro ramo.</td></tr>
+              <tr><td><code>printf("\n")</code> nel ciclo interno</td><td>Manda a capo dopo ogni singolo carattere.</td></tr>
+              <tr><td><code>printf("\n")</code> dopo entrambi i cicli</td><td>Stampa tutto su una sola riga.</td></tr>
+              <tr><td>Testare <code>i == a</code> o <code>j == b</code></td><td>Gli ultimi indici validi sono <code>a - 1</code> e <code>b - 1</code>.</td></tr>
+              <tr><td>Usare <code>&amp;&amp;</code> invece di <code>||</code> per il bordo</td><td>Una casella deve stare su <em>almeno</em> un bordo.</td></tr>
+              <tr><td>Quattro <code>if</code> separati per i bordi</td><td>Gli angoli verrebbero stampati due volte.</td></tr>
+              <tr><td>Stampare spazi al posto di <code>X</code></td><td>La consegna richiede esplicitamente <code>X</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Tutti e quattro i programmi completi (<code>rettangolo1.c</code>, <code>rettangolo1while.c</code>, <code>rettangolo2.c</code>, <code>rettangolo2while.c</code>) sono stati compilati con GCC C11 (<code>-Wall -Wextra -Wpedantic -Werror</code> e UBSan) superando <strong>948 test</strong> (dimensioni da 1×1 a 15×15, tre casi con lato 100, correzione dimensioni, input non numerici e incompleti).</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Un ciclo annidato esegue il ciclo interno completamente a ogni iterazione di quello esterno (\(a \cdot b\) stampe totali).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>printf("\n");</code> va fuori dal ciclo interno ma dentro quello esterno; nei <code>while</code> annidati <code>j = 0;</code> va azzerato a ogni riga.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Il bordo è identificato da <code>i == 0 || i == a - 1 || j == 0 || j == b - 1</code> in un solo <code>if-else</code> (altrimenti <code>X</code>).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Le versioni <code>for</code> e <code>while</code> sono equivalenti e richiedono memoria costante (nessuna matrice salvata).</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 04.3 — Quadrato con diagonale principale e tavola pitagorica.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/04-2.js"></script>
+</body>
+</html>

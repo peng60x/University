@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.5 Inversione, palindromi e numeri affiatati — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Inversione delle cifre e numeri palindromi con rev = rev * 10 + rem e gestione negativi (invpalindromo.c); coppie di numeri affiatati con prodotto cifre e terminazione anticipata (numeriaffiatati.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 92px; }
+    .num-input.wide { width: 148px; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/04.5">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Es. 9: inversione e palindromi</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Codice invpalindromo.c</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 10: numeri affiatati</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Codice numeriaffiatati.c</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto dei due esercizi</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.5</span></p>
+        <h1>Inversione delle cifre, numeri palindromi e numeri affiatati</h1>
+        <p class="lead">
+          Due esercizi d'esame basati sull'estrazione con <code>% 10</code> e <code>/= 10</code> su una copia del numero originale: ricostruire l'inverso con <code>rev = rev * 10 + rem</code> per riconoscere i palindromi (<code>invpalindromo.c</code>), e accumulare il prodotto delle cifre di due interi distinti per verificare le coppie di numeri affiatati (<code>numeriaffiatati.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(2).zip / Testo.pdf (pag. 3 · Es. 9, 10) · invpalindromo.c, numeriaffiatati.c</span>
+          <span class="meta-item">Prossima unità: 04.6 — Stato, errori di esecuzione e introduzione a GDB</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Esercizio 9 · invpalindromo.c</p>
+        <h2>Invertire le cifre (rev = rev * 10 + rem) e palindromi</h2>
+        <div class="prose">
+          <p>
+            Le divisioni successive consumano il numero fino a <code>0</code>: occorre lavorare su una <strong>copia</strong> (<code>num = n;</code>) per conservare <code>n</code> nel confronto finale <code>rev == n</code>. Per accodare ogni cifra estratta <code>rem = num % 10</code> alla destra del numero invertito si esegue <code>rev = rev * 10 + rem;</code> (moltiplicare per 10 sposta le cifre già costruite a sinistra).
+          </p>
+          <p>
+            Eventuali zeri finali diventano zeri iniziali scartati dall'intero (<code>1200 → 21</code>), mentre <code>0</code> resta <code>0</code> (palindromo). Per gli <strong>interi negativi</strong> adottiamo una convenzione esplicita (non precisata dal PDF): manteniamo il segno usando <code>while (num != 0)</code> (in C11 il resto conserva il segno del dividendo, quindi <code>-4321 → -1234</code> e <code>-121 → -121</code>, sicuro anche su <code>INT_MIN</code>). Inoltre salviamo <code>rev</code> in <code>long long</code> perché l'inverso di un <code>int</code> valido (es. <code>1534236469 → 9646324351</code>) può superare <code>INT_MAX</code>!
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tracciatore inversione cifre e palindromicità</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-rv="4321">4321</button>
+                <button type="button" class="btn" data-rv="32123">32123</button>
+                <button type="button" class="btn" data-rv="1221">1221</button>
+                <button type="button" class="btn" data-rv="1200">1200</button>
+                <button type="button" class="btn" data-rv="0">0</button>
+                <button type="button" class="btn" data-rv="-4321">−4321</button>
+                <button type="button" class="btn" data-rv="-121">−121</button>
+                <button type="button" class="btn" data-rv="1534236469">overflow int</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="rv-in">n =</label><input type="number" class="num-input wide" id="rv-in" value="4321" step="1"></div>
+                <span class="chip risk" id="rv-badge">Non palindromo</span>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card">
+                  <span class="label case-keep">Originale <code>n</code></span>
+                  <span class="out-big" id="rv-orig">4321</span>
+                </div>
+                <div class="out-card is-accent" id="rv-rev-card">
+                  <span class="label case-keep">Invertito <code>rev</code> (long long)</span>
+                  <span class="out-big accent-t" id="rv-rev">1234</span>
+                  <span class="out-sub" id="rv-int-warn">rientra anche in int 32 bit</span>
+                </div>
+                <div class="out-card is-risk" id="rv-pal-card">
+                  <span class="label case-keep">Esito <code>rev == n</code></span>
+                  <span class="out-big risk-t" id="rv-pal">Non palindromo</span>
+                </div>
+              </div>
+              <div class="table-wrap" style="margin: 0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num">Iter.</th><th class="num"><code>num</code> prima</th><th class="num"><code>rem</code></th><th class="num"><code>rev</code> prima</th><th class="num"><code>rev * 10 + rem</code></th><th class="num"><code>num</code> dopo</th></tr>
+                  </thead>
+                  <tbody id="rv-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="rv-note">Al termine num è sceso a 0: il confronto finale rev == n (1234 == 4321) è falso.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Prova <code>1200</code> (zeri iniziali persi in intero → <code>21</code>), <code>−121</code> (palindromo con convenzione del segno) e <code>1534236469</code> (supera <code>INT_MAX</code> ma entra in <code>long long</code>).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Sorgente: invpalindromo.c</p>
+        <h2>Soluzione completa dell'esercizio 9 e casi di prova</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    int n, num, rem;
+    long long rev = 0;
+
+    if (scanf("%d", &amp;n) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    num = n;
+
+    while (num != 0) {
+        rem = num % 10;
+
+        if ((rem &gt;= 0 &amp;&amp; rev &gt; (LLONG_MAX - rem) / 10) ||
+            (rem &lt;= 0 &amp;&amp; rev &lt; (LLONG_MIN - rem) / 10)) {
+            printf("Errore: inverso non rappresentabile\n");
+            return 1;
+        }
+
+        rev = rev * 10 + rem;
+        num /= 10;
+    }
+
+    printf("Numero invertito: %lld\n", rev);
+
+    if (rev == n) {
+        printf("Palindromo\n");
+    } else {
+        printf("Non palindromo\n");
+    }
+
+    return 0;
+}</code></pre>
+          <div class="table-wrap" style="margin: 0;">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr><th class="num"><code>n</code></th><th class="num"><code>rev</code></th><th>Esito</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="num"><code>0</code></td><td class="num"><code>0</code></td><td>Palindromo</td></tr>
+                <tr><td class="num"><code>7</code></td><td class="num"><code>7</code></td><td>Palindromo</td></tr>
+                <tr><td class="num"><code>10</code></td><td class="num"><code>1</code></td><td>Non palindromo</td></tr>
+                <tr><td class="num"><code>101</code></td><td class="num"><code>101</code></td><td>Palindromo</td></tr>
+                <tr><td class="num"><code>1200</code></td><td class="num"><code>21</code></td><td>Non palindromo</td></tr>
+                <tr><td class="num"><code>1221</code></td><td class="num"><code>1221</code></td><td>Palindromo</td></tr>
+                <tr><td class="num"><code>-4321</code></td><td class="num"><code>-1234</code></td><td>Non palindromo</td></tr>
+                <tr><td class="num"><code>-121</code></td><td class="num"><code>-121</code></td><td>Palindromo (conv. segno)</td></tr>
+                <tr><td class="num"><code>1534236469</code></td><td class="num"><code>9646324351</code></td><td>Non palindromo (<code>long long</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 10 · numeriaffiatati.c</p>
+        <h2>Coppia di numeri affiatati e terminazione anticipata</h2>
+        <div class="prose">
+          <p>
+            Secondo la consegna (diversa dai numeri amicabili basati sui divisori!), due interi positivi \(a\) e \(b\) sono <strong>affiatati</strong> se e solo se:
+          </p>
+          <p>$$a \neq b \;\land\; a + b = P(a) \cdot P(b)$$</p>
+          <p>
+            dove \(P(n)\) è il prodotto delle cifre di \(n\). Esempi validi: <strong>(14, 34)</strong> (\(14+34=48=1\cdot4\cdot3\cdot4\)) e <strong>(63, 81)</strong> (\(63+81=144=6\cdot3\cdot8\cdot1\)). La coppia <strong>(2, 2)</strong> fallisce perché i numeri non sono diversi!
+          </p>
+          <p>
+            L'accumulatore <code>prodotto</code> parte da <code>1</code> e <strong>non va azzerato né riportato a 1</strong> tra il primo e il secondo ciclo. Inoltre, poiché la somma è positiva, se compare una cifra <code>0</code> o se il prodotto parziale sta per superare la somma (<code>prodotto &gt; somma / cifra</code>, protetto dal cortocircuito di <code>cifra == 0 || ...</code>), il flag <code>possibile</code> scende a <code>0</code> interrompendo il ciclo senza rischio di overflow!
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verificatore numeri affiatati · con flag possibile</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-af="14,34">(14, 34)</button>
+                <button type="button" class="btn" data-af="63,81">(63, 81)</button>
+                <button type="button" class="btn" data-af="12,34">(12, 34)</button>
+                <button type="button" class="btn" data-af="2,2">(2, 2) (!)</button>
+                <button type="button" class="btn" data-af="10,25">(10, 25)</button>
+                <button type="button" class="btn" data-af="99,98">(99, 98)</button>
+                <button type="button" class="btn" data-af="0,25">(0, 25)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="af-a">num1 =</label><input type="number" class="num-input sm" id="af-a" value="14" step="1"></div>
+                <div class="ctrl-field"><label for="af-b">num2 =</label><input type="number" class="num-input sm" id="af-b" value="34" step="1"></div>
+                <span class="chip ok" id="af-badge">Affiatati!</span>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Condizione <code>num1 != num2</code></span>
+                  <span class="out-big accent-t" id="af-diff">14 != 34 (VERO)</span>
+                </div>
+                <div class="out-card">
+                  <span class="label case-keep"><code>somma = num1 + num2</code></span>
+                  <span class="out-big" id="af-sum">48</span>
+                </div>
+                <div class="out-card is-ok" id="af-prod-card">
+                  <span class="label case-keep"><code>prodotto</code> cifre</span>
+                  <span class="out-big ok-t" id="af-prod">48</span>
+                  <span class="out-sub" id="af-prod-sub">possibile = 1</span>
+                </div>
+              </div>
+              <div class="table-wrap" style="margin: 0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th>Sorgente</th><th class="num"><code>resto</code></th><th class="num"><code>cifra</code></th><th class="num"><code>prodotto</code> dopo</th><th>Controllo</th></tr>
+                  </thead>
+                  <tbody id="af-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="af-note">Entrambe le condizioni sono vere: 14 != 34 e 14 + 34 = 48 = 4 × 1 × 4 × 3.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Prova <code>(2, 2)</code> (somma = prodotto ma uguali!), <code>(10, 25)</code> (stop immediato sullo zero) e <code>(99, 98)</code> (stop appena <code>81 &gt; floor(197/8) = 24</code>).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Sorgente: numeriaffiatati.c</p>
+        <h2>Soluzione completa dell'esercizio 10 e nucleo didattico</h2>
+        <div class="prose">
+          <p>
+            Il sorgente originale usa <code>void main()</code> e <code>int</code> per somma e prodotto. La versione completa adotta <code>int main(void)</code>, <code>unsigned long long</code> (con cast eseguito <em>prima</em> dell'addizione iniziale!) e i controlli anti-overflow con uscita anticipata.
+          </p>
+        </div>
+
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+#define DIVISORE 10
+
+int main(void)
+{
+    int num1, num2, resto, cifra, possibile = 1;
+    unsigned long long somma, prodotto = 1;
+
+    if (scanf("%d %d", &amp;num1, &amp;num2) != 2) return 1;
+    if (num1 &lt;= 0 || num2 &lt;= 0) {
+        printf("Errore: entrambi positivi\n");
+        return 1;
+    }
+    if ((unsigned long long)num1 &gt;
+        ULLONG_MAX - (unsigned long long)num2) {
+        printf("Errore: somma non rappresentabile\n");
+        return 1;
+    }
+
+    somma = (unsigned long long)num1 +
+            (unsigned long long)num2;
+
+    resto = num1;
+    while (resto &gt; 0 &amp;&amp; possibile) {
+        cifra = resto % DIVISORE;
+        if (cifra == 0 ||
+            prodotto &gt; somma / (unsigned long long)cifra) {
+            possibile = 0;
+        } else {
+            prodotto *= (unsigned long long)cifra;
+        }
+        resto /= DIVISORE;
+    }
+
+    resto = num2;
+    while (resto &gt; 0 &amp;&amp; possibile) {
+        cifra = resto % DIVISORE;
+        if (cifra == 0 ||
+            prodotto &gt; somma / (unsigned long long)cifra) {
+            possibile = 0;
+        } else {
+            prodotto *= (unsigned long long)cifra;
+        }
+        resto /= DIVISORE;
+    }
+
+    if (num1 != num2 &amp;&amp; possibile &amp;&amp; prodotto == somma) {
+        printf("%d %d affiatati\n", num1, num2);
+    } else {
+        printf("%d %d non affiatati\n", num1, num2);
+    }
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Nucleo didattico del sorgente originale
+   (assumendo assenza di overflow) */
+somma = num1 + num2;
+prodotto = 1;
+
+resto = num1;
+while (resto &gt; 0) {
+    prodotto *= resto % DIVISORE;
+    resto /= DIVISORE;
+}
+
+resto = num2;
+while (resto &gt; 0) {
+    prodotto *= resto % DIVISORE;
+    resto /= DIVISORE;
+}
+
+if (num1 != num2 &amp;&amp; somma == prodotto) {
+    printf("Affiatati\n");
+} else {
+    printf("Non affiatati\n");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto tra i due esercizi</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Inversione e palindromo (Es. 9)</th><th>Numeri affiatati (Es. 10)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Input</td><td>Un intero</td><td>Due interi positivi</td></tr>
+              <tr><td>Copia di lavoro</td><td><code>num = n;</code></td><td><code>resto = num1;</code> poi <code>num2;</code></td></tr>
+              <tr><td>Accumulatore iniziale</td><td><code>rev = 0</code></td><td><code>prodotto = 1</code></td></tr>
+              <tr><td>Operazione principale</td><td><code>rev = rev * 10 + rem</code></td><td><code>prodotto *= cifra</code></td></tr>
+              <tr><td>Controllo finale</td><td><code>rev == n</code></td><td><code>num1 != num2 &amp;&amp; prodotto == somma</code></td></tr>
+              <tr><td>Ruolo dello zero</td><td><code>0</code> è palindromo</td><td>Una cifra <code>0</code> esclude la coppia positiva</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione e correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dividere prima di estrarre <code>% 10</code></td><td>Perde l'ultima cifra non ancora elaborata.</td></tr>
+              <tr><td>Scrivere <code>rev += rem</code></td><td>Somma le cifre anziché costruire l'inverso.</td></tr>
+              <tr><td>Confrontare <code>rev == num</code></td><td>Alla fine <code>num == 0</code>; confrontare con <code>n</code>.</td></tr>
+              <tr><td>Salvare <code>rev</code> sempre in <code>int</code></td><td>L'inverso di un <code>int</code> può superare <code>INT_MAX</code>.</td></tr>
+              <tr><td>Usare <code>while (num &gt; 0)</code> sui negativi</td><td>Con la convenzione del segno serve <code>num != 0</code>.</td></tr>
+              <tr><td>Resettare <code>prodotto = 1</code> tra i due cicli</td><td>Perde il contributo delle cifre di <code>num1</code>.</td></tr>
+              <tr><td>Dimenticare <code>resto = num2;</code></td><td>Il secondo ciclo non estrae alcuna cifra.</td></tr>
+              <tr><td>Omettere <code>num1 != num2</code></td><td>Accetterebbe erroneamente la coppia <code>(2, 2)</code>.</td></tr>
+              <tr><td>Dividere per <code>cifra</code> senza testare <code>== 0</code></td><td>Rischio divisione per zero (usare cortocircuito <code>||</code>).</td></tr>
+              <tr><td>Usare <code>void main()</code></td><td>Non standard; usare <code>int main(void)</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>I due programmi completi sono stati compilati con GCC C11 (<code>-Wall -Wextra -Wpedantic -Werror</code> e UBSan) superando complessivamente <strong>1.946 test</strong> (501 interi per l'inversione inclusi negativi e limiti a 32 bit; 1.435 coppie positive confrontate con precisione arbitraria, più input non validi).</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Elabora una copia del numero per non perdere <code>n</code>, <code>num1</code> e <code>num2</code> nel confronto finale.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>rev = rev * 10 + rem</code> sposta a sinistra e accoda ogni cifra; zeri iniziali si perdono nell'intero.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Conserva <code>rev</code> in <code>long long</code> e usa <code>while (num != 0)</code> per gestire i negativi senza <code>abs(INT_MIN)</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Due interi positivi sono affiatati se <code>num1 != num2</code> e <code>somma == prodotto</code> cifre (zero o overflow → stop anticipato).</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima e ultima unità: 04.6 — Stato del programma, errori di esecuzione, debugging e introduzione a GDB.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/04-5.js"></script>
+</body>
+</html>

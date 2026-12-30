@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.6 Stato, debugging e introduzione a GDB — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Bug, debugging, stato di un programma, tre manifestazioni degli errori dopo la compilazione, opzioni GCC -g -O0 e sessione guidata illustrativa con GDB.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-3);
+      align-items: start;
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .lab-split { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-2);
+    }
+
+    /* Codice con righe numerate per GDB (Fig. 3) */
+    .gdb-code {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      padding: var(--s-2) 0;
+    }
+    .gdb-line {
+      display: grid;
+      grid-template-columns: 34px 18px minmax(0, 1fr);
+      padding: 0 10px;
+      white-space: pre;
+    }
+    .gdb-line .ln { color: var(--text-dim); text-align: right; padding-right: 8px; user-select: none; }
+    .gdb-line .bp { color: var(--risk); font-weight: 700; text-align: center; }
+    .gdb-line.is-pc {
+      background: var(--accent-dim);
+      color: var(--text);
+      font-weight: 700;
+    }
+    .gdb-line.is-pc .ln { color: var(--accent); }
+
+    .gdb-term {
+      margin: 0;
+      padding: var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: 112px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/04.6">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Bug, debugging e stato</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Le 3 manifestazioni di errore</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Le 3 fasi del debugging</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>GCC -g e avvio di GDB</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Esempio GDB guidato</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Collegamento al Modulo 04</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riepilogo del modulo</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.6</span></p>
+        <h1>Stato del programma, debugging e introduzione a GDB</h1>
+        <p class="lead">
+          Un programma che compila senza errori può comunque violare la specifica: definiamo <strong>bug</strong>, <strong>stato</strong> e le tre manifestazioni tipiche degli errori, impariamo le tre fasi del debugging e avviamo il debugger GNU <strong>GDB</strong> dopo la compilazione con <code>gcc -g</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(2).zip / Testo.pdf (pag. 8–14 · Introduzione a GDB)</span>
+          <span class="meta-item">Stato: unità finale del Modulo 04 (6 / 6 unità · 10 / 10 esercizi + GDB)</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Bug, debugging e stato di un programma</h2>
+        <div class="prose">
+          <p>
+            Un <strong>bug</strong> è un difetto nel codice o nella logica che fa deviare il comportamento effettivo dalla <strong>specifica</strong> (es. <code>somma / cont</code> tra interi produce <code>5.0</code> anziché <code>5.5</code>). Il <strong>debugging</strong> è il processo sistematico di osservare il problema, individuare le istruzioni coinvolte, comprenderne la causa e correggerla.
+          </p>
+          <p>
+            Nel materiale del corso lo <strong>stato di un programma</strong> è l'insieme dei valori di tutte le variabili in un determinato istante dell'esecuzione. Guardare solo l'output finale spesso non basta: osservare l'evoluzione passo dopo passo rivela esattamente <em>quando</em> lo stato diverge da quello atteso.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Evoluzione dello stato · <code>somma += i</code> vs bug <code>somma = i</code></span>
+              <div class="ctrl-row">
+                <button type="button" class="btn" id="st-reset">↺ Reset</button>
+                <button type="button" class="btn" id="st-step">Iterazione successiva →</button>
+                <button type="button" class="btn" id="st-all">Tutte (4)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Corretto: <code>somma += i;</code></span>
+                  <span class="out-big ok-t" id="st-ok-v">i = 1 · somma = 0</span>
+                  <span class="out-sub" id="st-ok-sub">stato iniziale prima del ciclo</span>
+                </div>
+                <div class="out-card is-risk" id="st-bug-card">
+                  <span class="label case-keep">Bug: <code>somma = i;</code> (sovrascrive!)</span>
+                  <span class="out-big risk-t" id="st-bug-v">i = 1 · somma = 0</span>
+                  <span class="out-sub" id="st-bug-sub">stato iniziale prima del ciclo</span>
+                </div>
+              </div>
+              <div class="table-wrap" style="margin: 0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num">Iterazione</th><th class="num"><code>i</code> dopo</th><th class="num"><code>somma</code> con <code>+=</code></th><th class="num"><code>somma</code> con <code>=</code></th><th>Confronto</th></tr>
+                  </thead>
+                  <tbody id="st-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="st-note">Premi "Iterazione successiva": nota che alla 1ª iterazione i due programmi coincidono (somma = 1) e divergono solo dalla 2ª!</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Un singolo test o la prima iterazione non bastano: il bug diventa visibile appena si ispeziona lo stato dalla seconda iterazione in poi.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Le tre manifestazioni degli errori dopo la compilazione</h2>
+        <div class="prose">
+          <p>
+            Il compilatore verifica soprattutto la sintassi; un programma compilabile può ancora manifestare tre tipi di errore a runtime: (1) <strong>interruzione inaspettata</strong>, (2) <strong>mancata terminazione</strong> e (3) <strong>risultato errato</strong>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Ispeziona i tre tipi di errore post-compilazione</span>
+              <div class="seg-group" id="err-btns" role="group" aria-label="Tipo di errore">
+                <button type="button" class="seg-btn is-active" data-err="crash" aria-pressed="true">1. Crash (div/0)</button>
+                <button type="button" class="seg-btn" data-err="inf" aria-pressed="false">2. Ciclo infinito</button>
+                <button type="button" class="seg-btn" data-err="logic" aria-pressed="false">3. Risultato errato</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-risk">
+                  <span class="label case-keep">Codice con bug</span>
+                  <pre style="margin: 4px 0 0; font-size: 0.8rem;" data-no-code-tools="true"><code id="err-bad-code">int a = 20, b = 0;
+int r = a / b;  /* UB! */</code></pre>
+                  <span class="out-sub risk-t" id="err-symptom">Sintomo: interruzione inaspettata (comportamento indefinito)</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Correzione</span>
+                  <pre style="margin: 4px 0 0; font-size: 0.8rem;" data-no-code-tools="true"><code id="err-fix-code">if (b == 0) {
+    printf("Errore: divisione per zero\n");
+    return 1;
+}
+printf("Risultato: %d\n", a / b);</code></pre>
+                  <span class="out-sub ok-t" id="err-fix-note">Stato chiave: a = 20, b = 0 → manca guardia sul divisore.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>La manifestazione suggerisce cosa controllare per primo: operazione/valori per un crash, condizione/aggiornamento per un loop infinito, stati intermedi per un risultato errato.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Le tre fasi del debugging</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Fase</th><th>Obiettivo</th><th>Esempio</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1. Individua</strong></td><td>Trovare le istruzioni coinvolte (spesso lontane dal <code>printf</code> finale)</td><td>Isolare la riga <code>media = somma / cont;</code> o la condizione <code>i &lt; 4</code></td></tr>
+              <tr><td><strong>2. Comprendi</strong></td><td>Capire <em>perché</em> lo stato diverge dalla specifica</td><td>Entrambi gli operandi sono <code>int</code> → divisione intera prima dell'assegnamento</td></tr>
+              <tr><td><strong>3. Correggi e verifica</strong></td><td>Eliminare la causa e ripetere più test</td><td><code>(double)somma / cont</code>, <code>i &lt;= 4</code>, aggiungere <code>i++</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · GNU Project Debugger</p>
+        <h2>GCC vs GDB, opzione -g e comandi di base</h2>
+        <div class="prose">
+          <p>
+            <strong>GDB</strong> (<em>GNU Project Debugger</em>, avviato nel 1986 da Richard Stallman, riferimento ufficiale: <a href="https://sourceware.org/gdb/" target="_blank" rel="noopener noreferrer">sourceware.org/gdb</a>) <em>non</em> sostituisce GCC: prima si compila con <strong><code>-g</code></strong> (usando il trattino ASCII <code>-</code>, mai un trattino tipografico lungo!) per includere le informazioni di debug (nomi variabili e numeri di riga), poi si avvia <code>gdb ./test</code>.
+          </p>
+          <p>
+            Attenzione a distinguere il terminale della shell dal prompt <code>(gdb)</code>: non va mai digitato <code>(gdb)</code> come parte del comando. Inoltre <code>-g</code> non avvia GDB né corregge i bug; dopo ogni modifica al file <code>.c</code> occorre <strong>ricompilare</strong> prima di rilanciare GDB.
+          </p>
+        </div>
+
+        <div class="split-2">
+          <pre><code class="language-bash"># Comando base del PDF (ASCII '-')
+gcc test.c -o test -g
+gdb ./test
+
+# Consigliato per studiare il codice
+gcc -std=c11 -g -O0 -Wall -Wextra -Wpedantic test.c -o test</code></pre>
+          <div class="table-wrap" style="margin: 0;">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr><th>Comando GDB</th><th>Funzione</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>list</code></td><td>Mostra il codice sorgente</td></tr>
+                <tr><td><code>break main</code> / <code>test.c:8</code></td><td>Imposta un breakpoint</td></tr>
+                <tr><td><code>run</code></td><td>Avvia il programma</td></tr>
+                <tr><td><code>next</code> / <code>step</code></td><td>Avanza di un passo (<code>step</code> entra nelle funzioni)</td></tr>
+                <tr><td><code>print var</code> / <code>info locals</code></td><td>Ispeziona le variabili correnti</td></tr>
+                <tr><td><code>continue</code> / <code>quit</code></td><td>Riprende / esce da GDB</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Esempio illustrativo</p>
+        <h2>Sessione GDB guidata su test.c (errore i &lt; 4 vs i &lt;= 4)</h2>
+        <div class="prose">
+          <p>
+            Un normale breakpoint si arresta <em>prima</em> che la riga indicata venga eseguita. Ricorda di non interpretare una variabile locale prima della sua inizializzazione! La simulazione seguente è illustrativa (GDB non era installato nell'ambiente di verifica, dove le sezioni DWARF e le righe 8 e 11 sono state controllate con <code>readelf</code>).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore sessione <code>(gdb)</code> · test.c</span>
+              <div class="ctrl-row">
+                <div class="seg-group" id="gdb-mode-btns" role="group" aria-label="Versione sorgente">
+                  <button type="button" class="seg-btn is-active" data-gm="bug" aria-pressed="true">Bug: i &lt; 4</button>
+                  <button type="button" class="seg-btn" data-gm="fix" aria-pressed="false">Corretto: i &lt;= 4</button>
+                </div>
+                <button type="button" class="btn" id="gdb-reset">↺ Reset</button>
+                <button type="button" class="btn" id="gdb-next">Prossimo comando →</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="lab-split">
+                <div class="gdb-code" id="gdb-src" aria-label="Codice sorgente test.c numerato"></div>
+                <div style="display: flex; flex-direction: column; gap: var(--s-2);">
+                  <div class="out-grid-2" aria-live="polite">
+                    <div class="out-card is-accent">
+                      <span class="label case-keep"><code>print i</code></span>
+                      <span class="out-big accent-t" id="gdb-i">—</span>
+                    </div>
+                    <div class="out-card is-accent">
+                      <span class="label case-keep"><code>print somma</code></span>
+                      <span class="out-big accent-t" id="gdb-s">—</span>
+                    </div>
+                  </div>
+                  <pre class="gdb-term" id="gdb-term" aria-live="polite" data-no-code-tools="true"></pre>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="gdb-note">Premi "Prossimo comando" per impostare il breakpoint sulla riga 8 (somma += i;) e osservare i valori prima di ogni iterazione e alla riga 11 (printf).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Con <code>i &lt; 4</code> i breakpoint alla riga 8 scattano solo 3 volte e alla riga 11 si osserva <code>i = 4, somma = 6</code>. Passa a <code>Corretto: i &lt;= 4</code> per confrontare!</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Collegamento con gli esercizi del Modulo 04</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Esercizio</th><th>Variabili da osservare</th><th>Possibile problema</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Divisori (<code>div.c</code>)</td><td><code>num</code>, <code>d</code></td><td>Candidati saltati o <code>d</code> che non avanza</td></tr>
+              <tr><td>Media sentinella (<code>medsequenza.c</code>)</td><td><code>num</code>, <code>somma</code>, <code>cont</code></td><td>Sentinella inclusa o <code>cont == 0</code></td></tr>
+              <tr><td>Rettangoli (<code>rettangolo1/2.c</code>)</td><td><code>i</code>, <code>j</code>, <code>a</code>, <code>b</code></td><td><code>j = 0</code> non reinizializzato nel <code>while</code></td></tr>
+              <tr><td>Quadrato diagonale (<code>rettangolo3.c</code>)</td><td><code>i</code>, <code>j</code></td><td>Condizione <code>i == j</code> errata</td></tr>
+              <tr><td>Tavola pitagorica (Es. 6)</td><td><code>i</code>, <code>j</code>, prodotto</td><td>Intervallo <code>0..9</code> invece di <code>1..10</code></td></tr>
+              <tr><td>Triangolare (<code>numtriangolare.c</code>)</td><td><code>q</code>, <code>i</code>, <code>num</code></td><td>Condizione di terminazione errata</td></tr>
+              <tr><td>Somma e prodotto (<code>sommaprod.c</code>)</td><td><code>cont</code>, <code>x</code>, <code>n</code>, <code>s</code>, <code>p</code></td><td>Inclusione di <code>cont == x</code> o <code>p = 0</code></td></tr>
+              <tr><td>Invertito (<code>invpalindromo.c</code>)</td><td><code>n</code>, <code>num</code>, <code>rem</code>, <code>rev</code></td><td>Cifra persa o <code>rev</code> confrontato con <code>num</code></td></tr>
+              <tr><td>Affiatati (<code>numeriaffiatati.c</code>)</td><td><code>somma</code>, <code>prodotto</code>, <code>resto</code></td><td><code>prodotto</code> resettato tra i due cicli</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIEPILOGO MODULO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale · Chiusura Modulo 04</p>
+        <h2>Riepilogo del percorso e riassunto dell'unità</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Unità</th><th>Argomenti</th><th>Esercizi / Pagine</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>04.1</td><td>Validazione input, divisori e media con sentinella</td><td>1, 2 (pp. 1–2)</td></tr>
+              <tr><td>04.2</td><td>Cicli annidati: rettangolo pieno e con bordi</td><td>3, 4 (pp. 2, 4–5)</td></tr>
+              <tr><td>04.3</td><td>Quadrato con diagonale principale e tavola pitagorica</td><td>5, 6 (pp. 2, 6)</td></tr>
+              <tr><td>04.4</td><td>Numeri triangolari, somma e prodotto per indice</td><td>7, 8 (pp. 3, 7)</td></tr>
+              <tr><td>04.5</td><td>Inversione cifre, palindromi e numeri affiatati</td><td>9, 10 (p. 3)</td></tr>
+              <tr><td>04.6</td><td>Stato del programma, errori, debugging e GDB</td><td>pp. 8–14</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip ok">Verifica dell'unità (Modulo 04 completato)</span>
+          <p>I quattro programmi C distinti sono stati compilati con GCC C11 (<code>-g -O0 -Wall -Wextra -Wpedantic -Werror</code>) confermando la divisione valida/non valida, il ciclo corretto e la somma (<code>6</code> prima, <code>10</code> dopo). Con <code>readelf</code> è stata verificata la presenza delle sezioni DWARF e delle righe 8 e 11 dell'esempio; la sessione GDB sopra riportata è <strong>illustrativa</strong> poiché GDB non era installato nell'ambiente di verifica. Completate tutte le <strong>14 pagine</strong> e i <strong>12 sorgenti</strong> di <code>Soluzioni(2).zip</code>.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Compilazione riuscita ≠ programma corretto: occorre confrontare lo stato e l'output con la specifica.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Tre manifestazioni post-compilazione: crash (<code>div/0</code>), mancata terminazione (ciclo infinito) e risultato errato (<code>i &lt; 4</code>).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Tre fasi del debug: individua le istruzioni, comprendi perché divergono, correggi e ricompila per verificare.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Compila con <code>gcc -g -O0 test.c -o test</code> e avvia <code>gdb ./test</code> per usare breakpoint, <code>next</code> e <code>print</code>.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/04-6.js"></script>
+</body>
+</html>

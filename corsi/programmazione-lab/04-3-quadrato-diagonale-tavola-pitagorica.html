@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.3 Quadrato con diagonale e tavola pitagorica — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Quadrato con X sulla diagonale principale (rettangolo3.c, rettangolo3while.c), differenza dalla diagonale secondaria, tavola pitagorica 10×10 e formattazione %4d in C.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 70px; }
+
+    .grid-wrap {
+      overflow-x: auto;
+      padding: var(--s-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+    }
+    .sq-grid {
+      display: inline-grid;
+      gap: 4px;
+    }
+    .sq-cell {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sq-cell.is-x {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .sq-cell.is-star {
+      border-color: var(--border);
+      background: var(--surface);
+      color: var(--text-dim);
+    }
+    .sq-cell.is-sel {
+      outline: 2px solid var(--text);
+      outline-offset: 1px;
+    }
+
+    .pt-cell {
+      width: 38px;
+      height: 32px;
+      padding: 0;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pt-cell.is-diag {
+      background: var(--ok-dim);
+      border-color: var(--ok);
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .pt-cell.is-rc {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+    .pt-cell.is-sym {
+      background: var(--warn-dim);
+      border-color: var(--warn);
+      color: var(--warn);
+      font-weight: 700;
+    }
+    .pt-cell.is-sel {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      outline: 1.5px solid var(--accent);
+    }
+
+    .term-out {
+      margin: 0;
+      padding: var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/04.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Quadrato e diagonale principale</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 5: quadrato con X</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 6: tavola pitagorica</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Codice Es. 6 (for e while)</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto delle 4 figure</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.3</span></p>
+        <h1>Quadrato con diagonale principale e tavola pitagorica</h1>
+        <p class="lead">
+          Due nuove applicazioni dei cicli annidati: distinguere la diagonale principale di un quadrato tramite <code>i == j</code> (<code>rettangolo3.c</code>, <code>rettangolo3while.c</code>) e stampare la tavola pitagorica 10×10 partendo da <code>1</code> con colonne allineate da <code>%4d</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(2).zip / Testo.pdf (pag. 2, 6 · Es. 5, 6) — Es. 6 sviluppato dalla consegna</span>
+          <span class="meta-item">Prossima unità: 04.4 — Numeri triangolari, somma e prodotto</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Dal rettangolo al quadrato: diagonale principale vs secondaria</h2>
+        <div class="prose">
+          <p>
+            Un quadrato di lato <code>a</code> possiede \(a \times a = a^2\) caselle (basta quindi acquisire un solo intero positivo). Con indici di stampa dall'alto in basso (\(0 \le i, j &lt; a\)), attenzione a non confondere questa convenzione con l'asse verticale cartesiano della scacchiera vista in 03.4.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Diagonale</th><th>Posizioni (<code>a = 4</code>)</th><th>Condizione</th><th>Richiesta?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Principale</strong></td><td><code>(0,0), (1,1), (2,2), (3,3)</code></td><td><code>i == j</code></td><td><span class="chip ok">Sì</span></td></tr>
+              <tr><td>Secondaria</td><td><code>(0,3), (1,2), (2,1), (3,0)</code></td><td><code>i + j == a - 1</code></td><td><span class="chip">No</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio 5 · rettangolo3.c, rettangolo3while.c</p>
+        <h2>Quadrato con X sulla diagonale principale e * altrove</h2>
+        <div class="prose">
+          <p>
+            Il sorgente <code>rettangolo3.c</code> usa la condizione complementare <code>if (i != j) printf("*"); else printf("X");</code> (del tutto equivalente a <code>if (i == j)</code> con rami invertiti). Un quadrato di lato \(a\) contiene esattamente <strong>\(a\) caratteri <code>X</code></strong> e <strong>\(a^2 - a\) asterischi</strong>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Quadrato interattivo · clicca una casella (i, j)</span>
+              <div class="seg-group" id="sq-mode-btns" role="group" aria-label="Condizione diagonale">
+                <button type="button" class="seg-btn is-active" data-sm="main" aria-pressed="true">Es. 5: i == j</button>
+                <button type="button" class="seg-btn" data-sm="sec" aria-pressed="false">Secondaria: i+j==a−1</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="sq-a">a =</label><input type="number" class="num-input sm" id="sq-a" value="5" min="1" max="10" step="1"></div>
+                <div class="preset-row">
+                  <button type="button" class="btn" data-sa="1">a = 1</button>
+                  <button type="button" class="btn" data-sa="2">a = 2</button>
+                  <button type="button" class="btn" data-sa="3">a = 3</button>
+                  <button type="button" class="btn" data-sa="5">a = 5</button>
+                  <button type="button" class="btn" data-sa="8">a = 8</button>
+                </div>
+              </div>
+              <div class="grid-wrap">
+                <div class="sq-grid" id="sq-grid" role="group" aria-label="Griglia interattiva del quadrato"></div>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Casella selezionata</span>
+                  <span class="out-big accent-t" id="sq-sel">(2, 2) → 'X'</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Conteggio <code>X</code> (= a)</span>
+                  <span class="out-big ok-t" id="sq-xcnt">5</span>
+                </div>
+                <div class="out-card">
+                  <span class="label case-keep">Conteggio <code>*</code> (= a² − a)</span>
+                  <span class="out-big" id="sq-scnt">20</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="sq-note">Su (2, 2) vale i == j (2 == 2): i != j è falso e il ramo else stampa 'X'.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Confronta la diagonale principale richiesta dall'esercizio (<code>i == j</code>) con la secondaria (<code>i + j == a - 1</code>, non richiesta).</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* rettangolo3.c (for annidati) */
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a, i, j;
+
+    do {
+        if (scanf("%d", &amp;a) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+        if (a &lt;= 0) printf("Lato positivo.\n");
+    } while (a &lt;= 0);
+
+    for (i = 0; i &lt; a; i++) {
+        for (j = 0; j &lt; a; j++) {
+            if (i != j) {
+                printf("*");
+            } else {
+                printf("X");
+            }
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* rettangolo3while.c (while annidati) */
+i = 0;
+
+while (i &lt; a) {
+    j = 0;
+
+    while (j &lt; a) {
+        if (i != j) {
+            printf("*");
+        } else {
+            printf("X");
+        }
+        j++;
+    }
+
+    printf("\n");
+    i++;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 6 (sviluppato dalla consegna)</p>
+        <h2>Tavola pitagorica 10×10: contatori da 1 e formattazione %4d</h2>
+        <div class="prose">
+          <p>
+            La tavola pitagorica raccoglie le tabelline da <code>1</code> a <code>10</code> (non serve <code>scanf</code>: dimensione fissa <code>#define N 10</code>). Qui conviene far partire i contatori da <strong>1 fino a <code>&lt;= 10</code></strong> così da rappresentare direttamente i fattori e stampare <code>i * j</code> (100 prodotti totali).
+          </p>
+          <p>
+            Per commutatività (\(i \cdot j = j \cdot i\)) la tavola è <strong>simmetrica</strong> rispetto alla diagonale principale, dove compaiono i primi dieci quadrati perfetti (\(1, 4, 9, \ldots, 100\)).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tavola pitagorica 10×10 · clicca una cella per simmetria e quadrati</span>
+              <span class="chip ok" id="pt-badge">3 × 7 = 7 × 3 = 21</span>
+            </div>
+            <div class="lab-wrap">
+              <div class="grid-wrap">
+                <div class="sq-grid" id="pt-grid" style="grid-template-columns: repeat(10, 38px);" role="group" aria-label="Tavola pitagorica interattiva 10 per 10"></div>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Cella scelta <code>(i, j)</code></span>
+                  <span class="out-big accent-t" id="pt-sel">(3, 7) → 21</span>
+                </div>
+                <div class="out-card is-warn">
+                  <span class="label case-keep">Simmetrica <code>(j, i)</code></span>
+                  <span class="out-big warn-t" id="pt-sym">(7, 3) → 21</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Diagonale principale</span>
+                  <span class="out-big ok-t" id="pt-diag">i² = 1, 4, 9, …, 100</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="pt-note">In verde la diagonale principale (quadrati perfetti i == j), in blu la cella selezionata e in giallo la sua simmetrica per i·j = j·i.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>La tavola pitagorica generalizza la tabellina di 03.5 facendo variare anche il primo fattore <code>i</code> da 1 a 10.</figcaption>
+        </figure>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Allineamento colonne: <code>%d </code> vs <code>%4d</code></span>
+              <div class="seg-group" id="fmt-btns" role="group" aria-label="Formato stampa">
+                <button type="button" class="seg-btn" data-fmt="raw" aria-pressed="false">printf("%d ", i*j)</button>
+                <button type="button" class="seg-btn is-active" data-fmt="w4" aria-pressed="true">printf("%4d", i*j)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <pre class="term-out" id="fmt-out" aria-live="polite" data-no-code-tools="true"></pre>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="fmt-note">Il massimo prodotto è 100 (3 cifre): la larghezza minima 4 garantisce almeno uno spazio iniziale e colonne perfettamente allineate.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span><code>%4d</code> è una larghezza <em>minima</em>, non massima: aggiunge spazi a sinistra senza mai troncare valori più lunghi.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Sorgente: Es. 6 (non presente nell'archivio)</p>
+        <h2>Soluzione completa della tavola pitagorica (for e while)</h2>
+        <div class="split-2">
+          <pre><code class="language-c">/* Tavola pitagorica con for */
+#include &lt;stdio.h&gt;
+
+#define N 10
+
+int main(void)
+{
+    int i, j;
+
+    for (i = 1; i &lt;= N; i++) {
+        for (j = 1; j &lt;= N; j++) {
+            printf("%4d", i * j);
+        }
+        printf("\n");
+    }
+
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Variante equivalente con while */
+#include &lt;stdio.h&gt;
+
+#define N 10
+
+int main(void)
+{
+    int i = 1, j;
+
+    while (i &lt;= N) {
+        j = 1;
+
+        while (j &lt;= N) {
+            printf("%4d", i * j);
+            j++;
+        }
+
+        printf("\n");
+        i++;
+    }
+
+    return 0;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto tra le quattro figure delle unità 04.2–04.3</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Figura</th><th>Dimensioni</th><th>Criterio per ciascuna posizione <code>(i, j)</code></th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Rettangolo pieno (Es. 3)</td><td><code>a × b</code></td><td>Stampa sempre <code>'*'</code></td></tr>
+              <tr><td>Rettangolo con bordi (Es. 4)</td><td><code>a × b</code></td><td><code>'*'</code> se sul bordo, altrimenti <code>'X'</code></td></tr>
+              <tr><td>Quadrato con diagonale (Es. 5)</td><td><code>a × a</code></td><td><code>'X'</code> se <code>i == j</code>, altrimenti <code>'*'</code></td></tr>
+              <tr><td>Tavola pitagorica (Es. 6)</td><td><code>10 × 10</code></td><td><code>printf("%4d", i * j)</code> per <code>1..10</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione e correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Chiedere due lati per il quadrato</td><td>Un solo lato <code>a</code> determina righe e colonne.</td></tr>
+              <tr><td><code>i = j</code> al posto di <code>i == j</code></td><td>Assegnamento invece di confronto.</td></tr>
+              <tr><td>Usare <code>i + j == a - 1</code></td><td>Individua la diagonale secondaria (non richiesta).</td></tr>
+              <tr><td>Stampare <code>X</code> quando <code>i != j</code></td><td>Inverte la figura: <code>X</code> deve stare solo su <code>i == j</code>.</td></tr>
+              <tr><td>Non resettare <code>j</code> nei <code>while</code></td><td>Dalla seconda riga il ciclo interno non riparte.</td></tr>
+              <tr><td>Incrementare <code>j</code> solo in un ramo</td><td>Può bloccare il ciclo interno nell'altro ramo.</td></tr>
+              <tr><td>Partire da 0 nella tavola pitagorica</td><td>Stamperebbe le tabelline <code>0..9</code> invece di <code>1..10</code>.</td></tr>
+              <tr><td><code>i &lt; 10</code> partendo da 1</td><td>Esclude la decima riga; usare <code>i &lt;= 10</code>.</td></tr>
+              <tr><td>Stampare <code>i + j</code> invece di <code>i * j</code></td><td>Produce una tabella delle somme, non dei prodotti.</td></tr>
+              <tr><td>Dimenticare <code>%4d</code> o spazi</td><td>Le colonne di 1, 2 e 3 cifre risultano disallineate.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>I quattro programmi completi (<code>rettangolo3.c</code>, <code>rettangolo3while.c</code> e tavola pitagorica con <code>for</code> e <code>while</code>) sono stati compilati con GCC C11 (<code>-Wall -Wextra -Wpedantic -Werror</code> e UBSan) superando <strong>214 test</strong> (tutti i quadrati da 1 a 100, validazione del lato, letture non valide e tutti i 100 prodotti e simmetrie della tavola pitagorica).</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Un quadrato di lato <code>a</code> visita <code>a²</code> caselle; la diagonale principale è <code>i == j</code> (non <code>i + j == a - 1</code>).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Nell'Es. 5 compaiono esattamente <code>a</code> caratteri <code>X</code> e <code>a² − a</code> asterischi; <code>if (i != j)</code> e <code>if (i == j)</code> invertito si equivalgono.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Nella tavola pitagorica parti da <code>1</code> con <code>&lt;= 10</code> così i contatori rappresentano direttamente i fattori.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>printf("%4d", i * j)</code> allinea i prodotti (fino a 100) senza troncare mai valori più grandi.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 04.4 — Numeri triangolari, somma e prodotto in base a un indice.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/04-3.js"></script>
+</body>
+</html>

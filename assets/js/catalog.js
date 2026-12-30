@@ -686,6 +686,93 @@ window.LEZIONI_CATALOG = {
             }
           ],
           showPlaceholderSlot: false
+        },
+        {
+          id: "04",
+          code: "Modulo 04",
+          title: "Esercizi sui cicli e introduzione a GDB",
+          description: "Validazione con do-while, divisori, sequenze con sentinella, cicli annidati grafici, successioni numeriche, cifre/palindromi e debugging con GDB.",
+          lessons: [
+            {
+              id: "programmazione-lab/04.1",
+              code: "04.1",
+              title: "Cicli, divisori e media di una sequenza con sentinella",
+              href: "corsi/programmazione-lab/04-1-cicli-divisori-media-sentinella.html",
+              slides: "Soluzioni(2).zip / Testo.pdf (pag. 1–2 · Es. 1, 2 · div.c, medsequenza.c)",
+              summary: "Ripasso while/do-while per validazione input, ricerca divisori positivi con guardia INT_MAX (div.c) e media/conteggio con sentinella -1, cast pre-divisione e controllo cont == 0 (medsequenza.c).",
+              sections: 7,
+              figures: 3,
+              readTime: "26 min",
+              status: "available",
+              topics: ["do-while", "while", "validazione", "divisori", "div.c", "sentinella", "medsequenza.c", "media", "cast", "limits.h"]
+            },
+            {
+              id: "programmazione-lab/04.2",
+              code: "04.2",
+              title: "Cicli annidati: rettangolo pieno e rettangolo con bordi",
+              href: "corsi/programmazione-lab/04-2-cicli-annidati-rettangoli.html",
+              slides: "Soluzioni(2).zip / Testo.pdf (pag. 2, 4–5 · Es. 3, 4)",
+              summary: "Cicli for e while annidati, indici (i, j), posizione di \\n e j = 0, rettangolo pieno (rettangolo1.c, rettangolo1while.c) e con bordi * e interno X (rettangolo2.c, rettangolo2while.c).",
+              sections: 7,
+              figures: 3,
+              readTime: "26 min",
+              status: "available",
+              topics: ["cicli annidati", "rettangolo1.c", "rettangolo2.c", "for", "while", "bordo", "matrici", "indici"]
+            },
+            {
+              id: "programmazione-lab/04.3",
+              code: "04.3",
+              title: "Quadrato con diagonale principale e tavola pitagorica",
+              href: "corsi/programmazione-lab/04-3-quadrato-diagonale-tavola-pitagorica.html",
+              slides: "Soluzioni(2).zip / Testo.pdf (pag. 2, 6 · Es. 5, 6)",
+              summary: "Diagonale principale i == j vs secondaria (rettangolo3.c, rettangolo3while.c), tavola pitagorica 10×10 con contatori da 1, simmetria e allineamento %4d.",
+              sections: 7,
+              figures: 3,
+              readTime: "26 min",
+              status: "available",
+              topics: ["quadrato", "diagonale principale", "rettangolo3.c", "tavola pitagorica", "%4d", "cicli annidati", "simmetria"]
+            },
+            {
+              id: "programmazione-lab/04.4",
+              code: "04.4",
+              title: "Numeri triangolari, somma e prodotto in base a un indice",
+              href: "corsi/programmazione-lab/04-4-numeri-triangolari-somma-prodotto.html",
+              slides: "Soluzioni(2).zip / Testo.pdf (pag. 3, 7 · Es. 7, 8)",
+              summary: "Verifica dei numeri triangolari con while e guardia anti-overflow break (numtriangolare.c) e partizione somma/prodotto attorno a un indice 0..9 senza array con elementi neutri 0 e 1 (sommaprod.c).",
+              sections: 7,
+              figures: 3,
+              readTime: "26 min",
+              status: "available",
+              topics: ["numeri triangolari", "numtriangolare.c", "sommaprod.c", "break", "overflow", "elementi neutri", "limits.h", "long long"]
+            },
+            {
+              id: "programmazione-lab/04.5",
+              code: "04.5",
+              title: "Inversione delle cifre, numeri palindromi e numeri affiatati",
+              href: "corsi/programmazione-lab/04-5-inversione-palindromi-affiatati.html",
+              slides: "Soluzioni(2).zip / Testo.pdf (pag. 3 · Es. 9, 10)",
+              summary: "Ricostruzione rev = rev * 10 + rem con long long e gestione dei negativi (invpalindromo.c); coppie di numeri affiatati con prodotto cifre e terminazione anticipata (numeriaffiatati.c).",
+              sections: 7,
+              figures: 2,
+              readTime: "26 min",
+              status: "available",
+              topics: ["inversione", "palindromo", "invpalindromo.c", "affiatati", "numeriaffiatati.c", "prodotto cifre", "long long", "overflow"]
+            },
+            {
+              id: "programmazione-lab/04.6",
+              code: "04.6",
+              title: "Stato del programma, debugging e introduzione a GDB",
+              href: "corsi/programmazione-lab/04-6-stato-debugging-gdb.html",
+              slides: "Soluzioni(2).zip / Testo.pdf (pag. 8–14 · Introduzione a GDB)",
+              summary: "Bug, debugging, stato del programma, crash/loop infinito/errore logico, compilazione gcc -g -O0, avvio gdb e simulazione guidata di breakpoint, continue e print.",
+              sections: 7,
+              figures: 3,
+              readTime: "26 min",
+              status: "available",
+              topics: ["gdb", "debugging", "bug", "stato", "breakpoint", "gcc -g", "print", "next", "continue", "info locals"]
+            }
+          ],
+          showPlaceholderSlot: false
         }
       ]
     },
