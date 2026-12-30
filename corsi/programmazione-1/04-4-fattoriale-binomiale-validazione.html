@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.4 Fattoriale, binomiale e validazione degli interi — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Sei esercizi svolti sui sottoprogrammi in C: fattoriale (unsigned long long), binomiale composto, acquisizione robusta con fgets+strtol, leggi_positivo e programma binomiale validato.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    @media (max-width: 1120px) { .split-2 { grid-template-columns: 1fr; } }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+    .txt-input {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      padding: 6px 9px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/04.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Obiettivi (6 punti)</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 1 · fattoriale()</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 2 · binomiale()</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 3 · Binomiale con scanf</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 4 · leggi_non_negativo()</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 5 · leggi_positivo()</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Es. 6 · Binomiale validato</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori frequenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.4 (Unità 4 PDF)</span><span class="dot-sep">·</span><span>PDF 02_esercizi_assegnati(3) (pag. 1)</span></p>
+        <h1>Esercizi: fattoriale, binomiale e validazione degli interi</h1>
+        <p class="lead">
+          Scomposizione funzionale in pratica su sei richieste progressive: <strong><code>fattoriale</code> (<code>unsigned long long</code>), <code>binomiale</code> composto, acquisizione robusta con <code>fgets + strtol</code>, <code>leggi_positivo</code></strong> e programma completo del coefficiente binomiale a due livelli di validazione.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 146" role="img" aria-label="Composizione delle funzioni: main chiama leggi_non_negativo e binomiale, che chiama tre volte fattoriale">
+                <path class="edge-path is-hot" d="M214 54 H308" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M214 96 H308" marker-end="url(#ah-ok)"/>
+                <path class="edge-path is-ok" d="M532 96 H614" marker-end="url(#ah-ok)"/>
+                <rect class="node-box is-key" x="30" y="34" width="182" height="80" rx="8"/>
+                <text class="mono-t accent-t" x="121" y="64" text-anchor="middle" font-size="12.5" font-weight="600">main()</text>
+                <text class="dim-t" x="121" y="86" text-anchor="middle" font-size="10.5">coordina + verifica</text>
+                <text class="mono-t dim-t" x="121" y="101" text-anchor="middle" font-size="10">0 ≤ k ≤ n ≤ 20</text>
+
+                <rect class="node-box" x="310" y="24" width="222" height="50" rx="7"/>
+                <text class="mono-t accent-t" x="421" y="47" text-anchor="middle" font-size="11.5" font-weight="600">leggi_non_negativo()</text>
+                <text class="dim-t" x="421" y="63" text-anchor="middle" font-size="10">fgets + strtol → ≥ 0 o −1</text>
+
+                <rect class="node-box is-ok" x="310" y="82" width="222" height="50" rx="7"/>
+                <text class="mono-t ok-t" x="421" y="105" text-anchor="middle" font-size="11.5" font-weight="600">binomiale(n, k)</text>
+                <text class="dim-t" x="421" y="121" text-anchor="middle" font-size="10">num / den (intero esatto)</text>
+
+                <rect class="node-box is-ok" x="616" y="72" width="234" height="62" rx="7"/>
+                <text class="mono-t ok-t" x="733" y="96" text-anchor="middle" font-size="11.5" font-weight="600">fattoriale(n)</text>
+                <text class="mono-t dim-t" x="733" y="114" text-anchor="middle" font-size="10">3 chiamate: n, k, n − k</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Architettura del programma completo (Es. 6): validazione generica in <code>leggi_non_negativo</code>, vincoli matematici in <code>main</code>, calcolo in <code>binomiale</code> e <code>fattoriale</code>.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>I sei obiettivi della scheda</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th class="num">Es.</th><th>Funzione / Programma</th><th>Dominio / Compito</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td><code>fattoriale(int n)</code></td><td>Calcola <code>n!</code> (<code>0 ≤ n ≤ 20</code>, <code>unsigned long long</code>)</td></tr>
+              <tr><td class="num">2</td><td><code>binomiale(int n, int k)</code></td><td>Richiama 3 volte <code>fattoriale</code></td></tr>
+              <tr><td class="num">3</td><td><code>main</code> binomiale (<code>scanf</code>)</td><td>Legge <code>n, k</code>, verifica dominio e stampa</td></tr>
+              <tr><td class="num">4</td><td><code>leggi_non_negativo(void)</code></td><td>Legge intero <code>≥ 0</code> (ripete su errore, <code>-1</code> su EOF)</td></tr>
+              <tr><td class="num">5</td><td><code>leggi_positivo(void)</code></td><td>Delega a Es. 4 rifiutando lo <code>0</code> (<code>&gt; 0</code>)</td></tr>
+              <tr><td class="num">6</td><td>Binomiale esteso</td><td>Combina Es. 1, 2 e 4 con due livelli di validazione</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio 1</p>
+        <h2>Funzione <code>fattoriale(int n)</code></h2>
+        <div class="prose">
+          <p>Su <code>int</code> a 32 bit già <code>13! = 6227020800</code> va in overflow (<code>12! = 479001600</code> è il massimo). Con <code>unsigned long long</code> (almeno 64 bit in C17, formato <code>%llu</code>) arriviamo con sicurezza a <strong><code>MAX_N = 20</code></strong> (<code>20! = 2432902008176640000</code>).</p>
+        </div>
+        <div class="split-2" style="margin-top: var(--s-3); align-items: start;">
+          <pre><code class="language-c">unsigned long long fattoriale(int n)
+{
+    unsigned long long res = 1;
+
+    for (int i = 1; i &lt;= n; i++) {
+        res *= (unsigned long long)i;
+    }
+
+    return res;
+}</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th class="num">n</th><th class="num">n!</th></tr></thead>
+              <tbody>
+                <tr><td class="num">0</td><td class="num">1 (ciclo saltato)</td></tr>
+                <tr><td class="num">1</td><td class="num">1</td></tr>
+                <tr><td class="num">5</td><td class="num">120</td></tr>
+                <tr><td class="num">12</td><td class="num">479001600 (max int 32 bit)</td></tr>
+                <tr><td class="num">20</td><td class="num">2432902008176640000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 2</p>
+        <h2>Funzione <code>binomiale(int n, int k)</code></h2>
+        <div class="prose">
+          <p>$$\binom{n}{k} = \frac{n!}{k!(n-k)!}, \qquad 0 \le k \le n \le 20$$ Per <code>0 ≤ k ≤ n ≤ 20</code> anche il denominatore non supera <code>n!</code> e non è mai zero: la divisione intera è esatta.</p>
+        </div>
+        <pre style="margin-top: var(--s-3);"><code class="language-c">unsigned long long binomiale(int n, int k)
+{
+    unsigned long long numeratore = fattoriale(n);
+    unsigned long long denominatore =
+        fattoriale(k) * fattoriale(n - k);
+
+    return numeratore / denominatore;
+}</code></pre>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Esercizio 3</p>
+        <h2>Programma binomiale con <code>scanf</code></h2>
+        <div class="split-2" style="align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+#define MAX_N 20
+
+unsigned long long fattoriale(int n);
+unsigned long long binomiale(int n, int k);
+
+int main(void)
+{
+    int n, k;
+    printf("Inserisci n e k: ");
+    if (scanf("%d %d", &amp;n, &amp;k) != 2) {
+        return 1;
+    }
+    if (n &lt; 0 || n &gt; MAX_N ||
+        k &lt; 0 || k &gt; n) {
+        printf("Richiesto 0&lt;=k&lt;=n&lt;=%d\n",
+               MAX_N);
+        return 1;
+    }
+    printf("Binomiale: %llu\n",
+           binomiale(n, k));
+    return 0;
+}</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th class="num">n</th><th class="num">k</th><th class="num">Esito</th></tr></thead>
+              <tbody>
+                <tr><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr>
+                <tr><td class="num">5</td><td class="num">0</td><td class="num">1</td></tr>
+                <tr><td class="num">5</td><td class="num">2</td><td class="num">10</td></tr>
+                <tr><td class="num">5</td><td class="num">5</td><td class="num">1</td></tr>
+                <tr><td class="num">20</td><td class="num">10</td><td class="num">184756</td></tr>
+                <tr><td class="num">3</td><td class="num">5</td><td class="num">Errore: k &gt; n</td></tr>
+                <tr><td class="num">21</td><td class="num">1</td><td class="num">Errore: n &gt; MAX_N</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5: LEGGI_NON_NEGATIVO ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Esercizio 4</p>
+        <h2>Acquisizione robusta: <code>leggi_non_negativo(void)</code></h2>
+        <div class="prose">
+          <p>Un semplice <code>do { scanf("%d", &amp;n); } while (n &lt; 0);</code> può entrare in loop infinito su testo come <code>abc</code> e non gestisce overflow di <code>int</code>. Usiamo <strong><code>fgets</code></strong> (buffer fisso da 128 byte, nessun VLA) + <strong><code>strtol</code></strong> + <code>errno / ERANGE</code> + controllo caratteri residui, restituendo <strong><code>-1</code></strong> solo su fine flusso / errore di lettura.</p>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore di validazione riga (int 32 bit: 0 .. 2147483647)</span>
+            </div>
+            <div class="fig-stage is-plain">
+              <label for="val-inp" style="font-size:0.8rem;color:var(--text-dim);">Digita una riga di test:</label>
+              <input type="text" class="txt-input" id="val-inp" value="7" style="margin:6px 0 var(--s-2);">
+              <div class="ctrl-row" style="margin-bottom: var(--s-3);">
+                <button type="button" class="player-btn" data-vi="0">0</button>
+                <button type="button" class="player-btn" data-vi="+12">+12</button>
+                <button type="button" class="player-btn" data-vi="-3">-3</button>
+                <button type="button" class="player-btn" data-vi="abc">abc</button>
+                <button type="button" class="player-btn" data-vi="7.5">7.5</button>
+                <button type="button" class="player-btn" data-vi="12abc">12abc</button>
+                <button type="button" class="player-btn" data-vi="2 3">2 3</button>
+                <button type="button" class="player-btn" data-vi="2147483648">2147483648</button>
+                <button type="button" class="player-btn" data-vi="">vuota</button>
+                <button type="button" class="player-btn" id="val-eof">EOF</button>
+              </div>
+              <div class="sim-out is-ok" id="val-out"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Simula esattamente i 7 controlli di <code>leggi_non_negativo()</code> (incluso <code>-0</code> accettato come <code>0</code> e rifiuto di due interi sulla stessa riga).</figcaption>
+        </figure>
+
+        <pre style="margin-top: var(--s-4);"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
+#include &lt;ctype.h&gt;
+
+int leggi_non_negativo(void)
+{
+    char linea[128];
+
+    while (1) {
+        printf("Inserisci un intero non negativo: ");
+        if (fgets(linea, sizeof linea, stdin) == NULL) { return -1; }
+
+        if (strchr(linea, '\n') == NULL &amp;&amp; !feof(stdin)) {
+            int c;
+            while ((c = getchar()) != '\n' &amp;&amp; c != EOF) { }
+            printf("Input troppo lungo. Riprova.\n");
+            continue;
+        }
+
+        char *fine;
+        errno = 0;
+        long valore = strtol(linea, &amp;fine, 10);
+
+        if (fine == linea || errno == ERANGE ||
+            valore &lt; 0 || valore &gt; INT_MAX) {
+            printf("Intero non valido. Riprova.\n");
+            continue;
+        }
+
+        while (isspace((unsigned char)*fine)) { fine++; }
+        if (*fine != '\0') {
+            printf("Inserisci un solo intero. Riprova.\n");
+            continue;
+        }
+
+        return (int)valore;
+    }
+}</code></pre>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Esercizio 5</p>
+        <h2>Composizione: <code>leggi_positivo(void)</code></h2>
+        <div class="split-2" style="align-items: start;">
+          <pre><code class="language-c">int leggi_positivo(void)
+{
+    int n;
+    do {
+        n = leggi_non_negativo();
+        if (n == -1) {
+            return -1;
+        }
+        if (n == 0) {
+            printf("Richiesto &gt; 0.\n");
+        }
+    } while (n == 0);
+
+    return n;
+}</code></pre>
+          <div class="prose">
+            <p>Delega tutta la lettura e validazione a <code>leggi_non_negativo()</code>, propaga <code>-1</code> in caso di interruzione (<code>EOF</code>) e ripete se l'utente inserisce <code>0</code>.</p>
+            <p>Nel <code>main</code> dell'esercizio 5 si chiama <code>leggi_positivo()</code> due volte (per <code>a</code> e <code>b</code>), verificando che nessuna restituisca <code>-1</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07 · Esercizio 6</p>
+        <h2>Programma completo: due livelli di validazione</h2>
+        <div class="table-wrap" style="margin-bottom: var(--s-4);">
+          <table class="data-table">
+            <thead><tr><th>Livello</th><th>Responsabile</th><th>Condizione</th></tr></thead>
+            <tbody>
+              <tr><td>Validità generale dell'intero</td><td><code>leggi_non_negativo()</code></td><td>Intero rappresentabile e <code>&gt;= 0</code></td></tr>
+              <tr><td>Validità matematica del binomiale</td><td><code>main()</code></td><td><code>0 &lt;= k &lt;= n &lt;= 20</code> (<code>0</code> è ammesso!)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore dialogo completo Es. 6 (esempio PDF: -4, 21, 5, 7, 2)</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn is-playing" id="dlg-play">▶ Avvia esempio</button>
+                <button type="button" class="player-btn" id="dlg-next">Passo →</button>
+                <button type="button" class="player-btn" id="dlg-reset">Reset</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="sim-out is-ok" id="dlg-out" style="min-height:130px;"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span><code>leggi_non_negativo</code> non contiene il limite <code>MAX_N</code>, così rimane riutilizzabile in qualsiasi altro programma.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Errore</th><th>Conseguenza</th></tr></thead>
+            <tbody>
+              <tr><td>Inizializzare il fattoriale a <code>0</code> o porre <code>0! = 0</code></td><td>Risultato errato</td></tr>
+              <tr><td>Usare <code>int</code> senza limitare <code>n</code></td><td>Overflow già a <code>13!</code> su 32 bit</td></tr>
+              <tr><td>Non verificare <code>k &lt;= n</code></td><td>Chiama <code>fattoriale</code> con argomento negativo</td></tr>
+              <tr><td>Mettere <code>MAX_N</code> dentro <code>leggi_non_negativo</code></td><td>Riduce il riuso della funzione generica</td></tr>
+              <tr><td>Usare <code>leggi_positivo</code> per il binomiale</td><td>Rifiuta erroneamente <code>n = 0</code> e <code>k = 0</code></td></tr>
+              <tr><td>Ignorare il ritorno <code>-1</code> su <code>EOF</code></td><td>Usa un codice di errore come dato valido</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto delle quattro funzioni</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Funzione</th><th>Parametri</th><th>Ritorno</th></tr></thead>
+            <tbody>
+              <tr><td><code>fattoriale</code></td><td><code>int n</code></td><td><code>n!</code> (<code>unsigned long long</code>)</td></tr>
+              <tr><td><code>binomiale</code></td><td><code>int n, int k</code></td><td><code>n! / (k!(n−k)!)</code> esatto</td></tr>
+              <tr><td><code>leggi_non_negativo</code></td><td><code>void</code></td><td>Intero <code>&gt;= 0</code>, oppure <code>-1</code> su EOF/errore</td></tr>
+              <tr><td><code>leggi_positivo</code></td><td><code>void</code></td><td>Intero <code>&gt; 0</code>, oppure <code>-1</code> su EOF/errore</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Prossima unità:</strong> esercizi su valore assoluto, massimo reale, media di coppie di interi e composizione di funzioni.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/04-4.js"></script>
+</body>
+</html>

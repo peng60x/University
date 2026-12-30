@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.3 Scambio di informazioni e passaggio dei parametri — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva sullo scambio tra chiamante e chiamato in C: valore di ritorno, passaggio per valore, esempio circonferenza (pag. 40–44) e introduzione al passaggio per indirizzo (& e *).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    @media (max-width: 1120px) { .split-2 { grid-template-columns: 1fr; } }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+
+    .env-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 680px) { .env-grid { grid-template-columns: 1fr; } }
+    .env-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+    .env-box.is-active { border-color: var(--accent); }
+    .env-box.is-ok { border-color: var(--ok); }
+    .env-box.is-off { opacity: 0.56; border-style: dashed; }
+    .env-box .eb-title { font-weight: 600; color: var(--accent); margin-bottom: 4px; display: block; font-size: 0.76rem; }
+    .env-box.is-ok .eb-title { color: var(--ok); }
+
+    .succ-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    @media (max-width: 720px) { .succ-cards { grid-template-columns: 1fr; } }
+    .succ-card {
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: var(--s-3);
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+    .succ-card:hover { border-color: var(--accent); }
+    .succ-card.is-active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+    .succ-card small { display: block; font-family: var(--font-sans); font-size: 0.74rem; color: var(--text-dim); margin-top: 3px; font-weight: 400; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/04.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 11</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Comunicazione tra funzioni</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Modalità di scambio</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Passaggio dei parametri</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Passaggio per valore</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Esempio: circonferenza</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Return e assegnazione</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Passaggio per indirizzo</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Confronto modalità</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Errori frequenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.3 (Unità 3 PDF)</span><span class="dot-sep">·</span><span>PDF 01_sottoprogrammi (pag. 36–44)</span></p>
+        <h1>Scambio di informazioni e passaggio dei parametri</h1>
+        <p class="lead">
+          Come comunicano chiamante e chiamato con ambienti locali distinti: <strong>valore restituito (<code>return</code>), passaggio per valore (copia dell'argomento), traccia della circonferenza (pag. 40–44)</strong> e introduzione al <strong>passaggio per indirizzo</strong> (<code>&amp;x</code> e <code>*p</code>).
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 132" role="img" aria-label="Scambio tra main e circonferenza: raggio in ingresso, circonferenza calcolata in uscita">
+                <path class="edge-path is-hot" d="M276 48 H576" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M578 86 H278" marker-end="url(#ah-ok)"/>
+                <text class="mono-t accent-t" x="427" y="40" text-anchor="middle" font-size="11.5" font-weight="600">parametro: raggio (copia di r = 5.0)</text>
+                <text class="mono-t ok-t" x="427" y="104" text-anchor="middle" font-size="11.5" font-weight="600">return circ (≈ 31.4)</text>
+
+                <rect class="node-box" x="34" y="24" width="240" height="84" rx="8"/>
+                <text class="mono-t accent-t" x="154" y="54" text-anchor="middle" font-size="12" font-weight="600">CHIAMANTE · main()</text>
+                <text class="dim-t" x="154" y="76" text-anchor="middle" font-size="11">conosce r, riceve c</text>
+
+                <rect class="node-box is-key" x="580" y="24" width="266" height="84" rx="8"/>
+                <text class="mono-t accent-t" x="713" y="54" text-anchor="middle" font-size="12" font-weight="600">CHIAMATO · circonferenza()</text>
+                <text class="dim-t" x="713" y="76" text-anchor="middle" font-size="11">calcola 2πr ≈ 6.28 × raggio</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I parametri portano i dati dal chiamante al chiamato; <code>return</code> riporta il risultato dal chiamato al chiamante.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Perché le funzioni devono scambiarsi informazioni?</h2>
+        <div class="prose">
+          <p>Due funzioni hanno ambienti locali distinti: nessuna può leggere o modificare una variabile locale di un'altra semplicemente scrivendone il nome. Per collaborare, il <strong>chiamante</strong> fornisce i dati in ingresso e il <strong>chiamato</strong> restituisce i risultati elaborati.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Modalità di comunicazione</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Meccanismo</th><th>Direzione</th><th>Scopo</th></tr></thead>
+            <tbody>
+              <tr><td>Valore restituito (<code>return</code>)</td><td>Chiamato → chiamante</td><td>Consegnare un singolo risultato (scalare o <code>struct</code>)</td></tr>
+              <tr><td>Passaggio parametri</td><td>Chiamante → chiamato</td><td>Fornire gli ingressi (o indirizzi per aggiornare oggetti esterni)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: var(--s-2);">Il valore restituito non sovrascrive automaticamente l'argomento: in <code>int risultato = quadrato(6);</code> è il chiamante a decidere dove memorizzare <code>36</code>.</p>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Passaggio dei parametri per posizione</h2>
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Chiamata (<code>differenza(a, b)</code>)</th><th class="num">a</th><th class="num">b</th><th class="num">a − b</th></tr></thead>
+              <tbody>
+                <tr><td><code>differenza(10, 4)</code></td><td class="num">10</td><td class="num">4</td><td class="num">6</td></tr>
+                <tr><td><code>differenza(4, 10)</code></td><td class="num">4</td><td class="num">10</td><td class="num">-6</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Chiamata (<code>circonferenza(raggio)</code>)</th><th class="num">raggio</th></tr></thead>
+              <tbody>
+                <tr><td><code>circonferenza(r)</code> (<code>r = 5.0f</code>)</td><td class="num">5.0</td></tr>
+                <tr><td><code>circonferenza(2.0f)</code></td><td class="num">2.0</td></tr>
+                <tr><td><code>circonferenza(r + 1.0f)</code></td><td class="num">6.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: var(--s-2);">Gli argomenti possono essere variabili, costanti o espressioni (in C <code>5.0</code> è <code>double</code> e viene convertito in <code>float</code>; <code>5.0f</code> è direttamente <code>float</code>). La funzione non sa da quale forma provenga il valore.</p>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Passaggio per valore</h2>
+        <div class="split-2" style="align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+void modifica(int n);
+
+int main(void)
+{
+    int x = 5;
+    printf("Prima: x = %d\n", x);
+    modifica(x);
+    printf("Dopo:  x = %d\n", x);
+    return 0;
+}
+
+void modifica(int n)
+{
+    printf("Inizio f: n = %d\n", n);
+    n = 7;
+    printf("Fine f:   n = %d\n", n);
+}</code></pre>
+          <div>
+            <pre data-no-code-tools="true"><code>Prima: x = 5
+Inizio f: n = 5
+Fine f:   n = 7
+Dopo:  x = 5</code></pre>
+            <div class="callout" style="margin-top: var(--s-3);">
+              <span class="chip">Copia locale</span>
+              <p>Al momento della chiamata il valore di <code>x</code> (<code>5</code>) viene <strong>copiato</strong> in <code>n</code>. Modificare <code>n = 7</code> cambia soltanto il parametro locale di <code>modifica</code>; <code>x</code> nel <code>main</code> resta <code>5</code>. La frase delle slide «a sola lettura» indica che la funzione non può alterare direttamente la variabile del chiamante attraverso un parametro scalare.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5: CIRCONFERENZA ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Esempio centrale del PDF (pag. 40–44)</p>
+        <h2>Traccia passo-passo: <code>circonferenza(r)</code></h2>
+        <div class="prose">
+          <p>$$C = 2\pi r \approx 6.28 \cdot 5 = 31.4$$ Nel PDF l'istruzione <code>raggio = 7.0f;</code> dopo il calcolo serve apposta a dimostrare che modificare il parametro formale non altera né <code>circ</code> né <code>r</code> nel <code>main</code>.</p>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-stage is-plain">
+              <div class="env-grid" id="cf-envs"></div>
+              <div class="sim-out is-ok" id="cf-out" style="margin-top: var(--s-3);"></div>
+            </div>
+            <div class="player-bar">
+              <div class="player-caption">
+                <span class="player-step-num" id="cf-num">1 / 5</span>
+                <span id="cf-cap"></span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="cf-prev" aria-label="Passo precedente">←</button>
+                <button type="button" class="player-btn" id="cf-play" aria-label="Avvia animazione">▶ Play</button>
+                <input type="range" class="player-scrub" id="cf-scrub" min="0" max="4" value="0" aria-label="Seleziona passo">
+                <button type="button" class="player-btn" id="cf-next" aria-label="Passo successivo">→</button>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Simulazione dei 5 stati di <code>01_sottoprogrammi.pdf</code> (pag. 40–44). Al ritorno, <code>r</code> vale ancora <code>5.0</code> e <code>c</code> riceve circa <code>31.4</code>.</figcaption>
+        </figure>
+
+        <div class="split-2" style="margin-top: var(--s-4); align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+float circonferenza(float raggio);
+
+int main(void)
+{
+    float c, r = 5.0f;
+    c = circonferenza(r);
+    printf("r dopo: %.1f\n", r);
+    printf("circ:   %.1f\n", c);
+    return 0;
+}
+
+float circonferenza(float raggio)
+{
+    float circ = raggio * 6.28f;
+    raggio = 7.0f; // solo locale!
+    return circ;
+}</code></pre>
+          <pre data-no-code-tools="true"><code>r dopo: 5.0
+circ:   31.4</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Restituire un valore e aggiornare il chiamante</h2>
+        <div class="prose">
+          <p>Con <code>int successivo(int n) { n++; return n; }</code> e <code>int x = 5;</code>, l'effetto su <code>x</code> dipende da cosa fa il chiamante col valore restituito:</p>
+        </div>
+        <div class="succ-cards" id="succ-cards" style="margin-top: var(--s-3);">
+          <button type="button" class="succ-card is-active" data-su="ignore">successivo(x);<small>Risultato ignorato</small></button>
+          <button type="button" class="succ-card" data-su="other">int y = successivo(x);<small>Assegnato a y</small></button>
+          <button type="button" class="succ-card" data-su="self">x = successivo(x);<small>Assegnato a x</small></button>
+        </div>
+        <div class="sim-out is-ok" id="succ-out" style="margin-top: var(--s-3);"></div>
+      </section>
+
+      <!-- ================= SEZIONE 7: INDIRIZZO ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07 · Introduzione</p>
+        <h2>Passaggio per indirizzo (<code>&amp;x</code> e <code>*p</code>)</h2>
+        <div class="prose">
+          <p>Come in <code>scanf("%d", &amp;n);</code>, fornire l'<strong>indirizzo</strong> di un oggetto permette al chiamato di modificarlo direttamente tramite <code>*p</code> (operatore di dereferenziazione, da non confondere con la moltiplicazione <code>a * b</code>).</p>
+        </div>
+
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto: modifica copia vs modifica tramite indirizzo</span>
+              <div class="ctrl-row" role="group" aria-label="Scegli modalità">
+                <button type="button" class="player-btn is-playing" id="pm-val">Per valore: f(x)</button>
+                <button type="button" class="player-btn" id="pm-addr">Per indirizzo: f(&amp;x)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="pm-svg" viewBox="0 0 880 128" role="img" aria-label="Confronto passaggio per valore e per indirizzo"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span><strong>Precisazione fondamentale:</strong> in C gli argomenti sono <strong>sempre passati per valore</strong>. Nel «passaggio per indirizzo» viene passato per valore il <em>puntatore</em> (copia dell'indirizzo), consentendo l'accesso indiretto a <code>x</code> tramite <code>*p</code>.</figcaption>
+        </figure>
+
+        <div class="split-2" style="margin-top: var(--s-4);">
+          <pre><code>#include &lt;stdio.h&gt;
+void incrementa(int *p);
+
+int main(void)
+{
+    int x = 5;
+    printf("Prima: x = %d\n", x);
+    incrementa(&amp;x);
+    printf("Dopo:  x = %d\n", x);
+    return 0;
+}
+
+void incrementa(int *p)
+{
+    (*p)++;
+}</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Simbolo</th><th>Esempio</th><th>Significato</th></tr></thead>
+              <tbody>
+                <tr><td><code>&amp;</code></td><td><code>&amp;x</code></td><td>Indirizzo dell'oggetto <code>x</code></td></tr>
+                <tr><td><code>*</code> (dich.)</td><td><code>int *p</code></td><td><code>p</code> è un puntatore a <code>int</code></td></tr>
+                <tr><td><code>*</code> (espr.)</td><td><code>*p</code></td><td>Accesso all'oggetto puntato da <code>p</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Confronto tra le modalità di comunicazione</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Aspetto</th><th>Per valore</th><th>Per indirizzo</th></tr></thead>
+            <tbody>
+              <tr><td>Prototipo / Chiamata</td><td><code>void f(int n);</code> · <code>f(x);</code></td><td><code>void f(int *p);</code> · <code>f(&amp;x);</code></td></tr>
+              <tr><td>Dato copiato</td><td>Valore intero di <code>x</code></td><td>Indirizzo di <code>x</code></td></tr>
+              <tr><td>Modifica del solo parametro</td><td>Non modifica <code>x</code></td><td>Modificare <code>p</code> non modifica <code>x</code></td></tr>
+              <tr><td>Modifica diretta di <code>x</code></td><td>No</td><td>Sì, mediante <code>*p</code> (se valido)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 9 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Errore</th><th>Spiegazione</th></tr></thead>
+            <tbody>
+              <tr><td>Pensare che il parametro scalare sia l'originale</td><td>Riceve soltanto una copia del valore</td></tr>
+              <tr><td>Ignorare il valore restituito da <code>return</code></td><td>Il dato del chiamante resta invariato</td></tr>
+              <tr><td>Confondere <code>return</code> con l'assegnazione</td><td>Il chiamante decide dove salvare il risultato</td></tr>
+              <tr><td>Dimenticare <code>&amp;</code> in <code>scanf</code></td><td>Non fornisce l'indirizzo della variabile</td></tr>
+              <tr><td>Pensare che C abbia il passaggio per riferimento</td><td>In C si passa sempre per valore (anche i puntatori)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>I parametri trasmettono dati in ingresso; <code>return</code> restituisce il risultato.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Nel passaggio per valore il parametro formale riceve una copia dell'argomento.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Nell'esempio PDF: <code>r = 5</code>, <code>raggio</code> locale diventa <code>7</code>, <code>c ≈ 31.4</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Per aggiornare <code>x</code> tramite valore di ritorno occorre <code>x = f(x);</code>.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>Nel passaggio per indirizzo si copia <code>&amp;x</code> e si accede a <code>x</code> con <code>*p</code>.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Tecnicamente in C <strong>tutti gli argomenti sono passati per valore</strong>.</span></div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Prossima unità:</strong> esercizi su fattoriale, coefficiente binomiale, acquisizione e validazione degli interi mediante sottoprogrammi.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/04-3.js"></script>
+</body>
+</html>

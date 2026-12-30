@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.1 Linux e file system — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Introduzione a Linux, kernel e distribuzioni (Ubuntu), organizzazione gerarchica del file system ad albero, tipi di file, link, path assoluti e relativi, simboli speciali e principali directory di sistema.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    /* Struttura diagramma stratificato (Fig. 1) */
+    .layer-node { cursor: pointer; }
+    .layer-node rect.node-box {
+      transition: fill var(--fast) var(--ease), stroke var(--fast) var(--ease), stroke-width var(--fast) var(--ease);
+    }
+    .layer-node:hover rect.node-box,
+    .layer-node.is-selected rect.node-box {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+    .layer-node.is-kernel rect.node-box {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 1.9;
+    }
+    .layer-readout {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--s-2) var(--s-4);
+      align-items: baseline;
+      font-size: 0.9rem;
+    }
+    .layer-readout strong { color: var(--text); }
+    .layer-readout p { color: var(--text-dim); }
+    @media (max-width: 680px) {
+      .layer-readout { grid-template-columns: 1fr; }
+    }
+
+    /* Genealogia distribuzioni (Fig. 2) */
+    .distro-node { cursor: pointer; }
+    .distro-node rect.node-box {
+      transition: fill var(--fast) var(--ease), stroke var(--fast) var(--ease), stroke-width var(--fast) var(--ease);
+    }
+    .distro-node:hover rect.node-box {
+      stroke: var(--accent);
+      stroke-width: 1.9;
+    }
+    .distro-node.is-selected rect.node-box {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2.2;
+    }
+    .distro-node.is-ref rect.node-box {
+      fill: var(--ok-dim);
+      stroke: var(--ok);
+      stroke-width: 1.9;
+    }
+    .distro-node.is-ref.is-selected rect.node-box {
+      stroke: var(--ok);
+      stroke-width: 2.5;
+    }
+    .distro-node.is-special rect.node-box {
+      stroke-dasharray: 5 3;
+      fill: var(--warn-dim);
+      stroke: var(--warn);
+    }
+    .distro-detail {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+      font-size: 0.9rem;
+    }
+    .distro-detail-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      min-width: 0;
+    }
+    .distro-detail p { color: var(--text-dim); }
+
+    /* Griglia tipi di file e confronto link (Fig. 4) */
+    .filetype-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .ft-card {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      padding: var(--s-4);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      transition: background var(--fast) var(--ease);
+    }
+    .ft-card:last-child { border-right: none; }
+    .ft-card:hover { background: var(--surface-2); }
+    .ft-card.is-selected {
+      background: var(--accent-dim);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+    .ft-glyph {
+      width: 44px;
+      height: 36px;
+      display: block;
+    }
+    .ft-card h3 { font-size: 0.96rem; }
+    .ft-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.45; }
+    @media (max-width: 860px) {
+      .filetype-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ft-card:nth-child(2) { border-right: none; }
+      .ft-card:nth-child(1),
+      .ft-card:nth-child(2) { border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 520px) {
+      .filetype-grid { grid-template-columns: 1fr; }
+      .ft-card { border-right: none !important; border-bottom: 1px solid var(--border); }
+      .ft-card:last-child { border-bottom: none; }
+    }
+    .link-compare {
+      padding: var(--s-4);
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    .link-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .link-card svg { width: 100%; height: auto; display: block; }
+    .link-card p { font-size: 0.84rem; color: var(--text-dim); }
+    @media (max-width: 720px) {
+      .link-compare { grid-template-columns: 1fr; }
+    }
+
+    /* Albero interattivo (Fig. 5) */
+    .tree-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.8fr);
+    }
+    @media (max-width: 1120px) {
+      .tree-split { grid-template-columns: 1fr; }
+    }
+    .tree-stage-col {
+      min-width: 0;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .tree-stage-col .fig-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (max-width: 1120px) {
+      .tree-stage-col { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    .tree-inspector {
+      padding: var(--s-4);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+      min-width: 0;
+    }
+    .tree-kv {
+      display: grid;
+      grid-template-columns: 102px minmax(0, 1fr);
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.86rem;
+      align-items: baseline;
+    }
+    .tree-kv dt {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tree-kv dd {
+      margin: 0;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .tree-node { cursor: pointer; }
+    .tree-node .t-shape {
+      transition: fill var(--fast) var(--ease), stroke var(--fast) var(--ease), stroke-width var(--fast) var(--ease), opacity var(--fast) var(--ease);
+    }
+    .tree-node.is-dimmed { opacity: 0.28; }
+    .tree-node.is-match .t-shape {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+    .tree-node.is-leaf-match .t-shape {
+      fill: var(--ok-dim);
+      stroke: var(--ok);
+      stroke-width: 2;
+    }
+    .tree-node.is-selected .t-shape {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2.6;
+    }
+    .tree-node:hover .t-shape {
+      stroke: var(--accent);
+    }
+    .tree-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-3) var(--s-4);
+      padding: var(--s-2) var(--s-4);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .leg-swatch {
+      width: 14px;
+      height: 10px;
+      display: inline-block;
+      border: 1.5px solid var(--border-bright);
+      background: var(--surface);
+    }
+    .leg-swatch.is-root { border-color: var(--accent); background: var(--accent-dim); border-radius: 50%; width: 12px; height: 12px; }
+    .leg-swatch.is-dir { border-radius: 2px; }
+    .leg-swatch.is-leaf { border-radius: 999px; border-color: var(--ok); background: var(--ok-dim); }
+
+    /* Simulatore path (Fig. 6 e Fig. 8) */
+    .path-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.88fr);
+    }
+    .path-grid > .fig-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: var(--s-4);
+    }
+    .path-side {
+      padding: var(--s-4);
+      background: var(--surface-2);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--s-3);
+      min-width: 0;
+    }
+    @media (max-width: 1120px) {
+      .path-grid { grid-template-columns: 1fr; }
+      .path-side { border-left: none; border-top: 1px solid var(--border); }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    .lab-ascii {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      padding: var(--s-3);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+    }
+    .expr-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+    }
+    .expr-btn {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: var(--r-1);
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .expr-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .expr-btn.is-active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .path-readout {
+      padding: var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.48;
+    }
+    .path-readout .pr-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 3px 0;
+    }
+    .path-readout .pr-row + .pr-row {
+      border-top: 1px solid var(--border);
+      margin-top: 5px;
+      padding-top: 7px;
+    }
+    .path-readout .pr-k {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .path-readout .pr-v {
+      font-weight: 600;
+      color: var(--text);
+      overflow-wrap: break-word;
+      word-break: normal;
+      max-width: 100%;
+    }
+    .path-readout .pr-v.is-accent { color: var(--accent); }
+    .path-readout .pr-v.is-ok { color: var(--ok); }
+
+    /* Mappa directory principali (Fig. 7) */
+    .fhs-groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+      padding: var(--s-4);
+      background: var(--bg);
+    }
+    @media (max-width: 780px) {
+      .fhs-groups { grid-template-columns: 1fr; }
+    }
+    .fhs-group {
+      border: 1px dashed var(--border-bright);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .fhs-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .fhs-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+    }
+    .fhs-tile {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--r-1);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .fhs-tile:hover { border-color: var(--accent); color: var(--accent); }
+    .fhs-tile.is-active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .fhs-tile.is-virtual { border-style: dashed; }
+    .fhs-tile.is-admin { border-color: color-mix(in srgb, var(--warn) 65%, var(--border-bright)); }
+    .fhs-badge {
+      font-size: 0.66rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .fhs-detail {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+      font-size: 0.9rem;
+    }
+    .fhs-detail code { font-weight: 600; color: var(--accent); background: var(--accent-dim); }
+
+    /* Confronto /, /root, /home */
+    .trio-compare {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+      margin-top: var(--s-2);
+    }
+    @media (max-width: 720px) {
+      .trio-compare { grid-template-columns: 1fr; }
+    }
+    .trio-cell {
+      padding: var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+    }
+    .trio-cell code {
+      font-size: 0.98rem;
+      font-weight: 600;
+      width: fit-content;
+    }
+    .trio-cell span {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    /* Verifica della comprensione (Sec. 08) */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 780px) {
+      .qa-grid { grid-template-columns: 1fr; }
+    }
+    .qa-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .qa-card summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+    .qa-card summary::-webkit-details-marker { display: none; }
+    .qa-card summary::after {
+      content: "Mostra";
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      flex-shrink: 0;
+    }
+    .qa-card[open] summary::after { content: "Nascondi"; }
+    .qa-ans {
+      padding-top: var(--s-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text-dim);
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.86rem; }
+    .mono-path { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/01.1">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Che cos'è Linux?</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Le distribuzioni Linux</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Ubuntu</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>File system e tipi di file</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>L'albero gerarchico</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Path, pathname e simboli</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Directory principali</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Esempio pratico</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.1</span></p>
+        <h1>Linux e file system</h1>
+        <p class="lead">
+          Un sistema Linux combina il <span class="ref" data-ref="layer-kernel">kernel Linux</span> con strumenti e applicazioni per gestire l'hardware. Tutti i file e le risorse si organizzano in un'unica gerarchia ad albero che parte dalla radice <code>/</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: LabProgrammazione-Lez1.pdf, slide 1–22</span>
+          <span class="meta-item">Unità successiva: 01.2 — Ambiente di lavoro e shell Bash</span>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Architettura a strati · clicca un livello</span>
+              <span class="chip accent">4 livelli</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 860 278" role="img" aria-label="Architettura a quattro livelli di un sistema Linux: Utente, Applicazioni e strumenti di sistema, Kernel Linux e Hardware">
+                <rect class="bnd-rect" x="18" y="12" width="510" height="194" rx="8"/>
+                <text class="mono-t muted-t" x="30" y="30" font-size="10.5">SISTEMA OPERATIVO LINUX (KERNEL + USER SPACE)</text>
+
+                <g class="layer-node" data-layer="user" data-ref="layer-user" tabindex="0" role="button" aria-label="Livello Utente">
+                  <rect class="node-box" x="118" y="42" width="310" height="32" rx="6"/>
+                  <text x="273" y="62" text-anchor="middle" font-size="13" font-weight="600">Utente</text>
+                </g>
+
+                <path class="edge-path is-hot flow-dash" d="M273 74 V96" marker-end="url(#ah-accent)"/>
+                <text class="mono-t dim-t" x="292" y="88" font-size="10">interagisce</text>
+
+                <g class="layer-node" data-layer="apps" data-ref="layer-apps" tabindex="0" role="button" aria-label="Applicazioni e strumenti di sistema">
+                  <rect class="node-box" x="78" y="98" width="390" height="32" rx="6"/>
+                  <text x="273" y="118" text-anchor="middle" font-size="12.5" font-weight="600">Applicazioni e strumenti di sistema</text>
+                </g>
+
+                <path class="edge-path is-hot flow-dash" d="M273 130 V154" marker-end="url(#ah-accent)"/>
+                <text class="mono-t dim-t" x="292" y="145" font-size="10">richiede risorse</text>
+
+                <g class="layer-node is-kernel is-selected" data-layer="kernel" data-ref="layer-kernel" tabindex="0" role="button" aria-label="Kernel Linux">
+                  <rect class="node-box" x="58" y="156" width="430" height="38" rx="6"/>
+                  <text class="accent-t" x="273" y="179" text-anchor="middle" font-size="13" font-weight="700">Kernel Linux</text>
+                </g>
+
+                <path class="edge-path is-hot flow-dash" d="M273 194 V224" marker-end="url(#ah-accent)"/>
+                <text class="mono-t dim-t" x="292" y="212" font-size="10">controlla</text>
+
+                <g class="layer-node" data-layer="hw" data-ref="layer-hw" tabindex="0" role="button" aria-label="Hardware: CPU, RAM, dischi e dispositivi">
+                  <rect class="node-box" x="38" y="226" width="470" height="38" rx="6"/>
+                  <text x="273" y="249" text-anchor="middle" font-size="12.5" font-weight="600">Hardware: CPU, RAM, dischi e dispositivi</text>
+                </g>
+
+                <!-- Colonna destra: compiti del kernel -->
+                <path class="edge-path is-hot" d="M488 175 H554 V66 H584" marker-end="url(#ah-accent)"/>
+                <path class="edge-path" d="M488 175 H554 V119 H584" marker-end="url(#ah-main)"/>
+                <path class="edge-path" d="M488 175 H554 V172 H584" marker-end="url(#ah-main)"/>
+                <path class="edge-path" d="M488 175 H554 V225 H584" marker-end="url(#ah-main)"/>
+
+                <rect class="node-box" x="588" y="48" width="252" height="36" rx="6"/>
+                <text class="mono-t" x="602" y="70" font-size="11.5" font-weight="600">1. CPU e processi</text>
+
+                <rect class="node-box" x="588" y="101" width="252" height="36" rx="6"/>
+                <text class="mono-t" x="602" y="123" font-size="11.5" font-weight="600">2. Memoria (RAM)</text>
+
+                <rect class="node-box" x="588" y="154" width="252" height="36" rx="6"/>
+                <text class="mono-t" x="602" y="176" font-size="11.5" font-weight="600">3. Dispositivi hardware</text>
+
+                <rect class="node-box" x="588" y="207" width="252" height="36" rx="6"/>
+                <text class="mono-t" x="602" y="229" font-size="11.5" font-weight="600">4. Accesso a file e risorse</text>
+
+                <text class="mono-t muted-t" x="588" y="30" font-size="10.5">COSA GESTISCE IL KERNEL</text>
+              </svg>
+            </div>
+            <div class="layer-readout" id="layer-readout" aria-live="polite">
+              <strong id="layer-title">Kernel Linux</strong>
+              <p id="layer-desc">È la parte centrale del sistema operativo: gestisce processore ed esecuzione dei processi, memoria, comunicazione con i dispositivi hardware e accesso ai file e alle risorse di sistema.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Il kernel media ogni richiesta tra applicazioni e hardware. Il sistema operativo completo aggiunge librerie, strumenti e interfacce utilizzabili dall'utente.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Il kernel gestisce le risorse; il sistema operativo aggiunge ciò che serve all'utente</h2>
+        <div class="prose">
+          <p>
+            Linux è una famiglia di sistemi operativi <strong>open source</strong> basati sul kernel Linux. In senso stretto, Linux indica il kernel; nell'uso comune, indica l'intero sistema costruito attorno a esso.
+          </p>
+          <p>
+            Un <strong>sistema operativo</strong> è il software che gestisce le risorse del computer e permette ai programmi di funzionare. Il <span class="ref" data-ref="layer-kernel">kernel</span> non coincide con tutto il sistema: servono anche <span class="ref" data-ref="layer-apps">programmi, librerie, strumenti e interfacce</span> per interagire con l'utente.
+          </p>
+        </div>
+
+        <div class="strip-4" aria-label="Le quattro funzioni del kernel Linux">
+          <div>
+            <span class="label">Funzione 01</span>
+            <h3>Processi e CPU</h3>
+            <p>Gestisce il processore e coordina l'esecuzione dei processi.</p>
+          </div>
+          <div>
+            <span class="label">Funzione 02</span>
+            <h3>Memoria</h3>
+            <p>Gestisce l'allocazione e l'accesso alla memoria RAM del sistema.</p>
+          </div>
+          <div>
+            <span class="label">Funzione 03</span>
+            <h3>Hardware</h3>
+            <p>Comunica direttamente con i dispositivi fisici del computer.</p>
+          </div>
+          <div>
+            <span class="label">Funzione 04</span>
+            <h3>File e risorse</h3>
+            <p>Controlla l'accesso ai file e alle risorse condivise del sistema.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="ctrl-row" style="justify-content: space-between;">
+            <span class="chip ok">Open source</span>
+            <span class="label">Sviluppo e aziende contributrici</span>
+          </div>
+          <p>
+            Il codice sorgente del kernel Linux è pubblicamente disponibile: può essere <strong>studiato, modificato e redistribuito</strong> nel rispetto della sua licenza. Molte aziende hanno contribuito o contribuiscono al suo sviluppo e utilizzo: <strong>IBM, HP, Red Hat, Novell e Google</strong>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Una distribuzione combina il kernel Linux con pacchetti, gestione software e interfaccia</h2>
+        <div class="prose">
+          <p>
+            Una <strong>distribuzione</strong> (o <em>distro</em>) unisce il kernel Linux ad altri componenti software per formare un ambiente pronto all'uso. Due distribuzioni possono condividere la stessa origine ma differire per cinque aspetti: versione e configurazione del kernel, programmi e pacchetti disponibili, sistema di installazione e aggiornamento, ambiente grafico, manutenzione e assistenza.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Famiglie e derivazioni · clicca una distribuzione</span>
+              <span class="chip ok">Riferimento lezione: Ubuntu</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 860 290" role="img" aria-label="Mappa delle principali famiglie e distribuzioni Linux: ramo Debian, ramo Red Hat, altre distribuzioni storiche e Android separato">
+                <!-- Riquadro GNU/Linux -->
+                <rect class="bnd-rect" x="18" y="14" width="626" height="260" rx="8"/>
+                <text class="mono-t muted-t" x="32" y="34" font-size="10.5">PRINCIPALI DISTRIBUZIONI GNU/LINUX</text>
+
+                <!-- Ramo Debian -->
+                <text class="mono-t dim-t" x="40" y="64" font-size="10">FAMIGLIA DEBIAN</text>
+                <path class="edge-path is-hot" d="M180 96 H244" marker-end="url(#ah-accent)"/>
+                <text class="mono-t dim-t" x="212" y="88" text-anchor="middle" font-size="9.5">deriva</text>
+                <path class="edge-path" d="M180 96 H212 V154 H244" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="212" y="168" text-anchor="middle" font-size="9.5">deriva</text>
+
+                <g class="distro-node is-selected" data-distro="debian" tabindex="0" role="button" aria-label="Debian">
+                  <rect class="node-box" x="40" y="76" width="140" height="40" rx="6"/>
+                  <text x="110" y="100" text-anchor="middle" font-size="13" font-weight="600">Debian</text>
+                </g>
+                <g class="distro-node is-ref" data-distro="ubuntu" tabindex="0" role="button" aria-label="Ubuntu">
+                  <rect class="node-box" x="246" y="76" width="160" height="40" rx="6"/>
+                  <text class="ok-t" x="326" y="96" text-anchor="middle" font-size="13" font-weight="700">Ubuntu</text>
+                  <text class="mono-t dim-t" x="326" y="110" text-anchor="middle" font-size="9">riferimento lezione</text>
+                </g>
+                <g class="distro-node" data-distro="knoppix" tabindex="0" role="button" aria-label="Knoppix">
+                  <rect class="node-box" x="246" y="134" width="160" height="40" rx="6"/>
+                  <text x="326" y="158" text-anchor="middle" font-size="13" font-weight="600">Knoppix</text>
+                </g>
+
+                <!-- Ramo Red Hat -->
+                <text class="mono-t dim-t" x="438" y="64" font-size="10">ECOSISTEMA RED HAT</text>
+                <path class="edge-path" d="M525 116 V134" marker-end="url(#ah-main)"/>
+                <path class="edge-path" d="M525 174 V192" marker-end="url(#ah-main)"/>
+
+                <g class="distro-node" data-distro="rhel" tabindex="0" role="button" aria-label="Red Hat Enterprise Linux">
+                  <rect class="node-box" x="438" y="76" width="184" height="40" rx="6"/>
+                  <text x="530" y="94" text-anchor="middle" font-size="12" font-weight="600">Red Hat Enterprise</text>
+                  <text class="dim-t" x="530" y="108" text-anchor="middle" font-size="11">Linux (RHEL)</text>
+                </g>
+                <g class="distro-node" data-distro="fedora" tabindex="0" role="button" aria-label="Fedora">
+                  <rect class="node-box" x="438" y="136" width="184" height="38" rx="6"/>
+                  <text x="530" y="159" text-anchor="middle" font-size="13" font-weight="600">Fedora</text>
+                </g>
+                <g class="distro-node" data-distro="centos" tabindex="0" role="button" aria-label="CentOS">
+                  <rect class="node-box" x="438" y="194" width="184" height="38" rx="6"/>
+                  <text x="530" y="217" text-anchor="middle" font-size="13" font-weight="600">CentOS</text>
+                </g>
+
+                <!-- Altre famiglie -->
+                <text class="mono-t dim-t" x="40" y="206" font-size="10">ALTRE FAMIGLIE STORICHE</text>
+                <g class="distro-node" data-distro="slackware" tabindex="0" role="button" aria-label="Slackware">
+                  <rect class="node-box" x="40" y="216" width="118" height="38" rx="6"/>
+                  <text x="99" y="239" text-anchor="middle" font-size="12.5" font-weight="600">Slackware</text>
+                </g>
+                <g class="distro-node" data-distro="suse" tabindex="0" role="button" aria-label="SUSE">
+                  <rect class="node-box" x="170" y="216" width="108" height="38" rx="6"/>
+                  <text x="224" y="239" text-anchor="middle" font-size="12.5" font-weight="600">SUSE</text>
+                </g>
+                <g class="distro-node" data-distro="gentoo" tabindex="0" role="button" aria-label="Gentoo">
+                  <rect class="node-box" x="290" y="216" width="116" height="38" rx="6"/>
+                  <text x="348" y="239" text-anchor="middle" font-size="12.5" font-weight="600">Gentoo</text>
+                </g>
+
+                <!-- Android separato -->
+                <rect class="bnd-rect" x="668" y="14" width="174" height="260" rx="8"/>
+                <text class="mono-t muted-t" x="682" y="34" font-size="10">NON GNU/LINUX</text>
+                <g class="distro-node is-special" data-distro="android" tabindex="0" role="button" aria-label="Android">
+                  <rect class="node-box" x="686" y="114" width="138" height="62" rx="6"/>
+                  <text class="warn-t" x="755" y="141" text-anchor="middle" font-size="13.5" font-weight="700">Android</text>
+                  <text class="mono-t dim-t" x="755" y="159" text-anchor="middle" font-size="9.5">stesso kernel Linux</text>
+                </g>
+                <text class="dim-t" x="755" y="204" text-anchor="middle" font-size="10.5">Stack diverso da</text>
+                <text class="dim-t" x="755" y="219" text-anchor="middle" font-size="10.5">una distro desktop</text>
+                <text class="dim-t" x="755" y="234" text-anchor="middle" font-size="10.5">GNU/Linux</text>
+              </svg>
+            </div>
+            <div class="distro-detail" id="distro-detail" aria-live="polite">
+              <div class="distro-detail-main">
+                <strong id="distro-name">Debian</strong>
+                <span class="chip accent" id="distro-chip">Base</span>
+                <p id="distro-desc">Distribuzione da cui derivano numerose altre distribuzioni, tra cui Ubuntu.</p>
+              </div>
+              <span class="label">Origine: condivisione della base ≠ identità</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Ubuntu deriva da Debian ma può adottare strumenti e configurazioni differenti. Android usa il kernel Linux senza essere una normale distribuzione GNU/Linux.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Distribuzione o sistema</th>
+                <th>Famiglia / natura</th>
+                <th>Caratteristica principale</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Debian</td><td><span class="chip accent">Base</span></td><td>Distribuzione da cui derivano numerose altre distribuzioni</td></tr>
+              <tr><td class="prop-name">Ubuntu</td><td><span class="chip ok">Derivata da Debian</span></td><td>Orientata alla facilità di utilizzo; riferimento del laboratorio</td></tr>
+              <tr><td class="prop-name">Fedora</td><td><span class="chip">Ecosistema Red Hat</span></td><td>Adotta spesso tecnologie recenti</td></tr>
+              <tr><td class="prop-name">Red Hat Enterprise Linux</td><td><span class="chip">Ecosistema Red Hat</span></td><td>Orientata all'uso professionale e aziendale</td></tr>
+              <tr><td class="prop-name">CentOS</td><td><span class="chip">Ecosistema Red Hat</span></td><td>Famiglia di progetti storicamente legati all'ecosistema Red Hat</td></tr>
+              <tr><td class="prop-name">Slackware</td><td><span class="chip">Storica</span></td><td>Distribuzione storica, dall'impostazione tradizionale</td></tr>
+              <tr><td class="prop-name">SUSE</td><td><span class="chip">Famiglia</span></td><td>Famiglia di distribuzioni Linux</td></tr>
+              <tr><td class="prop-name">Gentoo</td><td><span class="chip">Avanzata</span></td><td>Orientata alla personalizzazione</td></tr>
+              <tr><td class="prop-name">Knoppix</td><td><span class="chip">Live</span></td><td>Conosciuta per l'utilizzo come sistema live</td></tr>
+              <tr><td class="prop-name">Android</td><td><span class="chip warn">Non GNU/Linux</span></td><td>Basato sul kernel Linux, diverso da una normale distribuzione GNU/Linux</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Ubuntu è la distribuzione di riferimento e può essere usata in tre modalità</h2>
+        <div class="prose">
+          <p>
+            Ubuntu è basata su Debian, punta alla semplicità d'uso e adotta un ambiente desktop grafico basato su <strong>GNOME</strong>. Le slide fanno riferimento a <strong>Ubuntu 22.04</strong> (la versione indicata nel materiale didattico, non necessariamente la più recente).
+          </p>
+          <p>
+            Nel laboratorio useremo soprattutto il <strong>file system</strong>, il <strong>terminale</strong> e gli strumenti necessari per scrivere e compilare programmi in C.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="cases">
+            <article class="case-card" data-st="ok">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3>1. Installazione su disco / VM</h3>
+                <span class="chip ok">Persistente</span>
+              </div>
+              <div class="case-mini">
+                <svg class="diagram" viewBox="0 0 260 92" role="img" aria-label="Ubuntu installato su partizione dedicata o macchina virtuale con salvataggio permanente">
+                  <rect class="node-box is-ok" x="14" y="20" width="92" height="52" rx="6"/>
+                  <text class="ok-t" x="60" y="42" text-anchor="middle" font-size="11" font-weight="600">Partizione</text>
+                  <text class="dim-t" x="60" y="57" text-anchor="middle" font-size="10">o VM</text>
+                  <path class="edge-path is-ok" d="M106 46 H146" marker-end="url(#ah-ok)"/>
+                  <rect class="node-box" x="148" y="20" width="98" height="52" rx="6"/>
+                  <text x="197" y="42" text-anchor="middle" font-size="11" font-weight="600">Spegnimento</text>
+                  <text class="ok-t mono-t" x="197" y="58" text-anchor="middle" font-size="9.5">file salvati</text>
+                </svg>
+              </div>
+              <p>Installato sul disco del computer in una partizione dedicata oppure in un ambiente virtualizzato.</p>
+            </article>
+
+            <article class="case-card" data-st="ok">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3>2. Installazione su USB</h3>
+                <span class="chip accent">Portatile</span>
+              </div>
+              <div class="case-mini">
+                <svg class="diagram" viewBox="0 0 260 92" role="img" aria-label="Ubuntu installato su chiavetta USB portatile per avvio su computer compatibili">
+                  <rect class="node-box is-key" x="14" y="20" width="92" height="52" rx="6"/>
+                  <text class="accent-t" x="60" y="42" text-anchor="middle" font-size="11" font-weight="600">Chiavetta</text>
+                  <text class="mono-t dim-t" x="60" y="57" text-anchor="middle" font-size="10">USB boot</text>
+                  <path class="edge-path is-hot" d="M106 46 H146" marker-end="url(#ah-accent)"/>
+                  <rect class="node-box" x="148" y="20" width="98" height="52" rx="6"/>
+                  <text x="197" y="42" text-anchor="middle" font-size="11" font-weight="600">PC compatibili</text>
+                  <text class="accent-t mono-t" x="197" y="58" text-anchor="middle" font-size="9.5">sistema mobile</text>
+                </svg>
+              </div>
+              <p>Mantiene un sistema portatile avviabile su computer compatibili con l'avvio da USB.</p>
+            </article>
+
+            <article class="case-card" data-st="warn">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3>3. Modalità live</h3>
+                <span class="chip warn">Temporaneo*</span>
+              </div>
+              <div class="case-mini">
+                <svg class="diagram" viewBox="0 0 260 92" role="img" aria-label="Ubuntu avviato in modalità live senza installazione: modifiche perse allo spegnimento senza persistenza">
+                  <rect class="node-box is-warn is-dashed" x="14" y="20" width="92" height="52" rx="6"/>
+                  <text class="warn-t" x="60" y="42" text-anchor="middle" font-size="11" font-weight="600">Supporto live</text>
+                  <text class="dim-t" x="60" y="57" text-anchor="middle" font-size="10">no disco int.</text>
+                  <path class="edge-path" d="M106 46 H146" marker-end="url(#ah-main)"/>
+                  <rect class="node-box is-dashed" x="148" y="20" width="98" height="52" rx="6"/>
+                  <text x="197" y="42" text-anchor="middle" font-size="11" font-weight="600">Spegnimento</text>
+                  <text class="warn-t mono-t" x="197" y="58" text-anchor="middle" font-size="9.5">modifiche perse*</text>
+                </svg>
+              </div>
+              <p>Prova il sistema senza installarlo. *Le modifiche restano solo se è stata configurata la persistenza.</p>
+            </article>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Tre modi per eseguire Ubuntu. Le linee tratteggiate in modalità live indicano l'assenza di persistenza predefinita allo spegnimento.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Il file system organizza i dati in quattro tipi principali di file</h2>
+        <div class="prose">
+          <p>
+            Il <strong>file system</strong> è il meccanismo con cui il sistema operativo organizza, identifica e rende accessibili file e directory. Linux adotta il principio <strong>«tutto è un file»</strong>: molte risorse, anche quando non sono normali documenti (come un disco o un terminale), vengono esposte tramite interfacce simili a file. Non significa però che ogni componente del sistema sia letteralmente un normale file di dati.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tipi di file in Linux · confronto</span>
+              <span class="chip">Principio: tutto è un file</span>
+            </div>
+            <div class="filetype-grid" id="filetype-grid">
+              <button type="button" class="ft-card is-selected" data-ft="regular">
+                <svg class="ft-glyph" viewBox="0 0 44 36" aria-hidden="true">
+                  <path d="M9 3h18l8 8v22H9V3z" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.6"/>
+                  <path d="M27 3v8h8" fill="none" stroke="var(--accent)" stroke-width="1.4"/>
+                  <path d="M14 18h16M14 23h16M14 28h10" stroke="var(--border-bright)" stroke-width="1.4"/>
+                </svg>
+                <h3>File regolare</h3>
+                <p>Contiene dati testuali, binari o istruzioni eseguibili (es. <code>main.c</code>, immagine, eseguibile).</p>
+              </button>
+              <button type="button" class="ft-card" data-ft="dir">
+                <svg class="ft-glyph" viewBox="0 0 44 36" aria-hidden="true">
+                  <path d="M4 9h13l3 4h20v19H4V9z" fill="var(--surface-2)" stroke="var(--border-bright)" stroke-width="1.6"/>
+                  <path d="M10 21h24M10 26h14" stroke="var(--text-muted)" stroke-width="1.3"/>
+                </svg>
+                <h3>Directory</h3>
+                <p>Cartella (<em>folder</em>): associa nomi alle voci di altri file e sottodirectory (es. <code>Documenti</code>).</p>
+              </button>
+              <button type="button" class="ft-card" data-ft="link">
+                <svg class="ft-glyph" viewBox="0 0 44 36" aria-hidden="true">
+                  <rect x="4" y="12" width="14" height="12" rx="3" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.5"/>
+                  <rect x="26" y="12" width="14" height="12" rx="3" fill="var(--surface-2)" stroke="var(--border-bright)" stroke-width="1.5"/>
+                  <path d="M18 18h7" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 2"/>
+                </svg>
+                <h3>Link (alias)</h3>
+                <p>Collega un nome a un altro file o percorso (collegamento simbolico o link fisico).</p>
+              </button>
+              <button type="button" class="ft-card" data-ft="special">
+                <svg class="ft-glyph" viewBox="0 0 44 36" aria-hidden="true">
+                  <rect x="7" y="8" width="30" height="20" rx="4" fill="var(--warn-dim)" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
+                  <circle cx="16" cy="18" r="3" fill="var(--warn)"/>
+                  <path d="M23 18h9" stroke="var(--warn)" stroke-width="1.6"/>
+                </svg>
+                <h3>File speciale</h3>
+                <p>Rappresenta un dispositivo o un'altra risorsa di sistema (es. <code>/dev/sda</code> su alcuni sistemi).</p>
+              </button>
+            </div>
+            <div class="link-compare" aria-label="Confronto tra link simbolico e link fisico">
+              <div class="link-card">
+                <div class="ctrl-row" style="justify-content: space-between;">
+                  <strong>Link simbolico</strong>
+                  <span class="chip accent">rimanda a un percorso</span>
+                </div>
+                <svg class="diagram" viewBox="0 0 340 76" role="img" aria-label="Un link simbolico punta al percorso di un altro file">
+                  <rect class="node-box is-key is-dashed" x="10" y="18" width="106" height="40" rx="6"/>
+                  <text class="mono-t accent-t" x="63" y="42" text-anchor="middle" font-size="11" font-weight="600">alias_sym</text>
+                  <path class="edge-path is-hot flow-dash" d="M116 38 H212" marker-end="url(#ah-accent)"/>
+                  <text class="mono-t dim-t" x="164" y="30" text-anchor="middle" font-size="9.5">percorso</text>
+                  <rect class="node-box" x="216" y="18" width="114" height="40" rx="6"/>
+                  <text class="mono-t" x="273" y="42" text-anchor="middle" font-size="11" font-weight="600">main.c</text>
+                </svg>
+                <p>Contiene un riferimento testuale verso un altro percorso.</p>
+              </div>
+              <div class="link-card">
+                <div class="ctrl-row" style="justify-content: space-between;">
+                  <strong>Link fisico</strong>
+                  <span class="chip ok">stesso oggetto</span>
+                </div>
+                <svg class="diagram" viewBox="0 0 340 76" role="img" aria-label="Due nomi distinti puntano allo stesso oggetto del file system">
+                  <rect class="node-box" x="10" y="8" width="96" height="24" rx="5"/>
+                  <text class="mono-t" x="58" y="24" text-anchor="middle" font-size="10.5" font-weight="600">main.c</text>
+                  <rect class="node-box is-ok" x="10" y="44" width="96" height="24" rx="5"/>
+                  <text class="mono-t ok-t" x="58" y="60" text-anchor="middle" font-size="10.5" font-weight="600">alias_hard</text>
+                  <path class="edge-path is-ok" d="M106 20 H156 V34 H206" marker-end="url(#ah-ok)"/>
+                  <path class="edge-path is-ok" d="M106 56 H156 V42 H206" marker-end="url(#ah-ok)"/>
+                  <rect class="node-box is-ok" x="208" y="16" width="122" height="44" rx="6"/>
+                  <text class="ok-t" x="269" y="36" text-anchor="middle" font-size="11" font-weight="600">Stesso oggetto</text>
+                  <text class="mono-t dim-t" x="269" y="51" text-anchor="middle" font-size="9.5">nel file system</text>
+                </svg>
+                <p>Aggiunge un altro nome associato esattamente allo stesso oggetto del file system.</p>
+              </div>
+            </div>
+            <div class="distro-detail" id="ft-detail" aria-live="polite">
+              <div class="distro-detail-main">
+                <strong id="ft-name">File regolare</strong>
+                <p id="ft-desc">Il codice sorgente C è normalmente un file di testo regolare con estensione <code>.c</code>. Altri esempi sono immagini e programmi eseguibili.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>I quattro tipi di file presentati nelle slide e la differenza strutturale tra link simbolico (linea tratteggiata verso un percorso) e link fisico (due nomi verso lo stesso oggetto).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Tutti i percorsi partono dalla radice / in una gerarchia ad albero</h2>
+        <div class="prose">
+          <p>
+            Il file system Linux è organizzato come un <strong>albero</strong>: un unico nodo iniziale detto <strong>radice</strong> (<code>/</code>) da cui si diramano directory (<strong>nodi interni</strong>, se hanno almeno un figlio) e file o directory vuote (<strong>foglie</strong>, se non hanno figli). I collegamenti tra nodi si chiamano <strong>archi</strong>.
+          </p>
+          <p>
+            La relazione <strong>padre-figlio</strong> indica che una directory contiene direttamente un elemento: nell'albero qui sotto, <code>pluto</code> è padre di <code>C</code> e <code>C</code> è padre di <code>A</code> e <code>B</code>. Ogni nodo, tranne <code>/</code>, ha un solo padre nel modello ad albero (i link offrono nomi o percorsi alternativi verso uno stesso oggetto reale).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esplora l'albero · filtra o clicca un nodo</span>
+              <div class="seg-group" id="tree-filter" role="group" aria-label="Evidenzia tipo di nodo">
+                <button type="button" class="seg-btn is-active" data-tfilter="all" aria-pressed="true">Tutti</button>
+                <button type="button" class="seg-btn" data-tfilter="root" aria-pressed="false">Radice</button>
+                <button type="button" class="seg-btn" data-tfilter="internal" aria-pressed="false">Nodi interni</button>
+                <button type="button" class="seg-btn" data-tfilter="leaf" aria-pressed="false">Foglie</button>
+                <button type="button" class="seg-btn" data-tfilter="pippo" aria-pressed="false">Nome "pippo"</button>
+              </div>
+            </div>
+            <div class="tree-split">
+              <div class="tree-stage-col">
+                <div class="fig-stage">
+                  <svg class="diagram" id="fs-tree-svg" viewBox="0 0 600 330" role="img" aria-label="Albero del file system di esempio con radice / e figli A, pippo, B e pluto"></svg>
+                </div>
+                <div class="tree-legend">
+                  <span class="legend-item"><span class="leg-swatch is-root"></span>Radice (/)</span>
+                  <span class="legend-item"><span class="leg-swatch is-dir"></span>Nodo interno (directory non vuota)</span>
+                  <span class="legend-item"><span class="leg-swatch is-leaf"></span>Foglia (file o dir vuota)</span>
+                </div>
+              </div>
+              <aside class="tree-inspector" aria-live="polite">
+                <span class="label">Ispezione nodo</span>
+                <div class="ctrl-row" style="justify-content: space-between;">
+                  <h3 class="mono" id="tn-name">/</h3>
+                  <span class="chip accent" id="tn-kind">Radice</span>
+                </div>
+                <dl class="tree-kv">
+                  <dt>Percorso</dt>
+                  <dd><code class="mono-path" id="tn-path">/</code></dd>
+                  <dt>Padre</dt>
+                  <dd id="tn-parent">Nessuno (nodo iniziale)</dd>
+                  <dt>Figli diretti</dt>
+                  <dd id="tn-children">A, pippo, B, pluto</dd>
+                  <dt>Profondità</dt>
+                  <dd class="num" id="tn-depth">0</dd>
+                </dl>
+                <p id="tn-note" style="font-size: 0.85rem; color: var(--text-dim); margin-top: var(--s-2);">
+                  Il nome <code>pippo</code> compare in tre punti distinti dell'albero, ma ogni percorso completo individua una sola posizione. Due elementi nella stessa directory non possono avere lo stesso nome.
+                </p>
+              </aside>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Struttura gerarchica dell'albero di esempio delle slide. Filtra per ruolo (radice, interni, foglie) o evidenzia tutte le occorrenze di <code>pippo</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>I percorsi assoluti partono da /; quelli relativi dalla directory corrente</h2>
+        <div class="prose">
+          <p>
+            Un <strong>path</strong> (cammino) è una sequenza di nodi collegati dell'albero; un <strong>pathname</strong> (percorso) lo scrive separando i nomi con <code>/</code>. Se inizia con <code>/</code> è <strong>assoluto</strong> (indipendente dalla posizione corrente); altrimenti è <strong>relativo</strong> e si interpreta a partire dalla <strong>directory corrente</strong>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Risolutore di percorsi e simboli speciali</span>
+              <div class="ctrl-row">
+                <span class="label">cwd:</span>
+                <div class="seg-group" id="cwd-switch" role="group" aria-label="Scegli directory corrente">
+                  <button type="button" class="seg-btn is-active" data-cwd="/home/fabio/Documenti" aria-pressed="true">/home/fabio/Documenti</button>
+                  <button type="button" class="seg-btn" data-cwd="/home/fabio" aria-pressed="false">/home/fabio</button>
+                </div>
+              </div>
+            </div>
+            <div class="path-grid">
+              <div class="fig-stage">
+                <svg class="diagram" id="path-sim-svg" viewBox="0 0 500 248" role="img" aria-label="Diagramma dei percorsi assoluti e relativi per l'utente fabio"></svg>
+              </div>
+              <div class="path-side">
+                <span class="label">Scegli un'espressione da risolvere</span>
+                <div class="expr-btns" id="expr-btns">
+                  <button type="button" class="expr-btn is-active" data-expr=".">.</button>
+                  <button type="button" class="expr-btn" data-expr="..">..</button>
+                  <button type="button" class="expr-btn" data-expr="../..">../..</button>
+                  <button type="button" class="expr-btn" data-expr="~">~</button>
+                  <button type="button" class="expr-btn" data-expr="~/Documenti/main.c">~/Documenti/main.c</button>
+                  <button type="button" class="expr-btn" data-expr="Documenti/main.c">Documenti/main.c</button>
+                  <button type="button" class="expr-btn" data-expr="/home/fabio/Documenti/main.c">/home/fabio/Documenti/main.c</button>
+                </div>
+                <div class="path-readout" aria-live="polite">
+                  <div class="pr-row">
+                    <span class="pr-k">Tipo</span>
+                    <span class="chip accent" id="pr-type">Relativo</span>
+                  </div>
+                  <div class="pr-row">
+                    <span class="pr-k">Espressione</span>
+                    <span class="pr-v" id="pr-expr">.</span>
+                  </div>
+                  <div class="pr-row">
+                    <span class="pr-k">Punto di partenza</span>
+                    <span class="pr-v" id="pr-start">/home/fabio/Documenti</span>
+                  </div>
+                  <div class="pr-row">
+                    <span class="pr-k">Percorso risolto</span>
+                    <span class="pr-v is-ok" id="pr-result">/home/fabio/Documenti</span>
+                  </div>
+                </div>
+                <p id="pr-note" style="font-size: 0.85rem; color: var(--text-dim);">
+                  Il simbolo <code>.</code> indica sempre la directory corrente in cui stai lavorando.
+                </p>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Cambia la directory corrente (<code>cwd</code>) e l'espressione per vedere come <code>.</code>, <code>..</code>, <code>~</code> e i percorsi relativi cambiano punto di partenza rispetto a un percorso assoluto.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Percorso (albero di Fig. 5)</th>
+                  <th>Destinazione</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>/A/pippo</code></td><td>Il file <code>pippo</code> dentro <code>A</code></td></tr>
+                <tr><td><code>/pluto/C/A/pippo</code></td><td>Il file <code>pippo</code> dentro <code>A</code>, dentro <code>C</code> e <code>pluto</code></td></tr>
+                <tr><td><code>/pluto/C/A</code></td><td>La directory <code>A</code> dentro <code>C</code></td></tr>
+                <tr><td><code>/pippo</code></td><td>Il nodo <code>pippo</code> direttamente nella radice</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Simbolo</th>
+                  <th>Significato</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>/</code></td><td>Radice del file system</td></tr>
+                <tr><td><code>~</code></td><td>Abbreviazione della home directory (espansa dalla shell)</td></tr>
+                <tr><td><code>.</code></td><td>Directory corrente</td></tr>
+                <tr><td><code>..</code></td><td>Directory padre</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="chip accent">Distinzione chiave</span>
+          <p>
+            La <strong>home directory</strong> (<code>~</code>, es. <code>/home/fabio</code>) è la cartella personale dell'utente. La <strong>directory corrente</strong> (<code>.</code>) è la posizione in cui si sta lavorando in quel momento: può coincidere con la home, ma non necessariamente.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Le 16 directory principali sotto / seguono funzioni precise</h2>
+        <div class="prose">
+          <p>
+            La radice <code>/</code> raccoglie directory di sistema organizzate secondo convenzioni diffuse in Linux. Per il laboratorio è consigliabile lavorare sempre dentro la propria <strong>home directory</strong>, senza modificare le directory di sistema.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-7">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Mappa della radice / · clicca una directory</span>
+              <span class="chip">16 directory standard</span>
+            </div>
+            <div class="fhs-groups" id="fhs-groups">
+              <div class="fhs-group">
+                <div class="fhs-group-head">
+                  <span class="label">Comandi, librerie e programmi</span>
+                  <span class="chip">5</span>
+                </div>
+                <div class="fhs-tiles">
+                  <button type="button" class="fhs-tile is-active" data-dir="/bin">/bin</button>
+                  <button type="button" class="fhs-tile is-admin" data-dir="/sbin">/sbin <span class="fhs-badge">admin</span></button>
+                  <button type="button" class="fhs-tile" data-dir="/usr">/usr</button>
+                  <button type="button" class="fhs-tile" data-dir="/lib">/lib</button>
+                  <button type="button" class="fhs-tile" data-dir="/opt">/opt</button>
+                </div>
+              </div>
+
+              <div class="fhs-group">
+                <div class="fhs-group-head">
+                  <span class="label">Avvio, configurazione e kernel</span>
+                  <span class="chip">5</span>
+                </div>
+                <div class="fhs-tiles">
+                  <button type="button" class="fhs-tile" data-dir="/boot">/boot</button>
+                  <button type="button" class="fhs-tile" data-dir="/etc">/etc</button>
+                  <button type="button" class="fhs-tile" data-dir="/dev">/dev</button>
+                  <button type="button" class="fhs-tile is-virtual" data-dir="/proc">/proc <span class="fhs-badge">virt</span></button>
+                  <button type="button" class="fhs-tile is-virtual" data-dir="/sys">/sys <span class="fhs-badge">virt</span></button>
+                </div>
+              </div>
+
+              <div class="fhs-group">
+                <div class="fhs-group-head">
+                  <span class="label">Utenti, temporanei e dati variabili</span>
+                  <span class="chip">4</span>
+                </div>
+                <div class="fhs-tiles">
+                  <button type="button" class="fhs-tile" data-dir="/home">/home</button>
+                  <button type="button" class="fhs-tile is-admin" data-dir="/root">/root <span class="fhs-badge">admin</span></button>
+                  <button type="button" class="fhs-tile" data-dir="/tmp">/tmp</button>
+                  <button type="button" class="fhs-tile" data-dir="/var">/var</button>
+                </div>
+              </div>
+
+              <div class="fhs-group">
+                <div class="fhs-group-head">
+                  <span class="label">Punti di montaggio</span>
+                  <span class="chip">2</span>
+                </div>
+                <div class="fhs-tiles">
+                  <button type="button" class="fhs-tile" data-dir="/media">/media</button>
+                  <button type="button" class="fhs-tile" data-dir="/mnt">/mnt</button>
+                </div>
+              </div>
+            </div>
+            <div class="fhs-detail" id="fhs-detail" aria-live="polite">
+              <div class="distro-detail-main">
+                <code id="fhs-name">/bin</code>
+                <span class="chip accent" id="fhs-tag">Comandi</span>
+                <p id="fhs-desc">Comandi ed eseguibili fondamentali per gli utenti, come ls e cp. In alcune distribuzioni moderne può essere un collegamento alla corrispondente directory sotto /usr.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 7.</span>Le 16 directory principali sotto <code>/</code> raggruppate per ruolo. I bordi tratteggiati indicano file system virtuali (<code>/proc</code>, <code>/sys</code>); l'etichetta <em>admin</em> indica risorse riservate all'amministrazione.</figcaption>
+        </figure>
+
+        <div class="callout">
+          <span class="chip risk">Attenzione: non confondere</span>
+          <div class="trio-compare">
+            <div class="trio-cell">
+              <code>/</code>
+              <span>La <strong>radice</strong> di tutto il file system: ogni percorso assoluto inizia qui.</span>
+            </div>
+            <div class="trio-cell">
+              <code>/root</code>
+              <span>La <strong>home directory</strong> personale dell'amministratore <code>root</code>.</span>
+            </div>
+            <div class="trio-cell">
+              <code>/home</code>
+              <span>Contiene normalmente le <strong>cartelle personali</strong> degli utenti ordinari (es. <code>/home/fabio</code>).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Directory</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>/bin</code></td><td>Comandi ed eseguibili fondamentali per gli utenti, come <code>ls</code> e <code>cp</code></td></tr>
+              <tr><td><code>/boot</code></td><td>File necessari all'avvio del sistema</td></tr>
+              <tr><td><code>/dev</code></td><td>File speciali associati ai dispositivi</td></tr>
+              <tr><td><code>/etc</code></td><td>File di configurazione del sistema</td></tr>
+              <tr><td><code>/home</code></td><td>Directory personali degli utenti ordinari</td></tr>
+              <tr><td><code>/lib</code></td><td>Librerie di sistema e, secondo l'organizzazione adottata, moduli del kernel</td></tr>
+              <tr><td><code>/media</code></td><td>Punti di montaggio per supporti rimovibili, come chiavette USB</td></tr>
+              <tr><td><code>/mnt</code></td><td>Punto previsto per montaggi temporanei di file system</td></tr>
+              <tr><td><code>/opt</code></td><td>Applicazioni e pacchetti software opzionali</td></tr>
+              <tr><td><code>/proc</code></td><td>File system virtuale con informazioni sui processi e sullo stato del sistema</td></tr>
+              <tr><td><code>/root</code></td><td>Home directory dell'amministratore <code>root</code></td></tr>
+              <tr><td><code>/sbin</code></td><td>Comandi ed eseguibili per l'amministrazione del sistema</td></tr>
+              <tr><td><code>/tmp</code></td><td>File temporanei</td></tr>
+              <tr><td><code>/sys</code></td><td>File system virtuale con informazioni sul kernel e sui dispositivi</td></tr>
+              <tr><td><code>/usr</code></td><td>Programmi, librerie e risorse software del sistema</td></tr>
+              <tr><td><code>/var</code></td><td>Dati variabili, come registri di sistema (log) e database</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size: 0.88rem; color: var(--text-dim);">
+          In alcune distribuzioni moderne, directory come <code>/bin</code> e <code>/sbin</code> possono essere collegamenti alle corrispondenti directory sotto <code>/usr</code>.
+        </p>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Esempio pratico: navigare la cartella C-prog del laboratorio</h2>
+        <div class="prose">
+          <p>
+            Immaginiamo di organizzare i programmi del laboratorio dentro <code>/home/fabio/C-prog/</code>. Il percorso assoluto di <code>stampa.c</code> resta sempre invariato, mentre il percorso relativo cambia a seconda della directory corrente in cui ci troviamo.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-8">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Sposta la directory corrente e osserva i percorsi</span>
+              <div class="seg-group" id="lab-cwd-group" role="group" aria-label="Directory corrente dell'esempio pratico">
+                <button type="button" class="seg-btn" data-lcwd="/" aria-pressed="false">/</button>
+                <button type="button" class="seg-btn" data-lcwd="/home/fabio" aria-pressed="false">/home/fabio</button>
+                <button type="button" class="seg-btn" data-lcwd="/home/fabio/C-prog" aria-pressed="false">C-prog</button>
+                <button type="button" class="seg-btn is-active" data-lcwd="/home/fabio/C-prog/ProgLab" aria-pressed="true">ProgLab</button>
+              </div>
+            </div>
+            <div class="path-grid">
+              <div class="fig-stage">
+                <svg class="diagram" id="lab-tree-svg" viewBox="0 0 500 212" role="img" aria-label="Struttura della cartella /home/fabio/C-prog con ProgLab/stampa.c e appunti.txt"></svg>
+                <pre class="lab-ascii" data-no-code-tools="true"><code>/
+└── home/
+    └── fabio/
+        └── C-prog/
+            ├── ProgLab/
+            │   └── stampa.c
+            └── appunti.txt</code></pre>
+              </div>
+              <div class="path-side">
+                <span class="label">Percorsi calcolati</span>
+                <div class="path-readout" aria-live="polite">
+                  <div class="pr-row">
+                    <span class="pr-k">Directory corrente</span>
+                    <span class="pr-v is-accent" id="lab-cwd-val">/home/fabio/C-prog/ProgLab</span>
+                  </div>
+                  <div class="pr-row">
+                    <span class="pr-k">Directory padre (..)</span>
+                    <span class="pr-v" id="lab-parent-val">/home/fabio/C-prog</span>
+                  </div>
+                  <div class="pr-row">
+                    <span class="pr-k">stampa.c (assoluto)</span>
+                    <span class="pr-v">/home/fabio/C-prog/ProgLab/stampa.c</span>
+                  </div>
+                  <div class="pr-row">
+                    <span class="pr-k">stampa.c (relativo)</span>
+                    <span class="pr-v is-ok" id="lab-rel-stampa">stampa.c</span>
+                  </div>
+                  <div class="pr-row">
+                    <span class="pr-k">appunti.txt (relativo)</span>
+                    <span class="pr-v is-ok" id="lab-rel-appunti">../appunti.txt</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 8.</span>Cambiando la directory corrente (riquadro blu), il percorso assoluto di <code>stampa.c</code> resta fisso mentre i percorsi relativi si ricalcolano usando sottodirectory o <code>..</code>.</figcaption>
+        </figure>
+
+        <div class="prose">
+          <h3>Verifica della comprensione</h3>
+          <p class="muted">Supponendo di trovarci in <code>/home/fabio/C-prog/ProgLab</code>, prova a rispondere prima di aprire le soluzioni:</p>
+        </div>
+        <div class="qa-grid">
+          <details class="qa-card">
+            <summary><span>1. Qual è la directory padre?</span></summary>
+            <div class="qa-ans"><code>/home/fabio/C-prog</code>.</div>
+          </details>
+          <details class="qa-card">
+            <summary><span>2. Quale percorso relativo individua <code>stampa.c</code>?</span></summary>
+            <div class="qa-ans"><code>stampa.c</code> oppure <code>./stampa.c</code>.</div>
+          </details>
+          <details class="qa-card">
+            <summary><span>3. Quale percorso relativo individua <code>appunti.txt</code>?</span></summary>
+            <div class="qa-ans"><code>../appunti.txt</code>.</div>
+          </details>
+          <details class="qa-card">
+            <summary><span>4. Qual è la differenza tra <code>/</code> e <code>~</code>?</span></summary>
+            <div class="qa-ans">La prima è la <strong>radice</strong> del file system; la seconda indica la <strong>home directory</strong> dell'utente.</div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Linux è una famiglia di sistemi operativi basati sul kernel Linux; il kernel è il componente centrale che gestisce le risorse hardware.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Le distribuzioni combinano il kernel con programmi, librerie e strumenti. Ubuntu deriva da Debian.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Il file system organizza i file secondo una gerarchia ad albero, con radice <code>/</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>I file possono essere regolari, directory, link o file speciali.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>La radice è il nodo iniziale, i nodi interni possiedono figli e le foglie non ne possiedono.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Il pathname identifica un elemento tramite il suo percorso; quello assoluto parte dalla radice, quello relativo dalla directory corrente.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>I simboli <code>~</code>, <code>.</code> e <code>..</code> indicano rispettivamente la home, la directory corrente e quella padre.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span>È importante distinguere <code>/</code> (radice), <code>/root</code> (home di root) e <code>/home</code> (home degli utenti ordinari).</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p>
+            <strong>Unità successiva: 01.2 — Ambiente di lavoro e shell Bash.</strong> Fonte: <code>LabProgrammazione-Lez1.pdf</code>, slide 1–22. La scheda <code>unix-commands.pdf</code> sarà approfondita nelle unità successive.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/01-1.js"></script>
+</body>
+</html>

@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.6 Il cifrario di Cesare — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Unità conclusiva sui sottoprogrammi in C: cifrario di Cesare con spostamento 3, aritmetica modulare circolare, verificalettera, cifra, decifra, stringhe con fgets e verifica byte per byte.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    /* Disposizione pannelli a due colonne */
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-4);
+      align-items: start;
+    }
+    @media (max-width: 1080px) { .split-2 { grid-template-columns: 1fr; } }
+
+    /* Ruota circolare interattiva (Fig. 2) */
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+      gap: var(--s-4);
+      align-items: center;
+    }
+    @media (max-width: 960px) { .wheel-layout { grid-template-columns: 1fr; } }
+    .wheel-svg { width: 100%; max-width: 390px; height: auto; display: block; margin: 0 auto; }
+    .wheel-slot { cursor: pointer; transition: opacity 0.15s ease; }
+    .wheel-slot circle {
+      fill: var(--surface);
+      stroke: var(--border);
+      stroke-width: 1.25;
+      transition: fill 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
+    }
+    .wheel-slot:hover circle { stroke: var(--accent); }
+    .wheel-slot text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--text);
+      pointer-events: none;
+    }
+    .wheel-slot.is-src circle { fill: var(--accent-dim); stroke: var(--accent); stroke-width: 2.2; }
+    .wheel-slot.is-src text { fill: var(--accent); }
+    .wheel-slot.is-enc circle { fill: var(--ok-dim); stroke: var(--ok); stroke-width: 2.2; }
+    .wheel-slot.is-enc text { fill: var(--ok); }
+    .wheel-slot.is-dec circle { fill: var(--warn-dim); stroke: var(--warn); stroke-width: 2.2; }
+    .wheel-slot.is-dec text { fill: var(--warn); }
+
+    .wheel-readout {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    @media (max-width: 560px) { .metric-grid { grid-template-columns: 1fr; } }
+    .metric-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: var(--s-2) var(--s-3);
+    }
+    .metric-card .m-lbl {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .metric-card .m-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-top: 2px;
+      color: var(--text);
+    }
+    .metric-card.is-accent { border-color: var(--accent); }
+    .metric-card.is-accent .m-val { color: var(--accent); }
+    .metric-card.is-ok { border-color: var(--ok); }
+    .metric-card.is-ok .m-val { color: var(--ok); }
+
+    /* Tabella celle stringa */
+    .cell-strip {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .mem-cell {
+      flex: 0 0 auto;
+      min-width: 38px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 4px 5px;
+    }
+    .mem-cell .mc-i { display: block; font-size: 0.66rem; color: var(--text-muted); }
+    .mem-cell .mc-o { display: block; font-weight: 600; color: var(--text); }
+    .mem-cell .mc-c { display: block; font-weight: 600; color: var(--accent); }
+    .mem-cell .mc-d { display: block; font-weight: 600; color: var(--ok); }
+    .mem-cell.is-null { border-style: dashed; border-color: var(--warn); background: var(--warn-dim); }
+    .mem-cell.is-bad { border-color: var(--risk); background: var(--risk-dim); }
+    .mem-cell.is-shift { border-color: var(--accent); }
+
+    /* Tabs funzioni (Sec. 04) */
+    .ex-tabs.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 680px) { .ex-tabs.is-3 { grid-template-columns: 1fr; } }
+    .ex-panel[hidden] { display: none; }
+    #fn-tabs-fig .ex-grid { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); }
+    #fn-tabs-fig .ex-pane:first-child {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: var(--s-2);
+      background-image: none;
+    }
+    #fn-tabs-fig .ex-pane:last-child pre { font-size: 0.80rem; }
+    @media (max-width: 980px) {
+      #fn-tabs-fig .ex-grid { grid-template-columns: 1fr; }
+      #fn-tabs-fig .ex-pane:first-child { border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+
+    /* Laboratorio interattivo (Fig. 3) */
+    .lab-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+      text-align: left;
+    }
+    .lab-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+      align-items: center;
+    }
+    .lab-text-input {
+      flex: 1 1 260px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .lab-text-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .lab-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      white-space: nowrap;
+    }
+    .lab-badge.is-ok { border-color: var(--ok); color: var(--ok); background: var(--ok-dim); }
+    .lab-badge.is-risk { border-color: var(--risk); color: var(--risk); background: var(--risk-dim); }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-risk { border-color: var(--risk); }
+    .strip-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-3);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .strip-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot-swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+    /* Mini griglia buffer memoria */
+    .buf-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: var(--s-2);
+      align-items: center;
+      margin-bottom: var(--s-2);
+    }
+    @media (max-width: 640px) { .buf-row { grid-template-columns: 1fr; } }
+    .buf-bar {
+      display: flex;
+      height: 30px;
+      border-radius: var(--r-1);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+    .buf-seg { display: flex; align-items: center; justify-content: center; padding: 0 6px; white-space: nowrap; }
+    .buf-seg.is-txt { background: var(--accent-dim); color: var(--accent); }
+    .buf-seg.is-nl { background: var(--warn-dim); color: var(--warn); border-left: 1px solid var(--border); }
+    .buf-seg.is-nul { background: var(--ok-dim); color: var(--ok); border-left: 1px solid var(--border); }
+
+    .callout-note {
+      border-left: 3px solid var(--warn);
+      background: var(--warn-dim);
+      padding: var(--s-3) var(--s-4);
+      border-radius: 0 var(--r-1) var(--r-1) 0;
+      margin: var(--s-3) 0;
+      font-size: 0.92rem;
+    }
+    .callout-note strong { color: var(--text); }
+    .compact-tbl td, .compact-tbl th { padding: 6px 10px; font-size: 0.85rem; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/04.6">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Traccia e correzione</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Ruota di Cesare (26 lettere)</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Caratteri e modulo 26</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>I tre sottoprogrammi</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Stringhe e fgets</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Laboratorio interattivo</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Programma e casi di test</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori frequenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto del modulo</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.6 (Unità 6 PDF)</span><span class="dot-sep">·</span><span>PDF 02_esercizi_assegnati(3) (pag. 1)</span></p>
+        <h1>Il cifrario di Cesare: cifratura, decifratura e confronto delle stringhe</h1>
+        <p class="lead">
+          Unità conclusiva sui sottoprogrammi in C: scomponiamo il cifrario di Cesare (spostamento <code>+3</code>) in <strong><code>verificalettera</code>, <code>cifra</code> e <code>decifra</code></strong>, leggiamo la frase in sicurezza con <strong><code>fgets</code></strong> su <code>originale[22]</code> e verifichiamo che il messaggio decifrato coincida byte per byte (incluso <code>'\0'</code>) con l'originale.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 184" role="img" aria-label="Architettura del programma: main orchestra fgets, ciclo di cifratura con cifra(c), decifratura con decifra(c), entrambe appoggiate a verificalettera(c), e confronto finale">
+                <!-- Flussi -->
+                <path class="edge-path is-hot" d="M210 92 H262 V46 H300" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M210 92 H262 V138 H300" marker-end="url(#ah-ok)"/>
+                <path class="edge-path is-hot" d="M472 46 H510 V76 H538" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M472 138 H510 V108 H538" marker-end="url(#ah-ok)"/>
+                <path class="edge-path" d="M708 92 H738" marker-end="url(#ah-main)"/>
+
+                <!-- main -->
+                <rect class="node-box" x="18" y="34" width="192" height="116" rx="8"/>
+                <text class="mono-t accent-t" x="114" y="58" text-anchor="middle" font-size="11.5" font-weight="600">main()</text>
+                <text class="mono-t" x="114" y="80" text-anchor="middle" font-size="10.5">originale[22]</text>
+                <text class="mono-t" x="114" y="98" text-anchor="middle" font-size="10.5">cifrato[21]</text>
+                <text class="mono-t" x="114" y="116" text-anchor="middle" font-size="10.5">decifrato[21]</text>
+                <text class="dim-t" x="114" y="136" text-anchor="middle" font-size="9.5">fgets + validazione ASCII</text>
+
+                <!-- cifra -->
+                <rect class="node-box is-key" x="302" y="16" width="170" height="60" rx="8"/>
+                <text class="mono-t accent-t" x="387" y="40" text-anchor="middle" font-size="11.5" font-weight="600">cifra(char c)</text>
+                <text class="dim-t" x="387" y="60" text-anchor="middle" font-size="10">(p + 3) % 26</text>
+
+                <!-- decifra -->
+                <rect class="node-box is-ok" x="302" y="108" width="170" height="60" rx="8"/>
+                <text class="mono-t ok-t" x="387" y="132" text-anchor="middle" font-size="11.5" font-weight="600">decifra(char c)</text>
+                <text class="dim-t" x="387" y="152" text-anchor="middle" font-size="10">(p - 3 + 26) % 26</text>
+
+                <!-- verificalettera -->
+                <rect class="node-box" x="540" y="54" width="168" height="76" rx="8"/>
+                <text class="mono-t" x="624" y="80" text-anchor="middle" font-size="11" font-weight="600">verificalettera(c)</text>
+                <text class="mono-t" x="624" y="100" text-anchor="middle" font-size="10">c &gt;= 'a' &amp;&amp; c &lt;= 'z'</text>
+                <text class="dim-t" x="624" y="118" text-anchor="middle" font-size="9.5">ritorna 1 oppure 0</text>
+
+                <!-- verifica -->
+                <rect class="node-box is-ok" x="740" y="48" width="122" height="88" rx="8"/>
+                <text class="mono-t ok-t" x="801" y="76" text-anchor="middle" font-size="11" font-weight="600">CONFRONTO</text>
+                <text class="mono-t" x="801" y="96" text-anchor="middle" font-size="10">i = 0 .. len</text>
+                <text class="dim-t" x="801" y="114" text-anchor="middle" font-size="9.5">include '\0'</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span><code>cifra</code> e <code>decifra</code> riutilizzano entrambe <code>verificalettera</code> invece di duplicare il controllo; ogni funzione lavora su un solo carattere e non modifica direttamente gli array del <code>main</code>.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Traccia e interpretazione del problema</h2>
+        <div class="prose">
+          <p>La scheda richiede sette punti coordinati in un unico programma:</p>
+          <ol>
+            <li>Scrivere <code>cifra(char c)</code>: sposta di <strong>3 posizioni</strong> in avanti una lettera minuscola inglese.</li>
+            <li>Scrivere <code>decifra(char c)</code>: applica lo spostamento inverso (indietro di 3 posizioni).</li>
+            <li>Scrivere <code>verificalettera(char c)</code>: restituisce <code>1</code> se <code>c</code> è una lettera minuscola inglese (<code>'a'..'z'</code>), <code>0</code> altrimenti.</li>
+            <li>Acquisire una stringa di <strong>al massimo 20 caratteri</strong> (minuscole, cifre, punteggiatura ed eventuali spazi conservati).</li>
+            <li>Cifrare il testo, salvarlo in un secondo array (<code>cifrato</code>) e stamparlo.</li>
+            <li>Decifrare <strong>il messaggio cifrato</strong> in un terzo array (<code>decifrato</code>) e stamparlo.</li>
+            <li>Verificare che <code>decifrato</code> coincida con <code>originale</code>.</li>
+          </ol>
+          <p>I caratteri diversi dalle lettere minuscole (cifre, spazi, segni di interpunzione) vengono lasciati invariati. Questo esercizio ha scopo didattico: il cifrario di Cesare <strong>non</strong> offre sicurezza crittografica moderna.</p>
+        </div>
+        <div class="callout-note">
+          <strong>Correzione della traccia PDF:</strong> l'esempio finale della scheda riporta <code>Z → A</code>. Con uno spostamento fisso di <strong>tre</strong> posizioni sull'alfabeto inglese di 26 lettere la corrispondenza corretta è <code>X → A</code>, <code>Y → B</code>, <code>Z → C</code> (in minuscolo: <code>x → a</code>, <code>y → b</code>, <code>z → c</code>).
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2: RUOTA INTERATTIVA ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Visualizzazione circolare</p>
+        <h2>Che cos'è il cifrario di Cesare?</h2>
+        <div class="prose">
+          <p>Il cifrario di Cesare è una <strong>sostituzione monoalfabetica</strong>: ogni lettera avanza di un numero fisso di posizioni (qui <code>3</code>). Quando superiamo la fine dell'alfabeto (<code>z</code>, indice <code>25</code>), ripartiamo dall'inizio (<code>a</code>, indice <code>0</code>): questo è il <strong>comportamento circolare</strong>.</p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame" style="padding: var(--s-4);">
+            <div class="wheel-layout">
+              <svg class="wheel-svg" id="caesar-wheel" viewBox="0 0 380 380" role="img" aria-label="Ruota interattiva dell'alfabeto inglese da a a z con cifratura +3 e decifratura -3"></svg>
+              <div class="wheel-readout">
+                <p class="label" style="margin:0;">Ispezione del singolo carattere</p>
+                <div class="ctrl-row">
+                  <button type="button" class="player-btn" data-wheel-ch="a">'a'</button>
+                  <button type="button" class="player-btn" data-wheel-ch="c">'c'</button>
+                  <button type="button" class="player-btn" data-wheel-ch="w">'w'</button>
+                  <button type="button" class="player-btn" data-wheel-ch="x">'x'</button>
+                  <button type="button" class="player-btn" data-wheel-ch="y">'y'</button>
+                  <button type="button" class="player-btn" data-wheel-ch="z">'z'</button>
+                  <button type="button" class="player-btn" data-wheel-ch="7">'7'</button>
+                  <button type="button" class="player-btn" data-wheel-ch="!">'!'</button>
+                </div>
+                <div class="metric-grid">
+                  <div class="metric-card is-accent">
+                    <span class="m-lbl">Ingresso c</span>
+                    <span class="m-val" id="w-in">'a' (pos 0)</span>
+                  </div>
+                  <div class="metric-card is-ok">
+                    <span class="m-lbl">cifra(c) · +3</span>
+                    <span class="m-val" id="w-enc">'d' (pos 3)</span>
+                  </div>
+                  <div class="metric-card">
+                    <span class="m-lbl">decifra(c) · -3</span>
+                    <span class="m-val" id="w-dec">'x' (pos 23)</span>
+                  </div>
+                </div>
+                <div class="sim-out" id="w-formula"></div>
+                <div class="strip-legend">
+                  <span><i class="dot-swatch" style="background:var(--accent);"></i>Carattere scelto</span>
+                  <span><i class="dot-swatch" style="background:var(--ok);"></i>cifra(c) (+3)</span>
+                  <span><i class="dot-swatch" style="background:var(--warn);"></i>decifra(c) (-3 + 26)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Clicca qualsiasi lettera sulla ruota o usa i pulsanti rapidi (inclusi <code>'x'</code>, <code>'y'</code>, <code>'z'</code>, <code>'7'</code> e <code>'!'</code>) per osservare il ritorno circolare a inizio alfabeto.</figcaption>
+        </figure>
+
+        <div class="split-2" style="margin-top: var(--s-4);">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead><tr><th>Orig.</th><th>Cifr.</th><th>Orig.</th><th>Cifr.</th><th>Orig.</th><th>Cifr.</th></tr></thead>
+              <tbody>
+                <tr><td><code>a</code></td><td><code>d</code></td><td><code>j</code></td><td><code>m</code></td><td><code>s</code></td><td><code>v</code></td></tr>
+                <tr><td><code>b</code></td><td><code>e</code></td><td><code>k</code></td><td><code>n</code></td><td><code>t</code></td><td><code>w</code></td></tr>
+                <tr><td><code>c</code></td><td><code>f</code></td><td><code>l</code></td><td><code>o</code></td><td><code>u</code></td><td><code>x</code></td></tr>
+                <tr><td><code>d</code></td><td><code>g</code></td><td><code>m</code></td><td><code>p</code></td><td><code>v</code></td><td><code>y</code></td></tr>
+                <tr><td><code>e</code></td><td><code>h</code></td><td><code>n</code></td><td><code>q</code></td><td><code>w</code></td><td><code>z</code></td></tr>
+                <tr><td><code>f</code></td><td><code>i</code></td><td><code>o</code></td><td><code>r</code></td><td><strong><code>x</code></strong></td><td><strong><code>a</code></strong></td></tr>
+                <tr><td><code>g</code></td><td><code>j</code></td><td><code>p</code></td><td><code>s</code></td><td><strong><code>y</code></strong></td><td><strong><code>b</code></strong></td></tr>
+                <tr><td><code>h</code></td><td><code>k</code></td><td><code>q</code></td><td><code>t</code></td><td><strong><code>z</code></strong></td><td><strong><code>c</code></strong></td></tr>
+                <tr><td><code>i</code></td><td><code>l</code></td><td><code>r</code></td><td><code>u</code></td><td><code>7 ! , ␣</code></td><td><em>invariati</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sim-out" style="align-self: stretch;">
+<strong>Esempi completi di trasformazione:</strong>
+
+Testo originale:  ciao
+Testo cifrato:    fldr
+Testo decifrato:  ciao
+
+Originale:  ciao, mondo! 123
+Cifrato:    fldr, prqgr! 123
+Decifrato:  ciao, mondo! 123
+
+Originale:  az!5
+Cifrato:    dc!5
+Decifrato:  az!5
+
+Solo 'a'..'z' cambiano; cifre, spazi e
+punteggiatura passano inalterati.</div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Caratteri in C e operatore modulo <code>% 26</code></h2>
+        <div class="split-2">
+          <div class="prose">
+            <p>In C un singolo carattere si scrive tra <strong>apici singoli</strong> (<code>'a'</code>), mentre una stringa tra <strong>doppi apici</strong> (<code>"ciao"</code>). In una codifica compatibile con ASCII (come Windows e Linux del corso), le lettere da <code>'a'</code> a <code>'z'</code> hanno codici consecutivi: non serve memorizzare il numero ASCII di <code>'a'</code>.</p>
+            <pre><code class="language-c">int pos = c - 'a';          // 0..25
+char l = (char)('a' + pos); // inverso</code></pre>
+            <p>Per esempio: <code>'d' - 'a'</code> vale <code>3</code>, e <code>'a' + 3</code> restituisce <code>'d'</code>. La formula è valida solo dopo aver verificato che <code>c</code> sia una lettera minuscola.</p>
+          </div>
+          <div class="prose">
+            <p><strong>Cifratura (avanti di 3):</strong> senza modulo, <code>z</code> darebbe <code>25 + 3 = 28</code> (fuori dall'alfabeto). Con <code>% 26</code> rientra in <code>0..25</code>:</p>
+            <p>$$E(p) = (p + 3) \bmod 26$$</p>
+            <p><strong>Decifratura (indietro di 3):</strong> attenzione, in C <code>%</code> è il <em>resto</em> con segno — <code>(0 - 3) % 26</code> produce <strong><code>-3</code></strong>! Aggiungendo <code>+ 26</code> prima del resto garantiamo un indice sempre non negativo:</p>
+            <p>$$D(p) = (p - 3 + 26) \bmod 26$$</p>
+          </div>
+        </div>
+
+        <div class="split-2" style="margin-top: var(--s-4);">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead><tr><th>Orig.</th><th class="num">p</th><th class="num">p + 3</th><th class="num">% 26</th><th>Cifr.</th></tr></thead>
+              <tbody>
+                <tr><td><code>a</code></td><td class="num">0</td><td class="num">3</td><td class="num">3</td><td><code>d</code></td></tr>
+                <tr><td><code>w</code></td><td class="num">22</td><td class="num">25</td><td class="num">25</td><td><code>z</code></td></tr>
+                <tr><td><code>x</code></td><td class="num">23</td><td class="num">26</td><td class="num">0</td><td><code>a</code></td></tr>
+                <tr><td><code>y</code></td><td class="num">24</td><td class="num">27</td><td class="num">1</td><td><code>b</code></td></tr>
+                <tr><td><code>z</code></td><td class="num">25</td><td class="num">28</td><td class="num">2</td><td><code>c</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead><tr><th>Cifr.</th><th class="num">p</th><th class="num">p - 3 + 26</th><th class="num">% 26</th><th>Orig.</th></tr></thead>
+              <tbody>
+                <tr><td><code>d</code></td><td class="num">3</td><td class="num">26</td><td class="num">0</td><td><code>a</code></td></tr>
+                <tr><td><code>z</code></td><td class="num">25</td><td class="num">48</td><td class="num">22</td><td><code>w</code></td></tr>
+                <tr><td><code>a</code></td><td class="num">0</td><td class="num">23</td><td class="num">23</td><td><code>x</code></td></tr>
+                <tr><td><code>b</code></td><td class="num">1</td><td class="num">24</td><td class="num">24</td><td><code>y</code></td></tr>
+                <tr><td><code>c</code></td><td class="num">2</td><td class="num">25</td><td class="num">25</td><td><code>z</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4: TRE SOTTOPROGRAMMI ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Scomposizione funzionale</p>
+        <h2>I tre sottoprogrammi: <code>verificalettera</code>, <code>cifra</code> e <code>decifra</code></h2>
+
+        <figure class="fig" id="fn-tabs-fig">
+          <div class="fig-frame" style="padding: var(--s-4);">
+            <div class="ex-tabs is-3" id="fn-tabs" role="tablist" aria-label="Sottoprogrammi del cifrario">
+              <button type="button" class="ex-tab is-active" data-fn="1" role="tab" aria-selected="true"><span class="ex-num">01</span>verificalettera</button>
+              <button type="button" class="ex-tab" data-fn="2" role="tab" aria-selected="false"><span class="ex-num">02</span>cifra</button>
+              <button type="button" class="ex-tab" data-fn="3" role="tab" aria-selected="false"><span class="ex-num">03</span>decifra</button>
+            </div>
+            <div id="fn-panels">
+              <!-- verificalettera -->
+              <div class="ex-panel" data-fn-panel="1" role="tabpanel">
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Controllo dell'intervallo minuscolo</p>
+                    <p style="margin: 2px 0; font-size: 0.9rem;">Restituisce <code>1</code> se <code>c</code> è compreso tra <code>'a'</code> e <code>'z'</code> (entrambi veri con <strong><code>&amp;&amp;</code></strong>, mai <code>||</code>!), altrimenti <code>0</code>. Non modifica <code>c</code> e non stampa nulla.</p>
+                    <table class="data-table compact-tbl">
+                      <thead><tr><th>Argomento</th><th class="num">Ritorno</th><th>Motivo</th></tr></thead>
+                      <tbody>
+                        <tr><td><code>'a'</code>, <code>'m'</code>, <code>'z'</code></td><td class="num"><code>1</code></td><td>Lettere minuscole</td></tr>
+                        <tr><td><code>'7'</code>, <code>'!'</code>, <code>' '</code></td><td class="num"><code>0</code></td><td>Non alfabetiche</td></tr>
+                        <tr><td><code>'A'</code></td><td class="num"><code>0</code></td><td>Maiuscola (esclusa)</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code class="language-c">/* Forma esplicita (nel completo) */
+int verificalettera(char c)
+{
+    if (c &gt;= 'a' &amp;&amp; c &lt;= 'z') {
+        return 1;
+    }
+    return 0;
+}
+
+/* Forma compatta equivalente */
+int verificalettera(char c)
+{
+    return c &gt;= 'a' &amp;&amp; c &lt;= 'z';
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+              <!-- cifra -->
+              <div class="ex-panel" data-fn-panel="2" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Cifratura del singolo carattere</p>
+                    <ol style="margin: 2px 0; padding-left: 18px; font-size: 0.9rem; line-height: 1.55;">
+                      <li>Se <code>!verificalettera(c)</code>, ritorna <code>c</code> invariato.</li>
+                      <li>Calcola <code>posizione = c - 'a'</code> (0–25).</li>
+                      <li>Calcola <code>(posizione + SPOSTAMENTO) % ALFABETO</code>.</li>
+                      <li>Riconverte in carattere: <code>(char)('a' + nuova_posizione)</code>.</li>
+                    </ol>
+                    <div class="sim-out">Esempio 'z': pos = 25
+(25 + 3) % 26 = 2 → 'c'
+Esempio '5': non lettera → return '5'</div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code class="language-c">#define ALFABETO 26
+#define SPOSTAMENTO 3
+
+char cifra(char c)
+{
+    if (!verificalettera(c)) {
+        return c;
+    }
+
+    int pos = c - 'a';
+    int npos =
+        (pos + SPOSTAMENTO) % ALFABETO;
+
+    return (char)('a' + npos);
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+              <!-- decifra -->
+              <div class="ex-panel" data-fn-panel="3" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Decifratura e proprietà inversa</p>
+                    <p style="margin: 2px 0; font-size: 0.9rem;">Unica differenza rispetto a <code>cifra</code>: sottrae <code>SPOSTAMENTO</code> e somma <code>ALFABETO</code> (<code>+ 26</code>) prima di <code>% ALFABETO</code> per evitare resti negativi su <code>'a'</code>, <code>'b'</code> e <code>'c'</code>.</p>
+                    <div class="sim-out is-ok">Esempio 'c': pos = 2
+(2 - 3 + 26) % 26 = 25 → 'z'
+
+Composizione inversa:
+decifra(cifra(c)) == c
+per ogni 'a'..'z' e ASCII invariati</div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code class="language-c">char decifra(char c)
+{
+    if (!verificalettera(c)) {
+        return c;
+    }
+
+    int pos = c - 'a';
+    int npos =
+        (pos - SPOSTAMENTO + ALFABETO)
+        % ALFABETO;
+
+    return (char)('a' + npos);
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Le tre funzioni sono pure rispetto agli array: ricevono un <code>char</code> per valore e restituiscono il risultato con <code>return</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5: STRINGHE E FGETS ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Stringhe C, dimensionamento <code>22</code> vs <code>21</code> e <code>fgets</code></h2>
+        <div class="split-2">
+          <div class="prose">
+            <p>Una stringa C è un array di <code>char</code> chiuso dal <strong>terminatore nullo <code>'\0'</code></strong>. Per questo <code>"ciao"</code> (4 caratteri visibili) richiede <strong>5</strong> celle: <code>'c'</code>, <code>'i'</code>, <code>'a'</code>, <code>'o'</code>, <code>'\0'</code>. Attenzione a non confondere <code>'\0'</code> (nullo), <code>'0'</code> (cifra zero) e <code>'\n'</code> (ritorno a capo).</p>
+            <div class="buf-row">
+              <span class="mono-t" style="font-size:0.78rem;"><code>originale[22]</code></span>
+              <div class="buf-bar">
+                <div class="buf-seg is-txt" style="flex:20;">20 caratteri testo</div>
+                <div class="buf-seg is-nl" style="flex:4;">\n / 21°</div>
+                <div class="buf-seg is-nul" style="flex:3;">\0</div>
+              </div>
+            </div>
+            <div class="buf-row">
+              <span class="mono-t" style="font-size:0.78rem;"><code>cifrato[21]</code></span>
+              <div class="buf-bar">
+                <div class="buf-seg is-txt" style="flex:20;">20 caratteri cifrati</div>
+                <div class="buf-seg is-nul" style="flex:3;">\0</div>
+              </div>
+            </div>
+            <div class="buf-row">
+              <span class="mono-t" style="font-size:0.78rem;"><code>decifrato[21]</code></span>
+              <div class="buf-bar">
+                <div class="buf-seg is-txt" style="flex:20;">20 caratteri decifrati</div>
+                <div class="buf-seg is-nul" style="flex:3;">\0</div>
+              </div>
+            </div>
+            <p style="font-size:0.88rem;color:var(--text-muted);">Perché <strong>22</strong> per <code>originale</code>? Perché <code>fgets</code> può leggere il <code>'\n'</code> finale o intercettare un 21° carattere in eccesso prima della chiusura <code>'\0'</code>. Dopo il controllo e la rimozione di <code>'\n'</code>, bastano <strong>21</strong> celle per <code>cifrato</code> e <code>decifrato</code>.</p>
+          </div>
+          <div class="prose">
+            <p><strong>Perché <code>fgets</code> invece di <code>scanf("%20s", ...)</code>?</strong> Lo specificatore <code>%s</code> si ferma al primo spazio (su <code>"ciao mondo"</code> legge solo <code>"ciao"</code>). Con <code>fgets</code> conserviamo spazi, cifre e punteggiatura, poi calcoliamo la lunghezza manualmente (senza <code>strlen</code>) e rifiutiamo input oltre 20 caratteri, maiuscole o non ASCII stampabili:</p>
+            <pre><code class="language-c">if (fgets(originale,
+          sizeof originale,
+          stdin) == NULL) {
+    return 1;
+}
+
+while (originale[len] != '\0' &amp;&amp;
+       originale[len] != '\n') {
+    len++;
+}
+if (len &gt; MAX_CARATTERI) {
+    return 1;
+}
+originale[len] = '\0';</code></pre>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-4);">
+          <table class="data-table compact-tbl">
+            <thead><tr><th>Caso di acquisizione</th><th>Comportamento del programma</th></tr></thead>
+            <tbody>
+              <tr><td>1–19 caratteri + INVIO</td><td>Accetta e sostituisce <code>'\n'</code> con <code>'\0'</code></td></tr>
+              <tr><td>Esattamente 20 caratteri + INVIO</td><td>Accetta tutti i 20 caratteri (21ª cella contiene <code>'\n'</code>, rimosso)</td></tr>
+              <tr><td>Più di 20 caratteri</td><td><code>lunghezza == 21 &gt; 20</code>: rifiuta senza cifrare</td></tr>
+              <tr><td>Riga vuota (solo INVIO)</td><td>Accetta la stringa vuota (<code>lunghezza == 0</code>)</td></tr>
+              <tr><td>Testo valido (≤ 20 car.) + EOF diretto</td><td>Accetta se <code>fgets != NULL</code></td></tr>
+              <tr><td>EOF prima di qualsiasi carattere</td><td><code>fgets == NULL</code>: stampa «Lettura non riuscita.»</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6: LABORATORIO ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Simulatore end-to-end</p>
+        <h2>Laboratorio interattivo: cifratura, decifratura e verifica</h2>
+        <div class="prose">
+          <p>Prova a digitare una frase qualsiasi (anche spazi, cifre, punteggiatura, oppure casi di errore come una maiuscola o 21 caratteri). Il simulatore replica esattamente la logica di <code>main</code>, inclusa la scansione delle celle fino a <code>'\0'</code> e la verifica <code>for (i = 0; i &lt;= lunghezza; i++)</code>.</p>
+          <p>Ricorda: in C <strong>non</strong> si confrontano due stringhe con <code>originale == decifrato</code> (confronterebbe gli indirizzi di memoria, non i caratteri!). Si usa un ciclo fino a <code>i &lt;= lunghezza</code> oppure <code>strcmp(originale, decifrato) == 0</code>.</p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame" style="padding: var(--s-4);">
+            <div class="lab-wrap">
+              <div class="lab-input-row">
+                <label class="mono-t" for="lab-input" style="font-size:0.82rem;font-weight:600;">Input:</label>
+                <input type="text" class="lab-text-input" id="lab-input" value="ciao, mondo! 123" placeholder="Inserisci testo (max 20 caratteri)...">
+                <span class="lab-badge is-ok" id="lab-len-badge">16 / 20 car.</span>
+              </div>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" data-lab="ciao, mondo! 123">ciao, mondo! 123</button>
+                <button type="button" class="player-btn" data-lab="wxyz">wxyz</button>
+                <button type="button" class="player-btn" data-lab="az!5">az!5</button>
+                <button type="button" class="player-btn" data-lab="abcdefghijklmnopqrst">20 car. (max)</button>
+                <button type="button" class="player-btn" data-lab="">vuota</button>
+                <button type="button" class="player-btn" data-lab="abcdefghijklmnopqrstu">21 car. (err)</button>
+                <button type="button" class="player-btn" data-lab="Ciao">Ciao (err)</button>
+                <button type="button" class="player-btn" id="lab-selftest">Test 26 lettere</button>
+              </div>
+              <div class="cell-strip" id="lab-cells" aria-live="polite"></div>
+              <div class="strip-legend">
+                <span><i class="dot-swatch" style="background:var(--text);"></i>orig.</span>
+                <span><i class="dot-swatch" style="background:var(--accent);"></i>cifrato</span>
+                <span><i class="dot-swatch" style="background:var(--ok);"></i>decifrato</span>
+                <span><i class="dot-swatch" style="background:var(--warn);"></i>terminatore '\0'</span>
+                <span><i class="dot-swatch" style="background:var(--risk);"></i>carattere rifiutato</span>
+              </div>
+              <div class="sim-out is-ok" id="lab-out"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Traccia sincronizzata degli array <code>originale</code>, <code>cifrato</code> e <code>decifrato</code> (inclusa la cella del terminatore <code>'\0'</code> all'indice <code>lunghezza</code>) e output equivalente al programma C.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7: PROGRAMMA COMPLETO ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Programma completo e casi di test</h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define MAX_CARATTERI 20
+#define ALFABETO 26
+#define SPOSTAMENTO 3
+
+int verificalettera(char c);
+char cifra(char c);
+char decifra(char c);
+
+int main(void)
+{
+    char originale[MAX_CARATTERI + 2];
+    char cifrato[MAX_CARATTERI + 1];
+    char decifrato[MAX_CARATTERI + 1];
+
+    int lunghezza = 0;
+    int uguale = 1;
+
+    printf("Inserisci un testo di al massimo %d caratteri: ", MAX_CARATTERI);
+
+    if (fgets(originale, sizeof originale, stdin) == NULL) {
+        printf("Lettura non riuscita.\n");
+        return 1;
+    }
+
+    // Calcolo della lunghezza del testo.
+    while (originale[lunghezza] != '\0' &amp;&amp; originale[lunghezza] != '\n') {
+        lunghezza++;
+    }
+
+    if (lunghezza &gt; MAX_CARATTERI) {
+        printf("Il testo supera %d caratteri.\n", MAX_CARATTERI);
+        return 1;
+    }
+
+    // Elimina il possibile ritorno a capo.
+    originale[lunghezza] = '\0';
+
+    // Controllo dell'alfabeto ammesso (niente maiuscole o non ASCII stampabili).
+    for (int i = 0; i &lt; lunghezza; i++) {
+        unsigned char c = (unsigned char)originale[i];
+        if ((c &gt;= 'A' &amp;&amp; c &lt;= 'Z') || c &lt; ' ' || c &gt; '~') {
+            printf("Carattere non valido.\n");
+            return 1;
+        }
+    }
+
+    // Cifratura.
+    for (int i = 0; i &lt; lunghezza; i++) {
+        cifrato[i] = cifra(originale[i]);
+    }
+    cifrato[lunghezza] = '\0';
+
+    printf("Testo originale: %s\n", originale);
+    printf("Testo cifrato:   %s\n", cifrato);
+
+    // Decifratura (a partire dal testo cifrato!).
+    for (int i = 0; i &lt; lunghezza; i++) {
+        decifrato[i] = decifra(cifrato[i]);
+    }
+    decifrato[lunghezza] = '\0';
+
+    printf("Testo decifrato: %s\n", decifrato);
+
+    // Verifica manuale, incluso il terminatore nullo.
+    for (int i = 0; i &lt;= lunghezza; i++) {
+        if (originale[i] != decifrato[i]) {
+            uguale = 0;
+            break;
+        }
+    }
+
+    if (uguale == 1) {
+        printf("Verifica: il testo decifrato coincide con l'originale.\n");
+    } else {
+        printf("Verifica: i due testi non coincidono.\n");
+    }
+
+    return 0;
+}
+
+int verificalettera(char c)
+{
+    if (c &gt;= 'a' &amp;&amp; c &lt;= 'z') {
+        return 1;
+    }
+    return 0;
+}
+
+char cifra(char c)
+{
+    if (!verificalettera(c)) {
+        return c;
+    }
+    int posizione = c - 'a';
+    int nuova_posizione = (posizione + SPOSTAMENTO) % ALFABETO;
+    return (char)('a' + nuova_posizione);
+}
+
+char decifra(char c)
+{
+    if (!verificalettera(c)) {
+        return c;
+    }
+    int posizione = c - 'a';
+    int nuova_posizione = (posizione - SPOSTAMENTO + ALFABETO) % ALFABETO;
+    return (char)('a' + nuova_posizione);
+}</code></pre>
+
+        <div class="sim-out is-ok" style="margin: var(--s-3) 0;">Inserisci un testo di al massimo 20 caratteri: ciao, mondo! 123
+Testo originale: ciao, mondo! 123
+Testo cifrato:   fldr, prqgr! 123
+Testo decifrato: ciao, mondo! 123
+Verifica: il testo decifrato coincide con l'originale.</div>
+
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead><tr><th>Testo originale</th><th>Cifrato atteso</th><th>Decifrato</th></tr></thead>
+              <tbody>
+                <tr><td><code>ciao</code></td><td><code>fldr</code></td><td><code>ciao</code></td></tr>
+                <tr><td><code>abc</code></td><td><code>def</code></td><td><code>abc</code></td></tr>
+                <tr><td><code>wxyz</code></td><td><code>zabc</code></td><td><code>wxyz</code></td></tr>
+                <tr><td><code>xyz</code></td><td><code>abc</code></td><td><code>xyz</code></td></tr>
+                <tr><td><code>zzz</code></td><td><code>ccc</code></td><td><code>zzz</code></td></tr>
+                <tr><td><code>123!</code></td><td><code>123!</code></td><td><code>123!</code></td></tr>
+                <tr><td><code>az!5</code></td><td><code>dc!5</code></td><td><code>az!5</code></td></tr>
+                <tr><td><code>ciao, mondo! 123</code></td><td><code>fldr, prqgr! 123</code></td><td><code>ciao, mondo! 123</code></td></tr>
+                <tr><td><code>abcdefghijklmnopqrst</code></td><td><code>defghijklmnopqrstuvw</code></td><td><em>uguale (20)</em></td></tr>
+                <tr><td><em>Stringa vuota</em></td><td><em>Stringa vuota</em></td><td><em>vuota</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead><tr><th>Input non valido</th><th>Esito atteso</th></tr></thead>
+              <tbody>
+                <tr><td><code>abcdefghijklmnopqrstu</code> (21 car.)</td><td>Errore di lunghezza</td></tr>
+                <tr><td><code>Ciao</code></td><td>Errore: lettera maiuscola</td></tr>
+                <tr><td>Caratteri di controllo / non ASCII</td><td>Errore di carattere</td></tr>
+                <tr><td>Nessun carattere prima di EOF</td><td>Lettura non riuscita</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8: ERRORI FREQUENTI ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead><tr><th>Errore</th><th>Conseguenza</th></tr></thead>
+            <tbody>
+              <tr><td>Cifrare <code>z</code> in <code>a</code></td><td>Con spostamento 3, <code>z</code> deve diventare <code>c</code> (<code>x→a</code>, <code>y→b</code>, <code>z→c</code>)</td></tr>
+              <tr><td>Usare <code>c + 3</code> senza <code>% 26</code></td><td>Le ultime lettere escono dall'alfabeto <code>'a'..'z'</code></td></tr>
+              <tr><td>Scrivere <code>(posizione - 3) % 26</code></td><td>Per <code>a, b, c</code> il resto in C può essere negativo (<code>-3, -2, -1</code>)</td></tr>
+              <tr><td>Dimenticare <code>verificalettera</code></td><td>Anche cifre, spazi e punteggiatura vengono spostati</td></tr>
+              <tr><td>Usare <code>||</code> anziché <code>&amp;&amp;</code> in <code>c &gt;= 'a' &amp;&amp; c &lt;= 'z'</code></td><td>La condizione risulta vera anche per caratteri fuori dall'intervallo</td></tr>
+              <tr><td>Dichiarare un array di 20 celle per 20 caratteri</td><td>Manca lo spazio per il terminatore nullo <code>'\0'</code></td></tr>
+              <tr><td>Usare <code>scanf("%20s", ...)</code></td><td>La lettura si ferma al primo spazio</td></tr>
+              <tr><td>Non rimuovere <code>'\n'</code> letto da <code>fgets</code></td><td>Il ritorno a capo entra nella stringa e falsa la lunghezza</td></tr>
+              <tr><td>Non controllare <code>lunghezza &gt; MAX_CARATTERI</code></td><td>Rischio di overflow nei buffer di destinazione</td></tr>
+              <tr><td>Dimenticare <code>cifrato[lunghezza] = '\0'</code></td><td><code>printf("%s", ...)</code> può leggere oltre la fine dell'array</td></tr>
+              <tr><td>Decifrare <code>originale</code> invece di <code>cifrato</code></td><td>Il testo ricostruito è errato</td></tr>
+              <tr><td>Sovrascrivere <code>originale</code> prima del confronto</td><td>Impossibile eseguire la verifica finale richiesta</td></tr>
+              <tr><td>Confrontare <code>originale == decifrato</code></td><td>Confronta gli indirizzi dei puntatori, non i caratteri</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale · Chiusura Modulo 04</p>
+        <h2>Riassunto e percorso sui sottoprogrammi</h2>
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead><tr><th>Concetto</th><th>Regola fondamentale</th></tr></thead>
+              <tbody>
+                <tr><td>Alfabeto e passo</td><td><code>'a'..'z'</code> (posizioni 0–25), spostamento <code>3</code></td></tr>
+                <tr><td>Verifica lettera</td><td><code>c &gt;= 'a' &amp;&amp; c &lt;= 'z'</code></td></tr>
+                <tr><td>Posizione / lettera</td><td><code>c - 'a'</code> e <code>(char)('a' + pos)</code></td></tr>
+                <tr><td>Cifratura / Decifratura</td><td><code>(p + 3) % 26</code> e <code>(p - 3 + 26) % 26</code></td></tr>
+                <tr><td>Capacità buffer</td><td><code>originale[22]</code>, <code>cifrato[21]</code>, <code>decifrato[21]</code></td></tr>
+                <tr><td>Acquisizione e verifica</td><td><code>fgets</code> + confronto ciclo <code>i &lt;= lunghezza</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead><tr><th>Unità</th><th>Contenuto completato in Modulo 04</th></tr></thead>
+              <tbody>
+                <tr><td><strong>04.1</strong></td><td>Prototipi, definizioni, parametri, <code>return</code>, chiamate</td></tr>
+                <tr><td><strong>04.2</strong></td><td>Visibilità, shadowing, record di attivazione e stack</td></tr>
+                <tr><td><strong>04.3</strong></td><td>Passaggio per valore e introduzione ai puntatori</td></tr>
+                <tr><td><strong>04.4</strong></td><td>Fattoriale, binomiale e validazione <code>fgets + strtol</code></td></tr>
+                <tr><td><strong>04.5</strong></td><td>Valore assoluto (<code>INT_MIN</code>), massimo e media</td></tr>
+                <tr><td><strong>04.6</strong></td><td>Cifrario di Cesare, stringhe e verifica finale</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p><strong>Le tre funzioni compatte da memorizzare:</strong></p>
+          <pre><code class="language-c">#define ALFABETO 26
+#define SPOSTAMENTO 3
+
+int verificalettera(char c)
+{
+    return c &gt;= 'a' &amp;&amp; c &lt;= 'z';
+}
+
+char cifra(char c)
+{
+    if (!verificalettera(c)) {
+        return c;
+    }
+    return (char)('a' +
+        (c - 'a' + SPOSTAMENTO) % ALFABETO);
+}
+
+char decifra(char c)
+{
+    if (!verificalettera(c)) {
+        return c;
+    }
+    return (char)('a' +
+        (c - 'a' - SPOSTAMENTO + ALFABETO) % ALFABETO);
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/04-6.js"></script>
+</body>
+</html>

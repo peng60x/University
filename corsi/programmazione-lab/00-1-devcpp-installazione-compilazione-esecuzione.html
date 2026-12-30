@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>00.1 Dev-C++: installazione, compilazione ed esecuzione — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Guida pratica a Dev-C++ su Windows per il linguaggio C: struttura dell'IDE, installazione, creazione e salvataggio .c, primo programma hello world, F9/F10/F11/F12, log di compilazione e correzione dell'errore ';' mancante.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    /* Mappa interattiva IDE (Fig. 2) */
+    .ide-zone { cursor: pointer; }
+    .ide-zone rect {
+      transition: fill var(--fast) var(--ease), stroke var(--fast) var(--ease), stroke-width var(--fast) var(--ease);
+    }
+    .ide-zone:hover rect { stroke: var(--accent); stroke-width: 2; }
+    .ide-zone.is-selected rect {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2.3;
+    }
+
+    /* Ispettore codice interattivo (Fig. 4) */
+    .code-inspect {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+    @media (max-width: 1120px) {
+      .code-inspect { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    .ci-lines {
+      padding: var(--s-3);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+    .ci-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 6px 10px;
+      border: 1.5px solid transparent;
+      border-radius: var(--r-1);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: var(--s-2);
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+    }
+    .ci-btn:hover { background: var(--surface-2); }
+    .ci-btn.is-active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+    }
+    .ci-btn.is-err {
+      background: var(--risk-dim);
+      border-color: var(--risk);
+    }
+    .ci-btn.is-warn-cause {
+      background: var(--warn-dim);
+      border-color: var(--warn);
+    }
+    .ci-ln {
+      color: var(--text-muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+    .ci-detail {
+      padding: var(--s-4);
+      background: var(--surface-2);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--s-2);
+    }
+    @media (max-width: 1120px) {
+      .ci-detail { border-left: none; border-top: 1px solid var(--border); }
+    }
+
+    /* Terminale/log scuro compatto */
+    .term-shell {
+      background: #14171D;
+      color: #ECE9E2;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.52;
+      padding: var(--s-3) var(--s-4);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .term-ok { color: #7BD89E; font-weight: 600; }
+    .term-err { color: #F58A7E; font-weight: 600; }
+    .term-dim { color: #A6ACB8; }
+    .term-hi { color: #F0C46B; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/00.1">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Che cos'è Dev-C++</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Installazione Windows</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Schermata principale</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Nuovo sorgente .c</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Hello, world!</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Compilazione e log</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Esecuzione (F10)</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Correggere gli errori</a></li>
+        <li><a href="#sec-9"><span class="toc-num">Σ</span>Riepilogo</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 00</span><span class="dot-sep">·</span><span>Unità 00.1</span></p>
+        <h1>Dev-C++: installazione, creazione, compilazione ed esecuzione</h1>
+        <p class="lead">
+          Una guida pratica all'uso di <strong>Dev-C++</strong> su Windows per programmare in linguaggio C: scrivere e salvare un sorgente <code>.c</code>, compilarlo con <code>F9</code>, eseguirlo con <code>F10</code> (o <code>F11</code>) e interpretare il log del compilatore.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: 00 Istruzioni per compilatori C per Windows.pdf (pag. 1–4 di 7) · guida di Luca Florio</span>
+          <span class="meta-item">Prossima unità: 00.2 — Debugging e controllo delle variabili</span>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Dal codice sorgente .c all'eseguibile Windows (.exe)</span>
+              <span class="chip accent">3 fasi distinte: scrivi · compila · esegui</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 860 120" role="img" aria-label="Flusso da scrittura nell'editor e salvataggio main.c fino a compilazione, linking, main.exe ed esecuzione in console">
+                <rect class="node-box" x="12" y="30" width="124" height="58" rx="6"/>
+                <text x="74" y="55" text-anchor="middle" font-size="11.5" font-weight="600">Editor</text>
+                <text class="dim-t" x="74" y="72" text-anchor="middle" font-size="9.5">scrittura codice</text>
+
+                <path class="edge-path" d="M136 59 H162" marker-end="url(#ah-main)"/>
+
+                <rect class="node-box is-key" x="164" y="30" width="114" height="58" rx="6"/>
+                <text class="mono-t accent-t" x="221" y="55" text-anchor="middle" font-size="11.5" font-weight="700">main.c</text>
+                <text class="dim-t" x="221" y="72" text-anchor="middle" font-size="9.5">salvato (.c)</text>
+
+                <path class="edge-path is-hot flow-dash" d="M278 59 H304" marker-end="url(#ah-accent)"/>
+
+                <rect class="node-box" x="306" y="30" width="124" height="58" rx="6"/>
+                <text x="368" y="55" text-anchor="middle" font-size="11.5" font-weight="600">Compilazione</text>
+                <text class="dim-t" x="368" y="72" text-anchor="middle" font-size="9.5">codice macchina</text>
+
+                <path class="edge-path is-hot flow-dash" d="M430 59 H456" marker-end="url(#ah-accent)"/>
+
+                <rect class="node-box" x="458" y="30" width="120" height="58" rx="6"/>
+                <text x="518" y="55" text-anchor="middle" font-size="11.5" font-weight="600">Linking</text>
+                <text class="dim-t" x="518" y="72" text-anchor="middle" font-size="9.5">collega librerie</text>
+
+                <path class="edge-path is-ok" d="M578 59 H604" marker-end="url(#ah-ok)"/>
+
+                <rect class="node-box is-ok" x="606" y="30" width="112" height="58" rx="6"/>
+                <text class="mono-t ok-t" x="662" y="55" text-anchor="middle" font-size="11.5" font-weight="700">main.exe</text>
+                <text class="dim-t" x="662" y="72" text-anchor="middle" font-size="9.5">eseguibile</text>
+
+                <path class="edge-path is-ok" d="M718 59 H744" marker-end="url(#ah-ok)"/>
+
+                <rect class="node-box" x="746" y="30" width="102" height="58" rx="6"/>
+                <text x="797" y="55" text-anchor="middle" font-size="11.5" font-weight="600">Console</text>
+                <text class="dim-t" x="797" y="72" text-anchor="middle" font-size="9.5">esecuzione</text>
+
+                <rect class="bnd-rect" x="300" y="14" width="286" height="88" rx="7"/>
+                <text class="mono-t accent-t halo" x="443" y="110" text-anchor="middle" font-size="9.5" font-weight="700">IDE «Compila» (F9) avvia entrambi</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Scrivere e salvare il programma, compilarlo ed eseguirlo sono tre operazioni distinte. In Dev-C++ il comando <strong>Compila</strong> (<code>F9</code>) coordina sia compilazione sia collegamento.</figcaption>
+        </figure>
+      </header>
+
+      <div class="callout" style="margin-top: var(--s-5);">
+        <span class="chip">Versione della guida</span>
+        <p>
+          Il PDF risale al <strong>2017</strong> e mostra una versione storica di Dev-C++ (<strong>5.9.2</strong> nella schermata iniziale). Nelle versioni differenti alcune etichette, icone e scorciatoie possono cambiare. Non è stata verificata l'installazione di tale versione su Windows 11 né l'interfaccia grafica di Dev-C++; gli esempi C sono stati verificati con GCC su Linux.
+        </p>
+      </div>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Dev-C++ è un IDE che riunisce cinque strumenti per programmare in C</h2>
+        <div class="prose">
+          <p>
+            Un <strong>IDE</strong> (<em>Integrated Development Environment</em>) integra editor, compilatore, linker, esecuzione e debugger in un'unica applicazione. Anche se Dev-C++ supporta sia C sia C++, la guida del corso lo utilizza per il <strong>linguaggio C</strong>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Strumento</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Editor</td><td>Permette di scrivere e modificare il codice sorgente</td></tr>
+              <tr><td class="prop-name">Compilatore</td><td>Traduce il codice sorgente in codice macchina</td></tr>
+              <tr><td class="prop-name">Linker (collegatore)</td><td>Collega il codice compilato con le librerie necessarie, producendo l'eseguibile</td></tr>
+              <tr><td class="prop-name">Strumenti di esecuzione</td><td>Avviano il programma e mostrano il risultato nella console</td></tr>
+              <tr><td class="prop-name">Debugger</td><td>Consente di controllare l'esecuzione e individuare eventuali problemi (Unità 00.2)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Installazione di Dev-C++ su Windows (due passaggi)</h2>
+        <div class="prose">
+          <ol>
+            <li>Scaricare il programma di installazione di Orwell Dev-C++ indicato nel PDF originale:<br><code>http://sourceforge.net/projects/orwelldevcpp/</code></li>
+            <li>Avviare l'installer e seguire la procedura guidata fino al termine, quindi aprire Dev-C++.</li>
+          </ol>
+        </div>
+        <div class="callout">
+          <span class="chip warn">Attenzione alla versione</span>
+          <p>Il collegamento sopra è quello della guida del 2017, non un'attestazione che il pacchetto sia aggiornato, compatibile o sicuro oggi. Prima di eseguire qualsiasi installer, verifica sempre provenienza e compatibilità della distribuzione scelta.</p>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>La schermata principale riunisce sei aree operative</h2>
+        <div class="prose">
+          <p>
+            Nella schermata iniziale della guida compare un profilo <code>TDM-GCC 4.8.1 32-bit Release</code>: è un esempio della configurazione usata nello screenshot, non un requisito per tutti i programmi C. Per un esercizio semplice basta creare un singolo file sorgente.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Mappa schematica di Dev-C++ · clicca un'area</span>
+              <span class="chip">6 aree principali</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 820 264" role="img" aria-label="Schema delle sei aree della finestra principale di Dev-C++">
+                <!-- Finestra cornice -->
+                <rect x="14" y="10" width="792" height="244" rx="8" fill="var(--bg)" stroke="var(--border-bright)" stroke-width="1.4"/>
+
+                <g class="ide-zone is-selected" data-iz="menu" tabindex="0" role="button" aria-label="Barra dei menu">
+                  <rect x="22" y="18" width="776" height="28" rx="4" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.2"/>
+                  <text class="mono-t" x="34" y="36" font-size="10.5" font-weight="600">File · Modifica · Cerca · Visualizza · Progetto · Esegui · Strumenti</text>
+                </g>
+
+                <g class="ide-zone" data-iz="toolbar" tabindex="0" role="button" aria-label="Barra degli strumenti">
+                  <rect x="22" y="52" width="526" height="32" rx="4" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.2"/>
+                  <text class="mono-t" x="34" y="72" font-size="10.5" font-weight="600">Barra degli strumenti: [Nuovo] [Salva] [F9 Compila] [F10 Esegui] [F11]</text>
+                </g>
+
+                <g class="ide-zone" data-iz="compiler" tabindex="0" role="button" aria-label="Selettore del compilatore">
+                  <rect x="556" y="52" width="242" height="32" rx="4" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.2"/>
+                  <text class="mono-t" x="677" y="72" text-anchor="middle" font-size="10" font-weight="600">TDM-GCC 4.8.1 32-bit Release</text>
+                </g>
+
+                <g class="ide-zone" data-iz="side" tabindex="0" role="button" aria-label="Pannello laterale">
+                  <rect x="22" y="92" width="166" height="100" rx="4" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.2"/>
+                  <text x="105" y="132" text-anchor="middle" font-size="11.5" font-weight="600">Pannello laterale</text>
+                  <text class="dim-t" x="105" y="150" text-anchor="middle" font-size="9.5">Progetto · Classi · Debug</text>
+                </g>
+
+                <g class="ide-zone" data-iz="editor" tabindex="0" role="button" aria-label="Area centrale dell'editor">
+                  <rect x="196" y="92" width="602" height="100" rx="4" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.2"/>
+                  <text x="497" y="132" text-anchor="middle" font-size="12.5" font-weight="700">Area centrale dell'editor</text>
+                  <text class="mono-t dim-t" x="497" y="151" text-anchor="middle" font-size="10">main.c* (asterisco = modifiche non salvate)</text>
+                </g>
+
+                <g class="ide-zone" data-iz="bottom" tabindex="0" role="button" aria-label="Pannello inferiore">
+                  <rect x="22" y="200" width="776" height="46" rx="4" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.2"/>
+                  <text x="410" y="220" text-anchor="middle" font-size="11.5" font-weight="600">Pannello inferiore</text>
+                  <text class="mono-t dim-t" x="410" y="236" text-anchor="middle" font-size="9.5">Compilatore · Log di Compilazione · Debug · Risultati</text>
+                </g>
+              </svg>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <strong id="iz-title">Barra dei menu</strong>
+              <p id="iz-desc">Contiene comandi come File, Modifica, Cerca, Visualizza, Progetto, Esegui e Strumenti.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Le sei aree funzionali documentate negli screenshot della guida di Dev-C++.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Creare e salvare un sorgente selezionando C source files (*.c)</h2>
+        <div class="prose">
+          <ol>
+            <li>Fare clic sull'icona <strong>Nuovo</strong> → <strong>File sorgente</strong> (oppure <code>Ctrl+N</code>). Si apre una scheda provvisoria come <code>SenzaTitolo1</code>; l'asterisco <code>*</code> segnala modifiche non salvate.</li>
+            <li>Fare clic su <strong>Salva</strong> (dischetto), scegliere una cartella (es. <code>progetti_c</code>) e inserire il nome <code>main</code>.</li>
+            <li>Nel tipo di file selezionare obbligatoriamente <strong>C source files (*.c)</strong> e confermare.</li>
+            <li>Verificare che il file risulti esattamente <code>main.c</code>.</li>
+          </ol>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto estensioni · scegli un nome file</span>
+              <div class="seg-group" id="ext-btns" role="group" aria-label="Estensioni file">
+                <button type="button" class="seg-btn is-active" data-ext="c" aria-pressed="true">main.c</button>
+                <button type="button" class="seg-btn" data-ext="cpp" aria-pressed="false">main.cpp</button>
+                <button type="button" class="seg-btn" data-ext="txt" aria-pressed="false">main.txt</button>
+                <button type="button" class="seg-btn" data-ext="ctxt" aria-pressed="false">main.c.txt</button>
+                <button type="button" class="seg-btn" data-ext="exe" aria-pressed="false">main.exe</button>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <code id="ext-name">main.c</code>
+              <span class="chip ok" id="ext-chip">Corretto per C</span>
+              <p id="ext-desc">File sorgente scritto in linguaggio C: viene trattato dall'IDE e dal compilatore come programma C.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>In Windows conviene abilitare le estensioni visibili in Esplora file per evitare nomi errati come <code>main.c.txt</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Anatomia del primo programma: hello, world!</h2>
+        <div class="prose">
+          <p>
+            Il codice riprende esattamente lo screenshot della guida (omettendo solo un commento automatico dell'editor). Clicca qualsiasi riga per vederne il ruolo.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Ispettore riga per riga · clicca un'istruzione</span>
+              <span class="chip">Output: hello, world!</span>
+            </div>
+            <div class="code-inspect">
+              <div class="ci-lines" id="hw-lines">
+                <button type="button" class="ci-btn is-active" data-hw="0"><span class="ci-ln">1</span><code>#include &lt;stdio.h&gt;</code></button>
+                <button type="button" class="ci-btn" data-hw="1"><span class="ci-ln">2</span><code>#include &lt;stdlib.h&gt;</code></button>
+                <button type="button" class="ci-btn" data-hw="2"><span class="ci-ln">3</span><code>int main(int argc, char *argv[]) {</code></button>
+                <button type="button" class="ci-btn" data-hw="3"><span class="ci-ln">4</span><code>    printf("hello, world!");</code></button>
+                <button type="button" class="ci-btn" data-hw="4"><span class="ci-ln">5</span><code>    return 0;</code></button>
+                <button type="button" class="ci-btn" data-hw="5"><span class="ci-ln">6</span><code>}</code></button>
+              </div>
+              <div class="ci-detail" aria-live="polite">
+                <span class="chip accent" id="hw-chip">Intestazione I/O</span>
+                <strong id="hw-title">#include &lt;stdio.h&gt;</strong>
+                <p id="hw-desc" style="font-size: 0.9rem; color: var(--text-dim);">Include le dichiarazioni delle funzioni standard di input/output, tra cui printf. È necessaria in questo programma.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>La chiamata <code>printf("hello, world!");</code> non include <code>\n</code>, quindi non va a capo. L'intestazione <code>stdlib.h</code> è presente nel PDF ma non è usata da questo esempio.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Compilazione (F9) e lettura del Log di Compilazione</h2>
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Comando</th>
+                  <th>Scorciatoia</th>
+                  <th>Funzione</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="prop-name">Compila</td><td><kbd>F9</kbd></td><td>Compila e genera l'eseguibile se non ci sono errori</td></tr>
+                <tr><td class="prop-name">Esegui</td><td><kbd>F10</kbd></td><td>Avvia l'eseguibile già disponibile</td></tr>
+                <tr><td class="prop-name">Compila &amp; Esegui</td><td><kbd>F11</kbd></td><td>Compila e, se riesce, avvia il programma</td></tr>
+                <tr><td class="prop-name">Riassembla Tutto</td><td><kbd>F12</kbd></td><td>Ricostruisce tutti i componenti del progetto</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Voce del log</th>
+                  <th>Significato</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Errors</code></td><td>Numero di errori riscontrati (es. <code>0</code>)</td></tr>
+                <tr><td><code>Warnings</code></td><td>Numero di avvisi (es. <code>0</code>)</td></tr>
+                <tr><td><code>Output Filename</code></td><td>Percorso dell'eseguibile (es. <code>progettoTest.exe</code>)</td></tr>
+                <tr><td><code>Output Size</code></td><td>Dimensione dell'eseguibile</td></tr>
+                <tr><td><code>Compilation Time</code></td><td>Tempo impiegato nella compilazione</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="chip">Errori vs avvisi</span>
+          <p>Un <strong>errore</strong> impedisce di norma di produrre il nuovo eseguibile. Un <strong>avviso</strong> (<em>warning</em>) segnala una situazione potenzialmente problematica anche se la compilazione può terminare. Anche con 0 errori e 0 avvisi possono esserci errori logici.</p>
+        </div>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Eseguire il programma (F10) e distinguere l'output dalla console IDE</h2>
+        <div class="prose">
+          <p>
+            Se la compilazione è riuscita, <strong>Esegui → Esegui</strong> (<code>F10</code>) apre la finestra della console mostrando <code>hello, world!</code>. Messaggi come tempo di esecuzione, valore di ritorno (<code>0</code>) e richiesta di premere un tasto provengono dal wrapper della console dell'IDE, <strong>non</strong> dalla nostra chiamata a <code>printf</code>.
+          </p>
+        </div>
+        <div class="callout">
+          <span class="chip warn">Modificare non significa ricompilare</span>
+          <p>Se modifichi il sorgente dopo aver prodotto un eseguibile, il vecchio <code>.exe</code> può ancora esistere. Per eseguire la versione aggiornata devi salvare e compilare nuovamente (<code>F9</code> → <code>F10</code> oppure <code>F11</code>).</p>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>L'errore classico: ';' mancante segnalato sulla riga successiva</h2>
+        <div class="prose">
+          <p>
+            Il compilatore scopre la mancanza del punto e virgola solo quando incontra il token successivo (<code>return</code>). Conviene partire sempre dal <strong>primo messaggio di errore</strong> significativo, controllando sia la riga evidenziata sia quelle immediatamente precedenti.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Diagnostica del compilatore · confronta prima e dopo</span>
+              <div class="seg-group" id="err-btns" role="group" aria-label="Stato sorgente con o senza errore">
+                <button type="button" class="seg-btn is-active" data-er="bug" aria-pressed="true">Senza ';' (errore)</button>
+                <button type="button" class="seg-btn" data-er="fix" aria-pressed="false">Con ';' (corretto)</button>
+              </div>
+            </div>
+            <div class="code-inspect">
+              <div class="ci-lines" id="err-lines"></div>
+              <div class="ci-detail" aria-live="polite">
+                <span class="chip risk" id="err-chip">Errors: 1</span>
+                <strong id="err-title">Riga 5 evidenziata, causa reale alla riga 4</strong>
+                <p id="err-desc" style="font-size: 0.9rem; color: var(--text-dim);">L'eventuale messaggio sul Makefile nello screenshot è solo una conseguenza dell'errore di sintassi nel file sorgente.</p>
+              </div>
+            </div>
+            <div class="term-shell" id="err-term" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Ciclo operativo: scrivi e salva → compila → se fallisce leggi il primo errore e correggi il sorgente → ricompila → esegui solo dopo aver ottenuto la build corretta.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 09 (RIEPILOGO) ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riepilogo</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Concetto</th>
+                <th>Da ricordare</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Sorgente</td><td>File di testo con il codice C, estensione <code>.c</code></td></tr>
+              <tr><td class="prop-name">Compilazione</td><td>Trasforma il sorgente in codice macchina; l'IDE coordina anche il linking</td></tr>
+              <tr><td class="prop-name">Eseguibile</td><td>Programma compilato, di norma <code>.exe</code> su Windows</td></tr>
+              <tr><td class="prop-name"><code>printf</code></td><td>Funzione standard usata per stampare un messaggio</td></tr>
+              <tr><td class="prop-name"><code>return 0;</code></td><td>Indica terminazione con stato di successo</td></tr>
+              <tr><td class="prop-name">Errore del compilatore</td><td>Segnala un problema da correggere, anche nella riga precedente</td></tr>
+              <tr><td class="prop-name">Log di compilazione</td><td>Mostra errori, avvisi e informazioni sull'eseguibile prodotto</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip ok">Obiettivo raggiunto</span>
+          <p>Ora conosci l'intero procedimento base per creare, salvare (<code>*.c</code>), compilare (<code>F9</code>), correggere ed eseguire (<code>F10</code>/<code>F11</code>) un programma C in Dev-C++. <strong>Prossima unità: 00.2 – Debugging, breakpoint, esecuzione passo per passo e osservazione delle variabili.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/00-1.js"></script>
+</body>
+</html>

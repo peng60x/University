@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.6 Script Bash ed esercitazioni — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Introduzione agli script Bash: confronto con C, shebang #!/bin/bash, esecuzione diretta e tramite interprete, bash -n, set -e, analisi dello script trash, Esercizio 1 (USER/C-prog/stampa.c) ed Esercizio 2 (primo.sh).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    /* Modalità esecuzione script (Fig. 2) */
+    .exec-grid {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 780px) {
+      .exec-grid { grid-template-columns: 1fr; }
+    }
+    .req-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .req-card.is-yes { border-color: var(--ok); background: var(--ok-dim); }
+    .req-card.is-no { border-color: var(--border); }
+    .req-k {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .req-v {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .req-card.is-yes .req-v { color: var(--ok); }
+
+    /* Trash diff (Fig. 4) */
+    .trash-grid {
+      padding: var(--s-4);
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .trash-grid { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    .trash-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .trash-card pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .trash-card ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.86rem;
+      color: var(--text-dim);
+    }
+
+    /* Stepper split SVG + terminale (Fig. 5 e Fig. 6) */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+    .lab-split > .fig-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lab-term-col {
+      background: #14171D;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    @media (max-width: 1120px) {
+      .lab-split { grid-template-columns: 1fr; }
+      .lab-term-col { border-left: none; border-top: 1px solid var(--border); }
+    }
+    .term-shell {
+      background: #14171D;
+      color: #ECE9E2;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      padding: var(--s-3) var(--s-4);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .term-prompt { color: #7BD89E; font-weight: 600; }
+    .term-cmd { color: #FFFFFF; font-weight: 600; }
+    .term-hi { color: #F0C46B; }
+    .term-dim { color: #A6ACB8; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .cases.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cases.is-2 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 1120px) {
+      .cases.is-2 { grid-template-columns: 1fr; }
+    }
+    .btn[hidden] { display: none; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/01.6">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 11</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Che cos'è uno script Bash</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Scripting vs compilati</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Scrivere hello.sh</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Eseguire uno script</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Commenti e gestione errori</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Lo script trash</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Esercizio 1: USER/C-prog</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Esercizio 2: primo.sh</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Verifica e riferimenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.6</span></p>
+        <h1>Script Bash ed esercitazioni</h1>
+        <p class="lead">
+          Riunire i comandi Linux in un file di testo interpretato da Bash permette di automatizzare sequenze ripetitive, organizzare il laboratorio in modo riproducibile e gestire gli errori prima di modificare o eliminare file.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: LabProgrammazione-Lez1.pdf, slide 56–61</span>
+          <span class="meta-item">Unità successiva: 01.7 — Altri strumenti UNIX</span>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto esecuzione · Bash (interpretato) vs C (compilato)</span>
+              <span class="chip accent">2 modelli</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 840 162" role="img" aria-label="script.sh viene eseguito direttamente dall'interprete Bash, mentre main.c viene prima tradotto dal compilatore in un file eseguibile">
+                <!-- Riga Bash -->
+                <rect class="node-box is-key" x="28" y="18" width="166" height="50" rx="6"/>
+                <text class="mono-t accent-t" x="111" y="40" text-anchor="middle" font-size="12.5" font-weight="700">script.sh</text>
+                <text class="dim-t" x="111" y="57" text-anchor="middle" font-size="10">comandi testuali</text>
+                <path class="edge-path is-hot flow-dash" d="M194 43 H298" marker-end="url(#ah-accent)"/>
+                <text class="mono-t dim-t" x="246" y="35" text-anchor="middle" font-size="9.5">interpreta</text>
+                <rect class="node-box" x="300" y="18" width="194" height="50" rx="6"/>
+                <text x="397" y="40" text-anchor="middle" font-size="12.5" font-weight="600">Interprete Bash</text>
+                <text class="mono-t dim-t" x="397" y="57" text-anchor="middle" font-size="9.5">/bin/bash (no compilaz.)</text>
+                <path class="edge-path is-ok flow-dash" d="M494 43 H650" marker-end="url(#ah-ok)"/>
+                <rect class="node-box is-ok" x="652" y="18" width="160" height="50" rx="6"/>
+                <text class="ok-t" x="732" y="47" text-anchor="middle" font-size="12.5" font-weight="700">Esecuzione</text>
+
+                <!-- Riga C -->
+                <rect class="node-box" x="28" y="94" width="166" height="50" rx="6"/>
+                <text class="mono-t" x="111" y="116" text-anchor="middle" font-size="12.5" font-weight="700">main.c</text>
+                <text class="dim-t" x="111" y="133" text-anchor="middle" font-size="10">codice sorgente C</text>
+                <path class="edge-path" d="M194 119 H262" marker-end="url(#ah-main)"/>
+                <rect class="node-box" x="264" y="94" width="144" height="50" rx="6"/>
+                <text x="336" y="116" text-anchor="middle" font-size="12.5" font-weight="600">Compilatore</text>
+                <text class="dim-t" x="336" y="133" text-anchor="middle" font-size="9.5">compila + collega</text>
+                <path class="edge-path" d="M408 119 H464" marker-end="url(#ah-main)"/>
+                <rect class="node-box" x="466" y="94" width="142" height="50" rx="6"/>
+                <text x="537" y="116" text-anchor="middle" font-size="11.5" font-weight="600">File eseguibile</text>
+                <text class="mono-t dim-t" x="537" y="133" text-anchor="middle" font-size="9.5">codice macchina</text>
+                <path class="edge-path is-ok" d="M608 119 H650" marker-end="url(#ah-ok)"/>
+                <rect class="node-box is-ok" x="652" y="94" width="160" height="50" rx="6"/>
+                <text class="ok-t" x="732" y="123" text-anchor="middle" font-size="12.5" font-weight="700">Esecuzione</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Bash interpreta direttamente uno script riga per riga; il linguaggio C richiede di norma compilazione e collegamento per produrre un file eseguibile.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Uno script Bash raccoglie comandi in un file per eseguirli automaticamente</h2>
+        <div class="prose">
+          <p>
+            Invece di digitare ogni volta <code>mkdir Esercizi</code>, <code>cd Esercizi</code>, <code>touch main.c</code> e <code>ls</code>, puoi salvarli in un file di testo ed eseguirli insieme tramite Bash. Gli script servono ad automatizzare operazioni ripetitive, organizzare file e directory, avviare programmi e preparare un ambiente di lavoro.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Bash è sia interprete di comandi sia linguaggio di scripting</h2>
+        <div class="prose">
+          <p>
+            Altri linguaggi molto usati per lo scripting sono Python, Perl, PHP, JavaScript e Ruby, anche se le rispettive implementazioni possono adottare tecniche di esecuzione diverse.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Bash</th>
+                <th>C</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Lo script viene interpretato da Bash</td><td>Il codice sorgente viene normalmente compilato</td></tr>
+              <tr><td>Utile per automatizzare comandi e attività del sistema</td><td>Utile per realizzare programmi e algoritmi</td></tr>
+              <tr><td>Usa spesso l'estensione <code>.sh</code> (convenzione, non obbligatoria)</td><td>Usa normalmente l'estensione <code>.c</code></td></tr>
+              <tr><td>Non richiede una compilazione preventiva dello script</td><td>Richiede normalmente compilazione e collegamento</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>La prima riga (shebang) #!/bin/bash indica l'interprete per l'esecuzione diretta</h2>
+        <div class="split-2">
+          <pre><code class="language-bash">#!/bin/bash
+
+# Il mio primo script
+echo "Ciao mondo!"</code></pre>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Istruzione</th>
+                  <th>Significato</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>#!/bin/bash</code></td><td><strong>Shebang</strong>: specifica l'interprete nell'esecuzione diretta</td></tr>
+                <tr><td><code># Il mio primo script</code></td><td>Commento (ignorato in esecuzione)</td></tr>
+                <tr><td><code>echo "Ciao mondo!"</code></td><td>Visualizza il messaggio nel terminale</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p style="font-size: 0.9rem; color: var(--text-dim);">Puoi scrivere uno script con qualsiasi editor di testo semplice: Gedit, Vim, Nano o Visual Studio Code. L'estensione <code>.sh</code> aiuta a riconoscerlo ma non è obbligatoria.</p>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>./hello.sh richiede il bit x e la shebang; bash hello.sh no</h2>
+        <div class="prose">
+          <p>
+            Il prefisso <code>./</code> indica la directory corrente (che normalmente non è in <code>PATH</code>: scrivere solo <code>hello.sh</code> potrebbe non trovare il comando). Se modifichi uno script su Windows, salvalo con terminatori di riga <strong>LF</strong>: <code>CRLF</code> può causare errori nella shebang.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Modalità di avvio e verifica di hello.sh</span>
+              <div class="seg-group" id="exec-btns" role="group" aria-label="Scegli modalità di esecuzione">
+                <button type="button" class="seg-btn is-active" data-ex="direct" aria-pressed="true">./hello.sh</button>
+                <button type="button" class="seg-btn" data-ex="interp" aria-pressed="false">bash hello.sh</button>
+                <button type="button" class="seg-btn" data-ex="check" aria-pressed="false">bash -n hello.sh</button>
+              </div>
+            </div>
+            <div class="exec-grid" id="exec-reqs" aria-live="polite"></div>
+            <div class="detail-strip">
+              <span class="chip accent" id="exec-chip">Esecuzione diretta</span>
+              <p id="exec-note">Dopo chmod u+x hello.sh i permessi passano da -rw-r--r-- a -rwxr--r-- e ./hello.sh stampa "Ciao mondo!".</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Confronta i requisiti delle tre invocazioni. <code>bash -n</code> controlla la sintassi senza garantire che percorsi o comandi avranno successo a runtime.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>In uno script lineare, || exit 1 o set -e bloccano l'esecuzione al primo errore</h2>
+        <div class="prose">
+          <p>
+            Uno script semplice esegue le righe dall'alto verso il basso (Bash supporta anche condizioni, cicli e funzioni). Senza controlli, se <code>mkdir Laboratorio</code> fallisce perché la cartella esiste già, le istruzioni successive possono proseguire al suo interno.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="cases is-2">
+            <article class="case-card" data-st="risk">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3>Senza protezione</h3>
+                <span class="chip risk">prosegue dopo errore</span>
+              </div>
+              <pre data-no-code-tools="true"><code>mkdir Laboratorio
+touch Laboratorio/main.c
+ls Laboratorio</code></pre>
+              <p>Se <code>Laboratorio</code> esiste già, <code>mkdir</code> segnala errore ma <code>touch</code> e <code>ls</code> continuano comunque.</p>
+            </article>
+            <article class="case-card" data-st="ok">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3>Con <code>|| exit 1</code> o <code>set -e</code></h3>
+                <span class="chip ok">si arresta subito</span>
+              </div>
+              <pre data-no-code-tools="true"><code>set -e
+mkdir Laboratorio
+# oppure:
+mkdir Laboratorio || exit 1</code></pre>
+              <p><code>||</code> esegue <code>exit 1</code> solo se il primo comando fallisce (stato ≠ 0). <code>set -e</code> ha eccezioni in strutture complesse.</p>
+            </article>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Proteggi almeno le creazioni e rimozioni di directory negli script lineari prima di operare sul loro contenuto.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Lo script trash: perché la versione delle slide va corretta</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto: originale delle slide vs versione didattica sicura</span>
+              <span class="chip ok">originali conservati</span>
+            </div>
+            <div class="trash-grid">
+              <div class="trash-card">
+                <div class="ctrl-row" style="justify-content: space-between;">
+                  <strong>Versione delle slide</strong>
+                  <span class="chip risk">rischiosa</span>
+                </div>
+                <pre data-no-code-tools="true"><code>mkdir trash
+cp * trash
+rm -rf trash</code></pre>
+                <ul>
+                  <li><code>*</code> può includere anche <code>trash</code> appena creata e altre directory (che <code>cp</code> senza <code>-R</code> non copia).</li>
+                  <li><code>*</code> normalmente non include i file nascosti.</li>
+                  <li>Se <code>trash</code> esiste già, le righe successive coinvolgono la cartella preesistente.</li>
+                  <li><code>rm -rf trash</code> elimina senza conferma.</li>
+                  <li>Il messaggio <em>"Deleted all files!"</em> è ambiguo: restano intatti i file originali fuori da <code>trash</code>.</li>
+                </ul>
+              </div>
+              <div class="trash-card">
+                <div class="ctrl-row" style="justify-content: space-between;">
+                  <strong>Versione didattica corretta</strong>
+                  <span class="chip ok">sicura</span>
+                </div>
+                <pre data-no-code-tools="true"><code>#!/bin/bash
+set -e
+
+mkdir trash
+cp pippo.c pluto.c trash/
+ls trash
+
+rm trash/pippo.c trash/pluto.c
+rmdir trash
+
+echo "Copie temporanee eliminate"</code></pre>
+                <ul>
+                  <li><code>set -e</code> arresta lo script se <code>trash</code> esiste già.</li>
+                  <li>Copia solo i due file esplicitati (<code>pippo.c</code> e <code>pluto.c</code>).</li>
+                  <li>Rimuove soltanto le due copie e poi la directory vuota con <code>rmdir</code>.</li>
+                  <li>Conserva sempre i file originali fuori da <code>trash</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Nella versione corretta eliminiamo solo i nomi espliciti delle copie e usiamo <code>rmdir</code> anziché <code>rm -rf</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Esercizio 1 — Organizzazione di USER/C-prog/stampa.c</h2>
+        <div class="prose">
+          <p>
+            Dalla slide 60: le istruzioni originali mescolano maiuscole/minuscole (<code>C-programmi</code>, <code>C-Programmi</code>, <code>C-PROG</code>), che in Linux possono essere nomi distinti; qui usiamo in modo coerente <code>C-programmi</code> prima della rinomina e <code>C-prog</code> dopo. Nota che la slide usa una chiamata <code>stampa()</code> con virgolette tipografiche, che non esiste in <code>stdio.h</code>: usiamo <code>printf()</code> con virgolette standard C e <code>return 0;</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Svolgimento interattivo · Esercizio 1</span>
+              <span class="chip accent">10 passaggi</span>
+            </div>
+            <div class="lab-split">
+              <div class="fig-stage">
+                <svg class="diagram" id="ex1-svg" viewBox="0 0 420 220" role="img" aria-label="Evoluzione della struttura USER/C-prog con ProgLab e stampa.c"></svg>
+              </div>
+              <div class="lab-term-col">
+                <div class="term-shell" id="ex1-term" style="min-height: 220px;" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="player-bar">
+              <div class="player-caption" aria-live="polite">
+                <span class="player-step-num" id="ex1-num">1 / 10</span>
+                <span id="ex1-cap">Partiamo dalla home directory.</span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="ex1-prev">← Prec</button>
+                <button type="button" class="player-btn" id="ex1-play">▶ Play</button>
+                <button type="button" class="player-btn" id="ex1-next">Succ →</button>
+                <input type="range" class="ve-range player-scrub" id="ex1-scrub" min="0" max="9" value="0" aria-label="Passo esercizio 1">
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Attenzione: <code>stampa.c</code> va spostato direttamente dentro <code>USER/C-prog/</code>, <strong>non</strong> dentro <code>ProgLab/</code>, con permessi <code>600</code>.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("il mio primo programma\n");
+    return 0;
+}</code></pre>
+          <div class="callout">
+            <span class="chip ok">Verifica finale</span>
+            <p>Dopo aver salvato il file con <code>gedit USER/C-prog/stampa.c</code> (o altro editor), controlla struttura e permessi con <code>ls -R USER</code> e <code>ls -l USER/C-prog/stampa.c</code>. Se necessario ripristina i permessi con <code>chmod 600 USER/C-prog/stampa.c</code>. Output dopo la compilazione: <code>il mio primo programma</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Esercizio 2 — Creare ed eseguire primo.sh</h2>
+        <div class="prose">
+          <p>
+            Lo script della slide 61 crea <code>prova/</code>, genera <code>es1.txt</code> e <code>es2.txt</code>, elenca il contenuto, elimina <code>es2.txt</code>, crea <code>prova/prova2</code>, copia <code>es1.txt</code> dentro <code>prova2</code>, elenca ricorsivamente e stampa <code>fine script</code>. Non serve usare <code>cd</code> a ogni passaggio: bastano percorsi relativi.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulazione guidata · ./primo.sh</span>
+              <span class="chip ok">8 istruzioni</span>
+            </div>
+            <div class="lab-split">
+              <div class="fig-stage">
+                <svg class="diagram" id="ex2-svg" viewBox="0 0 420 206" role="img" aria-label="Evoluzione della directory prova creata da primo.sh"></svg>
+              </div>
+              <div class="lab-term-col">
+                <div class="term-shell" id="ex2-term" style="min-height: 206px;" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="player-bar">
+              <div class="player-caption" aria-live="polite">
+                <span class="player-step-num" id="ex2-num">1 / 8</span>
+                <span id="ex2-cap">Creiamo la directory prova.</span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="ex2-prev">← Prec</button>
+                <button type="button" class="player-btn" id="ex2-play">▶ Play</button>
+                <button type="button" class="player-btn" id="ex2-next">Succ →</button>
+                <input type="range" class="ve-range player-scrub" id="ex2-scrub" min="0" max="7" value="0" aria-label="Passo esercizio 2">
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span><code>es1.txt</code> originale resta in <code>prova/</code> perché <code>cp</code> duplica. Se riesegui <code>./primo.sh</code> con <code>prova/</code> ancora presente, <code>set -e</code> arresta lo script.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-bash">#!/bin/bash
+set -e
+
+mkdir prova
+touch prova/es1.txt prova/es2.txt
+ls prova
+rm prova/es2.txt
+mkdir prova/prova2
+cp prova/es1.txt prova/prova2/
+ls -R prova
+echo "fine script"</code></pre>
+          <pre><code class="language-bash"># Verifica sintassi ed esecuzione
+bash -n primo.sh
+chmod u+x primo.sh
+./primo.sh
+
+# In alternativa, senza aggiungere il bit x:
+bash primo.sh</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 09 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Verifica e riferimenti per approfondire Bash</h2>
+        <div class="prose">
+          <p>
+            Gli esempi (<code>primo.sh</code>, versione corretta di <code>trash</code> e programma C dell'esercizio 1) sono stati verificati in directory temporanee Linux. Per la documentazione locale usa <code>man bash</code> oppure <code>help</code>.
+          </p>
+          <p>
+            La slide 59 cita anche il sito GNU Bash, il relativo manuale, <em>Bash Beginners Guide</em> e <em>Advanced Bash-Scripting Guide</em> (Linux Documentation Project), oltre a un ambiente Bash online; sono riferimenti storici la cui disponibilità attuale non è stata verificata. Il manuale GNU resta il riferimento principale.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Uno script Bash è un file di testo con comandi interpretati da Bash.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>La shebang <code>#!/bin/bash</code> specifica l'interprete per l'esecuzione diretta.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Il simbolo <code>#</code> introduce i commenti.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>chmod u+x script.sh</code> aggiunge il permesso di esecuzione al proprietario.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span><code>./script.sh</code> esegue direttamente il file; <code>bash script.sh</code> non richiede il bit <code>x</code>.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span><code>bash -n</code> controlla la sintassi senza eseguire i comandi.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>Negli script lineari conviene gestire gli errori (<code>set -e</code>, <code>|| exit 1</code>) prima di toccare o eliminare file.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span>Combinando <code>mkdir</code>, <code>touch</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, <code>ls</code> e <code>chmod</code> si automatizzano le attività del laboratorio.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Unità successiva: 01.7 — Altri strumenti UNIX.</strong> Fonte: <code>LabProgrammazione-Lez1.pdf</code>, slide 56–61.</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/01-6.js"></script>
+</body>
+</html>

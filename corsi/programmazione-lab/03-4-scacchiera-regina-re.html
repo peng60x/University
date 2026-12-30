@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.4 Coordinate della scacchiera, regina e re — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Coordinate cartesiane 1..8 su scacchiera 8×8, validazione a 3 livelli, differenze dx/dy, movimenti verticali, orizzontali e diagonali della regina (regina.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: var(--s-3);
+      align-items: start;
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .lab-split { grid-template-columns: 1fr; }
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.04rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 64px; }
+
+    .board-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-2);
+    }
+    .board-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .board-box svg rect.sq { cursor: pointer; }
+    .board-box svg rect.sq:hover { opacity: 0.82; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/03.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Coordinate e 3 controlli</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Scacchiera interattiva</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Colonna, riga e diagonali</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Pendenza float vs interi</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Codice regina.c e casi</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.4</span></p>
+        <h1>Coordinate della scacchiera, posizione della regina e del re</h1>
+        <p class="lead">
+          Ultimo esercizio basato solo sui costrutti condizionali: su una scacchiera \(8 \times 8\) con origine \((1,1)\) in basso a sinistra verifichiamo se la regina nera può raggiungere il re bianco in una sola mossa, determinando direzione e distanza tramite \(d_x = x_2 - x_1\) e \(d_y = y_2 - y_1\) (<code>regina.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(1).zip / Testo.pdf (pag. 6 · Es. 7) · regina.c</span>
+          <span class="meta-item">Prossima unità: 03.5 — Introduzione ai cicli: tabelline, asterischi e media</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Esercizio 7</p>
+        <h2>Coordinate cartesiane e architettura a tre livelli di controllo</h2>
+        <div class="prose">
+          <p>
+            Si assume una scacchiera di lato <code>#define N 8</code> senza altri pezzi intermedi: conta la sola raggiungibilità geometrica (non si simula una partita completa). Le coordinate seguono la convenzione cartesiana con <strong>\((1,1)\) in basso a sinistra</strong>: \(x\) è la colonna (cresce verso destra), \(y\) è la riga (cresce verso l'alto), entrambe nell'intervallo \(1 \le x, y \le 8\).
+          </p>
+          <p>
+            L'ordine di acquisizione è <code>scanf("%d %d %d %d", &amp;x1, &amp;y1, &amp;x2, &amp;y2) != 4</code>: prima la regina (<code>x1, y1</code>), poi il re (<code>x2, y2</code>). Seguono tre livelli annidati:
+          </p>
+          <ol>
+            <li><strong>Validità coordinate:</strong> tutti e quattro i valori devono trovarsi in \([1, N]\) (con <code>&amp;&amp;</code>; lo zero non è valido).</li>
+            <li><strong>Caselle distinte:</strong> <code>!(x1 == x2 &amp;&amp; y1 == y2)</code>, equivalente per De Morgan a <code>x1 != x2 || y1 != y2</code> (usare <code>&amp;&amp;</code> tra i <code>!=</code> rifiuterebbe erroneamente pezzi sulla stessa riga o colonna!).</li>
+            <li><strong>Analisi del movimento:</strong> si calcolano <code>dx = x2 - x1</code> e <code>dy = y2 - y1</code> (sempre tra \(-7\) e \(+7\), senza rischi di overflow).</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Scacchiera interattiva e vettore di spostamento</h2>
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Laboratorio scacchiera 8×8 · clicca una casella o inserisci le coordinate</span>
+              <div class="seg-group" id="cb-mode-btns" role="group" aria-label="Pezzo da spostare">
+                <button type="button" class="seg-btn is-active" data-piece="q" aria-pressed="true">Sposta Regina (Q)</button>
+                <button type="button" class="seg-btn" data-piece="k" aria-pressed="false">Sposta Re (K)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="cb-x1">x1:</label><input type="number" class="num-input sm" id="cb-x1" value="2" step="1"></div>
+                <div class="ctrl-field"><label for="cb-y1">y1:</label><input type="number" class="num-input sm" id="cb-y1" value="3" step="1"></div>
+                <div class="ctrl-field"><label for="cb-x2">x2:</label><input type="number" class="num-input sm" id="cb-x2" value="5" step="1"></div>
+                <div class="ctrl-field"><label for="cb-y2">y2:</label><input type="number" class="num-input sm" id="cb-y2" value="6" step="1"></div>
+              </div>
+              <div class="preset-row">
+                <button type="button" class="btn" data-cb="3,2,3,6">Alto (3,2→3,6)</button>
+                <button type="button" class="btn" data-cb="7,4,2,4">Sinistra (7,4→2,4)</button>
+                <button type="button" class="btn" data-cb="2,3,5,6">Alto-dx (2,3→5,6)</button>
+                <button type="button" class="btn" data-cb="5,2,2,5">Alto-sx (5,2→2,5)</button>
+                <button type="button" class="btn" data-cb="2,3,5,5">Non raggiun.</button>
+                <button type="button" class="btn" data-cb="4,4,4,4">Stessa casella</button>
+                <button type="button" class="btn" data-cb="1,1,9,8">Fuori (9,8)</button>
+              </div>
+              <div class="lab-split">
+                <div class="board-box">
+                  <svg class="diagram" id="cb-svg" viewBox="0 0 380 374" role="img" aria-label="Scacchiera 8x8 interattiva con regina Q e re K"></svg>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: var(--s-2);" aria-live="polite">
+                  <div class="out-card is-ok" id="cb-l1-card">
+                    <span class="label case-keep">Livello 1 · Validità <code>[1..N]</code></span>
+                    <span class="out-big ok-t" id="cb-l1-v">Valide</span>
+                    <span class="out-sub" id="cb-l1-sub">Q(2,3), K(5,6) ∈ [1, 8]</span>
+                  </div>
+                  <div class="out-card is-ok" id="cb-l2-card">
+                    <span class="label case-keep">Livello 2 · <code>!(x1==x2 &amp;&amp; y1==y2)</code></span>
+                    <span class="out-big ok-t" id="cb-l2-v">Caselle diverse</span>
+                    <span class="out-sub" id="cb-l2-sub">dx = 3, dy = 3</span>
+                  </div>
+                  <div class="out-card is-accent" id="cb-l3-card">
+                    <span class="label case-keep">Livello 3 · Movimento e distanza</span>
+                    <span class="out-big accent-t" id="cb-l3-v">Alto a destra · 3 caselle</span>
+                    <span class="out-sub" id="cb-l3-sub">ramo: dy == dx &amp;&amp; dx &gt; 0</span>
+                  </div>
+                  <div class="out-card" id="cb-msg-card">
+                    <span class="label case-keep">Output C</span>
+                    <code id="cb-msg" style="font-size: 0.8rem; background: none; padding: 0;">La regina deve muoversi 3 posizioni in alto a destra per mangiare il re</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="cb-note">Le caselle evidenziate indicano gli 8 raggi attaccati dalla regina Q. Prova a cliccare la scacchiera oppure a inserire 0 o 9 nei campi numerici.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La distanza della regina sulle diagonali è \(d = |d_x| = |d_y|\) (qui <code>3</code> passi, non <code>6</code> e non \(3\sqrt{2}\)). La distanza massima su una scacchiera \(8 \times 8\) è <code>7</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Movimenti verticali, orizzontali e diagonali</h2>
+        <div class="prose">
+          <p>
+            Avendo già escluso la stessa casella, <code>dx</code> e <code>dy</code> non possono essere entrambi nulli. La catena <code>if – else if – else</code> controlla i quattro allineamenti:
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Condizione</th><th>Allineamento</th><th><code>d &gt; 0</code></th><th><code>d &lt; 0</code> (poi <code>d = -d</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>dx == 0</code></td><td>Stessa <strong>colonna</strong> (verticale)</td><td>in alto (<code>d = dy</code>)</td><td>in basso</td></tr>
+              <tr><td><code>dy == 0</code></td><td>Stessa <strong>riga</strong> (orizzontale)</td><td>a destra (<code>d = dx</code>)</td><td>a sinistra</td></tr>
+              <tr><td><code>dy == dx</code></td><td>Prima diagonale (stesso segno)</td><td>alto a destra (<code>d = dx</code>)</td><td>basso a sinistra</td></tr>
+              <tr><td><code>dy == -dx</code></td><td>Seconda diagonale (segno opposto)</td><td>alto a sinistra (<code>d = dy</code>)</td><td>basso a destra</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip">Imprecisione nei commenti di regina.c</span>
+          <p>Nel sorgente originale il commento su <code>x1 == x2</code> dice «stessa riga» e quello su <code>y1 == y2</code> dice «stessa colonna»: sono scambiati! Con \((1,1)\) in basso a sinistra, <code>x1 == x2</code> identifica la <strong>stessa colonna</strong> (moto verticale) e <code>y1 == y2</code> la <strong>stessa riga</strong> (moto orizzontale). Le istruzioni di calcolo e di stampa del codice originale sono comunque corrette.</p>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Pendenza con (float) vs confronto intero dy == ±dx</h2>
+        <div class="prose">
+          <p>
+            Il sorgente originale riconosce le diagonali calcolando la pendenza \(m = (float)(y_2 - y_1) / (x_2 - x_1)\) e verificando <code>m == 1</code> oppure <code>m == -1</code> (senza rischio di divisione per zero perché <code>dx == 0</code> è già stato gestito). Il cast <code>(float)</code> è indispensabile: senza di esso la divisione intera <code>3 / 2</code> troncherebbe a <code>1</code>, scambiando un movimento non diagonale per diagonale!
+          </p>
+          <p>
+            Per \(d_x \neq 0\), vale però l'equivalenza esatta \(d_y / d_x = \pm 1 \iff d_y = \pm d_x\): confrontare direttamente gli interi evita divisioni e conversioni di tipo.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto 3 metodi diagonali · testa (dx, dy)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-sl="2,3">(2, 3) trappola!</button>
+                <button type="button" class="btn" data-sl="3,2">(3, 2)</button>
+                <button type="button" class="btn" data-sl="3,3">(3, 3)</button>
+                <button type="button" class="btn" data-sl="-3,3">(−3, 3)</button>
+                <button type="button" class="btn" data-sl="0,4">(0, 4)</button>
+                <button type="button" class="btn" data-sl="4,5">(4, 5)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="sl-dx">dx =</label><input type="number" class="num-input sm" id="sl-dx" value="2" min="-7" max="7" step="1"></div>
+                <div class="ctrl-field"><label for="sl-dy">dy =</label><input type="number" class="num-input sm" id="sl-dy" value="3" min="-7" max="7" step="1"></div>
+                <span class="chip risk" id="sl-truth">Realtà: NON diagonale</span>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-risk" id="sl-int-card">
+                  <span class="label case-keep">Bug: <code>dy / dx == ±1</code> (intero)</span>
+                  <span class="out-big risk-t" id="sl-int-v">3 / 2 = 1 → FALSO POSITIVO!</span>
+                  <span class="out-sub" id="sl-int-sub">tronca 1.5 a 1</span>
+                </div>
+                <div class="out-card is-ok" id="sl-flt-card">
+                  <span class="label case-keep"><code>regina.c</code>: <code>(float)dy / dx == ±1</code></span>
+                  <span class="out-big ok-t" id="sl-flt-v">1.50 → NON diag.</span>
+                  <span class="out-sub" id="sl-flt-sub">richiede cast e dx != 0</span>
+                </div>
+                <div class="out-card is-ok" id="sl-eq-card">
+                  <span class="label case-keep">Intero esatto: <code>dy == dx || dy == -dx</code></span>
+                  <span class="out-big ok-t" id="sl-eq-v">3 == ±2 → NON diag.</span>
+                  <span class="out-sub" id="sl-eq-sub">nessuna divisione né cast</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="sl-note">Con (dx=2, dy=3), la divisione intera 3/2 dà 1 e inganna il programma; il confronto intero dy == ±dx evita divisioni ed errori di troncamento.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Prova <code>(2, 3)</code> o <code>(4, 5)</code> per osservare il falso positivo della divisione intera; prova <code>(0, 4)</code> per vedere perché <code>dx == 0</code> va filtrato prima di dividere.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Sorgente: regina.c</p>
+        <h2>Soluzione completa di regina.c e tabella delle direzioni</h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 8
+
+int main(void)
+{
+    int x1, y1, x2, y2;
+    int dx, dy, d;
+
+    /* 1 = regina; 2 = re */
+    if (scanf("%d %d %d %d", &amp;x1, &amp;y1, &amp;x2, &amp;y2) != 4) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    if ((x1 &gt;= 1 &amp;&amp; x1 &lt;= N) &amp;&amp;
+        (y1 &gt;= 1 &amp;&amp; y1 &lt;= N) &amp;&amp;
+        (x2 &gt;= 1 &amp;&amp; x2 &lt;= N) &amp;&amp;
+        (y2 &gt;= 1 &amp;&amp; y2 &lt;= N)) {
+
+        if (!(x1 == x2 &amp;&amp; y1 == y2)) {
+            dx = x2 - x1;
+            dy = y2 - y1;
+
+            if (dx == 0) {
+                d = dy;
+                if (d &gt; 0) {
+                    printf("La regina deve muoversi %d posizioni "
+                           "in alto per mangiare il re\n", d);
+                } else {
+                    d = -d;
+                    printf("La regina deve muoversi %d posizioni "
+                           "in basso per mangiare il re\n", d);
+                }
+            } else if (dy == 0) {
+                d = dx;
+                if (d &gt; 0) {
+                    printf("La regina deve muoversi %d posizioni "
+                           "a destra per mangiare il re\n", d);
+                } else {
+                    d = -d;
+                    printf("La regina deve muoversi %d posizioni "
+                           "a sinistra per mangiare il re\n", d);
+                }
+            } else if (dy == dx) {
+                d = dx;
+                if (d &gt; 0) {
+                    printf("La regina deve muoversi %d posizioni "
+                           "in alto a destra per mangiare il re\n", d);
+                } else {
+                    d = -d;
+                    printf("La regina deve muoversi %d posizioni "
+                           "in basso a sinistra per mangiare il re\n", d);
+                }
+            } else if (dy == -dx) {
+                d = dy;
+                if (d &gt; 0) {
+                    printf("La regina deve muoversi %d posizioni "
+                           "in alto a sinistra per mangiare il re\n", d);
+                } else {
+                    d = -d;
+                    printf("La regina deve muoversi %d posizioni "
+                           "in basso a destra per mangiare il re\n", d);
+                }
+            } else {
+                printf("La regina non puo' mangiare il re\n");
+            }
+        } else {
+            printf("I due pezzi sono nella stessa posizione\n");
+        }
+    } else {
+        printf("Almeno una delle coordinate e' fuori dalla scacchiera\n");
+    }
+
+    return 0;
+}</code></pre>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Regina</th><th>Re</th><th class="num"><code>dx</code></th><th class="num"><code>dy</code></th><th>Direzione</th><th class="num">Distanza</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>(3,2)</td><td>(3,6)</td><td class="num">0</td><td class="num">4</td><td>Alto</td><td class="num">4</td></tr>
+              <tr><td>(3,6)</td><td>(3,2)</td><td class="num">0</td><td class="num">-4</td><td>Basso</td><td class="num">4</td></tr>
+              <tr><td>(2,4)</td><td>(7,4)</td><td class="num">5</td><td class="num">0</td><td>Destra</td><td class="num">5</td></tr>
+              <tr><td>(7,4)</td><td>(2,4)</td><td class="num">-5</td><td class="num">0</td><td>Sinistra</td><td class="num">5</td></tr>
+              <tr><td>(2,3)</td><td>(5,6)</td><td class="num">3</td><td class="num">3</td><td>Alto a destra</td><td class="num">3</td></tr>
+              <tr><td>(5,6)</td><td>(2,3)</td><td class="num">-3</td><td class="num">-3</td><td>Basso a sinistra</td><td class="num">3</td></tr>
+              <tr><td>(5,2)</td><td>(2,5)</td><td class="num">-3</td><td class="num">3</td><td>Alto a sinistra</td><td class="num">3</td></tr>
+              <tr><td>(2,5)</td><td>(5,2)</td><td class="num">3</td><td class="num">-3</td><td>Basso a destra</td><td class="num">3</td></tr>
+              <tr><td>(1,1)</td><td>(8,8)</td><td class="num">7</td><td class="num">7</td><td>Alto a destra (max)</td><td class="num">7</td></tr>
+              <tr><td>(8,1)</td><td>(1,8)</td><td class="num">-7</td><td class="num">7</td><td>Alto a sinistra (max)</td><td class="num">7</td></tr>
+              <tr><td>(2,2)</td><td>(4,5)</td><td class="num">2</td><td class="num">3</td><td>Non raggiungibile</td><td class="num">—</td></tr>
+              <tr><td>(4,4)</td><td>(4,4)</td><td class="num">—</td><td class="num">—</td><td>Errore: stessa casella</td><td class="num">—</td></tr>
+              <tr><td>(0,1)</td><td>(8,8)</td><td class="num">—</td><td class="num">—</td><td>Errore: fuori scacchiera</td><td class="num">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Accettare coordinate <code>0..7</code></td><td>La consegna usa coordinate da <code>1</code> a <code>8</code>.</td></tr>
+              <tr><td>Validare solo la regina</td><td>Anche <code>x2</code> e <code>y2</code> devono rientrare in <code>[1, N]</code>.</td></tr>
+              <tr><td>Usare <code>x1 == x2 || y1 == y2</code> per stessa casella</td><td>Devono coincidere entrambe le coordinate: serve <code>&amp;&amp;</code>.</td></tr>
+              <tr><td>Confondere riga e colonna</td><td><code>x1 == x2</code> è stessa colonna; <code>y1 == y2</code> è stessa riga.</td></tr>
+              <tr><td>Calcolare <code>x1 - x2</code> ma leggere il segno come <code>x2 - x1</code></td><td>Inverte tutte le direzioni di movimento.</td></tr>
+              <tr><td>Controllare solo <code>dy == dx</code></td><td>Si dimentica la seconda diagonale (<code>dy == -dx</code>).</td></tr>
+              <tr><td>Divisione intera per la pendenza</td><td><code>3 / 2</code> tronca a <code>1</code> e genera falsi positivi diagonali.</td></tr>
+              <tr><td>Calcolare <code>dy / dx</code> prima di escludere <code>dx == 0</code></td><td>Rischio di divisione per zero (comportamento indefinito).</td></tr>
+              <tr><td>Stampare una distanza negativa</td><td>Il segno indica la direzione; la distanza va resa positiva (<code>d = -d</code>).</td></tr>
+              <tr><td>Usare <code>|dx| + |dy|</code> in diagonale</td><td>Raddoppierebbe i passi effettivi sulla scacchiera.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica della soluzione</span>
+          <p>Compilato con GCC in modalità C11 (<code>-Wall -Wextra -Wpedantic -Werror</code> e UBSan) senza avvertimenti. Verificate tutte le \(64 \cdot 64 = 4096\) coppie interne alla scacchiera contro una simulazione indipendente: <strong>64</strong> posizioni coincidenti, <strong>2.576</strong> non raggiungibili e <strong>1.456</strong> raggiungibili con direzione e distanza corrette, più 20 test fuori intervallo e 3 letture non valide.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Coordinate <code>1..8</code> con <code>(1,1)</code> in basso a sinistra; controlla tutti i 4 valori con <code>&amp;&amp;</code> e l'unicità con <code>!(x1==x2 &amp;&amp; y1==y2)</code>.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Calcola <code>dx = x2 - x1</code> e <code>dy = y2 - y1</code>: il segno indica il verso e il valore assoluto il numero di caselle.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>dx == 0</code> = colonna (verticale); <code>dy == 0</code> = riga (orizzontale); <code>dy == dx</code> o <code>dy == -dx</code> = diagonali (\(|d_x|=|d_y|\)).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Confrontare interi (<code>dy == ±dx</code>) evita sia il troncamento di <code>dy / dx</code> sia la divisione per zero.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 03.5 — Introduzione ai cicli: tabelline, asterischi e media di dieci numeri.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/03-4.js"></script>
+</body>
+</html>

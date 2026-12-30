@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.5 Valore assoluto, massimo e media — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Tre esercizi completi e interattivi sui sottoprogrammi in C: maggiore tra valori assoluti (gestione sicura INT_MIN), massimo di tre float per composizione e media di coppie di interi senza overflow.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .ex-tabs.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 680px) { .ex-tabs.is-3 { grid-template-columns: 1fr; } }
+
+    .ex-panel[hidden] { display: none; }
+    #fig-2 .ex-grid { grid-template-columns: minmax(0, 0.90fr) minmax(0, 1.10fr); }
+    #fig-2 .ex-pane:first-child {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: var(--s-2);
+      background-image: none;
+    }
+    #fig-2 .ex-pane:last-child pre { font-size: 0.80rem; }
+    @media (max-width: 980px) {
+      #fig-2 .ex-grid { grid-template-columns: 1fr; }
+      #fig-2 .ex-pane:first-child { border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/04.5">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 6</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Metodo comune</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>I tre esercizi svolti</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Composizione a confronto</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Errori frequenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.5 (Unità 5 PDF)</span><span class="dot-sep">·</span><span>PDF 02_esercizi_assegnati(3) (pag. 1–2)</span></p>
+        <h1>Esercizi: valore assoluto, massimo e media</h1>
+        <p class="lead">
+          Tre schemi di riutilizzo delle funzioni con passaggio per valore e <code>return</code>: <strong>maggiore tra valori assoluti (sicuro su <code>INT_MIN</code>), massimo di tre <code>float</code> tramite <code>massimo(massimo(a, b), c)</code> e media di due coppie di interi</strong> senza troncamento né overflow.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 124" role="img" aria-label="Tre modalità di composizione: chiamate indipendenti, chiamate annidate e riutilizzo doppio">
+                <path class="edge-path is-hot" d="M250 62 H302" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M578 62 H630" marker-end="url(#ah-ok)"/>
+                <rect class="node-box" x="20" y="20" width="228" height="84" rx="8"/>
+                <text class="mono-t accent-t" x="134" y="46" text-anchor="middle" font-size="11" font-weight="600">ES. 1 · INDIPENDENTI</text>
+                <text class="mono-t" x="134" y="70" text-anchor="middle" font-size="11.5">abs(a) e abs(b)</text>
+                <text class="dim-t" x="134" y="90" text-anchor="middle" font-size="10.5">poi confronto nel main</text>
+
+                <rect class="node-box is-key" x="304" y="20" width="272" height="84" rx="8"/>
+                <text class="mono-t accent-t" x="440" y="46" text-anchor="middle" font-size="11" font-weight="600">ES. 2 · ANNIDATE</text>
+                <text class="mono-t accent-t" x="440" y="70" text-anchor="middle" font-size="11.5">massimo(massimo(a, b), c)</text>
+                <text class="dim-t" x="440" y="90" text-anchor="middle" font-size="10.5">ritorno → argomento esterno</text>
+
+                <rect class="node-box is-ok" x="632" y="20" width="228" height="84" rx="8"/>
+                <text class="mono-t ok-t" x="746" y="46" text-anchor="middle" font-size="11" font-weight="600">ES. 3 · RIUTILIZZO</text>
+                <text class="mono-t ok-t" x="746" y="70" text-anchor="middle" font-size="11.5">media(a1,b1) e media(a2,b2)</text>
+                <text class="dim-t" x="746" y="90" text-anchor="middle" font-size="10.5">stessa funzione, due coppie</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Nessun calcolo richiede array, variabili globali o puntatori: tutti gli argomenti sono passati per valore e i risultati restituiti con <code>return</code>.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Metodo comune</h2>
+        <div class="prose">
+          <p>La traccia sul valore assoluto compare due volte identica nel PDF ed è svolta una sola volta in modo completo. Per ogni sottoprogramma definiamo: <strong>parametri</strong>, <strong>tipo restituito</strong>, <strong>precondizioni</strong> e <strong>uso nel <code>main</code></strong>. Qui usiamo <code>scanf</code> verificando il numero delle conversioni riuscite (per la validazione testuale completa si veda <code>fgets + strtol</code> nell'Unità 04.4).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2: WORKBENCH ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Banco di prova interattivo</p>
+        <h2>I tre esercizi svolti</h2>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame" style="padding: var(--s-4);">
+            <div class="ex-tabs is-3" id="ex-tabs" role="tablist" aria-label="Elenco dei tre esercizi">
+              <button type="button" class="ex-tab is-active" data-ex="1" role="tab" aria-selected="true"><span class="ex-num">Es. 1</span>Valore assoluto max</button>
+              <button type="button" class="ex-tab" data-ex="2" role="tab" aria-selected="false"><span class="ex-num">Es. 2</span>Massimo di tre float</button>
+              <button type="button" class="ex-tab" data-ex="3" role="tab" aria-selected="false"><span class="ex-num">Es. 3</span>Media di due coppie</button>
+            </div>
+
+            <div id="ex-panels">
+              <!-- ES 1 -->
+              <div class="ex-panel" data-ex-panel="1" role="tabpanel">
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · Maggiore tra valori assoluti</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Distinguere il massimo dei numeri originali dal massimo dei loro valori assoluti. Ritorno <code>unsigned int</code> (<code>%u</code>) per gestire anche <strong><code>INT_MIN = -2147483648</code></strong> con <code>(unsigned int)(-(n + 1)) + 1u</code>.</p>
+                    <p style="margin: 2px 0;">$$|n| = -(n + 1) + 1 \quad (n &lt; 0)$$</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e1-a">a:</label><input class="num-input" style="width:144px;font-variant-numeric:tabular-nums;" id="e1-a" type="number" value="-12"></span>
+                        <span class="ctrl-field"><label for="e1-b">b:</label><input class="num-input" style="width:144px;font-variant-numeric:tabular-nums;" id="e1-b" type="number" value="5"></span>
+                      </div>
+                      <div class="ctrl-row">
+                        <button type="button" class="player-btn" data-e1="-12,5">-12, 5</button>
+                        <button type="button" class="player-btn" data-e1="-2,-9">-2, -9</button>
+                        <button type="button" class="player-btn" data-e1="-5,5">-5, 5</button>
+                        <button type="button" class="player-btn" data-e1="-2147483648,2147483647">INT_MIN, MAX</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e1-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+unsigned int val_abs(int n);
+
+int main(void)
+{
+    int a, b;
+    if (scanf("%d %d", &amp;a, &amp;b) != 2) {
+        return 1;
+    }
+
+    unsigned int aa = val_abs(a);
+    unsigned int ab = val_abs(b);
+    unsigned int mx =
+        aa &gt; ab ? aa : ab;
+
+    printf("|a|=%u, |b|=%u\n", aa, ab);
+    printf("Maggiore: %u\n", mx);
+    return 0;
+}
+
+unsigned int val_abs(int n)
+{
+    if (n &lt; 0) {
+        return (unsigned int)
+               (-(n + 1)) + 1u;
+    }
+    return (unsigned int)n;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 2 -->
+              <div class="ex-panel" data-ex-panel="2" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · Massimo di tre float</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Riutilizzare <code>massimo(a, b)</code> due volte: <code>massimo(massimo(a, b), c)</code>. Nessuna inizializzazione arbitraria a <code>0</code>! Controllo <code>isfinite()</code> di <code>&lt;math.h&gt;</code>.</p>
+                    <p style="margin: 2px 0;">$$\max(a,b,c) = \max(\max(a,b), c)$$</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e2-a">a:</label><input class="num-input" style="width:74px;" id="e2-a" type="number" step="0.25" value="4.5"></span>
+                        <span class="ctrl-field"><label for="e2-b">b:</label><input class="num-input" style="width:74px;" id="e2-b" type="number" step="0.25" value="8.25"></span>
+                        <span class="ctrl-field"><label for="e2-c">c:</label><input class="num-input" style="width:74px;" id="e2-c" type="number" step="0.25" value="6.0"></span>
+                      </div>
+                      <div class="ctrl-row">
+                        <button type="button" class="player-btn" data-e2="4.5,8.25,6.0">4.5, 8.25, 6</button>
+                        <button type="button" class="player-btn" data-e2="-3,-8,-1">negativi</button>
+                        <button type="button" class="player-btn" data-e2="5,5,5">uguali</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e2-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+#include &lt;math.h&gt;
+
+float massimo(float a, float b);
+
+int main(void)
+{
+    float a, b, c;
+    if (scanf("%f %f %f",
+              &amp;a, &amp;b, &amp;c) != 3) {
+        return 1;
+    }
+    if (!isfinite(a) || !isfinite(b)
+        || !isfinite(c)) {
+        printf("Solo numeri finiti\n");
+        return 1;
+    }
+
+    float mab = massimo(a, b);
+    float res = massimo(mab, c);
+
+    printf("Massimo: %.9g\n", res);
+    return 0;
+}
+
+float massimo(float a, float b)
+{
+    if (a &gt; b) { return a; }
+    return b;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 3 -->
+              <div class="ex-panel" data-ex-panel="3" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · Media di due coppie</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Cast a <code>double</code> <strong>prima</strong> della somma per evitare sia la divisione intera sia l'overflow di <code>a + b</code> su <code>int</code> a 32 bit (es. <code>INT_MAX + INT_MAX</code>).</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e3-a1">a1:</label><input class="num-input" style="width:144px;font-variant-numeric:tabular-nums;" id="e3-a1" type="number" value="3"></span>
+                        <span class="ctrl-field"><label for="e3-b1">b1:</label><input class="num-input" style="width:144px;font-variant-numeric:tabular-nums;" id="e3-b1" type="number" value="4"></span>
+                      </div>
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e3-a2">a2:</label><input class="num-input" style="width:144px;font-variant-numeric:tabular-nums;" id="e3-a2" type="number" value="-5"></span>
+                        <span class="ctrl-field"><label for="e3-b2">b2:</label><input class="num-input" style="width:144px;font-variant-numeric:tabular-nums;" id="e3-b2" type="number" value="3"></span>
+                      </div>
+                      <div class="ctrl-row">
+                        <button type="button" class="player-btn" data-e3="3,4,-5,3">3,4 / -5,3</button>
+                        <button type="button" class="player-btn" data-e3="2147483647,2147483647,-2147483648,2147483647">estremi int32</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e3-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+float media(int a, int b);
+
+int main(void)
+{
+    int a1, b1, a2, b2;
+    if (scanf("%d %d", &amp;a1, &amp;b1)
+        != 2) { return 1; }
+    if (scanf("%d %d", &amp;a2, &amp;b2)
+        != 2) { return 1; }
+
+    float m1 = media(a1, b1);
+    float m2 = media(a2, b2);
+
+    printf("Media 1: %.2f\n", m1);
+    printf("Media 2: %.2f\n", m2);
+    return 0;
+}
+
+float media(int a, int b)
+{
+    return (float)
+        (((double)a + (double)b)
+         / 2.0);
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Banco di prova interattivo dei tre esercizi di <code>02_esercizi_assegnati(3).pdf</code> (inclusi casi limite <code>INT_MIN</code>, negativi e <code>INT_MAX</code>).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Confronto delle modalità di composizione</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Esercizio</th><th>Parametri</th><th>Tipo restituito</th><th class="num">Chiamate</th></tr></thead>
+            <tbody>
+              <tr><td>Valore assoluto</td><td><code>int n</code></td><td><code>unsigned int</code></td><td class="num">2</td></tr>
+              <tr><td>Massimo</td><td><code>float a, float b</code></td><td><code>float</code></td><td class="num">2</td></tr>
+              <tr><td>Media</td><td><code>int a, int b</code></td><td><code>float</code></td><td class="num">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Errore</th><th>Conseguenza</th></tr></thead>
+            <tbody>
+              <tr><td>Confrontare <code>a</code> e <code>b</code> anziché <code>|a|</code> e <code>|b|</code></td><td>Errato con numeri negativi (es. <code>-12</code> vs <code>5</code>)</td></tr>
+              <tr><td>Usare <code>(unsigned int)(-n)</code> su <code>INT_MIN</code></td><td>L'overflow avviene prima della conversione!</td></tr>
+              <tr><td>Stampare un <code>unsigned int</code> con <code>%d</code></td><td>Specificatore errato (usare <code>%u</code>)</td></tr>
+              <tr><td>Inizializzare il massimo a <code>0</code></td><td>Errato se tutti i valori sono negativi</td></tr>
+              <tr><td>Scrivere <code>(a + b) / 2</code> o <code>(a + b) / 2.0f</code></td><td>Divisione intera oppure overflow di <code>a + b</code></td></tr>
+              <tr><td>Usare <code>%lf</code> in <code>scanf</code> per un <code>float</code></td><td>Tipo dell'indirizzo non corrispondente (usare <code>%f</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>valore_assoluto(int n)</code> → <code>unsigned int</code> con formula sicura su <code>INT_MIN</code>.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>massimo(massimo(a, b), c)</code> evita confronti ridondanti e falsi zeri iniziali.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>(float)(((double)a + (double)b) / 2.0)</code> evita divisione intera e overflow intermedio.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Il tipo restituito può differire dai parametri (es. <code>media(int, int) → float</code>).</span></div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Prossima e ultima unità:</strong> il cifrario di Cesare — verifica lettere minuscole, cifratura, decifratura, array di caratteri e confronto dei messaggi.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/04-5.js"></script>
+</body>
+</html>

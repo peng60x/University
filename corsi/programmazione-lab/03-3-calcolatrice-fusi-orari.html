@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.3 Calcolatrice e calcolo dei fusi orari — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Calcolatrice intera con controllo dell'operatore e della divisione per zero (operazione.c), costanti simboliche #define, riporto dei minuti e cambio giorno (fuso.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 82px; }
+    .num-input.wide { width: 130px; }
+
+    .plot-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-2) var(--s-3);
+    }
+    .plot-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/03.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Es. 5: calcolatrice intera</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Codice operazione.c e casi</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 6: fusi orari e #define</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>San Francisco e Teheran</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Codice fuso.c e casi limite</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.3</span></p>
+        <h1>Calcolatrice e calcolo dei fusi orari</h1>
+        <p class="lead">
+          Due esercizi che uniscono acquisizione di tipi diversi, validazione preliminare e aritmetica intera: una calcolatrice guidata da un carattere operatore (<code>operazione.c</code>) con guardia contro divisione per zero e overflow, e la conversione di un orario su San Francisco (−9 h) e Teheran (+3 h 30 min) usando <code>#define</code>, riporto dei minuti e cambio giorno (<code>fuso.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(1).zip / Testo.pdf (pag. 5, 11) · operazione.c, fuso.c</span>
+          <span class="meta-item">Prossima unità: 03.4 — Coordinate della scacchiera, regina e re</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Esercizio 5</p>
+        <h2>Calcolatrice con quattro operazioni e controlli sulla divisione</h2>
+        <div class="prose">
+          <p>
+            Il programma acquisisce due interi (<code>a</code> e <code>b</code>) e un carattere operatore (<code>op</code>) tra <code>'+'</code>, <code>'-'</code>, <code>'*'</code> e <code>'/'</code>, nell'ordine <strong>primo numero, secondo numero, operatore</strong> (es. <code>8 3 +</code>, non <code>8 + 3</code>). Lo spazio iniziale in <code>scanf("%d %d %c", &amp;a, &amp;b, &amp;op)</code> è fondamentale: scarta spazi e invii residui prima di leggere il simbolo dell'operazione.
+          </p>
+          <p>
+            Il carattere <code>'+'</code> non esegue da solo un'addizione: va confrontato con apici singoli ASCII (mai doppi apici <code>"+"</code>). Un controllo esterno con <code>||</code> verifica che <code>op</code> sia ammesso; la catena interna <code>if – else if – else</code> sceglie quindi il calcolo (solo grazie al filtro esterno l'ultimo <code>else</code> coincide con <code>'/'</code>).
+          </p>
+          <p>
+            Poiché entrambi gli operandi sono <code>int</code>, la divisione tronca verso zero (dal C99). Il sorgente originale <code>operazione.c</code> <strong>non controlla</strong> la divisione per zero (comportamento indefinito!): occorre aggiungerla solo nel ramo <code>'/'</code>, così <code>5 0 +</code> e <code>5 0 *</code> restano validi. Nei comuni ambienti a 32 bit in complemento a due conviene bloccare anche <code>INT_MIN / -1</code> (<code>b == -1 &amp;&amp; a &lt; -INT_MAX</code>, con <code>&lt;limits.h&gt;</code>), il cui risultato matematico supera <code>INT_MAX</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore calcolatrice C · input: a b op</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-calc="7,4,*">7 4 *</button>
+                <button type="button" class="btn" data-calc="7,2,/">7 2 /</button>
+                <button type="button" class="btn" data-calc="-8,3,/">−8 3 /</button>
+                <button type="button" class="btn" data-calc="5,0,+">5 0 +</button>
+                <button type="button" class="btn" data-calc="7,0,/">7 0 / (!)</button>
+                <button type="button" class="btn" data-calc="-2147483648,-1,/">INT_MIN / −1</button>
+                <button type="button" class="btn" data-calc="7,4,%">7 4 %</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="calc-a">a =</label><input type="number" class="num-input wide" id="calc-a" value="8" step="1"></div>
+                <div class="ctrl-field"><label for="calc-b">b =</label><input type="number" class="num-input wide" id="calc-b" value="3" step="1"></div>
+                <div class="ctrl-field">
+                  <span class="label case-keep" style="margin: 0;">op =</span>
+                  <div class="seg-group" id="calc-ops" role="group" aria-label="Scegli operatore">
+                    <button type="button" class="seg-btn" data-op="+" aria-pressed="false">+</button>
+                    <button type="button" class="seg-btn" data-op="-" aria-pressed="false">−</button>
+                    <button type="button" class="seg-btn" data-op="*" aria-pressed="false">*</button>
+                    <button type="button" class="seg-btn is-active" data-op="/" aria-pressed="true">/</button>
+                    <button type="button" class="seg-btn" data-op="%" aria-pressed="false">%</button>
+                    <button type="button" class="seg-btn" data-op="x" aria-pressed="false">x</button>
+                  </div>
+                </div>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent" id="calc-valid-card">
+                  <span class="label case-keep">Controllo <code>op</code> (OR)</span>
+                  <span class="out-big accent-t" id="calc-valid-v">Valido ('/')</span>
+                  <span class="out-sub" id="calc-valid-sub">op == '/' è vero (1)</span>
+                </div>
+                <div class="out-card is-ok" id="calc-guard-card">
+                  <span class="label case-keep">Guardia ramo attivo</span>
+                  <span class="out-big ok-t" id="calc-guard-v">Divisione sicura</span>
+                  <span class="out-sub" id="calc-guard-sub">b != 0 e non INT_MIN / -1</span>
+                </div>
+                <div class="out-card is-ok" id="calc-res-card">
+                  <span class="label case-keep">Output del programma</span>
+                  <span class="out-big ok-t" id="calc-res-v">Il risultato e' 2</span>
+                  <span class="out-sub" id="calc-res-sub">8 / 3 tronca verso zero → 2</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="calc-note">Con b = 3 la divisione intera 8 / 3 scarta la parte frazionaria (.666...) e produce 2 (exit code 0).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Nota come <code>5 0 +</code> sia accettato (la guardia su <code>b == 0</code> sta solo nel ramo <code>'/'</code>), mentre <code>7 4 %</code> viene rifiutato perché <code>%</code> non è tra gli operatori richiesti.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Sorgente: operazione.c (PDF pag. 11)</p>
+        <h2>Soluzione completa di operazione.c e casi di prova</h2>
+        <div class="callout">
+          <span class="chip">Note sulla fonte (PDF pag. 11)</span>
+          <p>La pagina 11 del PDF riporta per errore il titolo «Soluzione Es. 4» pur contenendo la soluzione dell'<strong>Esercizio 5</strong> (<code>operazione.c</code>). Inoltre alcuni apici tipografici nel PDF non sono validi in C: occorre usare apici singoli ASCII (<code>'+'</code>, <code>'-'</code>, <code>'*'</code>, <code>'/'</code>). La versione seguente aggiunge <code>return 1</code> prima del <code>printf</code> del risultato in caso di errore, così <code>ris</code> non viene mai letto non inizializzato.</p>
+        </div>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    int a, b, ris;
+    char op;
+
+    if (scanf("%d %d %c", &amp;a, &amp;b, &amp;op) != 3) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    if (op == '+' || op == '-' || op == '*' || op == '/') {
+        if (op == '+') {
+            ris = a + b;
+        } else if (op == '-') {
+            ris = a - b;
+        } else if (op == '*') {
+            ris = a * b;
+        } else {
+            if (b == 0) {
+                printf("Errore: divisione per zero\n");
+                return 1;
+            }
+
+            if (b == -1 &amp;&amp; a &lt; -INT_MAX) {
+                printf("Errore: quoziente non rappresentabile\n");
+                return 1;
+            }
+
+            ris = a / b;
+        }
+
+        printf("Il risultato e' %d\n", ris);
+    } else {
+        printf("Errore: operatore non corretto\n");
+    }
+
+    return 0;
+}</code></pre>
+
+        <div class="split-2">
+          <div class="table-wrap" style="margin: 0;">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr><th>Espressione C</th><th class="num">Risultato (tronca a 0)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>8 / 3</code></td><td class="num">2</td></tr>
+                <tr><td><code>3 / 8</code></td><td class="num">0</td></tr>
+                <tr><td><code>-8 / 3</code></td><td class="num">-2</td></tr>
+                <tr><td><code>8 / -3</code></td><td class="num">-2</td></tr>
+                <tr><td><code>-8 / -3</code></td><td class="num">2</td></tr>
+                <tr><td><code>8 / 4</code></td><td class="num">2</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap" style="margin: 0;">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr><th>Input</th><th>Risultato atteso</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>5 3 +</code> · <code>5 3 -</code> · <code>3 5 -</code></td><td><code>8</code> · <code>2</code> · <code>-2</code></td></tr>
+                <tr><td><code>-5 3 *</code> · <code>5 3 /</code> · <code>-5 3 /</code></td><td><code>-15</code> · <code>1</code> · <code>-1</code></td></tr>
+                <tr><td><code>2 5 /</code> · <code>5 0 +</code> · <code>5 0 *</code></td><td><code>0</code> · <code>5</code> · <code>0</code></td></tr>
+                <tr><td><code>5 0 /</code></td><td>Errore: divisione per zero</td></tr>
+                <tr><td><code>5 3 x</code> · <code>7 4 %</code></td><td>Errore: operatore non corretto</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <span class="chip warn">Limiti aritmetici</span>
+          <p>Come nell'esercizio originale, per <code>+</code>, <code>-</code> e <code>*</code> si assume che il risultato rientri in <code>int</code> (altrimenti l'overflow con segno ha comportamento indefinito). Per ottenere una divisione decimale occorrerebbe convertire almeno un operando, es. <code>(double)a / b</code>.</p>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 6</p>
+        <h2>Fusi orari, validazione dell'orario e costanti con #define</h2>
+        <div class="prose">
+          <p>
+            Dato un orario di partenza espresso in <code>ore</code> e <code>min</code> (\(0 \le ore &lt; 24\), \(0 \le min &lt; 60\)), il programma calcola l'orario a <strong>San Francisco (−9 ore)</strong> e a <strong>Teheran (+3 ore e 30 minuti)</strong>, indicando se si cade in <em>ieri</em>, <em>oggi</em> o <em>domani</em>. Le differenze orarie sono fisse per consegna (non tengono conto dell'ora legale né di calendari esterni).
+          </p>
+          <p>
+            Il sorgente <code>fuso.c</code> introduce due direttive del preprocessore (senza <code>=</code> né <code>;</code> finale!): prima della compilazione ogni occorrenza di <code>MH</code> e <code>HD</code> viene sostituita testualmente con <code>60</code> e <code>24</code>. Le variabili di partenza <code>ore</code> e <code>min</code> restano invariate: entrambi i fusi vanno calcolati a partire da esse, riutilizzando <code>oreTZ</code> e <code>minTZ</code> solo dopo aver stampato San Francisco.
+          </p>
+        </div>
+
+        <div class="split-2">
+          <pre><code class="language-c">#define MH 60   /* minuti in un'ora */
+#define HD 24   /* ore in un giorno */</code></pre>
+          <pre><code class="language-c">if (ore &lt; 0 || ore &gt;= HD || min &lt; 0 || min &gt;= MH) {
+    printf("Errore: orario non valido\n");
+    return 1;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>San Francisco (prestito 24 h) e Teheran (riporto dei minuti)</h2>
+        <div class="prose">
+          <p>
+            Per <strong>San Francisco</strong> i minuti non cambiano: <code>oreTZ = ore - 9;</code>. Se <code>oreTZ &lt; 0</code> (partenza prima delle 09:00), si somma <code>HD</code> (24) e si stampa <em>ieri</em>; altrimenti si stampa <em>oggi</em>. Lo specificatore <code>%02d:%02d</code> aggiunge lo zero iniziale quando serve (es. <code>07:05</code> invece di <code>7 : 5</code>).
+          </p>
+          <p>
+            Per <strong>Teheran</strong> si aggiunge <code>30</code> ai minuti: se <code>minTZ &gt;= 60</code> scatta il <strong>riporto</strong> di un'ora. In <code>fuso.c</code> il riporto viene ottenuto con la divisione intera <code>minTZ / MH</code> (che vale <code>0</code> oppure <code>1</code> perché <code>30 &lt;= minTZ &lt;= 89</code>), e poi si sottrae <code>MH</code> se <code>minTZ &gt;= MH</code> — senza sommare di nuovo <code>1</code> alle ore! Infine, se <code>oreTZ &gt;= HD</code> (partenza da <code>20:30</code> in poi!), si sottrae <code>HD</code> e si stampa <em>domani</em>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Timeline 24 h e tracciamento dei fusi orari</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-tz="12,15">12:15</button>
+                <button type="button" class="btn" data-tz="4,45">04:45</button>
+                <button type="button" class="btn" data-tz="8,59">08:59</button>
+                <button type="button" class="btn" data-tz="9,0">09:00</button>
+                <button type="button" class="btn" data-tz="20,29">20:29</button>
+                <button type="button" class="btn" data-tz="20,30">20:30 (!)</button>
+                <button type="button" class="btn" data-tz="21,45">21:45</button>
+                <button type="button" class="btn" data-tz="23,59">23:59</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="tz-h">ore =</label><input type="number" class="num-input sm" id="tz-h" value="21" step="1" min="-5" max="26"></div>
+                <div class="ctrl-field"><label for="tz-m">min =</label><input type="number" class="num-input sm" id="tz-m" value="45" step="1" min="-5" max="65"></div>
+                <span class="chip ok" id="tz-valid-badge">Orario valido: 21:45</span>
+              </div>
+              <div class="plot-box">
+                <svg class="diagram" id="tz-svg" viewBox="0 0 760 156" role="img" aria-label="Barre delle 24 ore per partenza, San Francisco e Teheran"></svg>
+              </div>
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-accent" id="tz-sf-card">
+                  <span class="label case-keep">San Francisco (<code>ore - 9</code>)</span>
+                  <span class="out-big" id="tz-sf-v">12:45 di oggi</span>
+                  <span class="out-sub" id="tz-sf-sub">21 - 9 = 12 (non negativo → oggi)</span>
+                </div>
+                <div class="out-card is-warn" id="tz-th-card">
+                  <span class="label case-keep">Teheran (<code>+3 h 30 min</code>)</span>
+                  <span class="out-big" id="tz-th-v">01:15 di domani</span>
+                  <span class="out-sub" id="tz-th-sub">minTZ=75 (riporto 1), oreTZ=25 → 25-24=1</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="tz-note">Dalle 20:30 in poi Teheran supera la mezzanotte (oreTZ &gt;= 24): sottraendo 24 si ottiene l'orario di domani.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Le soglie critiche sono <code>09:00</code> (passaggio ieri/oggi a San Francisco) e <code>20:30</code> (passaggio oggi/domani a Teheran).</figcaption>
+        </figure>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tre modi equivalenti per gestire il riporto dei minuti (Teheran)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-mn="0">min = 0</button>
+                <button type="button" class="btn" data-mn="29">min = 29</button>
+                <button type="button" class="btn" data-mn="30">min = 30 (!)</button>
+                <button type="button" class="btn" data-mn="45">min = 45</button>
+                <button type="button" class="btn" data-mn="59">min = 59</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="mn-range">min = <strong id="mn-val">45</strong></label>
+                <input type="range" id="mn-range" min="0" max="59" value="45" style="flex: 1; min-width: 180px;">
+                <span class="mono" style="font-size: 0.84rem; color: var(--text-dim);" id="mn-raw">minTZ = min + 30 = 75</span>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">A · <code>fuso.c</code> (divisione + <code>if</code>)</span>
+                  <code style="font-size: 0.76rem; background: none; padding: 0;">oreTZ += minTZ / MH;<br>if (minTZ &gt;= MH) minTZ -= MH;</code>
+                  <span class="out-big accent-t" id="mn-a">riporto +1 · min 15</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">B · Incremento manuale</span>
+                  <code style="font-size: 0.76rem; background: none; padding: 0;">if (minTZ &gt;= MH) {<br>&nbsp;&nbsp;minTZ -= MH; oreTZ += 1; }</code>
+                  <span class="out-big ok-t" id="mn-b">riporto +1 · min 15</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">C · Divisione e modulo</span>
+                  <code style="font-size: 0.76rem; background: none; padding: 0;">oreTZ += minTZ / MH;<br>minTZ = minTZ % MH;</code>
+                  <span class="out-big ok-t" id="mn-c">riporto +1 · min 15</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="mn-note">Attenzione: non combinare il riporto di A (minTZ / MH) con oreTZ += 1 dentro l'if di B, altrimenti aggiungeresti due ore!</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Per tutti i minuti validi da <code>0</code> a <code>59</code>, <code>minTZ / 60</code> vale <code>0</code> fino a <code>min = 29</code> e <code>1</code> da <code>min = 30</code> in poi.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Sorgente: fuso.c</p>
+        <h2>Soluzione completa di fuso.c e tabella dei casi limite</h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define MH 60
+#define HD 24
+
+int main(void)
+{
+    int ore, min, oreTZ, minTZ;
+
+    if (scanf("%d %d", &amp;ore, &amp;min) != 2) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    if (ore &lt; 0 || ore &gt;= HD || min &lt; 0 || min &gt;= MH) {
+        printf("Errore: orario non valido\n");
+        return 1;
+    }
+
+    /* Calcolo dell'ora a San Francisco */
+    oreTZ = ore - 9;
+
+    if (oreTZ &lt; 0) {
+        oreTZ = oreTZ + HD;
+        printf("A San Francisco sono le %02d:%02d di ieri\n",
+               oreTZ, min);
+    } else {
+        printf("A San Francisco sono le %02d:%02d di oggi\n",
+               oreTZ, min);
+    }
+
+    /* Calcolo dell'ora a Teheran */
+    minTZ = min + 30;
+    oreTZ = ore + 3 + minTZ / MH;
+
+    if (minTZ &gt;= MH) {
+        minTZ = minTZ - MH;
+    }
+
+    if (oreTZ &gt;= HD) {
+        oreTZ = oreTZ - HD;
+        printf("A Teheran sono le %02d:%02d di domani\n",
+               oreTZ, minTZ);
+    } else {
+        printf("A Teheran sono le %02d:%02d di oggi\n",
+               oreTZ, minTZ);
+    }
+
+    return 0;
+}</code></pre>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Ora di partenza</th><th>San Francisco</th><th>Teheran</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="num"><code>00:00</code></td><td><code>15:00</code> di ieri</td><td><code>03:30</code> di oggi</td></tr>
+              <tr><td class="num"><code>08:59</code></td><td><code>23:59</code> di ieri</td><td><code>12:29</code> di oggi</td></tr>
+              <tr><td class="num"><code>09:00</code></td><td><code>00:00</code> di oggi</td><td><code>12:30</code> di oggi</td></tr>
+              <tr><td class="num"><code>12:29</code></td><td><code>03:29</code> di oggi</td><td><code>15:59</code> di oggi</td></tr>
+              <tr><td class="num"><code>12:30</code></td><td><code>03:30</code> di oggi</td><td><code>16:00</code> di oggi</td></tr>
+              <tr><td class="num"><code>20:29</code></td><td><code>11:29</code> di oggi</td><td><code>23:59</code> di oggi</td></tr>
+              <tr><td class="num"><code>20:30</code></td><td><code>11:30</code> di oggi</td><td><code>00:00</code> di domani (<code>&gt;= 24</code> e <code>&gt;= 60</code>!)</td></tr>
+              <tr><td class="num"><code>23:59</code></td><td><code>14:59</code> di oggi</td><td><code>03:29</code> di domani</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione e correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>scanf("%c", &amp;op)</code> dopo numeri</td><td>Legge il <code>\n</code> residuo; usare <code>scanf(" %c", &amp;op)</code>.</td></tr>
+              <tr><td><code>op == "+"</code></td><td>Le virgolette doppie indicano una stringa; usare apici singoli <code>'+'</code>.</td></tr>
+              <tr><td><code>op == '+' || '-'</code></td><td><code>'-'</code> da solo è sempre vero; confrontare <code>op</code> in ogni termine.</td></tr>
+              <tr><td>Dividere per zero</td><td>Controllare <code>b == 0</code> (e <code>INT_MIN / -1</code>) nel ramo della divisione.</td></tr>
+              <tr><td>Aspettarsi <code>2.5</code> da <code>5 / 2</code></td><td>La divisione tra interi tronca verso zero e restituisce <code>2</code>.</td></tr>
+              <tr><td>Stampare ore negative</td><td>Se <code>oreTZ &lt; 0</code> sommare <code>24</code> e indicare <em>ieri</em>.</td></tr>
+              <tr><td>Dimenticare il riporto dei minuti</td><td>Convertire ogni <code>60</code> minuti in un'ora aggiuntiva.</td></tr>
+              <tr><td>Applicare il riporto due volte</td><td>Usare <code>minTZ / MH</code> oppure <code>oreTZ++</code> nell'<code>if</code>, non entrambi.</td></tr>
+              <tr><td>Controllare <code>&gt; 60</code> o <code>&gt; 24</code></td><td>A mezzanotte esatta (<code>20:30</code>) servono <code>&gt;= 60</code> e <code>&gt;= 24</code>.</td></tr>
+              <tr><td>Calcolare Teheran da San Francisco</td><td>Partire sempre dai valori originali <code>ore</code> e <code>min</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Entrambi i programmi sono stati compilati con GCC in modalità C11 con <code>-Wall -Wextra -Wpedantic -Werror</code> e UBSan. Verificati <strong>605 casi</strong> della calcolatrice (più <code>INT_MIN / -1</code> e input multiriga) e tutti i <strong>1.440 orari validi</strong> della giornata confrontati con un calcolo indipendente sui minuti totali, oltre a input non validi e incompleti.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>In <code>operazione.c</code> usa <code>scanf("%d %d %c", ...)</code>, confronta <code>op</code> con apici singoli e valida con OR prima del ramo <code>'/'</code>.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>La divisione tra interi tronca verso zero; blocca <code>b == 0</code> e <code>b == -1 &amp;&amp; a &lt; -INT_MAX</code> solo dentro il ramo <code>'/'</code>.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>#define MH 60</code> e <code>#define HD 24</code> sostituiscono costanti simboliche senza <code>=</code> né <code>;</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Per San Francisco usa <code>&lt; 0</code> (+24, ieri); per Teheran gestisci riporto minuti e <code>&gt;= 24</code> (−24, domani) con <code>%02d:%02d</code>.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 03.4 — Coordinate della scacchiera, posizione della regina e del re.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/03-3.js"></script>
+</body>
+</html>

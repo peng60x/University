@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.7 Altri strumenti UNIX — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Processi e PID, ps, foreground e background, job control (jobs, fg, bg, Ctrl+C/Z/S/Q), segnali con kill, informazioni di sistema, script di sessione, compilazione C con cc (-std=c17 -Wall -Wextra -pedantic) ed esercizio finale.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    /* Terminale scuro compatto */
+    .term-shell {
+      background: #14171D;
+      color: #ECE9E2;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.52;
+      padding: var(--s-3) var(--s-4);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .term-prompt { color: #7BD89E; font-weight: 600; }
+    .term-cmd { color: #FFFFFF; font-weight: 600; }
+    .term-hi { color: #F0C46B; }
+    .term-err { color: #F58A7E; }
+    .term-dim { color: #A6ACB8; }
+    .term-controls {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-3);
+    }
+
+    /* Job state machine (Fig. 3) */
+    .jc-state rect.node-box {
+      transition: fill var(--med) var(--ease), stroke var(--med) var(--ease), stroke-width var(--med) var(--ease);
+    }
+    .jc-state.is-cur rect.node-box {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2.5;
+    }
+    .jc-state.is-cur-ok rect.node-box {
+      fill: var(--ok-dim);
+      stroke: var(--ok);
+      stroke-width: 2.5;
+    }
+    .jc-state.is-cur-warn rect.node-box {
+      fill: var(--warn-dim);
+      stroke: var(--warn);
+      stroke-width: 2.5;
+    }
+    .jc-state.is-cur-risk rect.node-box {
+      fill: var(--risk-dim);
+      stroke: var(--risk);
+      stroke-width: 2.5;
+    }
+
+    /* Mappa percorso completato */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-2) var(--s-3);
+    }
+    @media (max-width: 780px) {
+      .roadmap-grid { grid-template-columns: 1fr; }
+    }
+    .rm-item {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-2) var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .rm-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      text-decoration: none;
+    }
+    .rm-item.is-current {
+      border-color: var(--ok);
+      background: var(--ok-dim);
+    }
+    .rm-code {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 6px;
+      border-radius: var(--r-1);
+      flex-shrink: 0;
+    }
+    .rm-item.is-current .rm-code {
+      color: var(--ok);
+      background: var(--surface);
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+    @media (max-width: 1120px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/01.7">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 13</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Programmi e processi</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Visualizzare: ps</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Foreground e background</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Job della shell</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Scorciatoie e job control</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Segnali: kill</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Info utente e sistema</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Sessioni e storici</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Compilare in C (cc)</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Altri compilatori</a></li>
+        <li><a href="#sec-11"><span class="toc-num">11</span>Esercizio finale</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto e percorso</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.7 (conclusiva M01)</span></p>
+        <h1>Altri strumenti UNIX</h1>
+        <p class="lead">
+          Completiamo la scheda riepilogativa UNIX con gestione dei processi (<code>ps</code>, <code>jobs</code>, <code>fg</code>, <code>bg</code>, <code>kill</code>), informazioni di sistema, registrazione di sessioni (<code>script</code>) e compilazione di programmi C tramite <code>cc</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: unix-commands.pdf (Environment, Output, Communication &amp; Help, Process Control, Compiler)</span>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Un programma, più processi indipendenti</span>
+              <span class="chip accent">ogni istanza ha un PID</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 820 156" role="img" aria-label="Un file eseguibile può essere avviato più volte generando processi distinti con PID 1234, 1235 e 1236">
+                <rect class="node-box is-key" x="28" y="48" width="218" height="60" rx="8"/>
+                <text class="accent-t" x="137" y="74" text-anchor="middle" font-size="13" font-weight="700">Programma</text>
+                <text class="mono-t dim-t" x="137" y="93" text-anchor="middle" font-size="10">file eseguibile su disco</text>
+
+                <path class="edge-path is-hot" d="M246 78 H338 V30 H412" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M246 78 H412" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M246 78 H338 V126 H412" marker-end="url(#ah-accent)"/>
+                <text class="mono-t dim-t" x="292" y="69" text-anchor="middle" font-size="9.5">avvia istanze</text>
+
+                <rect class="node-box is-ok" x="414" y="12" width="224" height="36" rx="6"/>
+                <text class="mono-t ok-t" x="526" y="34" text-anchor="middle" font-size="11.5" font-weight="700">Processo · PID 1234</text>
+
+                <rect class="node-box is-ok" x="414" y="60" width="224" height="36" rx="6"/>
+                <text class="mono-t ok-t" x="526" y="82" text-anchor="middle" font-size="11.5" font-weight="700">Processo · PID 1235</text>
+
+                <rect class="node-box is-ok" x="414" y="108" width="224" height="36" rx="6"/>
+                <text class="mono-t ok-t" x="526" y="130" text-anchor="middle" font-size="11.5" font-weight="700">Processo · PID 1236</text>
+
+                <rect class="bnd-rect" x="668" y="12" width="132" height="132" rx="6"/>
+                <text class="mono-t muted-t" x="734" y="42" text-anchor="middle" font-size="10">SO ASSEGNA</text>
+                <text x="734" y="68" text-anchor="middle" font-size="11" font-weight="600">Memoria</text>
+                <text x="734" y="88" text-anchor="middle" font-size="11" font-weight="600">Tempo CPU</text>
+                <text x="734" y="108" text-anchor="middle" font-size="11" font-weight="600">Controllo</text>
+                <text x="734" y="126" text-anchor="middle" font-size="10.5">esecuzione</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Un <strong>programma</strong> è un insieme di istruzioni memorizzate in un file; un <strong>processo</strong> è una sua istanza in esecuzione identificata da un <strong>PID</strong> (Process ID).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Programma e processo non coincidono</h2>
+        <div class="prose">
+          <p>
+            Lo stesso programma può essere avviato più volte contemporaneamente generando processi distinti, ciascuno identificato dal proprio <strong>PID</strong>. Il sistema operativo assegna a ogni processo memoria e tempo di CPU e ne controlla l'esecuzione.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>ps scatta un'istantanea dei processi presenti nel sistema</h2>
+        <div class="split-2">
+          <pre><code class="language-text">  PID TTY          TIME CMD
+ 1234 pts/0    00:00:00 bash
+ 1250 pts/0    00:00:00 sleep
+ 1251 pts/0    00:00:00 ps</code></pre>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Colonna</th>
+                  <th>Significato</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>PID</code></td><td>Identificatore del processo</td></tr>
+                <tr><td><code>TTY</code></td><td>Terminale associato</td></tr>
+                <tr><td><code>TIME</code></td><td>Tempo di CPU utilizzato</td></tr>
+                <tr><td><code>CMD</code></td><td>Comando o programma</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ps</code></td><td>Selezione dei processi associati all'utente e al terminale corrente</td></tr>
+              <tr><td><code>ps -e</code></td><td>Tutti i processi visibili</td></tr>
+              <tr><td><code>ps -ef</code></td><td>Tutti i processi visibili con informazioni dettagliate</td></tr>
+              <tr><td><code>ps aux</code></td><td>Elenco esteso (es. utilizzo di CPU e memoria)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>&amp; avvia un comando in background liberando subito il prompt</h2>
+        <div class="prose">
+          <p>
+            Un comando avviato in background non è necessariamente silenzioso o nascosto: può continuare a scrivere output nel terminale.
+          </p>
+        </div>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto temporale: sleep 10 vs sleep 10 &amp;</span>
+              <span class="chip">asse del tempo (0 → 10 s)</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 820 156" role="img" aria-label="In foreground sleep 10 blocca il prompt per 10 secondi; in background sleep 10 &amp; restituisce subito il prompt">
+                <!-- Asse tempo -->
+                <line class="dim-line" x1="168" y1="22" x2="770" y2="22"/>
+                <line class="dim-line" x1="168" y1="18" x2="168" y2="26"/>
+                <line class="dim-line" x1="650" y1="18" x2="650" y2="26"/>
+                <text class="mono-t muted-t" x="168" y="13" text-anchor="middle" font-size="9.5">t = 0 s</text>
+                <text class="mono-t muted-t" x="409" y="13" text-anchor="middle" font-size="9.5">durata attesa: 10 s</text>
+                <text class="mono-t muted-t" x="650" y="13" text-anchor="middle" font-size="9.5">t = 10 s</text>
+
+                <!-- Riga Foreground -->
+                <text class="mono-t" x="24" y="64" font-size="11.5" font-weight="700">sleep 10</text>
+                <text class="dim-t" x="24" y="80" font-size="10">foreground</text>
+                <rect class="node-box is-warn" x="168" y="46" width="482" height="36" rx="5"/>
+                <text class="warn-t mono-t" x="409" y="68" text-anchor="middle" font-size="11" font-weight="600">shell in attesa (prompt bloccato)</text>
+                <rect class="node-box is-ok" x="654" y="46" width="136" height="36" rx="5"/>
+                <text class="ok-t mono-t" x="722" y="68" text-anchor="middle" font-size="10.5" font-weight="600">prompt libero</text>
+
+                <!-- Riga Background -->
+                <text class="mono-t" x="24" y="122" font-size="11.5" font-weight="700">sleep 10 &amp;</text>
+                <text class="dim-t" x="24" y="138" font-size="10">background</text>
+                <rect class="node-box is-ok" x="168" y="102" width="622" height="22" rx="4"/>
+                <text class="ok-t mono-t" x="479" y="117" text-anchor="middle" font-size="10" font-weight="700">prompt subito disponibile (puoi digitare altri comandi)</text>
+                <rect class="node-box is-key" x="168" y="128" width="482" height="18" rx="4"/>
+                <text class="accent-t mono-t" x="409" y="140" text-anchor="middle" font-size="9.5" font-weight="600">sleep 10 continua in background ([1] 1250)</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Il simbolo <code>&amp;</code> non impedisce al comando di girare: evita soltanto che Bash rimanga ferma ad aspettarne il termine.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Un job è un'attività gestita dalla shell corrente (jobs, fg, bg)</h2>
+        <div class="prose">
+          <p>
+            Quando avvii <code>sleep 60 &amp;</code>, Bash può stampare <code>[1] 1250</code>: <code>1</code> è il <strong>numero del job</strong> (locale alla shell corrente) e <code>1250</code> è il <strong>PID</strong> del processo. I due numeri non coincidono necessariamente. <code>jobs</code> elenca solo i job della shell corrente (con <code>-l</code> aggiunge i PID), mentre il simbolo <code>%</code> riferisce un job (es. <code>fg %1</code>, <code>bg %1</code>).
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Significato</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>jobs</code> / <code>jobs -l</code></td><td>Elenca i job della shell corrente (con PID usando <code>-l</code>)</td></tr>
+              <tr><td><code>fg %1</code></td><td>Porta il job 1 in foreground</td></tr>
+              <tr><td><code>bg %1</code></td><td>Riprende il job 1 sospeso, in background</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Macchina a stati del job control: Ctrl+Z sospende, Ctrl+C interrompe</h2>
+        <div class="prose">
+          <p>
+            <kbd>Ctrl</kbd>+<kbd>C</kbd> (<code>SIGINT</code>) tende a interrompere il foreground; <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<code>SIGTSTP</code>) lo sospende temporaneamente. <kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Q</kbd> sospendono e riprendono soltanto la <em>visualizzazione</em> dell'output se il controllo di flusso software del terminale è attivo (non sospendono il job).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore interattivo di job control (sleep 60)</span>
+              <span class="chip accent" id="jc-badge">Foreground</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 820 218" role="img" aria-label="Macchina a stati: Job in foreground, sospeso, in background e terminato">
+                <path class="edge-path" d="M222 68 H326" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="274" y="59" text-anchor="middle" font-size="9.5">Ctrl+Z</text>
+
+                <path class="edge-path" d="M326 90 H222" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="274" y="106" text-anchor="middle" font-size="9.5">fg %1</text>
+
+                <path class="edge-path" d="M498 78 H602" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="550" y="69" text-anchor="middle" font-size="9.5">bg %1</text>
+
+                <path class="edge-path is-risk" d="M168 108 V155 H326" marker-end="url(#ah-risk)"/>
+                <text class="mono-t risk-t" x="248" y="147" text-anchor="middle" font-size="9.5">Ctrl+C (SIGINT)</text>
+
+                <path class="edge-path" d="M695 108 V196 H96 V110" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t halo" x="413" y="211" text-anchor="middle" font-size="9.5">fg %1 (riporta da background a foreground)</text>
+
+                <g class="jc-state is-cur" id="jc-fg">
+                  <rect class="node-box" x="40" y="48" width="182" height="60" rx="6"/>
+                  <text x="131" y="75" text-anchor="middle" font-size="12" font-weight="700">Foreground</text>
+                  <text class="mono-t dim-t" x="131" y="92" text-anchor="middle" font-size="9.5">sleep 60</text>
+                </g>
+
+                <g class="jc-state" id="jc-stop">
+                  <rect class="node-box" x="328" y="48" width="170" height="60" rx="6"/>
+                  <text x="413" y="75" text-anchor="middle" font-size="12" font-weight="700">Sospeso</text>
+                  <text class="mono-t dim-t" x="413" y="92" text-anchor="middle" font-size="9.5">Stopped (SIGTSTP)</text>
+                </g>
+
+                <g class="jc-state" id="jc-bg">
+                  <rect class="node-box" x="604" y="48" width="182" height="60" rx="6"/>
+                  <text x="695" y="75" text-anchor="middle" font-size="12" font-weight="700">Background</text>
+                  <text class="mono-t dim-t" x="695" y="92" text-anchor="middle" font-size="9.5">Running (&amp;)</text>
+                </g>
+
+                <g class="jc-state" id="jc-end">
+                  <rect class="node-box is-dashed" x="328" y="132" width="170" height="46" rx="6"/>
+                  <text x="413" y="159" text-anchor="middle" font-size="12" font-weight="700">Terminato</text>
+                </g>
+              </svg>
+            </div>
+            <div class="term-controls">
+              <div class="ctrl-row" id="jc-btns">
+                <button type="button" class="btn" data-jc="ctrlz">Ctrl+Z</button>
+                <button type="button" class="btn" data-jc="bg">bg %1</button>
+                <button type="button" class="btn" data-jc="fg">fg %1</button>
+                <button type="button" class="btn" data-jc="ctrlc">Ctrl+C</button>
+                <button type="button" class="btn" data-jc="kill">kill %1</button>
+              </div>
+              <button type="button" class="btn" id="jc-reset">Ricomincia</button>
+            </div>
+            <div class="term-shell" id="jc-term" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Segui la sequenza della lezione: <code>sleep 60</code> → <kbd>Ctrl</kbd>+<kbd>Z</kbd> → <code>bg %1</code> → <code>fg %1</code> → <kbd>Ctrl</kbd>+<kbd>C</kbd>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>kill invia segnali a processi (PID) o job (%n)</h2>
+        <div class="prose">
+          <p>
+            Senza opzioni, <code>kill 1250</code> (o <code>kill %1</code> in Bash) invia <code>SIGTERM</code>. La scheda UNIX cita anche <code>stop %n</code> (storico di <code>csh</code>); in Bash non è normalmente un comando interno, e si usa per esempio <code>kill -STOP %1</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto segnali principali · scegli un comando</span>
+              <div class="seg-group" id="sig-btns" role="group" aria-label="Segnali kill">
+                <button type="button" class="seg-btn is-active" data-sig="term" aria-pressed="true">SIGTERM (default)</button>
+                <button type="button" class="seg-btn" data-sig="stop" aria-pressed="false">-STOP</button>
+                <button type="button" class="seg-btn" data-sig="cont" aria-pressed="false">-CONT</button>
+                <button type="button" class="seg-btn" data-sig="kill" aria-pressed="false">-9 (SIGKILL)</button>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <code id="sig-cmd">kill 1250</code>
+              <span class="chip ok" id="sig-chip">Intercettabile</span>
+              <p id="sig-desc">Invia SIGTERM: richiesta cortese di terminazione che permette al programma di salvare dati o chiudersi in modo ordinato.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Usa sempre prima <code>SIGTERM</code>; ricorri a <code>SIGKILL</code> (<code>-9</code>) solo se il processo non risponde. Non inviare segnali a PID scelti a caso o a processi di sistema.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Informazioni su utente, sessioni e ambiente</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Descrizione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>whoami</code></td><td>Mostra il nome dell'utente effettivo associato al processo</td></tr>
+              <tr><td><code>who</code></td><td>Elenca le sessioni utente registrate come attive</td></tr>
+              <tr><td><code>id</code></td><td>Mostra identificatori utente e gruppi</td></tr>
+              <tr><td><code>date</code></td><td>Mostra data e ora secondo la configurazione del sistema</td></tr>
+              <tr><td><code>quota</code></td><td>Mostra eventuali limiti di utilizzo del disco (non semplicemente lo spazio libero totale)</td></tr>
+              <tr><td><code>finger username</code></td><td>Strumento storico: informazioni sull'utente, se disponibile</td></tr>
+              <tr><td><code>chfn</code></td><td>Modifica informazioni descrittive dell'account (se autorizzato)</td></tr>
+              <tr><td><code>passwd</code></td><td>Cambia la password dell'account</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Sessioni (script, exit, logout), strumenti storici e aiuto</h2>
+        <div class="prose">
+          <p>
+            <code>script sessione.txt</code> registra una sessione terminale in un file (default: <code>typescript</code>); per uscire dalla registrazione si usa <code>exit</code>, e si legge con <code>less sessione.txt</code> (può contenere sequenze di controllo; non registrare credenziali o chiavi). <code>exit</code> chiude la shell corrente (o torna alla shell padre se annidata); <code>logout</code> chiude una shell di login.
+          </p>
+        </div>
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Comandi storici nella scheda</th>
+                  <th>Funzione</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>lpr -P stampante file.txt</code></td><td>Stampa su una stampante configurata</td></tr>
+                <tr><td><code>mail username</code></td><td>Invio di posta (se configurato)</td></tr>
+                <tr><td><code>biff y</code> / <code>biff n</code></td><td>Notifiche storiche di nuova posta</td></tr>
+                <tr><td><code>rlogin nodo</code></td><td>Accesso remoto storico non cifrato (sostituito da SSH)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Aiuto</th>
+                  <th>Funzione</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>man nome</code></td><td>Pagina del manuale installata</td></tr>
+                <tr><td><code>help</code></td><td>Aiuto dei comandi interni di Bash</td></tr>
+                <tr><td><code>learn</code></td><td>Tutorial storico UNIX (raramente installato)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 09 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Compilare un programma in C con cc</h2>
+        <div class="prose">
+          <p>
+            <code>cc</code> è il driver tradizionale del compilatore C (in GNU/Linux corrisponde spesso a GCC o Clang). Senza <code>-o</code> il nome predefinito è <code>a.out</code>. Un programma che compila senza errori può comunque contenere errori logici: compilazione e verifica sono attività distinte.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Pipeline di compilazione C · scegli il comando</span>
+              <div class="seg-group" id="cc-btns" role="group" aria-label="Varianti di compilazione cc">
+                <button type="button" class="seg-btn is-active" data-cc="std" aria-pressed="true">cc -std=c17 -Wall -Wextra -pedantic</button>
+                <button type="button" class="seg-btn" data-cc="out" aria-pressed="false">cc stampa.c -o stampa</button>
+                <button type="button" class="seg-btn" data-cc="aout" aria-pressed="false">cc stampa.c (a.out)</button>
+                <button type="button" class="seg-btn" data-cc="sep" aria-pressed="false">separata (-c)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="cc-svg" viewBox="0 0 840 120" role="img" aria-label="Pipeline di traduzione dal sorgente stampa.c al file oggetto fino all'eseguibile"></svg>
+            </div>
+            <div class="term-shell" id="cc-term" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span><code>-std=c17</code> seleziona C17, <code>-Wall</code> e <code>-Wextra</code> abilitano numerosi avvisi, <code>-pedantic</code> segnala deviazioni dallo standard.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Altri strumenti di compilazione nella scheda UNIX</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>lint file.c</code></td><td>Analisi statica del codice C per segnalare potenziali problemi (non produce un eseguibile)</td></tr>
+              <tr><td><code>f77 -o risultato file.f</code></td><td>Compilatore storico Fortran 77</td></tr>
+              <tr><td><code>pc -o risultato file.p</code></td><td>Compilatore tradizionale Pascal</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 11 ================= -->
+      <section class="unit" id="sec-11">
+        <p class="sec-kicker">Sezione 11</p>
+        <h2>Esercizio pratico finale (Parte A: compilazione · Parte B: job control)</h2>
+        <div class="prose">
+          <p>
+            Compilazione, esecuzione, redirezione e invio di <code>SIGTERM</code> a un processo <code>sleep</code> dedicato sono stati verificati in un ambiente Linux temporaneo.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Svolgimento esercizio finale</span>
+              <div class="seg-group" id="fin-btns" role="group" aria-label="Scegli parte dell'esercizio finale">
+                <button type="button" class="seg-btn is-active" data-fin="a" aria-pressed="true">Parte A: compilazione</button>
+                <button type="button" class="seg-btn" data-fin="b" aria-pressed="false">Parte B: job control</button>
+              </div>
+            </div>
+            <div class="term-shell" id="fin-term" style="min-height: 150px;" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Nella Parte B invia segnali soltanto al job di prova <code>sleep 60 &amp;</code> appena creato nella tua shell.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto e percorso completato (Modulo 01)</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Comando o concetto</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>PID</code> / <code>ps</code></td><td>Identificatore del processo e istantanea dei processi</td></tr>
+              <tr><td><code>sleep n</code> / <code>comando &amp;</code></td><td>Attesa e avvio in background</td></tr>
+              <tr><td><code>jobs</code> / <code>fg %n</code> / <code>bg %n</code></td><td>Gestione dei job della shell corrente</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td><code>SIGINT</code> (interrompe) / <code>SIGTSTP</code> (sospende)</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Sospende/riprende il flusso di visualizzazione</td></tr>
+              <tr><td><code>kill</code></td><td>Invia segnali (<code>SIGTERM</code>, <code>-STOP</code>, <code>-CONT</code>, <code>-9</code>)</td></tr>
+              <tr><td><code>whoami</code>, <code>who</code>, <code>date</code>, <code>quota</code></td><td>Informazioni su utente e ambiente</td></tr>
+              <tr><td><code>script</code> / <code>exit</code> / <code>logout</code></td><td>Registrazione sessione e chiusura shell</td></tr>
+              <tr><td><code>cc</code> / <code>-o</code></td><td>Compilazione C e nome file di output</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="prose">
+          <h3>Percorso completato — Lezione 1 (01.1–01.7)</h3>
+        </div>
+        <div class="roadmap-grid">
+          <a class="rm-item" href="01-1-linux-e-file-system.html"><span class="rm-code">01.1</span><span>Linux e file system</span></a>
+          <a class="rm-item" href="01-2-ambiente-lavoro-shell-bash.html"><span class="rm-code">01.2</span><span>Ambiente di lavoro e shell Bash</span></a>
+          <a class="rm-item" href="01-3-gestione-file-directory.html"><span class="rm-code">01.3</span><span>Gestione di file e directory</span></a>
+          <a class="rm-item" href="01-4-proprieta-e-permessi.html"><span class="rm-code">01.4</span><span>Proprietà e permessi</span></a>
+          <a class="rm-item" href="01-5-funzionalita-shell-bash.html"><span class="rm-code">01.5</span><span>Funzionalità della shell Bash</span></a>
+          <a class="rm-item" href="01-6-script-bash-esercitazioni.html"><span class="rm-code">01.6</span><span>Script Bash ed esercitazioni</span></a>
+          <a class="rm-item is-current" href="01-7-altri-strumenti-unix.html"><span class="rm-code">01.7</span><span>Altri strumenti UNIX (qui)</span></a>
+        </div>
+
+        <div class="callout">
+          <span class="chip ok">Modulo 01 completato</span>
+          <p>Fonte: <code>unix-commands.pdf</code> (sezioni Environment Control, Environment Status, Output, Communication &amp; Help, Process Control e Compiler).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/01-7.js"></script>
+</body>
+</html>

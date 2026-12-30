@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.2 Conversioni di tipo, parte intera/decimale e parità — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Conversioni implicite e cast (int) in C, troncamento verso zero, separazione parte intera e decimale (parteintdec.c), divisione intera e resto %, negazione logica ! e !!, verifica pari/dispari senza if (pari.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid.is-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @media (max-width: 1120px) {
+      .out-grid.is-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .out-grid { grid-template-columns: 1fr; }
+    }
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card pre {
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: pre-wrap;
+    }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/02.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 9</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Tipi int e float</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Conversioni e troncamento</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 6: parteintdec.c</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Divisione / e resto %</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Negazione ! e !!</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 7: pari.c</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Errori frequenti</a></li>
+        <li><a href="#sec-8"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.2</span></p>
+        <h1>Conversioni di tipo, parte intera e decimale, resto e parità</h1>
+        <p class="lead">
+          Risolviamo gli esercizi 6 e 7 del PDF senza usare <code>if</code> né cicli: il cast <code>(int)n</code> tronca verso zero per separare parte intera e decimale (<code>parteintdec.c</code>), mentre <code>!!(num % 2)</code> trasforma la divisibilità per 2 in <code>0</code> (pari) o <code>1</code> (dispari), anche per numeri negativi.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni.zip / Testo.pdf (pag. 5, Es. 6–7) · parteintdec.c, pari.c</span>
+          <span class="meta-item">Prossima unità: 02.3 — Calcoli con il denaro</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>int e float usano rappresentazioni e specificatori diversi</h2>
+        <div class="prose">
+          <p>
+            Nella costante <code>4.14f</code> il suffisso <code>f</code> specifica il tipo <code>float</code> (senza suffisso <code>4.14</code> è <code>double</code>). In una normale chiamata a <code>printf</code> il valore <code>float</code> viene promosso a <code>double</code> e usa comunque <code>%f</code>.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Esempi</th>
+                <th><code>scanf</code></th>
+                <th><code>printf</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>int</code></td><td><code>0</code>, <code>42</code>, <code>-7</code></td><td><code>scanf("%d", &amp;i);</code></td><td><code>printf("%d", i);</code></td></tr>
+              <tr><td><code>float</code></td><td><code>4.14f</code>, <code>-2.5f</code>, <code>0.75f</code></td><td><code>scanf("%f", &amp;n);</code></td><td><code>printf("%f", n);</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>La conversione a int effettua un troncamento verso zero, non un arrotondamento</h2>
+        <div class="prose">
+          <p>
+            Assegnare un <code>float</code> a un <code>int</code> (conversione implicita <code>i = n;</code> oppure cast esplicito <code>i = (int)n;</code>) elimina la parte frazionaria senza modificare la variabile originale <code>n</code>. Per i valori finiti e rappresentabili: <code>(int)4.99</code> è <code>4</code> e <code>(int)(-4.99)</code> è <code>-4</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Retta numerica: troncamento verso zero di (int)n</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-tr="4.99">4.99</button>
+                <button type="button" class="btn" data-tr="4.14">4.14</button>
+                <button type="button" class="btn" data-tr="0.75">0.75</button>
+                <button type="button" class="btn" data-tr="-0.75">−0.75</button>
+                <button type="button" class="btn" data-tr="-4.14">−4.14</button>
+                <button type="button" class="btn" data-tr="-4.99">−4.99</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="trunc-svg" viewBox="0 0 820 120" role="img" aria-label="Retta numerica da -5 a +5 che mostra il troncamento verso zero"></svg>
+            </div>
+            <div class="lab-wrap" style="padding-top: var(--s-2);">
+              <div class="ctrl-field">
+                <label for="trunc-range">n =</label>
+                <input type="range" class="ve-range" id="trunc-range" min="-5" max="5" step="0.01" value="4.99" style="width: 240px;">
+                <strong class="mono" id="trunc-val">4.99</strong>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <code id="trunc-expr">(int)4.99 = 4</code>
+              <span class="chip accent" id="trunc-chip">verso zero</span>
+              <p id="trunc-note">Non arrotonda a 5: elimina la parte frazionaria (.99) spostandosi verso lo zero.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Per ogni numero finito e rappresentabile, il cast <code>(int)n</code> taglia la parte frazionaria verso lo zero. La conversione inversa (<code>int</code> → <code>float</code>) può perdere precisione per interi molto grandi.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · File originale: parteintdec.c</p>
+        <h2>Esercizio 6 — Separare parte intera e decimale (\(d = n - (int)n\))</h2>
+        <div class="prose">
+          <p>
+            Da \(n = i + d\) si ricava \(d = n - i\). Il file originale <code>parteintdec.c</code> è numericamente corretto ma stampa <code>4.140000 = 4 + 0.140000</code> su <strong>una sola riga</strong>; la consegna richiede invece due righe separate (<code>4</code> e <code>0.14</code>), ottenibili con <code>%d\n</code> e <code>%g\n</code>. Per i negativi: \(-4.14 = -4 + (-0.14)\).
+          </p>
+          <p>
+            Nota sulla precisione: un <code>float</code> binario può rappresentare valori come <code>4.14</code> con una piccola approssimazione; cambiare formato di stampa non elimina l'approssimazione interna.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto output: originale vs conforme alla consegna</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-pd="4.14">4.14</button>
+                <button type="button" class="btn" data-pd="7">7</button>
+                <button type="button" class="btn" data-pd="-4.14">−4.14</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-field">
+                <label for="pd-in">n =</label>
+                <input type="number" class="num-input" id="pd-in" value="4.14" step="0.01" style="width: 90px;">
+              </div>
+              <div class="out-grid" aria-live="polite">
+                <div class="out-card is-warn">
+                  <span class="label">Sorgente originale (1 riga)</span>
+                  <pre data-no-code-tools="true"><code id="pd-orig"></code></pre>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label">Versione conforme (2 righe, %g)</span>
+                  <pre data-no-code-tools="true"><code id="pd-fix"></code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span><code>%g</code> rimuove gli zeri finali non significativi producendo un formato compatto fedele all'esempio della slide.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* File originale: parteintdec.c */
+#include&lt;stdio.h&gt;
+
+int main(){
+    float n; //numero da acquisire
+    int i; //parte intera
+    float d;  //parte decimale
+
+    scanf("%f",&amp;n);
+    i=n;
+    d=n-i;
+    printf("\n %f = %d + %f \n",n,i,d);
+}</code></pre>
+          <pre><code class="language-c">/* Versione conforme alla consegna */
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    float n, d;
+    int i;
+
+    scanf("%f", &amp;n);
+
+    i = (int)n;
+    d = n - i;
+
+    printf("%d\n", i);
+    printf("%g\n", d);
+
+    return 0;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Divisione intera (/) e resto (%): attenzione ai numeri negativi</h2>
+        <div class="prose">
+          <p>
+            Con due operandi interi, <code>/</code> calcola il quoziente troncato verso zero (<code>17 / 5 = 3</code>, mentre <code>17.0 / 5 = 3.4</code>) e <code>%</code> il resto (<code>17 % 5 = 2</code>, perché \(17 = 3 \cdot 5 + 2\)). Per i negativi, <code>-9 % 2 = -1</code> poiché \(-9 = (-4) \cdot 2 - 1\): la parità si controlla confrontando il resto con <code>0</code>, non con <code>1</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Calcolatore divisione intera e resto</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-dv="17,5">17 / 5</button>
+                <button type="button" class="btn" data-dv="8,2">8 / 2</button>
+                <button type="button" class="btn" data-dv="9,2">9 / 2</button>
+                <button type="button" class="btn" data-dv="-8,2">−8 / 2</button>
+                <button type="button" class="btn" data-dv="-9,2">−9 / 2</button>
+                <button type="button" class="btn" data-dv="0,2">0 / 2</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="dv-a">a =</label>
+                  <input type="number" class="num-input" id="dv-a" value="17" step="1">
+                </div>
+                <div class="ctrl-field">
+                  <label for="dv-b">b =</label>
+                  <input type="number" class="num-input" id="dv-b" value="5" step="1">
+                </div>
+              </div>
+              <div class="out-grid" aria-live="polite">
+                <div class="out-card">
+                  <span class="label">Quoziente intero (a / b)</span>
+                  <span class="out-big accent-t" id="dv-q">3</span>
+                </div>
+                <div class="out-card">
+                  <span class="label">Resto (a % b)</span>
+                  <span class="out-big ok-t" id="dv-r">2</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <code id="dv-eq">17 = 3 * 5 + 2</code>
+              <p id="dv-note">Operandi interi: 17 / 5 non restituisce 3.4. Il divisore non deve essere 0.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Con divisore <code>2</code> e dividendo negativo dispari (<code>-9</code>), il resto è <code>-1</code>: è comunque diverso da <code>0</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Negazione logica ! e doppia negazione !! producono esattamente 0 oppure 1</h2>
+        <div class="prose">
+          <p>
+            In C zero è <strong>falso</strong> e qualunque valore diverso da zero è <strong>vero</strong>. Non confondere <code>!</code> con il segno meno: <code>-5</code> cambia il segno, mentre <code>!5</code> vale <code>0</code>. Applicando due volte <code>!</code> (<code>!!x</code>), si normalizza qualunque numero a <code>0</code> (se era 0) oppure <code>1</code> (se era non nullo).
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th class="num"><code>x</code></th>
+                <th class="num"><code>!x</code></th>
+                <th class="num"><code>!!x</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">0</td><td class="num">1</td><td class="num"><strong>0</strong></td></tr>
+              <tr><td class="num">1</td><td class="num">0</td><td class="num"><strong>1</strong></td></tr>
+              <tr><td class="num">−1</td><td class="num">0</td><td class="num"><strong>1</strong></td></tr>
+              <tr><td class="num">5</td><td class="num">0</td><td class="num"><strong>1</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · File originale: pari.c</p>
+        <h2>Esercizio 7 — Stampare 0 se pari e 1 se dispari (correzione di pari.c)</h2>
+        <div class="prose">
+          <p>
+            <strong>Incongruenza nel materiale:</strong> il file allegato <code>pari.c</code> calcola <code>!(num % 2)</code>, che stampa <code>1</code> per i pari e <code>0</code> per i dispari — l'opposto della consegna! Usando <code>!!(num % 2)</code> (equivalente a <code>num % 2 != 0</code>) otteniamo esattamente <strong>0 se pari</strong> e <strong>1 se dispari</strong>, anche per i numeri negativi.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto live: num % 2 vs !(num % 2) vs !!(num % 2)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-pa="0">0</button>
+                <button type="button" class="btn" data-pa="8">8</button>
+                <button type="button" class="btn" data-pa="9">9</button>
+                <button type="button" class="btn" data-pa="-8">−8</button>
+                <button type="button" class="btn" data-pa="-9">−9</button>
+                <button type="button" class="btn" data-pa="-15">−15</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-field">
+                <label for="pa-in">num =</label>
+                <input type="number" class="num-input" id="pa-in" value="-9" step="1" style="width: 90px;">
+              </div>
+              <div class="out-grid is-3" aria-live="polite">
+                <div class="out-card is-warn">
+                  <span class="label">Solo resto: num % 2</span>
+                  <span class="out-big" id="pa-mod">-1</span>
+                  <span style="font-size: 0.78rem; color: var(--text-dim);">può essere −1 nei negativi</span>
+                </div>
+                <div class="out-card is-risk">
+                  <span class="label">Originale: !(num % 2)</span>
+                  <span class="out-big" id="pa-orig">0</span>
+                  <span style="font-size: 0.78rem; color: var(--text-dim);">inverso rispetto alla consegna</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label">Corretto: !!(num % 2)</span>
+                  <span class="out-big" id="pa-fix">1</span>
+                  <span style="font-size: 0.78rem; color: var(--text-dim);">0 = pari · 1 = dispari</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Con <code>num = -9</code>, <code>num % 2</code> vale <code>-1</code>, il sorgente originale stampa <code>0</code> e la versione corretta <code>!!(num % 2)</code> stampa <code>1</code>.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* File originale: pari.c (inverso!) */
+#include &lt;stdio.h&gt;
+int main( ){
+
+    int num,pari;
+    scanf("%d",&amp;num);
+    pari=!(num%2);
+    printf("%d",pari);
+    return(0);
+}</code></pre>
+          <pre><code class="language-c">/* Versione conforme alla consegna */
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    int num, dispari;
+
+    scanf("%d", &amp;num);
+
+    dispari = !!(num % 2);
+
+    printf("%d\n", dispari);
+
+    return 0;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Errori frequenti e metodo di verifica</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Problema</th>
+                <th>Correzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Credere che il cast a <code>int</code> arrotondi</td><td>Tronca verso zero per valori rappresentabili</td></tr>
+              <tr><td>Dichiarare la parte decimale come <code>int</code></td><td>Memorizzarla in una variabile in virgola mobile (<code>float</code>)</td></tr>
+              <tr><td>Stampare parte intera e decimale sulla stessa riga</td><td>Inserire <code>\n</code> per rispettare la consegna</td></tr>
+              <tr><td>Usare <code>/</code> invece di <code>%</code> per la parità</td><td>La parità dipende dal resto della divisione per 2</td></tr>
+              <tr><td>Usare un solo <code>!</code> senza verificare il testo</td><td><code>!(num % 2)</code> restituisce 1 per i pari; usare <code>!!</code></td></tr>
+              <tr><td>Usare solo <code>num % 2</code> per tutti gli interi</td><td>Per i negativi dispari dà <code>-1</code>; normalizzare a <code>0</code>/<code>1</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip ok">Verifiche effettuate</span>
+          <p>Entrambi i file allegati e le due versioni conformi sono stati compilati ed eseguiti con GCC, controllando positivi, negativi, zero, interi e frazionari.</p>
+        </div>
+      </section>
+
+      <!-- ================= 08 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Concetto</th>
+                <th>Regola da ricordare</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>(int)n</code></td><td>Elimina la parte frazionaria per troncamento verso zero</td></tr>
+              <tr><td><code>n - (int)n</code></td><td>Calcola la parte frazionaria residua (con segno per i negativi)</td></tr>
+              <tr><td><code>/</code> tra interi</td><td>Calcola il quoziente intero</td></tr>
+              <tr><td><code>%</code></td><td>Calcola il resto tra interi (può essere negativo con dividendo negativo)</td></tr>
+              <tr><td><code>!x</code></td><td>Restituisce <code>1</code> se <code>x == 0</code>, altrimenti <code>0</code></td></tr>
+              <tr><td><code>!!x</code></td><td>Restituisce <code>0</code> se <code>x == 0</code>, altrimenti <code>1</code> (equivalente a <code>x != 0</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 02.3 — Calcoli con il denaro, banconote, bottigliette acquistabili e resto in monete.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/02-2.js"></script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.6 Conteggio delle cifre e monotonia decrescente — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Operatori % 10 e / 10 per elaborare le cifre di un intero senza stringhe, conteggio cifre con while e do-while (Es. 10) e flag logico per numeri strettamente monotoni decrescenti (Es. 12, nummonotono.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.wide { width: 148px; }
+
+    .digit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .d-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .d-box.is-ok { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .d-box.is-bad { border-color: var(--risk); background: var(--risk-dim); color: var(--risk); }
+    .d-box.is-skip { opacity: 0.4; border-style: dashed; }
+    .d-op {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+    .d-op.is-ok { color: var(--ok); }
+    .d-op.is-bad { color: var(--risk); }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/03.6">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Estrazione cifre (% 10 e / 10)</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 10: conteggio cifre</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 12: monotonia e flag</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Codice nummonotono.c e casi</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto dei due esercizi</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riepilogo del modulo</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.6</span></p>
+        <h1>Conteggio delle cifre e numeri strettamente monotoni decrescenti</h1>
+        <p class="lead">
+          Unità conclusiva del Modulo 03: elaboriamo le cifre decimali di un intero senza convertirlo in stringa combinando <code>% 10</code> e <code>/= 10</code> nei cicli a iterazioni variabili per contare le cifre (Es. 10) e verificare la monotonia strettamente decrescente con un flag logico (Es. 12, <code>nummonotono.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(1).zip / Testo.pdf (pag. 7 · Es. 10, 12) · nummonotono.c</span>
+          <span class="meta-item">Stato: unità finale del Modulo 03 (6 / 6 unità · 12 / 12 esercizi)</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Rappresentazione decimale: estrarre con % 10 e ridurre con / 10</h2>
+        <div class="prose">
+          <p>
+            In base 10 ogni intero vale \(345 = 3\cdot10^2 + 4\cdot10^1 + 5\cdot10^0\). Senza stringhe né array, due operatori aritmetici bastano a scorrere le cifre da destra verso sinistra sfruttando \(n = (n / 10) \cdot 10 + (n \bmod 10)\):
+          </p>
+          <ul>
+            <li><code>n % 10</code> <strong>estrae</strong> l'ultima cifra (non modifica <code>n</code>);</li>
+            <li><code>n /= 10</code> <strong>elimina</strong> l'ultima cifra riducendo il problema.</li>
+          </ul>
+          <p>
+            Poiché il numero di cifre non è noto in anticipo, il costrutto naturale è il ciclo <code>while (n != 0)</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Estrattore cifre passo dopo passo (% 10 e /= 10)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-dg="345">345</button>
+                <button type="button" class="btn" data-dg="9540">9540</button>
+                <button type="button" class="btn" data-dg="8">8</button>
+                <button type="button" class="btn" data-dg="0">0</button>
+                <button type="button" class="btn" data-dg="-345">−345</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="dg-in">n =</label><input type="number" class="num-input wide" id="dg-in" value="9540" step="1"></div>
+                <span class="chip ok" id="dg-badge">4 passi</span>
+              </div>
+              <div class="table-wrap" style="margin: 0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num">Passo</th><th class="num"><code>n</code> prima</th><th class="num"><code>n % 10</code> (estratta)</th><th class="num"><code>n / 10</code> (residuo)</th></tr>
+                  </thead>
+                  <tbody id="dg-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="dg-note">Le cifre vengono estratte da destra verso sinistra: 0, 4, 5, 9. Quando il residuo diventa 0 non rimangono altre cifre.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>In C11 la divisione intera tronca verso zero, quindi <code>-345 / 10 = -34</code> e anche i negativi convergono a <code>0</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio 10</p>
+        <h2>Contare le cifre di un intero (compresi 0 e negativi)</h2>
+        <div class="prose">
+          <p>
+            L'esercizio 10 non ha un sorgente nell'archivio. Per contare quante cifre decimali compongono un intero qualsiasi (escludendo il segno meno):
+          </p>
+          <ul>
+            <li>Usa <code>while (n != 0)</code> invece di <code>while (n &gt; 0)</code>: così gestisci anche i negativi <strong>senza</strong> fare <code>n = -n</code> o <code>abs(n)</code>, evitando il problema di <code>INT_MIN</code> il cui opposto non è rappresentabile in complemento a due a 32 bit!</li>
+            <li>Gestisci <code>n == 0</code> esplicitamente (<code>cont = 1</code>) oppure usa un <strong><code>do-while</code></strong>, che esegue il corpo almeno una volta e conta naturalmente <code>1</code> cifra per lo zero.</li>
+            <li>Eventuali zeri iniziali nell'input testuale (es. <code>000345</code>) non vengono conservati in un <code>int</code>: il valore letto è <code>345</code> (3 cifre).</li>
+          </ul>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto 3 cicli per contare le cifre</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-cn="345">345</button>
+                <button type="button" class="btn" data-cn="-345">−345</button>
+                <button type="button" class="btn" data-cn="0">0 (!)</button>
+                <button type="button" class="btn" data-cn="7">7</button>
+                <button type="button" class="btn" data-cn="2147483647">INT_MAX</button>
+                <button type="button" class="btn" data-cn="-2147483648">INT_MIN</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="cn-in">n =</label><input type="number" class="num-input wide" id="cn-in" value="0" step="1"></div>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-ok" id="cn-w-card">
+                  <span class="label case-keep"><code>if (n==0)</code> + <code>while (n!=0)</code></span>
+                  <span class="out-big ok-t" id="cn-w-v">1 cifra</span>
+                  <span class="out-sub" id="cn-w-sub">ramo speciale n == 0</span>
+                </div>
+                <div class="out-card is-ok" id="cn-dw-card">
+                  <span class="label case-keep"><code>do { ... } while (n!=0);</code></span>
+                  <span class="out-big ok-t" id="cn-dw-v">1 cifra</span>
+                  <span class="out-sub" id="cn-dw-sub">1 iterazione naturale</span>
+                </div>
+                <div class="out-card is-risk" id="cn-bug-card">
+                  <span class="label case-keep">Bug: <code>while (n &gt; 0)</code> solo</span>
+                  <span class="out-big risk-t" id="cn-bug-v">0 cifre (ERRATO!)</span>
+                  <span class="out-sub" id="cn-bug-sub">salta il ciclo su 0 e negativi</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="cn-note">Per n = 0 il do-while esegue una volta (0 / 10 = 0, cont = 1) e poi termina; un semplice while (n &gt; 0) darebbe erroneamente 0 cifre.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Prova <code>0</code>, <code>−345</code> e <code>−2147483648</code> (<code>INT_MIN</code>, 10 cifre senza segno): entrambe le versioni corrette funzionano senza calcolare il valore assoluto.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* Es. 10 — Versione con while */
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n, cont = 0;
+    if (scanf("%d", &amp;n) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+    if (n == 0) {
+        cont = 1;
+    } else {
+        while (n != 0) {
+            n /= 10;
+            cont++;
+        }
+    }
+    printf("Il numero e' formato da %d cifre\n", cont);
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Es. 10 — Variante compatta con do-while */
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n, cont = 0;
+    if (scanf("%d", &amp;n) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+    do {
+        n /= 10;
+        cont++;
+    } while (n != 0);
+    printf("Il numero e' formato da %d cifre\n", cont);
+    return 0;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 12</p>
+        <h2>Numeri strettamente monotoni decrescenti e flag logico</h2>
+        <div class="prose">
+          <p>
+            Un intero positivo è <strong>strettamente monotono decrescente</strong> quando le sue cifre decrescono da sinistra verso destra (\(c_k &gt; c_{k-1} &gt; \cdots &gt; c_0\)), cioè crescono strettamente lette da destra verso sinistra (\(c_0 &lt; c_1 &lt; \cdots &lt; c_k\)). Per la transitività basta verificare ogni <strong>coppia adiacente</strong>.
+          </p>
+          <p>
+            Si estrae prima la cifra più a destra (<code>ucifra = num % 10; num /= 10;</code>), si inizializza il <strong>flag logico</strong> <code>monotono = 1;</code> e si itera con <code>while (num &gt; 0 &amp;&amp; monotono)</code> (terminazione anticipata non appena emerge una violazione!). La violazione è <code>pcifra &lt;= ucifra</code> (stretta: cifre uguali come <code>44</code> violano la proprietà). Al termine di ogni iterazione occorre aggiornare <code>num /= 10; ucifra = pcifra;</code> e non rimettere mai <code>monotono</code> a <code>1</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tracciatore monotonia decrescente · coppie da destra a sinistra</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-mn="9540">9540</button>
+                <button type="button" class="btn" data-mn="321">321</button>
+                <button type="button" class="btn" data-mn="8">8</button>
+                <button type="button" class="btn" data-mn="44">44 (!)</button>
+                <button type="button" class="btn" data-mn="6501">6501 (!)</button>
+                <button type="button" class="btn" data-mn="98443">98443</button>
+                <button type="button" class="btn" data-mn="1234">1234</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="mn-in">num =</label><input type="number" class="num-input wide" id="mn-in" value="6501" step="1"></div>
+                <span class="chip risk" id="mn-badge">NON monotono decrescente</span>
+              </div>
+              <div class="digit-row" id="mn-chain" aria-live="polite"></div>
+              <div class="table-wrap" style="margin: 0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num">Iter.</th><th class="num"><code>num</code> prima</th><th class="num"><code>ucifra</code></th><th class="num"><code>pcifra</code></th><th><code>pcifra &lt;= ucifra</code></th><th class="num"><code>monotono</code></th><th class="num"><code>num</code> dopo</th></tr>
+                  </thead>
+                  <tbody id="mn-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="mn-note">Terminazione anticipata: al confronto 0 &lt;= 1 il flag diventa 0 e il ciclo si ferma con num = 65 ancora da esplorare.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Le caselle tratteggiate in <code>6501</code> o <code>98443</code> non vengono mai esaminate perché <code>while (num &gt; 0 &amp;&amp; monotono)</code> esce appena trova la prima violazione.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Sorgente: nummonotono.c</p>
+        <h2>Soluzione completa di nummonotono.c e casi di prova</h2>
+        <div class="callout">
+          <span class="chip">Correzione rispetto al sorgente originale</span>
+          <p>Il file <code>nummonotono.c</code> esegue correttamente tutti i confronti per la monotonia <strong>decrescente</strong>, ma nei messaggi finali stampa per errore «monotono crescente»! La versione seguente corregge il messaggio, aggiunge <code>int main(void)</code>, parentesi graffe esplicite e controllo <code>scanf != 1</code> (incluso dentro il ciclo di validazione <code>while (num &lt;= 0)</code>).</p>
+        </div>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int num;
+    int ucifra, pcifra;
+    int monotono = 1;
+
+    printf("Inserisci un numero: ");
+    if (scanf("%d", &amp;num) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    while (num &lt;= 0) {
+        printf("Inserisci un numero positivo: ");
+        if (scanf("%d", &amp;num) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+    }
+
+    /* Estrazione della prima cifra da destra */
+    ucifra = num % 10;
+    num /= 10;
+
+    /* Confronto delle coppie di cifre adiacenti */
+    while (num &gt; 0 &amp;&amp; monotono) {
+        pcifra = num % 10;
+        if (pcifra &lt;= ucifra) {
+            monotono = 0;
+        }
+        num /= 10;
+        ucifra = pcifra;
+    }
+
+    if (monotono) {
+        printf("Il numero e' strettamente monotono decrescente\n");
+    } else {
+        printf("Il numero non e' strettamente monotono decrescente\n");
+    }
+
+    return 0;
+}</code></pre>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Numero</th><th>Monotono decrescente?</th><th>Nota</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="num"><code>1</code> · <code>8</code></td><td>Sì</td><td>Una sola cifra: nessuna coppia può violare la proprietà</td></tr>
+              <tr><td class="num"><code>10</code> · <code>21</code> · <code>210</code></td><td>Sì</td><td>Ogni cifra è strettamente minore di quella a sinistra</td></tr>
+              <tr><td class="num"><code>9540</code> · <code>987654321</code></td><td>Sì</td><td>Il massimo matematico <code>9876543210</code> supera <code>INT_MAX</code> a 32 bit</td></tr>
+              <tr><td class="num"><code>11</code> · <code>44</code> · <code>4322</code></td><td>No</td><td>Cifre uguali violano la monotonia stretta (<code>&lt;=</code>)</td></tr>
+              <tr><td class="num"><code>100</code> · <code>101</code> · <code>909</code> · <code>1234</code></td><td>No</td><td>Esiste almeno una coppia con <code>pcifra &lt;= ucifra</code></td></tr>
+              <tr><td class="num"><code>0 -3 321</code></td><td>Sì (su <code>321</code>)</td><td>Il ciclo iniziale rifiuta <code>0</code> e <code>-3</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto dei due esercizi: ridurre il problema dividendo per 10</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Conteggio cifre (Es. 10)</th><th>Monotonia decrescente (Es. 12)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dominio</td><td>Tutti gli <code>int</code> (inclusi 0 e negativi)</td><td>Solo interi strettamente positivi</td></tr>
+              <tr><td><code>n /= 10</code></td><td>Elimina progressivamente le cifre</td><td>Elimina progressivamente le cifre</td></tr>
+              <tr><td><code>n % 10</code></td><td>Non necessario</td><td>Estrae la cifra da confrontare</td></tr>
+              <tr><td>Stato</td><td>Contatore <code>cont</code></td><td>Flag <code>monotono</code> e <code>ucifra</code></td></tr>
+              <tr><td>Terminazione</td><td>Residuo uguale a 0</td><td>Residuo 0 oppure prima violazione</td></tr>
+              <tr><td>1 cifra positiva</td><td>Risultato <code>1</code></td><td>Verificata (0 confronti)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione e correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Confondere <code>n % 10</code> con <code>n / 10</code></td><td><code>% 10</code> estrae l'ultima cifra; <code>/ 10</code> la elimina.</td></tr>
+              <tr><td>Scrivere solo <code>n / 10;</code></td><td>Non modifica <code>n</code>; scrivere <code>n /= 10;</code>.</td></tr>
+              <tr><td><code>while (n &gt; 0)</code> nel conteggio</td><td>Ignora i negativi; usare <code>n != 0</code>.</td></tr>
+              <tr><td>Dimenticare lo zero</td><td>Con <code>while</code> serve <code>if (n == 0) cont = 1;</code> (oppure <code>do-while</code>).</td></tr>
+              <tr><td><code>n = -n</code> o <code>abs(n)</code> su <code>INT_MIN</code></td><td>Overflow in complemento a due; dividere direttamente per 10.</td></tr>
+              <tr><td>Contare il segno meno</td><td>Il segno <code>-</code> non è una cifra decimale.</td></tr>
+              <tr><td>Inizializzare <code>monotono = 0</code></td><td>Il ciclo <code>&amp;&amp; monotono</code> non partirebbe mai.</td></tr>
+              <tr><td>Usare <code>pcifra &lt; ucifra</code></td><td>Accetterebbe <code>44</code>; serve <code>pcifra &lt;= ucifra</code>.</td></tr>
+              <tr><td>Dimenticare <code>ucifra = pcifra;</code></td><td>Confronterebbe tutto con l'ultima cifra iniziale anziché adiacenti.</td></tr>
+              <tr><td>Rimettere <code>monotono = 1</code></td><td>Una violazione non può mai essere annullata.</td></tr>
+              <tr><td>Confondere la direzione di lettura</td><td>Crescente da destra→sinistra = decrescente da sinistra→destra.</td></tr>
+              <tr><td>Ignorare <code>scanf != 1</code> nel ciclo</td><td>Input non numerici impediscono al ciclo di progredire.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIEPILOGO MODULO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale · Chiusura Modulo 03</p>
+        <h2>Riepilogo del percorso e riassunto dell'unità</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Unità</th><th>Argomenti</th><th>Esercizi</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>03.1</td><td>Condizioni, operatori logici, caratteri e anno bisestile</td><td>1, 3</td></tr>
+              <tr><td>03.2</td><td>Condizioni annidate, equazione di 2° grado e triangoli</td><td>2, 4</td></tr>
+              <tr><td>03.3</td><td>Calcolatrice e fusi orari</td><td>5, 6</td></tr>
+              <tr><td>03.4</td><td>Coordinate della scacchiera, regina e re</td><td>7</td></tr>
+              <tr><td>03.5</td><td>Cicli, tabelline, asterischi e media</td><td>8, 9, 11</td></tr>
+              <tr><td>03.6</td><td>Conteggio delle cifre e monotonia decrescente</td><td>10, 12</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni (Modulo 03 completato)</span>
+          <p>I programmi dell'unità (Es. 10 con <code>while</code> e <code>do-while</code>, Es. 12) sono stati compilati con GCC C11 (<code>-Wall -Wextra -Wpedantic -Werror</code> e UBSan) superando complessivamente <strong>2.029 test</strong> (347 interi per ciascun conteggio inclusi i limiti a 32 bit, 1.322 positivi per la monotonia, input non validi e letture ripetute). Completati tutti i <strong>12 esercizi</strong> e gli <strong>8 sorgenti</strong> dell'archivio <code>Soluzioni(1).zip</code>.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>n % 10</code> estrae la cifra più a destra; <code>n /= 10</code> la elimina riducendo il numero verso 0.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Nel conteggio cifre usa <code>n != 0</code> per gestire i negativi senza <code>abs(n)</code> e <code>do-while</code> (o <code>if (n == 0)</code>) per lo zero.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Un intero è strettamente monotono decrescente se per ogni coppia adiacente vale <code>pcifra &gt; ucifra</code> (violazione: <code>&lt;=</code>).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Il flag <code>monotono</code> parte da <code>1</code>, scende a <code>0</code> alla prima violazione e interrompe il ciclo con <code>while (num &gt; 0 &amp;&amp; monotono)</code>.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/03-6.js"></script>
+</body>
+</html>

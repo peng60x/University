@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.2 Ambiente di lavoro e shell Bash — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Interfaccia grafica (GUI) e riga di comando (CLI) in Ubuntu, differenza tra terminale e shell Bash, anatomia del prompt, sintassi dei comandi, documentazione (man, help, --help), autocompletamento TAB, editor Gedit e primo esercizio pratico.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    /* Stepper ciclo terminale-shell (Fig. 1) */
+    .flow-node .node-box {
+      transition: fill var(--med) var(--ease), stroke var(--med) var(--ease), stroke-width var(--med) var(--ease), opacity var(--med) var(--ease);
+    }
+    .flow-node.is-active .node-box {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2.3;
+    }
+    .flow-node.is-done .node-box {
+      fill: var(--ok-dim);
+      stroke: var(--ok);
+      stroke-width: 1.9;
+    }
+    .flow-node.is-dim { opacity: 0.42; }
+
+    /* GUI vs CLI (Fig. 2) */
+    .dual-fs {
+      padding: var(--s-4);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .dual-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 780px) {
+      .dual-cards { grid-template-columns: 1fr; }
+    }
+    .mode-card {
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+    .mode-card.is-active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .shared-fs-bar {
+      border: 1.5px solid var(--ok);
+      border-radius: var(--r-2);
+      background: var(--ok-dim);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+      font-size: 0.9rem;
+    }
+    .shared-fs-bar code {
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent);
+      font-weight: 600;
+      color: var(--ok);
+    }
+
+    /* Anatomia del prompt (Fig. 3) */
+    .prompt-stage {
+      padding: var(--s-5) var(--s-4);
+      background: var(--surface-sunk);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+      align-items: center;
+    }
+    .prompt-line {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: var(--s-3) var(--s-4);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      border: 1px solid var(--border-bright);
+      font-family: var(--font-mono);
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      font-weight: 600;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+    .p-tok {
+      appearance: none;
+      border: 1.5px solid transparent;
+      border-radius: var(--r-1);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      padding: 3px 6px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .p-tok:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .p-tok.is-active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .p-tok.is-user { color: var(--ok); }
+    .p-tok.is-path { color: var(--accent); }
+    .p-tok.is-sym { color: var(--warn); }
+    .p-tok.is-root { color: var(--risk); }
+    .p-cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1.1em;
+      background: var(--text-muted);
+      opacity: 0.45;
+      margin-left: 4px;
+      vertical-align: middle;
+      border-radius: 1px;
+    }
+    .prompt-detail {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+      font-size: 0.9rem;
+    }
+    .prompt-detail-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+    }
+
+    /* Sintassi comandi (Fig. 4) */
+    .syntax-stage {
+      padding: var(--s-5) var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+      align-items: stretch;
+    }
+    .cmd-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-3);
+      align-items: stretch;
+      justify-content: center;
+    }
+    .cmd-slot {
+      flex: 0 1 auto;
+      min-width: 120px;
+      padding: var(--s-3) var(--s-4);
+      border: 1.5px solid var(--border-bright);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .cmd-slot.is-cmd { border-color: var(--accent); background: var(--accent-dim); }
+    .cmd-slot.is-opt { border-color: var(--warn); background: var(--warn-dim); }
+    .cmd-slot.is-arg { border-color: var(--ok); background: var(--ok-dim); }
+    .cmd-slot.is-err { border-color: var(--risk); background: var(--risk-dim); }
+    .cmd-slot.is-empty { border-style: dashed; opacity: 0.65; }
+    .cmd-slot .cs-role {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+    .cmd-slot .cs-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cmd-slot.is-cmd .cs-val { color: var(--accent); }
+    .cmd-slot.is-opt .cs-val { color: var(--warn); }
+    .cmd-slot.is-arg .cs-val { color: var(--ok); }
+    .cmd-slot.is-err .cs-val { color: var(--risk); }
+    .cmd-slot .cs-hint {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    /* Terminale interattivo (Fig. 6 e Fig. 8) */
+    .term-shell {
+      background: #14171D;
+      color: #ECE9E2;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      padding: var(--s-4);
+      min-height: 148px;
+      max-height: 300px;
+      overflow-y: auto;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .term-prompt { color: #7BD89E; font-weight: 600; }
+    .term-path { color: #7FB2FF; font-weight: 600; }
+    .term-cmd { color: #FFFFFF; font-weight: 600; }
+    .term-dim { color: #A6ACB8; }
+    .term-warn { color: #F0C46B; }
+    .term-controls {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-3);
+    }
+
+    /* Pipeline Editor -> Compilatore (Fig. 7) */
+    .pipe-node { cursor: pointer; }
+    .pipe-node rect.node-box {
+      transition: fill var(--fast) var(--ease), stroke var(--fast) var(--ease), stroke-width var(--fast) var(--ease);
+    }
+    .pipe-node:hover rect.node-box,
+    .pipe-node.is-selected rect.node-box {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2.2;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.86rem; }
+    .btn[hidden] { display: none; }
+    @media (max-width: 1120px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/01.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 12</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Interfaccia grafica Ubuntu</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>GUI e CLI a confronto</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Terminale e shell</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Bash e altre shell</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Il prompt della shell</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Sintassi e maiuscole</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Documentazione: man</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Autocompletamento TAB</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Gedit ed editor C</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Primo esercizio pratico</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.2</span></p>
+        <h1>Ambiente di lavoro e shell Bash</h1>
+        <p class="lead">
+          Il <span class="ref" data-ref="n-term">terminale</span> trasmette il testo digitato; la <span class="ref" data-ref="n-shell">shell Bash</span> lo interpreta e avvia comandi interni o programmi esterni sul sistema operativo. Qui impariamo a muoverci tra interfaccia grafica (GUI) e riga di comando (CLI) per preparare il lavoro in C.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: LabProgrammazione-Lez1.pdf, slide 23–41 e 43–44</span>
+          <span class="meta-item">Unità successiva: 01.3 — Gestione di file e directory</span>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Flusso di un comando (esempio: ls + Invio)</span>
+              <span class="chip accent">4 fasi</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 860 222" role="img" aria-label="Flusso tra Utente, Terminale, Shell Bash, Comandi interni o Programmi esterni e Sistema operativo">
+                <g class="flow-node" id="fn-user" data-ref="n-user">
+                  <rect class="node-box" x="18" y="84" width="112" height="54" rx="27"/>
+                  <text x="74" y="108" text-anchor="middle" font-size="13" font-weight="600">Utente</text>
+                  <text class="mono-t dim-t" x="74" y="124" text-anchor="middle" font-size="9.5">digita ls</text>
+                </g>
+
+                <path class="edge-path" id="fe-1" d="M130 111 H182" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="156" y="102" text-anchor="middle" font-size="9">Invio</text>
+
+                <g class="flow-node" id="fn-term" data-ref="n-term">
+                  <rect class="node-box" x="184" y="84" width="136" height="54" rx="6"/>
+                  <text x="252" y="108" text-anchor="middle" font-size="13" font-weight="600">Terminale</text>
+                  <text class="mono-t dim-t" x="252" y="124" text-anchor="middle" font-size="9.5">interfaccia I/O</text>
+                </g>
+
+                <path class="edge-path" id="fe-2" d="M320 111 H376" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="348" y="102" text-anchor="middle" font-size="9">trasmette</text>
+
+                <g class="flow-node" id="fn-shell" data-ref="n-shell">
+                  <rect class="node-box is-key" x="378" y="80" width="144" height="62" rx="6"/>
+                  <text class="accent-t" x="450" y="107" text-anchor="middle" font-size="13" font-weight="700">Shell Bash</text>
+                  <text class="mono-t dim-t" x="450" y="124" text-anchor="middle" font-size="9.5">interpreta</text>
+                </g>
+
+                <path class="edge-path" id="fe-3a" d="M522 102 H554 V58 H580" marker-end="url(#ah-main)"/>
+                <path class="edge-path" id="fe-3b" d="M522 120 H554 V164 H580" marker-end="url(#ah-main)"/>
+
+                <g class="flow-node" id="fn-builtin">
+                  <rect class="node-box" x="582" y="34" width="138" height="48" rx="6"/>
+                  <text x="651" y="55" text-anchor="middle" font-size="11.5" font-weight="600">Comandi interni</text>
+                  <text class="mono-t dim-t" x="651" y="70" text-anchor="middle" font-size="9.5">es. cd (builtin)</text>
+                </g>
+
+                <g class="flow-node" id="fn-ext">
+                  <rect class="node-box" x="582" y="140" width="138" height="48" rx="6"/>
+                  <text x="651" y="161" text-anchor="middle" font-size="11.5" font-weight="600">Programmi esterni</text>
+                  <text class="mono-t dim-t" x="651" y="176" text-anchor="middle" font-size="9.5">es. ls, man</text>
+                </g>
+
+                <path class="edge-path" id="fe-4a" d="M720 58 H746 V98 H756" marker-end="url(#ah-main)"/>
+                <path class="edge-path" id="fe-4b" d="M720 164 H746 V124 H756" marker-end="url(#ah-main)"/>
+
+                <g class="flow-node" id="fn-os">
+                  <rect class="node-box" x="758" y="80" width="88" height="62" rx="6"/>
+                  <text x="802" y="106" text-anchor="middle" font-size="11.5" font-weight="600">Sistema</text>
+                  <text x="802" y="122" text-anchor="middle" font-size="11.5" font-weight="600">operativo</text>
+                </g>
+
+                <!-- Ritorno output verso terminale -->
+                <path class="edge-path flow-dash" id="fe-ret" d="M802 142 V202 H252 V140" marker-end="url(#ah-ok)"/>
+                <text class="mono-t ok-t halo" x="526" y="198" text-anchor="middle" font-size="10">output testuale mostrato nel terminale</text>
+              </svg>
+            </div>
+            <div class="player-bar">
+              <div class="player-caption" aria-live="polite">
+                <span class="player-step-num" id="ls-step-num">1 / 4</span>
+                <span id="ls-step-text">L'utente digita ls nel terminale e preme Invio.</span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="ls-prev">← Prec</button>
+                <button type="button" class="player-btn" id="ls-play">▶ Play</button>
+                <button type="button" class="player-btn" id="ls-next">Succ →</button>
+                <input type="range" class="ve-range player-scrub" id="ls-scrub" min="0" max="3" value="0" aria-label="Fase di esecuzione del comando">
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Quando premi Invio dopo <code>ls</code>, il terminale trasmette il testo alla shell Bash, che interpreta ed esegue il comando e mostra il risultato nello stesso terminale.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>La GUI di Ubuntu organizza accesso, file manager, terminale ed editor</h2>
+        <div class="prose">
+          <p>
+            Ubuntu offre un'interfaccia grafica chiamata <strong>GUI</strong> (<em>Graphical User Interface</em>) per interagire tramite finestre, icone, menu e pulsanti. Le immagini presenti nelle slide mostrano una versione meno recente di Ubuntu, ma i concetti fondamentali restano invariati.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Elemento</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Schermata di login</td><td>Consente di accedere con le proprie credenziali</td></tr>
+              <tr><td class="prop-name">Desktop</td><td>Ambiente di lavoro principale</td></tr>
+              <tr><td class="prop-name">Dock</td><td>Accesso rapido alle applicazioni</td></tr>
+              <tr><td class="prop-name">File manager</td><td>Esplorazione e gestione di file e cartelle</td></tr>
+              <tr><td class="prop-name">Terminale</td><td>Interazione con il sistema attraverso comandi</td></tr>
+              <tr><td class="prop-name">Editor di testo</td><td>Scrittura e modifica dei file di testo e dei programmi</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <span class="chip">Il file manager</span>
+          <p>Permette di esplorare il file system graficamente: spostarsi tra le directory, visualizzare file e sottocartelle, creare cartelle e file (quando l'interfaccia lo consente), copiare, spostare, rinominare ed eliminare file, e cambiare vista (es. da icone a elenco). Tutte queste operazioni si possono svolgere anche da terminale.</p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>GUI e CLI sono due interfacce diverse sullo stesso file system</h2>
+        <div class="prose">
+          <p>
+            Linux supporta due modalità principali di interazione. Non rappresentano due file system separati: entrambe agiscono esattamente sugli stessi file e sulle stesse directory.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Stessa azione, due modalità · scegli come aprire Documenti</span>
+              <div class="seg-group" id="mode-switch" role="group" aria-label="Scegli modalità GUI o CLI">
+                <button type="button" class="seg-btn is-active" data-mode="gui" aria-pressed="true">GUI</button>
+                <button type="button" class="seg-btn" data-mode="cli" aria-pressed="false">CLI</button>
+              </div>
+            </div>
+            <div class="dual-fs">
+              <div class="dual-cards">
+                <div class="mode-card is-active" id="card-gui">
+                  <div class="ctrl-row" style="justify-content: space-between;">
+                    <h3>GUI — Graphical User Interface</h3>
+                    <span class="chip accent">Mouse + finestre</span>
+                  </div>
+                  <p style="font-size: 0.88rem; color: var(--text-dim);">Utilizza finestre, icone e menu. Intuitiva per chi inizia.</p>
+                  <p class="mono" style="font-size: 0.86rem;">Azione: <strong>doppio clic</strong> sull'icona <code>Documenti</code></p>
+                </div>
+                <div class="mode-card" id="card-cli">
+                  <div class="ctrl-row" style="justify-content: space-between;">
+                    <h3>CLI — Command Line Interface</h3>
+                    <span class="chip">Tastiera + comandi</span>
+                  </div>
+                  <p style="font-size: 0.88rem; color: var(--text-dim);">Utilizza comandi testuali. Efficiente per operazioni ripetitive e automazione.</p>
+                  <p class="mono" style="font-size: 0.86rem;">Azione: digita <code>cd Documenti</code> + Invio</p>
+                </div>
+              </div>
+              <div class="shared-fs-bar" aria-live="polite">
+                <span><strong>Unico file system condiviso:</strong> <span id="mode-effect">il file manager apre la stessa directory reale del terminale.</span></span>
+                <code>/home/fabio/Documenti</code>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Doppio clic nella GUI e <code>cd Documenti</code> nella CLI raggiungono la stessa directory <code>/home/fabio/Documenti</code> sullo stesso file system.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>GUI</th>
+                <th>CLI</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Graphical User Interface</td><td>Command Line Interface</td></tr>
+              <tr><td>Utilizza finestre e icone</td><td>Utilizza comandi testuali</td></tr>
+              <tr><td>Si controlla principalmente con mouse e tastiera</td><td>Si controlla principalmente con la tastiera</td></tr>
+              <tr><td>Intuitiva per chi inizia</td><td>Efficiente per operazioni ripetitive e automazione</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Il terminale trasmette i caratteri; la shell interpreta i comandi</h2>
+        <div class="prose">
+          <p>
+            Il <span class="ref" data-ref="n-term"><strong>terminale</strong></span> è l'interfaccia attraverso cui l'utente digita comandi e legge le risposte testuali dei programmi. In un ambiente grafico si usa di solito un <em>emulatore di terminale</em>, avviabile dal menu delle applicazioni oppure, in molte configurazioni Ubuntu, con la scorciatoia <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>.
+          </p>
+          <p>
+            La <span class="ref" data-ref="n-shell"><strong>shell</strong></span> è invece il programma che riceve il comando, ne analizza la sintassi e, se necessario, avvia un programma (o esegue un comando interno). Quando esegui <code>ls</code> e premi Invio avvengono quattro passaggi, visibili in <a href="#fig-1">Fig. 1</a>:
+          </p>
+          <ol>
+            <li>Il terminale trasmette il comando alla shell.</li>
+            <li>La shell interpreta il comando.</li>
+            <li>Il comando viene eseguito.</li>
+            <li>Le informazioni risultanti vengono normalmente visualizzate nel terminale.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Bash è la shell di riferimento del laboratorio</h2>
+        <div class="prose">
+          <p>
+            <strong>Bash</strong> significa <em>Bourne-Again Shell</em>: è una shell della famiglia UNIX sviluppata a partire dalla tradizione della Bourne shell (dal nome di Stephen Bourne). Esistono anche altre shell come <code>sh</code>, <code>Zsh</code> e <code>Fish</code>; la shell disponibile o predefinita dipende dal sistema, ma il corso prende Bash come riferimento.
+          </p>
+        </div>
+
+        <div class="strip-4" aria-label="Principali capacità della shell Bash">
+          <div>
+            <span class="label">Uso 01</span>
+            <h3>Comandi e programmi</h3>
+            <p>Esegue comandi interattivi e avvia programmi esterni.</p>
+          </div>
+          <div>
+            <span class="label">Uso 02</span>
+            <h3>File e directory</h3>
+            <p>Gestisce file e cartelle direttamente da riga di comando.</p>
+          </div>
+          <div>
+            <span class="label">Uso 03</span>
+            <h3>Combinazione</h3>
+            <p>Permette di combinare più operazioni in sequenza.</p>
+          </div>
+          <div>
+            <span class="label">Uso 04</span>
+            <h3>Script</h3>
+            <p>Automatizza attività ripetitive mediante script.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Il prompt mostra chi sei, su quale macchina e in quale directory ti trovi</h2>
+        <div class="prose">
+          <p>
+            Quando Bash è pronta a ricevere un comando, mostra una riga chiamata <strong>prompt</strong>. Il formato può cambiare in base alla configurazione; per convenzione <code>$</code> indica un utente ordinario e <code>#</code> l'utente amministratore <code>root</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Anatomia interattiva del prompt · clicca una parte</span>
+              <div class="seg-group" id="prompt-preset" role="group" aria-label="Esempi di prompt">
+                <button type="button" class="seg-btn is-active" data-pp="home" aria-pressed="true">Home (~)</button>
+                <button type="button" class="seg-btn" data-pp="docs" aria-pressed="false">~/Documenti</button>
+                <button type="button" class="seg-btn" data-pp="root" aria-pressed="false">Utente root (#)</button>
+              </div>
+            </div>
+            <div class="prompt-stage">
+              <div class="prompt-line" id="prompt-line" aria-label="Riga di prompt interattiva"></div>
+              <span class="label">Clicca ciascun simbolo per ispezionarne il significato</span>
+            </div>
+            <div class="prompt-detail" aria-live="polite">
+              <div class="prompt-detail-main">
+                <code id="pd-tok">fabio</code>
+                <span class="chip accent" id="pd-role">Nome utente</span>
+                <p id="pd-desc">Indica l'account con cui è aperta la sessione nella shell.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Struttura tipica del prompt Ubuntu. Il simbolo finale distingue utenti ordinari (<code>$</code>) da <code>root</code> (<code>#</code>).</figcaption>
+        </figure>
+
+        <div class="callout">
+          <span class="chip risk">Importante</span>
+          <p>Il prompt viene visualizzato <strong>automaticamente</strong>. Se un esempio mostra <code>$ pwd</code>, bisogna digitare soltanto <code>pwd</code>, senza il simbolo <code>$</code>.</p>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>I comandi seguono comando [opzioni] [argomenti] e distinguono le maiuscole</h2>
+        <div class="prose">
+          <p>
+            Nella notazione didattica <code>comando [opzioni] [argomenti]</code>, le parentesi quadre indicano elementi <strong>facoltativi</strong> e non vanno digitate. Non tutti i comandi accettano le stesse opzioni o gli stessi argomenti.
+          </p>
+          <p>
+            Bash distingue maiuscole e minuscole (<em>case-sensitive</em>): <code>pwd</code> mostra la directory corrente, mentre <code>PWD</code> genera di norma <code>command not found</code>. Anche sui file system Linux più comuni <code>main.c</code> e <code>Main.c</code> possono indicare due file diversi.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Scomposizione del comando · scegli un esempio</span>
+              <div class="seg-group" id="cmd-presets" role="group" aria-label="Esempi di comandi">
+                <button type="button" class="seg-btn is-active" data-cmd="ls-l-doc" aria-pressed="true">ls -l Documenti</button>
+                <button type="button" class="seg-btn" data-cmd="ls" aria-pressed="false">ls</button>
+                <button type="button" class="seg-btn" data-cmd="ls-a" aria-pressed="false">ls -a</button>
+                <button type="button" class="seg-btn" data-cmd="ls-all" aria-pressed="false">ls --all</button>
+                <button type="button" class="seg-btn" data-cmd="pwd" aria-pressed="false">pwd</button>
+                <button type="button" class="seg-btn" data-cmd="PWD" aria-pressed="false">PWD</button>
+              </div>
+            </div>
+            <div class="syntax-stage">
+              <div class="cmd-slots" id="cmd-slots" aria-live="polite"></div>
+            </div>
+            <div class="prompt-detail" aria-live="polite">
+              <div class="prompt-detail-main">
+                <span class="chip accent" id="cs-badge">Sintassi valida</span>
+                <p id="cs-note">Comando per elencare in formato dettagliato (-l) il contenuto della directory Documenti.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Ogni parte del comando svolge un ruolo preciso. Le opzioni brevi usano un trattino (<code>-a</code>), quelle lunghe due trattini (<code>--all</code>); <code>PWD</code> fallisce perché la shell è sensibile alle maiuscole.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Tre strumenti per consultare la documentazione: man, help e --help</h2>
+        <div class="prose">
+          <p>
+            Quando non ricordi la sintassi o le opzioni di un comando, puoi consultare la documentazione integrata. Nella visualizzazione più comune di <code>man</code> si scorre con le <strong>frecce</strong> o la <strong>barra spaziatrice</strong> e si esce premendo <kbd>q</kbd>. Non tutte le installazioni includono tutte le pagine di manuale.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="cases">
+            <article class="case-card" data-st="ok">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3><code>man ls</code></h3>
+                <span class="chip accent">Manuale completo</span>
+              </div>
+              <div class="case-mini">
+                <svg class="diagram" viewBox="0 0 260 88" role="img" aria-label="Pagina di manuale consultabile con frecce, spazio e q per uscire">
+                  <rect class="node-box is-key" x="14" y="14" width="232" height="60" rx="6"/>
+                  <text class="mono-t accent-t" x="130" y="34" text-anchor="middle" font-size="11.5" font-weight="700">man nome-comando</text>
+                  <text class="dim-t" x="130" y="51" text-anchor="middle" font-size="10">scopo · sintassi · opzioni · rimandi</text>
+                  <text class="mono-t muted-t" x="130" y="66" text-anchor="middle" font-size="9.5">↑↓ / Spazio scorri · q esci</text>
+                </svg>
+              </div>
+              <p>Apre la pagina del manuale installata nel sistema per il comando richiesto.</p>
+            </article>
+
+            <article class="case-card" data-st="ok">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3><code>help cd</code></h3>
+                <span class="chip ok">Builtin Bash</span>
+              </div>
+              <div class="case-mini">
+                <svg class="diagram" viewBox="0 0 260 88" role="img" aria-label="help documenta i comandi interni della shell Bash">
+                  <rect class="node-box is-ok" x="14" y="14" width="232" height="60" rx="6"/>
+                  <text class="mono-t ok-t" x="130" y="36" text-anchor="middle" font-size="11.5" font-weight="700">help comando-interno</text>
+                  <text class="dim-t" x="130" y="55" text-anchor="middle" font-size="10">guida rapida integrata in Bash</text>
+                </svg>
+              </div>
+              <p>Pensato per i comandi interni di Bash, come <code>cd</code>.</p>
+            </article>
+
+            <article class="case-card" data-st="warn">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3><code>ls --help</code></h3>
+                <span class="chip">Programmi GNU</span>
+              </div>
+              <div class="case-mini">
+                <svg class="diagram" viewBox="0 0 260 88" role="img" aria-label="Opzione --help supportata da molti programmi GNU">
+                  <rect class="node-box" x="14" y="14" width="232" height="60" rx="6"/>
+                  <text class="mono-t" x="130" y="36" text-anchor="middle" font-size="11.5" font-weight="700">programma --help</text>
+                  <text class="dim-t" x="130" y="55" text-anchor="middle" font-size="10">riepilogo diretto nel terminale</text>
+                </svg>
+              </div>
+              <p>Stampa subito un riepilogo di uso e opzioni per molti strumenti GNU.</p>
+            </article>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Usa <code>man</code> per il manuale completo, <code>help</code> per i comandi interni di Bash e <code>--help</code> per un riepilogo veloce dei programmi GNU.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Il tasto TAB completa comandi e percorsi riducendo gli errori</h2>
+        <div class="prose">
+          <p>
+            In Bash, premere <kbd>TAB</kbd> mentre si digita un comando o un percorso completa automaticamente il nome se la corrispondenza è univoca (es. <code>cd Doc</code> → <code>cd Documenti/</code>). Se invece più nomi condividono lo stesso prefisso, in molte configurazioni basta premere <kbd>TAB</kbd> una seconda volta per elencare le alternative.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore di autocompletamento TAB</span>
+              <div class="seg-group" id="tab-scenarios" role="group" aria-label="Scegli scenario TAB">
+                <button type="button" class="seg-btn is-active" data-tsc="unique" aria-pressed="true">Univoco: cd Doc</button>
+                <button type="button" class="seg-btn" data-tsc="ambig" aria-pressed="false">Ambiguo: cd S</button>
+              </div>
+            </div>
+            <div class="term-shell" id="tab-term" aria-live="polite"></div>
+            <div class="term-controls">
+              <div class="ctrl-row">
+                <button type="button" class="btn btn-primary" id="tab-press-btn">Premi TAB</button>
+                <button type="button" class="btn" id="tab-reset-btn">Reimposta</button>
+              </div>
+              <span class="label" id="tab-status">0 pressioni di TAB</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Con un solo candidato (<code>Doc</code> → <code>Documenti/</code>) Bash completa al primo <kbd>TAB</kbd>. Con più candidati (<code>Scaricati/</code>, <code>Scrivania/</code>) il doppio <kbd>TAB</kbd> mostra le alternative.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 09 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Gedit scrive il sorgente C; non è il compilatore</h2>
+        <div class="prose">
+          <p>
+            <strong>Gedit</strong> è l'editor grafico di testo semplice presentato nelle slide per scrivere e modificare codice sorgente senza imparare comandi dedicati dell'editor (su altri sistemi potrebbe essere presente un editor differente). I passaggi tipici sono: aprire l'editor, creare un nuovo documento, scrivere il codice, salvarlo con estensione <code>.c</code> (es. <code>main.c</code>) e verificare che sia nella directory desiderata.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-7">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Dalla scrittura all'esecuzione · clicca una fase</span>
+              <span class="chip">Editor ≠ Compilatore</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 860 132" role="img" aria-label="Pipeline dal codice sorgente scritto in Gedit al compilatore C, al file eseguibile e all'esecuzione">
+                <path class="edge-path is-hot" d="M168 66 H204" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M350 66 H386" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-ok" d="M546 66 H582" marker-end="url(#ah-ok)"/>
+                <path class="edge-path is-ok" d="M712 66 H744" marker-end="url(#ah-ok)"/>
+
+                <g class="pipe-node is-selected" data-pipe="editor" tabindex="0" role="button" aria-label="Editor di testo Gedit">
+                  <rect class="node-box" x="14" y="34" width="154" height="64" rx="6"/>
+                  <text x="91" y="61" text-anchor="middle" font-size="12.5" font-weight="600">Editor di testo</text>
+                  <text class="mono-t dim-t" x="91" y="80" text-anchor="middle" font-size="10">scrittura (Gedit)</text>
+                </g>
+
+                <g class="pipe-node" data-pipe="source" tabindex="0" role="button" aria-label="File sorgente main.c">
+                  <rect class="node-box" x="206" y="34" width="144" height="64" rx="6"/>
+                  <text class="mono-t" x="278" y="61" text-anchor="middle" font-size="12.5" font-weight="700">main.c</text>
+                  <text class="dim-t" x="278" y="80" text-anchor="middle" font-size="10">codice sorgente</text>
+                </g>
+
+                <g class="pipe-node" data-pipe="compiler" tabindex="0" role="button" aria-label="Compilatore C">
+                  <rect class="node-box" x="388" y="34" width="158" height="64" rx="6"/>
+                  <text x="467" y="61" text-anchor="middle" font-size="12.5" font-weight="600">Compilatore C</text>
+                  <text class="dim-t" x="467" y="80" text-anchor="middle" font-size="10">traduzione</text>
+                </g>
+
+                <g class="pipe-node" data-pipe="exe" tabindex="0" role="button" aria-label="File eseguibile">
+                  <rect class="node-box is-ok" x="584" y="34" width="128" height="64" rx="6"/>
+                  <text class="ok-t" x="648" y="61" text-anchor="middle" font-size="12" font-weight="600">File eseguibile</text>
+                  <text class="mono-t dim-t" x="648" y="80" text-anchor="middle" font-size="10">programma</text>
+                </g>
+
+                <g class="pipe-node" data-pipe="run" tabindex="0" role="button" aria-label="Esecuzione del programma">
+                  <rect class="node-box" x="746" y="34" width="100" height="64" rx="6"/>
+                  <text x="796" y="61" text-anchor="middle" font-size="12" font-weight="600">Esecuzione</text>
+                  <text class="mono-t dim-t" x="796" y="80" text-anchor="middle" font-size="9.5">terminale</text>
+                </g>
+              </svg>
+            </div>
+            <div class="prompt-detail" aria-live="polite">
+              <div class="prompt-detail-main">
+                <strong id="pipe-title">Editor di testo (Gedit o altro)</strong>
+                <p id="pipe-desc">Scrive e modifica il codice sorgente C salvandolo come file di testo .c. Non compila né esegue il programma.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 7.</span>L'editor produce il testo <code>main.c</code>; il compilatore C lo traduce in un file eseguibile quando compilazione e collegamento riescono.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("Il mio primo programma\n");
+    return 0;
+}</code></pre>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Strumento</th>
+                  <th>Ruolo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="prop-name">Gedit o altro editor</td><td>Scrive e modifica il codice</td></tr>
+                <tr><td class="prop-name">Compilatore C</td><td>Traduce il sorgente in eseguibile (quando compilazione e collegamento riescono)</td></tr>
+                <tr><td class="prop-name">Shell</td><td>Interpreta i comandi per avviare gli strumenti</td></tr>
+                <tr><td class="prop-name">Terminale</td><td>Permette di inserire i comandi e vedere i risultati</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-dim);">Questo esempio in C è soltanto un'anticipazione: la programmazione in C viene affrontata separatamente nel corso di Programmazione I.</p>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Primo esercizio pratico: prova pwd, ls, ls -l e man ls</h2>
+        <div class="prose">
+          <p>
+            Apri il terminale ed esegui questi quattro comandi uno alla volta. L'output effettivo dipende dall'utente, dalla lingua, dai file presenti e dalla configurazione del computer.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-8">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Sessione illustrativa · clicca un comando per eseguirlo</span>
+              <span class="chip ok">Bash interattivo</span>
+            </div>
+            <div class="term-shell" id="prac-term" aria-live="polite"></div>
+            <div class="term-controls">
+              <div class="ctrl-row">
+                <button type="button" class="btn" data-run="pwd">pwd</button>
+                <button type="button" class="btn" data-run="ls">ls</button>
+                <button type="button" class="btn" data-run="ls -l">ls -l</button>
+                <button type="button" class="btn" data-run="man ls">man ls</button>
+                <button type="button" class="btn btn-primary" id="man-quit-btn" hidden>q (esci da man)</button>
+              </div>
+              <button type="button" class="btn" id="prac-clear-btn">Pulisci</button>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 8.</span>Simulazione illustrativa della prima sessione nel terminale. Con <code>man ls</code> si entra nel visualizzatore del manuale e si esce con <kbd>q</kbd>.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Risultato atteso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>pwd</code></td><td>Visualizza il percorso assoluto della directory corrente</td></tr>
+              <tr><td><code>ls</code></td><td>Elenca il contenuto non nascosto della directory</td></tr>
+              <tr><td><code>ls -l</code></td><td>Mostra un elenco con informazioni dettagliate</td></tr>
+              <tr><td><code>man ls</code></td><td>Apre il manuale del comando <code>ls</code>, se disponibile</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>La GUI permette di usare il sistema con finestre, icone e menu; la CLI con comandi testuali.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Il terminale è l'interfaccia attraverso cui si comunica con la shell.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>La shell interpreta i comandi; Bash è una shell della famiglia UNIX.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Il prompt indica che la shell è pronta a ricevere un comando.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>La sintassi generale è <code>comando [opzioni] [argomenti]</code>. Il simbolo del prompt non va digitato.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>I nomi dei comandi (e di norma i file Linux) distinguono maiuscole e minuscole.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span><code>man</code>, <code>help</code> e <code>--help</code> aiutano a consultare la documentazione.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span><kbd>TAB</kbd> completa automaticamente comandi e percorsi.</span></div>
+          <div class="summary-item"><span class="s-num">09</span><span>Gedit è un editor di testo per scrivere codice sorgente; editor e compilatore hanno funzioni differenti.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Unità successiva: 01.3 — Gestione di file e directory.</strong> Fonte: <code>LabProgrammazione-Lez1.pdf</code>, slide 23–41; anticipazione dei comandi <code>pwd</code> e <code>ls</code> delle slide 43–44.</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/01-2.js"></script>
+</body>
+</html>

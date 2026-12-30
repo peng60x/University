@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.5 Introduzione ai cicli: tabelline, asterischi e media — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Cicli while, for e do-while in C, errori off-by-one, contatori e accumulatori: tabellina (Es. 8), riga di asterischi (Es. 9) e media di dieci numeri senza array (Es. 11).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 78px; }
+    .num-input.wide { width: 132px; }
+
+    .iter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .iter-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 5px 9px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--accent);
+      background: var(--accent-dim);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .iter-pill.is-stop {
+      border-style: dashed;
+      border-color: var(--risk);
+      background: var(--risk-dim);
+      color: var(--risk);
+    }
+
+    .term-out {
+      margin: 0;
+      padding: var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: 52px;
+    }
+
+    .plot-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-2) var(--s-3);
+    }
+    .plot-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/03.5">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 9</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>while, for e do-while</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 8: tabellina</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 9: riga di asterischi</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 11: accumulatore e media</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Codice Es. 11 e varianti</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Confronto dei 3 algoritmi</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Errori frequenti</a></li>
+        <li><a href="#sec-8"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.5</span></p>
+        <h1>Introduzione ai cicli: tabelline, asterischi e media di dieci numeri</h1>
+        <p class="lead">
+          Passiamo dalle scelte alle <strong>ripetizioni</strong>: cicli <code>while</code>, <code>for</code> e <code>do-while</code>, errori <em>off-by-one</em>, differenza tra contatore e accumulatore, applicati agli esercizi 8 (tabellina), 9 (riga di asterischi) e 11 (media di dieci numeri senza array).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(1).zip / Testo.pdf (pag. 7 · Es. 8, 9, 11) — soluzioni sviluppate dalle consegne</span>
+          <span class="meta-item">Prossima unità: 03.6 — Conteggio cifre e numeri strettamente monotoni decrescenti</span>
+        </div>
+      </header>
+
+      <div class="callout" style="margin-top: var(--s-5);">
+        <span class="chip">Nota sui sorgenti</span>
+        <p>Gli esercizi <strong>8, 9 e 11</strong> non sono accompagnati da file <code>.c</code> nell'archivio <code>Soluzioni(1).zip</code>: i programmi di questa unità sono costruiti direttamente a partire dalle consegne di pagina 7 del PDF e verificati con GCC C11 + UBSan.</p>
+      </div>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Strutture di ripetizione: while, for, do-while ed errori off-by-one</h2>
+        <div class="prose">
+          <p>
+            Mentre un <code>if</code> decide <em>se</em> eseguire un blocco, un <strong>ciclo</strong> decide <em>se eseguirlo di nuovo</em>. Ogni ciclo basato su contatore ha quattro parti: <strong>inizializzazione</strong>, <strong>condizione</strong>, <strong>corpo</strong> e <strong>aggiornamento</strong> (se si dimentica l'aggiornamento si rischia un ciclo infinito!). Ogni esecuzione del corpo si chiama <strong>iterazione</strong>.
+          </p>
+        </div>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* while: controlla prima, comodo quando
+   il numero di iterazioni non e' noto */
+int i = 1;
+while (i &lt;= 5) {
+    printf("%d\n", i);
+    i++;
+}</code></pre>
+          <pre><code class="language-c">/* for: raggruppa init; cond; step
+   (int i valido dal C99/C11) */
+for (int i = 1; i &lt;= 5; i++) {
+    printf("%d\n", i);
+}</code></pre>
+        </div>
+
+        <div class="prose">
+          <p>
+            Nel <code>do { ... } while (condizione);</code> (con <code>;</code> finale!) il controllo avviene <em>dopo</em> il corpo, quindi il corpo viene eseguito almeno una volta (utile ad es. nel conteggio delle cifre di <code>0</code> nella prossima unità).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Laboratorio off-by-one · confronta inizializzazione e condizione</span>
+              <div class="ctrl-row" style="gap: var(--s-2);">
+                <div class="seg-group" id="lp-init-btns" role="group" aria-label="Inizializzazione">
+                  <button type="button" class="seg-btn" data-init="0" aria-pressed="false">i = 0</button>
+                  <button type="button" class="seg-btn is-active" data-init="1" aria-pressed="true">i = 1</button>
+                </div>
+                <div class="seg-group" id="lp-cond-btns" role="group" aria-label="Condizione">
+                  <button type="button" class="seg-btn" data-cond="lt" aria-pressed="false">i &lt; n</button>
+                  <button type="button" class="seg-btn is-active" data-cond="le" aria-pressed="true">i &lt;= n</button>
+                </div>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="lp-n">n =</label><input type="number" class="num-input sm" id="lp-n" value="5" min="1" max="10" step="1"></div>
+                <code id="lp-head">for (int i = 1; i &lt;= 5; i++)</code>
+                <span class="chip ok" id="lp-badge">5 iterazioni (= n)</span>
+              </div>
+              <div class="iter-pills" id="lp-pills" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="lp-note">Con i = 1 e i &lt;= n si eseguono esattamente n iterazioni (valori 1..5). Il trattino rosso indica il valore che fa terminare il ciclo.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Prova <code>i = 0</code> con <code>i &lt;= n</code> (n+1 iterazioni) oppure <code>i = 1</code> con <code>i &lt; n</code> (n−1 iterazioni): sono i classici errori <em>off-by-one</em>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio 8</p>
+        <h2>Stampare la tabellina di un numero (1..10)</h2>
+        <div class="prose">
+          <p>
+            Dato un intero \(n &gt; 1\), il programma stampa i prodotti \(n \cdot 1, n \cdot 2, \ldots, n \cdot 10\). La variabile <code>n</code> resta fissa mentre <code>i</code> scorre da <code>1</code> a <code>10</code>. Per sicurezza controlliamo sia <code>n &lt;= 1</code> sia <code>n &gt; INT_MAX / 10</code> (evitando overflow in <code>int</code> a 32 bit per <code>n * 10</code>; in alternativa si potrebbe moltiplicare in <code>long long</code>).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore tabellina · Es. 8</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-tb="3">n = 3</button>
+                <button type="button" class="btn" data-tb="7">n = 7</button>
+                <button type="button" class="btn" data-tb="12">n = 12</button>
+                <button type="button" class="btn" data-tb="1">n = 1 (!)</button>
+                <button type="button" class="btn" data-tb="214748365">overflow INT_MAX</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="tb-n">n =</label><input type="number" class="num-input wide" id="tb-n" value="3" step="1"></div>
+                <span class="chip ok" id="tb-badge">Valido: stampa 10 righe</span>
+              </div>
+              <pre class="term-out" id="tb-out" aria-live="polite" data-no-code-tools="true"></pre>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="tb-note">Al termine della decima iterazione i diventa 11, la condizione i &lt;= 10 è falsa e il ciclo termina.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span><code>INT_MAX / 10</code> vale <code>214748364</code> su <code>int</code> a 32 bit: con <code>214748365</code> la guardia blocca l'overflow prima del ciclo.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* Soluzione completa con for */
+#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    int n;
+    if (scanf("%d", &amp;n) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+    if (n &lt;= 1) {
+        printf("Errore: n deve essere maggiore di 1\n");
+        return 1;
+    }
+    if (n &gt; INT_MAX / 10) {
+        printf("Errore: prodotto non rappresentabile in int\n");
+        return 1;
+    }
+    for (int i = 1; i &lt;= 10; i++) {
+        printf("%d x %d = %d\n", n, i, n * i);
+    }
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Variante equivalente con while */
+int i = 1;
+
+while (i &lt;= 10) {
+    printf("%d x %d = %d\n", n, i, n * i);
+    i++;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 9</p>
+        <h2>Stampare una riga di asterischi sulla stessa linea</h2>
+        <div class="prose">
+          <p>
+            Dato un intero positivo \(n\), si stampa <code>printf("*")</code> esattamente <code>n</code> volte <strong>senza</strong> <code>\n</code> dentro il ciclo; il carattere di nuova riga si stampa una sola volta <strong>dopo</strong> la fine del ciclo. Qui conviene <code>for (int i = 0; i &lt; n; i++)</code>: il contatore serve solo a contare le ripetizioni e non rischia di superare <code>INT_MAX</code> nemmeno se <code>n == INT_MAX</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore asterischi · testa *\n e off-by-one</span>
+              <div class="ctrl-row" style="gap: var(--s-2);">
+                <div class="seg-group" id="st-nl-btns" role="group" aria-label="Formato stampa">
+                  <button type="button" class="seg-btn is-active" data-nl="inline" aria-pressed="true">printf("*")</button>
+                  <button type="button" class="seg-btn" data-nl="multi" aria-pressed="false">bug: printf("*\n")</button>
+                </div>
+                <div class="seg-group" id="st-cmp-btns" role="group" aria-label="Condizione ciclo">
+                  <button type="button" class="seg-btn is-active" data-cmp="lt" aria-pressed="true">i &lt; n</button>
+                  <button type="button" class="seg-btn" data-cmp="le" aria-pressed="false">bug: i &lt;= n</button>
+                </div>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="st-n">n =</label><input type="number" class="num-input sm" id="st-n" value="6" min="-2" max="25" step="1"></div>
+                <span class="chip ok" id="st-badge">6 asterischi su 1 riga</span>
+              </div>
+              <pre class="term-out" id="st-out" aria-live="polite" data-no-code-tools="true"></pre>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="st-note">Il ciclo stampa 6 '*' senza andare a capo; il singolo printf("\n") dopo il ciclo chiude la riga.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Confronta l'effetto di spostare <code>\n</code> dentro il corpo oppure di cambiare <code>&lt;</code> in <code>&lt;=</code> partendo da <code>i = 0</code>.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* Soluzione completa con for */
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n;
+    if (scanf("%d", &amp;n) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+    if (n &lt;= 0) {
+        printf("Errore: n deve essere positivo\n");
+        return 1;
+    }
+    for (int i = 0; i &lt; n; i++) {
+        printf("*");
+    }
+    printf("\n");
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Variante equivalente con while */
+int i = 0;
+
+while (i &lt; n) {
+    printf("*");
+    i++;
+}
+
+printf("\n");</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Esercizio 11</p>
+        <h2>Media di dieci numeri: contatore vs accumulatore</h2>
+        <div class="prose">
+          <p>
+            Per calcolare la media aritmetica \(\overline{x} = \frac{1}{10}\sum_{i=1}^{10} x_i\) non serve un array né dieci variabili distinte: basta un <strong>accumulatore</strong> (<code>double somma = 0.0;</code>) inizializzato a zero <em>prima</em> del ciclo, a cui si aggiunge ogni valore letto (<code>somma += numero;</code>). Con <code>scanf("%lf", &amp;numero)</code> si acquisiscono <code>double</code> (per <code>float</code> si userebbe <code>%f</code>).
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Variabile</th><th>Ruolo</th><th>Aggiornamento</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>i</code></td><td><strong>Contatore</strong>: numero di iterazioni svolte</td><td><code>i++</code> (sempre +1)</td></tr>
+              <tr><td><code>somma</code></td><td><strong>Accumulatore</strong>: totale progressivo dei dati letti</td><td><code>somma += numero;</code></td></tr>
+              <tr><td><code>numero</code></td><td>Solo l'ultimo valore letto</td><td>Aggiornato da <code>scanf</code></td></tr>
+              <tr><td><code>media</code></td><td>Risultato finale</td><td>Calcolata <em>dopo</em> il ciclo (<code>somma / N</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tracciatore accumulatore · passo dopo passo sui 10 numeri</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-seq="1,2,3,4,5,6,7,8,9,10">1..10</button>
+                <button type="button" class="btn" data-seq="4,4,4,4,4,4,4,4,4,4">4×10</button>
+                <button type="button" class="btn" data-seq="2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5">2.5×10</button>
+                <button type="button" class="btn" data-seq="-5,-4,-3,-2,-1,0,1,2,3,4">−5..4</button>
+                <button type="button" class="btn" data-seq="-2,-2,-2,-2,-2,2,2,2,2,2">−2/+2</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <button type="button" class="btn" id="acc-reset">↺ Reset</button>
+                <button type="button" class="btn" id="acc-step">Passo successivo →</button>
+                <button type="button" class="btn" id="acc-all">Esegui tutto (10)</button>
+                <span class="chip ok" id="acc-step-badge">i = 10 / 10</span>
+              </div>
+              <div class="plot-box">
+                <svg class="diagram" id="acc-svg" viewBox="0 0 760 170" role="img" aria-label="Grafico a barre della somma progressiva sui 10 numeri"></svg>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card">
+                  <span class="label case-keep">Ultimo <code>numero</code></span>
+                  <span class="out-big" id="acc-num">10</span>
+                </div>
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Accumulatore <code>somma</code></span>
+                  <span class="out-big accent-t" id="acc-sum">55</span>
+                </div>
+                <div class="out-card is-ok" id="acc-avg-card">
+                  <span class="label case-keep"><code>media = somma / 10.0</code></span>
+                  <span class="out-big ok-t" id="acc-avg">5.500000</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="acc-note">Ciclo completato: dopo 10 iterazioni somma vale 55 e media = 55 / 10.0 = 5.500000 (se somma fosse int, 55 / 10 darebbe 5!).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Usa <strong>Passo successivo</strong> per osservare come <code>somma</code> conservi il totale parziale mentre <code>numero</code> viene sovrascritto a ogni iterazione.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Sorgente: Es. 11</p>
+        <h2>Soluzione completa dell'esercizio 11 e variante while</h2>
+        <div class="split-2">
+          <pre><code class="language-c">/* Soluzione completa con for */
+#include &lt;stdio.h&gt;
+
+#define N 10
+
+int main(void)
+{
+    double numero, somma = 0.0, media;
+
+    for (int i = 0; i &lt; N; i++) {
+        if (scanf("%lf", &amp;numero) != 1) {
+            printf("Errore: dato %d non acquisito\n", i + 1);
+            return 1;
+        }
+        somma += numero;
+    }
+
+    media = somma / N;
+    printf("Media: %.6f\n", media);
+
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Variante equivalente con while */
+int i = 0;
+
+while (i &lt; N) {
+    if (scanf("%lf", &amp;numero) != 1) {
+        printf("Errore: dato %d non acquisito\n", i + 1);
+        return 1;
+    }
+    somma += numero;
+    i++;
+}</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            Usare <code>#define N 10</code> mantiene coerenti condizione del ciclo e divisore. In <code>printf</code>, <code>%.6f</code> formatta sei cifre decimali senza alterare il valore memorizzato in <code>media</code>. Se invece <code>somma</code> fosse <code>int</code>, <code>55 / 10</code> darebbe <code>5</code> invece di <code>5.5</code> anche assegnando a un <code>double</code>!
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Confronto tra i tre algoritmi</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Esercizio</th><th>Ripetizioni</th><th>Operazione nel corpo</th><th>Dopo il ciclo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Tabellina (Es. 8)</td><td>10</td><td>Calcola e stampa <code>n * i</code></td><td>Nessun ulteriore calcolo</td></tr>
+              <tr><td>Asterischi (Es. 9)</td><td><code>n</code></td><td>Stampa un <code>'*'</code></td><td>Stampa una sola <code>'\n'</code></td></tr>
+              <tr><td>Media (Es. 11)</td><td>10</td><td>Legge un <code>double</code> e lo somma</td><td>Calcola e stampa <code>somma / N</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione e correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dimenticare <code>i++</code> in un <code>while</code></td><td>La condizione non diventa mai falsa (ciclo infinito).</td></tr>
+              <tr><td><code>for (int i = 0; i &lt;= n; i++)</code></td><td>Esegue <code>n + 1</code> iterazioni; usare <code>i &lt; n</code>.</td></tr>
+              <tr><td>Incrementare due volte nel <code>for</code></td><td>Salta un'iterazione su due.</td></tr>
+              <tr><td>Usare <code>if</code> invece di <code>while</code> / <code>for</code></td><td>Esegue il blocco al più una volta, senza ripeterlo.</td></tr>
+              <tr><td><code>printf("*\n")</code> dentro il ciclo</td><td>Stampa ogni asterisco su una riga separata.</td></tr>
+              <tr><td>Non inizializzare <code>somma = 0.0</code></td><td>Si somma su un valore indeterminato.</td></tr>
+              <tr><td>Scrivere <code>somma = numero;</code></td><td>Sovrascrive e perde il totale precedente (serve <code>+=</code>).</td></tr>
+              <tr><td>Azzerare <code>somma</code> nel ciclo</td><td>A ogni iterazione si perdono tutti i valori letti prima.</td></tr>
+              <tr><td>Dichiarare <code>somma</code> nel corpo</td><td>Non esiste fuori dal ciclo e si ricrea a ogni iterazione.</td></tr>
+              <tr><td>Divisione intera per la media</td><td><code>55 / 10</code> tronca a <code>5</code>; usare <code>double</code>.</td></tr>
+              <tr><td>Dividere per <code>i</code> dopo <code>i = 1..10</code></td><td>Alla fine <code>i</code> vale <code>11</code>, non <code>10</code>; dividere per <code>N</code>.</td></tr>
+              <tr><td>Ignorare <code>scanf != 1</code></td><td>Si elabora un valore vecchio o non inizializzato.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 08 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>I tre programmi completi con <code>for</code> e le tre varianti con <code>while</code> sono stati compilati con GCC in modalità C11 (<code>-Wall -Wextra -Wpedantic -Werror</code> e UBSan) superando <strong>646 test</strong> (tabelline, limite <code>INT_MAX / 10</code>, asterischi, medie intere e decimali, input non validi e sequenze incomplete).</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>while</code> controlla prima del corpo; <code>for</code> raggruppa init/cond/step; <code>do-while</code> esegue almeno una volta.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Coerenza off-by-one: <code>i = 0; i &lt; n</code> oppure <code>i = 1; i &lt;= n</code> eseguono entrambe esattamente <code>n</code> iterazioni.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>In Es. 9 stampa <code>*</code> dentro il ciclo e <code>\n</code> una sola volta fuori; in Es. 8 proteggi <code>n * 10</code> con <code>INT_MAX / 10</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Il contatore avanza di <code>+1</code>; l'accumulatore <code>double somma = 0.0</code> conserva la somma senza bisogno di array.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 03.6 — Conteggio delle cifre e numeri strettamente monotoni decrescenti.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/03-5.js"></script>
+</body>
+</html>

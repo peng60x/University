@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.1 GCC e primi programmi in C — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Compilazione da terminale con GCC (-o, non --o), float, scanf, printf, #define e primi quattro esercizi in C: gradi→radianti, area del cerchio, velocità (0.64 vs fattore fisico) e temperatura Celsius→Fahrenheit.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .term-shell {
+      background: #14171D;
+      color: #ECE9E2;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.52;
+      padding: var(--s-3) var(--s-4);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .term-prompt { color: #7BD89E; font-weight: 600; }
+    .term-cmd { color: #FFFFFF; font-weight: 600; }
+    .term-hi { color: #F0C46B; }
+    .term-err { color: #F58A7E; }
+    .term-dim { color: #A6ACB8; }
+
+    /* Calcolatori interattivi */
+    .calc-grid {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1120px) {
+      .calc-grid { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    .calc-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .calc-out {
+      padding: var(--s-3);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .calc-out strong { color: var(--accent); }
+    .calc-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .speed-bars {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sb-row {
+      display: grid;
+      grid-template-columns: 165px minmax(0, 1fr) 92px;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    @media (max-width: 620px) {
+      .sb-row { grid-template-columns: 1fr auto; }
+      .sb-track { grid-column: 1 / -1; }
+    }
+    .sb-lbl { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+    .sb-lbl small { display: block; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 400; color: var(--text-dim); }
+    .sb-track { height: 22px; background: var(--surface-2); border-radius: var(--r-1); overflow: hidden; }
+    .sb-fill { height: 100%; background: var(--accent); border-radius: var(--r-1); transition: width var(--med) var(--ease); }
+    .sb-fill.is-warn { background: var(--warn); }
+    .sb-fill.is-ok { background: var(--ok); }
+    .sb-val { font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/02.1">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Che cos'è GCC</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Compilare ed eseguire</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Elementi comuni in C</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 1: gradirad.c</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 2: areaCerchio.c</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 3: velocita.c</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Es. 4: temperatura.c</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Metodo ed errori</a></li>
+        <li><a href="#sec-9"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.1</span></p>
+        <h1>GCC e primi programmi in C: conversioni e area del cerchio</h1>
+        <p class="lead">
+          Compiliamo ed eseguiamo programmi C da terminale con <strong>GCC</strong> (usando <code>-o</code>, non <code>--o</code>) e risolviamo i primi quattro esercizi introduttivi con sole variabili <code>float</code>, <code>scanf</code>, <code>printf</code>, macro <code>#define</code> e assegnamenti.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni.zip / Testo.pdf (pag. 1–4, Es. 1–4) · S. Migliorini, E. Quintarelli</span>
+          <span class="meta-item">Prossima unità: 02.2 — Conversioni di tipo e parità</span>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Compilazione da terminale con GCC · scegli il comando</span>
+              <div class="seg-group" id="gcc-btns" role="group" aria-label="Varianti comando gcc">
+                <button type="button" class="seg-btn is-active" data-gc="named" aria-pressed="true">gcc -o</button>
+                <button type="button" class="seg-btn" data-gc="default" aria-pressed="false">default (a.out)</button>
+                <button type="button" class="seg-btn" data-gc="warn" aria-pressed="false">-Wall -Wextra</button>
+                <button type="button" class="seg-btn" data-gc="bad" aria-pressed="false">--o (slide 3!)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 840 116" role="img" aria-label="Pipeline GCC da sorgente.c a compilazione, collegamento ed eseguibile"></svg>
+            </div>
+            <div class="term-shell" id="gcc-term" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La slide 3 riporta <code>--o</code> con due trattini, ma l'opzione corretta di GCC è <code>-o</code> con un solo trattino: <code>--o</code> viene rifiutata dal compilatore.</figcaption>
+        </figure>
+      </header>
+
+      <div class="callout" style="margin-top: var(--s-5);">
+        <span class="chip">Struttura del modulo (4 unità)</span>
+        <p><strong>02.1</strong> GCC e primi programmi (<code>gradirad.c</code>, <code>areaCerchio.c</code>, <code>velocita.c</code> + temperatura aggiunta) · <strong>02.2</strong> Conversioni di tipo e parità · <strong>02.3</strong> Calcoli con il denaro · <strong>02.4</strong> Caratteri e acquisizione da tastiera. Le soluzioni non sempre coincidono perfettamente con le consegne: qui segnaliamo ogni correzione distinguendo i file allegati da quelli aggiunti.</p>
+      </div>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>GCC (GNU Compiler Collection) compila il codice C da terminale</h2>
+        <div class="prose">
+          <p>
+            <strong>GCC</strong> è un insieme libero e open source di compilatori del progetto GNU. È disponibile per GNU/Linux e macOS (su macOS il comando <code>gcc</code> può però richiamare un'implementazione diversa). Per verificare quale compilatore è installato usa <code>gcc --version</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Sintassi corretta: gcc sorgente.c -o eseguibile (con un solo trattino)</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Elemento</th>
+                <th>Significato</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>gcc</code></td><td>Comando del compilatore</td></tr>
+              <tr><td><code>sorgente.c</code></td><td>File sorgente C da compilare</td></tr>
+              <tr><td><code>-o</code></td><td>Imposta il nome del file eseguibile prodotto (con un solo trattino!)</td></tr>
+              <tr><td><code>eseguibile</code></td><td>Nome scelto (altrimenti <code>a.out</code> su GNU/Linux)</td></tr>
+              <tr><td><code>./eseguibile</code></td><td>Avvia l'eseguibile nella directory corrente (<code>./</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip risk">Correzione slide 3</span>
+          <p>Il PDF riporta <code>--o</code> con due trattini. Verifica con GCC: <code>-o</code> genera l'eseguibile, mentre <code>--o</code> viene rifiutata come opzione non riconosciuta. Per più segnalazioni aggiungi <code>-Wall -Wextra</code>.</p>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Tutti gli esercizi seguono Input → Elaborazione → Output con float, #define, scanf e printf</h2>
+        <div class="prose">
+          <p>
+            Questi esercizi introduttivi assumono input validi (senza cicli né <code>if</code>). Le macro <code>#define</code> (es. <code>#define PI 3.14</code>) non sono variabili e <strong>non terminano con <code>;</code></strong>; in C i nomi distinguono maiuscole e minuscole (<code>pi ≠ PI</code>). In <code>scanf("%f", &amp;gradi)</code> è obbligatoria la <code>&amp;</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Schema IPO e precisione di visualizzazione printf</span>
+              <div class="seg-group" id="fmt-btns" role="group" aria-label="Specificatore printf">
+                <button type="button" class="seg-btn is-active" data-fm="%f" aria-pressed="true">%f (6 dec.)</button>
+                <button type="button" class="seg-btn" data-fm="%.2f" aria-pressed="false">%.2f (2 dec.)</button>
+                <button type="button" class="seg-btn" data-fm="%.3f" aria-pressed="false">%.3f (3 dec.)</button>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <code id="fmt-code">printf("Area: %f\n", 28.26);</code>
+              <span class="chip ok" id="fmt-out">Area: 28.260000</span>
+              <p id="fmt-note">La precisione controlla solo la rappresentazione a schermo: il valore memorizzato nella variabile non cambia.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>In C il punto decimale separa la parte intera da quella frazionaria nell'ambiente standard.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · File originale: gradirad.c</p>
+        <h2>Esercizio 1 — Convertire un angolo da gradi a radianti</h2>
+        <div class="prose">
+          <p>
+            Formula con l'approssimazione del sorgente (\(\pi \approx 3.14\)):
+            $$\text{radianti} = \frac{\text{gradi} \cdot \pi}{180}$$
+            Il file originale non stampa una domanda prima di <code>scanf</code>: attende subito il valore.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Calcolatori interattivi: gradirad.c e areaCerchio.c</span>
+              <span class="chip accent">PI = 3.14</span>
+            </div>
+            <div class="calc-grid">
+              <div class="calc-card">
+                <div class="ctrl-row" style="justify-content: space-between;">
+                  <strong>gradirad.c</strong>
+                  <div class="preset-row">
+                    <button type="button" class="btn" data-deg="0">0</button>
+                    <button type="button" class="btn" data-deg="45">45</button>
+                    <button type="button" class="btn" data-deg="90">90</button>
+                    <button type="button" class="btn" data-deg="180">180</button>
+                    <button type="button" class="btn" data-deg="360">360</button>
+                  </div>
+                </div>
+                <div class="ctrl-field">
+                  <label for="deg-in">gradi =</label>
+                  <input type="number" class="num-input" id="deg-in" value="90" step="1">
+                </div>
+                <div class="calc-out" id="deg-out" aria-live="polite"></div>
+              </div>
+
+              <div class="calc-card">
+                <div class="ctrl-row" style="justify-content: space-between;">
+                  <strong>areaCerchio.c</strong>
+                  <div class="preset-row">
+                    <button type="button" class="btn" data-rad="1">1</button>
+                    <button type="button" class="btn" data-rad="3">3</button>
+                    <button type="button" class="btn" data-rad="5">5</button>
+                  </div>
+                </div>
+                <div class="ctrl-field">
+                  <label for="rad-in">raggio =</label>
+                  <input type="number" class="num-input" id="rad-in" value="3" min="0" step="0.5">
+                </div>
+                <div class="calc-out" id="rad-out" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>In C il quadrato si scrive <code>raggio * raggio</code>: l'operatore <code>^</code> esegue lo XOR bit a bit, <strong>non</strong> la potenza.</figcaption>
+        </figure>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#define PI 3.14
+#define ANGOLO_PIATTO 180
+
+int main(void) {
+    float gradi, radianti;
+
+    scanf("%f", &amp;gradi);
+
+    radianti = gradi * PI / ANGOLO_PIATTO;
+
+    printf("%f gradi sono %f radianti", gradi, radianti);
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · File originale: areaCerchio.c</p>
+        <h2>Esercizio 2 — Calcolare l'area del cerchio (\(A = \pi r^2\))</h2>
+        <div class="prose">
+          <p>
+            Il sorgente originale usa la macro minuscola <code>pi</code> e la formula <code>area = raggio * raggio * pi;</code>. Sono state uniformate formattazione, firma esplicita <code>main(void)</code> e <code>return 0;</code> (in C moderno raggiungere la fine di <code>main</code> equivale a restituire 0). Per raggio non negativo <code>3</code> si ottiene <code>28.260</code>.
+          </p>
+        </div>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#define pi 3.14
+
+int main(void) {
+    float raggio, area;
+
+    printf("\nInserisci il raggio del cerchio di cui trovare l'area: ");
+    scanf("%f", &amp;raggio);
+
+    area = raggio * raggio * pi;
+
+    printf("\nL'area del cerchio di raggio %.2f e' %.3f\n", raggio, area);
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · File originale: velocita.c</p>
+        <h2>Esercizio 3 — Convertire una velocità (fattore 0.64 vs fisico)</h2>
+        <div class="prose">
+          <p>
+            In metri al secondo: \(1\ \text{km/h} = \frac{1000}{3600} = \frac{1}{3.6}\ \text{m/s}\) (qui la divisione <strong>non</strong> è intera perché <code>3.6</code> è in virgola mobile). Per le miglia orarie la consegna assegna <code>0.64</code>, anche se il fattore fisico standard è \(1 / 1.609344 \approx 0.621371\ \text{mph}\).
+          </p>
+          <p>
+            Correzioni rispetto al file originale: la macro <code>#define CMt (1.0 / 3.6)</code> è protetta tra parentesi e <code>return(1);</code> è stato corretto in <code>return 0;</code> (0 indica successo).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto convertitore velocità (velocita.c)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-spd="18">18 km/h</button>
+                <button type="button" class="btn" data-spd="36">36 km/h</button>
+                <button type="button" class="btn" data-spd="72">72 km/h</button>
+                <button type="button" class="btn" data-spd="100">100 km/h</button>
+              </div>
+            </div>
+            <div class="calc-wrap">
+              <div class="ctrl-field">
+                <label for="spd-in">speed (km/h) =</label>
+                <input type="number" class="num-input" id="spd-in" value="36" min="0" step="1">
+              </div>
+              <div class="speed-bars" id="spd-bars" aria-live="polite"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Con <code>36 km/h</code>: <code>10.00 m/s</code>, <code>23.04 mph</code> secondo il fattore <code>0.64</code> del PDF e <code>22.37 mph</code> con il fattore fisico standard.</figcaption>
+        </figure>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#define CMt (1.0 / 3.6)
+#define CMi 0.64
+
+int main(void) {
+    float speed, conv1, conv2;
+
+    scanf("%f", &amp;speed);
+
+    conv1 = speed * CMt;
+    conv2 = speed * CMi;
+
+    printf("\n m/s : %f", conv1);
+    printf("\n Mph: %f", conv2);
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07 · Soluzione aggiunta (assente nell'archivio)</p>
+        <h2>Esercizio 4 — Convertire Celsius in Fahrenheit (\(F = C \cdot 1.8 + 32\))</h2>
+        <div class="prose">
+          <p>
+            Consegna a pagina 4 del PDF, senza file sorgente allegato in <code>Soluzioni.zip</code>. Qui la moltiplicazione ha precedenza sull'addizione: <code>celsius * 1.8 + 32</code> calcola prima il prodotto e poi somma 32.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Convertitore Celsius → Fahrenheit (temperatura.c)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-cel="-40">−40 °C</button>
+                <button type="button" class="btn" data-cel="0">0 °C</button>
+                <button type="button" class="btn" data-cel="20">20 °C</button>
+                <button type="button" class="btn" data-cel="100">100 °C</button>
+              </div>
+            </div>
+            <div class="calc-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="cel-range">celsius =</label>
+                  <input type="range" class="ve-range" id="cel-range" min="-50" max="120" value="20" style="width: 220px;">
+                  <strong class="mono" id="cel-val">20 °C</strong>
+                </div>
+              </div>
+              <div class="calc-out" id="cel-out" aria-live="polite"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Le scale Celsius e Fahrenheit si incrociano esattamente a <code>−40</code>: \((-40) \cdot 1.8 + 32 = -40\).</figcaption>
+        </figure>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void) {
+    float celsius, fahrenheit;
+
+    printf("Inserisci la temperatura in gradi Celsius: ");
+    scanf("%f", &amp;celsius);
+
+    fahrenheit = celsius * 1.8 + 32;
+
+    printf("%.2f gradi Celsius corrispondono a %.2f gradi Fahrenheit\n",
+           celsius, fahrenheit);
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Metodo generale ed errori da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Errore frequente</th>
+                <th>Come evitarlo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Usare <code>--o</code></td><td>Scrivere <code>gcc sorgente.c -o eseguibile</code></td></tr>
+              <tr><td>Dimenticare <code>&amp;</code> in <code>scanf</code></td><td>Per leggere un <code>float</code> usare <code>scanf("%f", &amp;variabile)</code></td></tr>
+              <tr><td>Usare <code>^</code> per il quadrato</td><td>Moltiplicare il valore per se stesso (<code>raggio * raggio</code>)</td></tr>
+              <tr><td>Scambiare direzione di conversione</td><td>Controllare sempre unità iniziali e finali</td></tr>
+              <tr><td>Confondere <code>int</code> e <code>float</code></td><td>Usare operandi in virgola mobile (es. <code>3.6</code>) se serve un risultato frazionario</td></tr>
+              <tr><td>Scambiare approssimazioni per esatte</td><td>Ricordare fattori come <code>3.14</code> e <code>0.64</code></td></tr>
+              <tr><td>Eseguire una vecchia build</td><td>Salvare e ricompilare dopo ogni modifica</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip ok">Verifiche effettuate</span>
+          <p>Esaminati tutti gli 8 sorgenti di <code>Soluzioni.zip</code> e il PDF: le 4 soluzioni C di questa unità sono state compilate ed eseguite con GCC, verificando anche <code>a.out</code> e la differenza tra <code>-o</code> e <code>--o</code>.</p>
+        </div>
+      </section>
+
+      <!-- ================= 09 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Esercizio</th>
+                <th>Formula</th>
+                <th>Espressione C</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Gradi → radianti</td><td>\(\theta_{\mathrm{rad}} = \theta_{\mathrm{gradi}} \pi / 180\)</td><td><code>gradi * PI / 180</code></td></tr>
+              <tr><td>Area del cerchio</td><td>\(A = \pi r^2\)</td><td><code>raggio * raggio * pi</code></td></tr>
+              <tr><td>km/h → m/s</td><td>\(v_{\mathrm{m/s}} = v_{\mathrm{km/h}} / 3.6\)</td><td><code>speed / 3.6</code></td></tr>
+              <tr><td>km/h → mph (PDF)</td><td>\(v_{\mathrm{mph}} \approx v_{\mathrm{km/h}} \cdot 0.64\)</td><td><code>speed * 0.64</code></td></tr>
+              <tr><td>Celsius → Fahrenheit</td><td>\(F = C \cdot 1.8 + 32\)</td><td><code>celsius * 1.8 + 32</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 02.2 — Conversioni di tipo, parte intera e decimale, resto e verifica della parità.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/02-1.js"></script>
+</body>
+</html>

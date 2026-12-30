@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.5 Funzionalità della shell Bash — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Flussi standard stdin/stdout/stderr, redirezione (>, >>, <, 2>, 2>&1), pipe (|), globbing (*, ?, [...], [!...] / [^...]), brace expansion, virgolette, alias, variabili d'ambiente, history ed esercizio ProvaShell01.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    /* Globbing matcher (Fig. 4) */
+    .glob-stage {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .glob-files {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    @media (max-width: 720px) {
+      .glob-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .gf-card {
+      padding: var(--s-3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      opacity: 0.48;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), opacity var(--fast) var(--ease);
+    }
+    .gf-card.is-match {
+      opacity: 1;
+      border-color: var(--ok);
+      background: var(--ok-dim);
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .gf-card .gf-note {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .gf-card.is-match .gf-note { color: var(--ok); }
+    .glob-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-2);
+    }
+    .glob-input {
+      flex: 1 1 200px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border: 1.5px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .glob-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* Quoting tokens (Fig. 5) */
+    .quote-stage {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .arg-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+      align-items: center;
+    }
+    .arg-pill {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--r-1);
+      border: 1.5px solid var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .arg-pill.is-lit {
+      border-color: var(--ok);
+      background: var(--ok-dim);
+      color: var(--ok);
+    }
+
+    /* Terminale scuro compatto */
+    .term-shell {
+      background: #14171D;
+      color: #ECE9E2;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.52;
+      padding: var(--s-3) var(--s-4);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .term-prompt { color: #7BD89E; font-weight: 600; }
+    .term-cmd { color: #FFFFFF; font-weight: 600; }
+    .term-err { color: #F58A7E; }
+    .term-dim { color: #A6ACB8; }
+    .term-hi { color: #F0C46B; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+    @media (max-width: 1120px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/01.5">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 12</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Flussi standard</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Redirezione (&gt;, &gt;&gt;, &lt;, 2&gt;)</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Pipe (|)</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Globbing (*, ?, [...])</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Brace expansion ({...})</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Virgolette e spazi</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Alias</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Variabili e ambiente</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Cronologia (history)</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Esercizio ProvaShell01</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.5</span></p>
+        <h1>Funzionalità della shell Bash</h1>
+        <p class="lead">
+          Bash controlla come i dati entrano ed escono dai processi (<code>stdin</code>, <code>stdout</code>, <code>stderr</code>), concatena comandi con la pipe <code>|</code>, espande nomi con globbing e parentesi graffe e gestisce alias e variabili d'ambiente.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonti: LabProgrammazione-Lez1.pdf (slide 42, 55) · unix-commands.pdf</span>
+          <span class="meta-item">Unità successiva: 01.6 — Script Bash ed esercitazioni</span>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">I tre flussi standard di un processo UNIX/Linux</span>
+              <span class="chip accent">descrittori 0 · 1 · 2</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 840 164" role="img" aria-label="Un processo riceve stdin (0) dalla tastiera ed emette stdout (1) e stderr (2) verso il terminale">
+                <rect class="node-box" x="22" y="54" width="186" height="56" rx="6"/>
+                <text class="mono-t" x="115" y="78" text-anchor="middle" font-size="12.5" font-weight="700">stdin (0)</text>
+                <text class="dim-t" x="115" y="96" text-anchor="middle" font-size="10.5">tastiera · scanf()</text>
+
+                <path class="edge-path is-hot flow-dash" d="M208 82 H326" marker-end="url(#ah-accent)"/>
+                <text class="mono-t dim-t" x="267" y="73" text-anchor="middle" font-size="10">input</text>
+
+                <rect class="node-box is-key" x="328" y="42" width="176" height="80" rx="8"/>
+                <text class="accent-t" x="416" y="77" text-anchor="middle" font-size="14" font-weight="700">Processo</text>
+                <text class="mono-t dim-t" x="416" y="97" text-anchor="middle" font-size="10">programma in esecuzione</text>
+
+                <path class="edge-path is-ok flow-dash" d="M504 66 H622" marker-end="url(#ah-ok)"/>
+                <text class="mono-t ok-t" x="563" y="58" text-anchor="middle" font-size="10">output normale</text>
+
+                <path class="edge-path is-risk flow-dash" d="M504 100 H556 V126 H622" marker-end="url(#ah-risk)"/>
+                <text class="mono-t risk-t" x="562" y="144" text-anchor="middle" font-size="10">errori / diagnosi</text>
+
+                <rect class="node-box is-ok" x="624" y="28" width="194" height="54" rx="6"/>
+                <text class="mono-t ok-t" x="721" y="51" text-anchor="middle" font-size="12.5" font-weight="700">stdout (1)</text>
+                <text class="dim-t" x="721" y="69" text-anchor="middle" font-size="10.5">terminale · printf()</text>
+
+                <rect class="node-box is-risk" x="624" y="98" width="194" height="54" rx="6"/>
+                <text class="mono-t risk-t" x="721" y="121" text-anchor="middle" font-size="12.5" font-weight="700">stderr (2)</text>
+                <text class="dim-t" x="721" y="139" text-anchor="middle" font-size="10">fprintf(stderr, ...)</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Anche se in una sessione interattiva <code>stdout</code> e <code>stderr</code> compaiono nella stessa finestra del terminale, rimangono due canali indipendenti.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>I flussi standard si collegano direttamente alle funzioni di I/O del linguaggio C</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int numero;
+
+    printf("Inserisci un numero: ");
+
+    if (scanf("%d", &amp;numero) != 1) {
+        fprintf(stderr, "Input non valido\n");
+        return 1;
+    }
+
+    printf("Numero: %d\n", numero);
+
+    return 0;
+}</code></pre>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Flusso</th>
+                  <th class="num">FD</th>
+                  <th>Istruzione C</th>
+                  <th>Ruolo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>stdin</code></td><td class="num">0</td><td><code>scanf()</code></td><td>Dati in ingresso</td></tr>
+                <tr><td><code>stdout</code></td><td class="num">1</td><td><code>printf()</code></td><td>Risultati normali</td></tr>
+                <tr><td><code>stderr</code></td><td class="num">2</td><td><code>fprintf(stderr, ...)</code></td><td>Messaggi diagnostici ed errori</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>La redirezione cambia l'origine di stdin o la destinazione di stdout e stderr</h2>
+        <div class="prose">
+          <p>
+            In <code>2&gt;</code> il numero <code>2</code> deve essere <strong>adiacente</strong> a <code>&gt;</code> (con uno spazio assume un significato diverso). Inoltre, quando unisci output ed errori, l'ordine conta: <code>&gt; registro.txt 2&gt;&amp;1</code> funziona, mentre <code>2&gt;&amp;1 &gt; registro.txt</code> no.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Instradamento dei flussi · scegli un operatore</span>
+              <div class="seg-group" id="redir-btns" role="group" aria-label="Esempi di redirezione">
+                <button type="button" class="seg-btn is-active" data-rd="gt" aria-pressed="true">&gt; (sovrascrive)</button>
+                <button type="button" class="seg-btn" data-rd="gtgt" aria-pressed="false">&gt;&gt; (aggiunge)</button>
+                <button type="button" class="seg-btn" data-rd="lt" aria-pressed="false">&lt; (input)</button>
+                <button type="button" class="seg-btn" data-rd="err" aria-pressed="false">2&gt; (errori)</button>
+                <button type="button" class="seg-btn" data-rd="both-ok" aria-pressed="false">&gt; f 2&gt;&amp;1</button>
+                <button type="button" class="seg-btn" data-rd="both-bad" aria-pressed="false">2&gt;&amp;1 &gt; f</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="redir-svg" viewBox="0 0 820 156" role="img" aria-label="Diagramma interattivo di redirezione di stdin, stdout e stderr"></svg>
+            </div>
+            <div class="term-shell" id="redir-term" aria-live="polite"></div>
+            <div class="detail-strip">
+              <span class="chip accent" id="redir-chip">&gt;</span>
+              <p id="redir-note">Se il file non esiste viene creato; se esiste già, il contenuto precedente viene cancellato prima di scrivere.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Confronta gli ultimi due pulsanti per vedere perché l'ordine di <code>&gt; registro.txt</code> e <code>2&gt;&amp;1</code> cambia la destinazione di <code>stderr</code>.</figcaption>
+        </figure>
+
+        <div class="callout">
+          <span class="chip warn">Attenzione con cat</span>
+          <p>Per unire due file usa un file nuovo: <code>cat es1.txt es2.txt &gt; unione.txt</code>. Non usare un file di origine anche come destinazione (es. <code>cat es1.txt es2.txt &gt; es1.txt</code>): la redirezione può svuotarlo prima che <code>cat</code> inizi a leggerlo.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Operatore</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>&gt;</code></td><td>Scrive <code>stdout</code> in un file, sovrascrivendone il contenuto</td></tr>
+              <tr><td><code>&gt;&gt;</code></td><td>Aggiunge <code>stdout</code> alla fine di un file</td></tr>
+              <tr><td><code>&lt;</code></td><td>Legge <code>stdin</code> da un file (es. <code>./programma &lt; input.txt</code>)</td></tr>
+              <tr><td><code>2&gt;</code></td><td>Scrive <code>stderr</code> in un file, sovrascrivendone il contenuto</td></tr>
+              <tr><td><code>2&gt;&gt;</code></td><td>Aggiunge <code>stderr</code> alla fine di un file</td></tr>
+              <tr><td><code>2&gt;&amp;1</code></td><td>Collega <code>stderr</code> alla destinazione attuale di <code>stdout</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>La pipe | collega lo stdout di un comando allo stdin del successivo</h2>
+        <div class="prose">
+          <p>
+            La pipe ordinaria trasporta <strong>stdout</strong> (non <code>stderr</code>) e si combina liberamente con la redirezione. Nota che <code>grep "printf" main.c | wc -l</code> conta il numero di <strong>righe</strong> con almeno una corrispondenza (non il totale delle occorrenze), e in <code>ls -1 | wc -l</code> nomi contenenti newline possono alterare il conteggio.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Pipeline · scegli un esempio</span>
+              <div class="seg-group" id="pipe-btns" role="group" aria-label="Esempi di pipe">
+                <button type="button" class="seg-btn is-active" data-pb="ls" aria-pressed="true">ls -1 | wc -l</button>
+                <button type="button" class="seg-btn" data-pb="grep" aria-pressed="false">grep | wc -l</button>
+                <button type="button" class="seg-btn" data-pb="redir" aria-pressed="false">grep | wc -l &gt; conteggio.txt</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="pipe-svg" viewBox="0 0 820 120" role="img" aria-label="Schema di collegamento con pipe tra comandi"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Ogni <code>|</code> collega direttamente l'uscita standard del comando precedente all'ingresso standard del successivo.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Il globbing espande modelli di file prima di avviare il comando</h2>
+        <div class="prose">
+          <p>
+            Con la directory di prova <code>gino</code>, <code>pino</code>, <code>trino</code>, prova i metacaratteri di globbing (<em>pathname expansion</em>). Regole essenziali: Bash espande prima di invocare il comando; <code>*</code> ignora normalmente i file nascosti che iniziano con <code>.</code>; se non ci sono corrispondenze il modello resta letterale (es. <code>ls *.xyz</code> può dare errore); il globbing <strong>non</strong> coincide con le espressioni regolari di <code>grep</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Matcher interattivo di globbing · directory di prova</span>
+              <span class="chip accent" id="glob-count">3 corrispondenze</span>
+            </div>
+            <div class="glob-stage">
+              <div class="cmd-chip-grid" id="glob-presets" style="display:flex;flex-wrap:wrap;gap:var(--s-2);">
+                <button type="button" class="btn" data-gp="*ino">ls *ino</button>
+                <button type="button" class="btn" data-gp="?ino">ls ?ino</button>
+                <button type="button" class="btn" data-gp="[a-m]ino">ls [a-m]ino</button>
+                <button type="button" class="btn" data-gp="[gp]ino">ls [gp]ino</button>
+                <button type="button" class="btn" data-gp="[!a-m]ino">ls [!a-m]ino</button>
+                <button type="button" class="btn" data-gp="[^a-m]ino">ls [^a-m]ino</button>
+                <button type="button" class="btn" data-gp="[^a-m]">[^a-m] (slide 55)</button>
+                <button type="button" class="btn" data-gp="*.xyz">ls *.xyz</button>
+              </div>
+              <div class="glob-input-row">
+                <span class="label">Modello:</span>
+                <input type="text" class="glob-input" id="glob-input" value="*ino" aria-label="Modello di globbing">
+              </div>
+              <div class="glob-files" id="glob-files" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <span class="chip ok" id="glob-chip">*</span>
+              <p id="glob-note">L'asterisco corrisponde a qualsiasi sequenza di caratteri, anche vuota.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Nella slide 55 compare <code>ls [^a-m]</code> con risultato <code>pino</code>: manca il suffisso <code>ino</code>. Da solo, <code>[^a-m]</code> seleziona solo nomi di un unico carattere.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>La brace expansion genera stringhe anche se i file non esistono ancora</h2>
+        <div class="prose">
+          <p>
+            A differenza del globbing, la <strong>brace expansion</strong> genera automaticamente più argomenti indipendentemente da ciò che si trova su disco.
+          </p>
+        </div>
+        <div class="split-2">
+          <pre><code class="language-bash">touch {g,p,tr}ino
+# espanso dalla shell in:
+touch gino pino trino</code></pre>
+          <pre><code class="language-bash">mkdir Lezione{1,2,3}
+# espanso dalla shell in:
+mkdir Lezione1 Lezione2 Lezione3</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Doppi apici, apici singoli e backslash controllano spazi ed espansioni</h2>
+        <div class="prose">
+          <p>
+            Di norma gli spazi separano gli argomenti: <code>touch ubuntu 12</code> crea due file distinti. Virgolette e backslash permettono di proteggere spazi e metacaratteri (come <code>*</code> in <code>echo "*.c"</code>).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Token passati al comando (NOME=Fabio)</span>
+              <div class="seg-group" id="quote-btns" role="group" aria-label="Esempi di quoting">
+                <button type="button" class="seg-btn is-active" data-qt="unq" aria-pressed="true">touch ubuntu 12</button>
+                <button type="button" class="seg-btn" data-qt="dq-space" aria-pressed="false">touch "ubuntu 12"</button>
+                <button type="button" class="seg-btn" data-qt="dq-var" aria-pressed="false">echo "Ciao $NOME"</button>
+                <button type="button" class="seg-btn" data-qt="sq-var" aria-pressed="false">echo 'Ciao $NOME'</button>
+                <button type="button" class="seg-btn" data-qt="bs" aria-pressed="false">touch ubuntu\ 12</button>
+              </div>
+            </div>
+            <div class="quote-stage">
+              <span class="label">Argomenti ricevuti dal comando:</span>
+              <div class="arg-strip" id="quote-args" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip">
+              <span class="chip accent" id="quote-chip">2 argomenti</span>
+              <p id="quote-note">Senza virgolette, lo spazio divide ubuntu e 12 in due nomi distinti.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Le virgolette doppie (<code>"..."</code>) raggruppano gli spazi ma espandono variabili come <code>$NOME</code>; quelle singole (<code>'...'</code>) mantengono tutto letterale.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>alias abbrevia comandi frequenti per la sessione corrente (o via ~/.bashrc)</h2>
+        <div class="prose">
+          <p>
+            Non mettere <strong>mai spazi</strong> tra nome, <code>=</code> e valore (es. <code>alias ll='ls -l'</code>, <code>alias la='ls -la'</code>, <code>alias cdl='cd ~/ProgLab'</code>). Un alias definito nel terminale vale per la sessione corrente; per renderlo persistente nelle normali sessioni Bash interattive non di login si aggiunge in <code>~/.bashrc</code> (senza sovrascrivere il file). Negli script Bash non interattivi gli alias non vengono normalmente espansi.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>alias</code></td><td>Mostra gli alias definiti</td></tr>
+              <tr><td><code>alias ll</code></td><td>Mostra la definizione di <code>ll</code>, se esiste</td></tr>
+              <tr><td><code>alias ll='ls -l'</code></td><td>Crea o ridefinisce l'alias</td></tr>
+              <tr><td><code>unalias ll</code></td><td>Elimina l'alias</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>export trasmette le variabili d'ambiente ai processi figli</h2>
+        <div class="prose">
+          <p>
+            Nelle assegnazioni della shell non vanno messi spazi attorno a <code>=</code> (<code>CORSO="Programmazione I"</code>). Con <code>export</code> la variabile diventa una <strong>variabile d'ambiente</strong> ereditata dai processi figli (senza che le modifiche del figlio tornino indietro al padre). Per rimuoverla si usa <code>unset CORSO</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 820 154" role="img" aria-label="export CORSO nella shell Bash padre trasmette la variabile ai processi figli">
+                <rect class="node-box is-key" x="230" y="14" width="360" height="48" rx="6"/>
+                <text class="accent-t mono-t" x="410" y="36" text-anchor="middle" font-size="12" font-weight="700">Shell Bash: export CORSO="Programmazione I"</text>
+                <text class="dim-t" x="410" y="53" text-anchor="middle" font-size="10">processo padre (modifiche dei figli non risalgono)</text>
+
+                <path class="edge-path is-ok" d="M350 62 V84 H220 V98" marker-end="url(#ah-ok)"/>
+                <path class="edge-path is-ok" d="M470 62 V84 H600 V98" marker-end="url(#ah-ok)"/>
+                <text class="mono-t ok-t" x="410" y="80" text-anchor="middle" font-size="10">eredita ambiente</text>
+
+                <rect class="node-box is-ok" x="98" y="100" width="244" height="42" rx="6"/>
+                <text class="mono-t ok-t" x="220" y="125" text-anchor="middle" font-size="11.5" font-weight="600">Processo figlio (es. printenv)</text>
+
+                <rect class="node-box is-ok" x="478" y="100" width="244" height="42" rx="6"/>
+                <text class="mono-t ok-t" x="600" y="125" text-anchor="middle" font-size="11.5" font-weight="600">Altro processo figlio</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Le variabili d'ambiente si propagano verso i processi figli. In <code>PATH</code> le directory sono separate da due punti (<code>:</code>).</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Variabile</th>
+                  <th>Funzione tipica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>HOME</code></td><td>Percorso della home directory</td></tr>
+                <tr><td><code>USER</code></td><td>Nome utente della sessione</td></tr>
+                <tr><td><code>PATH</code></td><td>Directory in cui la shell cerca i programmi esterni</td></tr>
+                <tr><td><code>SHELL</code></td><td>Shell di login configurata (non necessariamente quella attiva)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Operazione</th>
+                  <th>Bash</th>
+                  <th>C shell (csh/tcsh)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Impostare</td><td><code>export CORSO="Programmazione I"</code></td><td><code>setenv CORSO "Programmazione I"</code></td></tr>
+                <tr><td>Rimuovere</td><td><code>unset CORSO</code></td><td><code>unsetenv CORSO</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 09 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>history mostra i comandi precedenti; usa !n con prudenza</h2>
+        <div class="prose">
+          <p>
+            Con le frecce su/giù si richiamano i comandi già eseguiti; <code>history</code> mostra l'elenco numerato. La scheda UNIX cita anche <code>!n</code> (es. <code>!25</code>) per rieseguire direttamente il comando numero <code>n</code> con la history expansion attiva: controlla sempre prima il comando in cronologia per evitare esecuzioni involontarie.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Esercizio pratico: ProvaShell01</h2>
+        <div class="prose">
+          <p>
+            Esegui questa sequenza in una directory nuova nella home (se <code>ProvaShell01</code> esiste già scegli un altro nome). I risultati principali sono stati verificati in una directory temporanea Linux.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-7">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulazione guidata · ProvaShell01</span>
+              <span class="chip ok">10 comandi</span>
+            </div>
+            <div class="term-shell" id="ps-term" style="min-height: 204px;" aria-live="polite"></div>
+            <div class="player-bar">
+              <div class="player-caption" aria-live="polite">
+                <span class="player-step-num" id="ps-num">1 / 10</span>
+                <span id="ps-cap">Creiamo la directory ProvaShell01 e ci spostiamo al suo interno.</span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="ps-prev">← Prec</button>
+                <button type="button" class="player-btn" id="ps-play">▶ Play</button>
+                <button type="button" class="player-btn" id="ps-next">Succ →</button>
+                <input type="range" class="ve-range player-scrub" id="ps-scrub" min="0" max="9" value="0" aria-label="Passaggio ProvaShell01">
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 7.</span>Unisce brace expansion, globbing, redirezione (<code>&gt;</code>, <code>&gt;&gt;</code>, <code>&lt;</code>), pipe e variabili d'ambiente in un'unica sequenza.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>stdin</code> (0), <code>stdout</code> (1) e <code>stderr</code> (2) sono i tre flussi standard.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>&gt;</code> sovrascrive; <code>&gt;&gt;</code> aggiunge in coda; <code>&lt;</code> usa un file come input.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>2&gt;</code> redirige gli errori; <code>2&gt;&amp;1</code> collega <code>stderr</code> alla destinazione attuale di <code>stdout</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>La pipe <code>|</code> collega <code>stdout</code> del comando precedente a <code>stdin</code> del successivo.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>Globbing: <code>*</code> sequenza qualsiasi, <code>?</code> un carattere, <code>[...]</code> insieme, <code>[!...]</code> / <code>[^...]</code> esclusione.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Le parentesi graffe (<code>{a,b}</code>) generano stringhe indipendentemente dai file esistenti.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>Virgolette e backslash proteggono spazi e caratteri speciali.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span><code>alias</code> abbrevia comandi; <code>unalias</code> li rimuove.</span></div>
+          <div class="summary-item"><span class="s-num">09</span><span><code>export</code> passa variabili ai figli; <code>printenv</code> mostra l'ambiente; <code>unset</code> rimuove.</span></div>
+          <div class="summary-item"><span class="s-num">10</span><span><code>history</code> permette di consultare i comandi eseguiti in precedenza.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Unità successiva: 01.6 — Script Bash ed esercitazioni.</strong> Fonti: <code>LabProgrammazione-Lez1.pdf</code> (slide 42, 55) e <code>unix-commands.pdf</code> (sintassi csh/tcsh distinta e globbing della slide 55 corretto).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/01-5.js"></script>
+</body>
+</html>

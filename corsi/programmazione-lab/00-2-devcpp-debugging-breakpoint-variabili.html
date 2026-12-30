@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>00.2 Dev-C++: debugging, breakpoint e controllo delle variabili — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Debugging in Dev-C++ per linguaggio C: attivare informazioni di debug (-g), impostare breakpoint (F4), avviare debug (F5), Step Successivo/Interno/Esterno, osservazione delle variabili (Watch) ed esercizio completo.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    /* Simulatore debugger Dev-C++ (Fig. 1) */
+    .dbg-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.75fr);
+    }
+    @media (max-width: 1120px) {
+      .dbg-grid { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    .dbg-code {
+      padding: var(--s-3);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow-x: auto;
+    }
+    .dbg-row {
+      display: grid;
+      grid-template-columns: 20px 26px minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: var(--r-1);
+      border: 1.5px solid transparent;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+    }
+    .dbg-row.is-bp {
+      background: var(--risk-dim);
+      border-color: color-mix(in srgb, var(--risk) 50%, transparent);
+    }
+    .dbg-row.is-cur {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .dbg-row code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+      white-space: pre;
+    }
+    .bp-dot {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-bright);
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .bp-dot.is-on {
+      background: var(--risk);
+      border-color: var(--risk);
+    }
+    .bp-dot:disabled { cursor: default; opacity: 0.25; }
+    .dbg-ln {
+      text-align: right;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+    .dbg-side {
+      background: var(--surface-2);
+      border-left: 1px solid var(--border);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+      min-width: 0;
+    }
+    @media (max-width: 1120px) {
+      .dbg-side { border-left: none; border-top: 1px solid var(--border); }
+    }
+    .watch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+    .watch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+    }
+    .watch-item.is-uninit {
+      border-style: dashed;
+      border-color: var(--warn);
+      background: var(--warn-dim);
+      color: var(--warn);
+    }
+    .watch-item.is-val {
+      border-color: var(--ok);
+      background: var(--ok-dim);
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .term-shell {
+      background: #14171D;
+      color: #ECE9E2;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      padding: var(--s-3) var(--s-4);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .term-hi { color: #F0C46B; font-weight: 600; }
+    .term-dim { color: #A6ACB8; }
+    .term-controls {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-3);
+    }
+
+    /* Breadcrumb impostazioni debug (Fig. 2) */
+    .cfg-path {
+      padding: var(--s-4);
+      background: var(--bg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    .cfg-pill {
+      padding: 5px 10px;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .cfg-pill.is-key {
+      border-color: var(--ok);
+      background: var(--ok-dim);
+      color: var(--ok);
+    }
+    .cfg-pill.is-accent {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .cfg-arrow { color: var(--text-muted); font-weight: 700; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/00.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 9</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Che cos'è il debugging</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Informazioni di debug</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Esempio: somma di due numeri</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>I breakpoint (F4)</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Passo per passo</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Osservazioni (Watch)</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Procedura completa</a></li>
+        <li><a href="#sec-8"><span class="toc-num">Σ</span>Riassunto e fine PDF</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 00</span><span class="dot-sep">·</span><span>Unità 00.2 (conclusiva M00)</span></p>
+        <h1>Dev-C++: debugging, breakpoint e controllo delle variabili</h1>
+        <p class="lead">
+          Quando un programma compila senza errori ma produce un risultato sbagliato, il <strong>debugger</strong> permette di sospenderlo su un <strong>breakpoint</strong> (<code>F4</code>), avanzare passo per passo e osservare i valori delle variabili durante l'esecuzione.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: 00 Istruzioni per compilatori C per Windows.pdf (pag. 5–7 di 7) · Prerequisito: Unità 00.1</span>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore debugger Dev-C++ · rosso = breakpoint · blu = riga corrente (non ancora eseguita)</span>
+              <span class="chip accent" id="dbg-status">Pronto</span>
+            </div>
+            <div class="dbg-grid">
+              <div class="dbg-code" id="dbg-code" aria-label="Codice C con breakpoint interattivo"></div>
+              <aside class="dbg-side" aria-live="polite">
+                <span class="label">Nuova Osservazione (Watch)</span>
+                <div class="watch-list" id="dbg-watch"></div>
+                <span class="label" style="margin-top: var(--s-2);">Console</span>
+                <div class="term-shell" id="dbg-console" style="min-height: 52px; font-size: 0.78rem;"></div>
+              </aside>
+            </div>
+            <div class="term-controls">
+              <div class="ctrl-row">
+                <button type="button" class="btn btn-primary" id="dbg-start">Avvia Debug (F5)</button>
+                <button type="button" class="btn" id="dbg-step" disabled>Step Succ.</button>
+                <button type="button" class="btn" id="dbg-stop" disabled>Ferma (F6)</button>
+              </div>
+              <span class="label" id="dbg-hint">Clicca il pallino rosso per spostare il breakpoint</span>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <span class="chip" id="dbg-chip">Prima dell'avvio</span>
+              <p id="dbg-note">Il breakpoint è preimpostato su printf (riga 8 di questo estratto): quando si ferma, a=1, b=2 e result=3 sono già stati calcolati, ma printf non è ancora stata eseguita.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Avvia il debug con <code>F5</code>: l'esecuzione si ferma <strong>prima</strong> dell'istruzione blu evidenziata. Usa <code>Step Succ.</code> per eseguire <code>printf</code> e osservare la console e le variabili.</figcaption>
+        </figure>
+      </header>
+
+      <div class="callout" style="margin-top: var(--s-5);">
+        <span class="chip">Versione della guida</span>
+        <p>Le procedure e le etichette si riferiscono alla versione storica di Dev-C++ mostrata nel PDF del 2017. La compatibilità con Windows 11 e l'interfaccia grafica di Dev-C++ non sono state testate direttamente; il sorgente C dell'esempio è stato verificato con GCC e informazioni di debug su Linux.</p>
+      </div>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Il debugging individua errori logici che il compilatore non può vedere</h2>
+        <div class="prose">
+          <p>
+            Un programma può compilare correttamente e comunque calcolare un risultato sbagliato (per esempio una sottrazione al posto di una somma). Il <strong>debugger</strong> non corregge il codice automaticamente: offre gli strumenti per sospendere il programma e capirne la causa.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Operazione</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Compilazione</td><td>Genera il codice macchina e, con il linking, produce l'eseguibile; segnala errori di compilazione</td></tr>
+              <tr><td class="prop-name">Esecuzione normale</td><td>Avvia il programma che procede fino alla conclusione</td></tr>
+              <tr><td class="prop-name">Debugging (<code>F5</code>)</td><td>Sospende e controlla l'esecuzione, osserva le variabili e avanza passo per passo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.9rem; color: var(--text-dim);">In Dev-C++ il debug si avvia con <strong>Esegui → Debug</strong>, il pulsante <strong>Debug</strong> (spunta viola) oppure <code>F5</code> (pagina 3 del PDF).</p>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Prima del debug vanno attivate le informazioni di debug (e ricompilato)</h2>
+        <div class="prose">
+          <p>
+            Le <strong>informazioni di debug</strong> associano il codice macchina alle righe del sorgente, ai nomi delle funzioni e ai nomi/tipi delle variabili. Se mancano, Dev-C++ può segnalare errore all'avvio del debugger. Nello screenshot del PDF è selezionato il profilo <code>TDM-GCC 4.9.2 64-bit Release</code> (esempio dello screenshot, non requisito unico).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Percorso menu in Dev-C++ (pag. 5 del PDF)</span>
+              <span class="chip ok">ricompilare dopo OK</span>
+            </div>
+            <div class="cfg-path">
+              <span class="cfg-pill">1. Strumenti</span>
+              <span class="cfg-arrow">→</span>
+              <span class="cfg-pill">2. Opzioni di Compilazione</span>
+              <span class="cfg-arrow">→</span>
+              <span class="cfg-pill">3. Verifica set attivo</span>
+              <span class="cfg-arrow">→</span>
+              <span class="cfg-pill">4. Generazione di Codice/Ottimizzazioni</span>
+              <span class="cfg-arrow">→</span>
+              <span class="cfg-pill">5. Linker</span>
+              <span class="cfg-arrow">→</span>
+              <span class="cfg-pill is-accent">6. Genera le informazioni per il debug: Yes</span>
+              <span class="cfg-arrow">→</span>
+              <span class="cfg-pill is-key">7. OK + Ricompila</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>In GCC da terminale le informazioni di debug si generano con <code>-g</code>; una compilazione non ottimizzata (<code>-O0</code>) rende più facile seguire righe e variabili. Ricompila sempre dopo la modifica.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Il programma di esempio somma a = 1 e b = 2 in result</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char *argv[]) {
+    int a = 1;
+    int b = 2;
+    int result;
+
+    result = a + b;
+
+    printf("Il risultato di %d + %d fa %d", a, b, result);
+
+    return 0;
+}</code></pre>
+          <div class="callout">
+            <span class="chip accent">Calcolo e stampa</span>
+            <p><code>result</code> è dichiarata senza valore iniziale: non va letta prima dell'assegnazione. Dopo:</p>
+            <p style="margin: var(--s-2) 0;">$$\text{result} = 1 + 2 = 3$$</p>
+            <p>I tre specificatori <code>%d</code> vengono sostituiti in ordine da <code>a</code>, <code>b</code> e <code>result</code>. Output nella console (senza <code>\n</code> finale): <code>Il risultato di 1 + 2 fa 3</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Un breakpoint (F4) sospende l'esecuzione prima della riga indicata</h2>
+        <div class="prose">
+          <p>
+            Per inserire un breakpoint si clicca sul numero di riga nella colonna sinistra dell'editor (riga evidenziata in rosso; nella guida è la chiamata a <code>printf</code> alla riga 14 dello screenshot) oppure si usa <strong>Attiva/Disattiva Breakpoint</strong> (<code>F4</code>). Il breakpoint <strong>non è un errore</strong> e non termina il programma: mette in pausa <strong>prima</strong> di eseguire l'istruzione evidenziata (blu nello screenshot).
+          </p>
+          <p>
+            <strong>Regola pratica:</strong> per osservare il valore di una variabile dopo un'assegnazione, metti il breakpoint sulla prima istruzione <em>successiva</em>. Puoi provarlo direttamente in <a href="#fig-1">Fig. 1</a>!
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Step Successivo, Step Interno e Step Esterno controllano l'avanzamento</h2>
+        <div class="prose">
+          <p>
+            Il debugger avanza tra posizioni eseguibili del sorgente (può saltare commenti e righe vuote). Il pannello Debug offre anche <strong>Ferma l'Esecuzione</strong> (<code>F6</code>), <em>Finestra CPU</em>, <em>Next instruction</em>, <em>Into instruction</em>, <em>Skip function</em> e un'area per GDB.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto su una chiamata illustrativa main() → somma(a, b)</span>
+              <div class="seg-group" id="step-btns" role="group" aria-label="Comandi di stepping">
+                <button type="button" class="seg-btn is-active" data-st="over" aria-pressed="true">Step Successivo (Over)</button>
+                <button type="button" class="seg-btn" data-st="into" aria-pressed="false">Step Interno (Into)</button>
+                <button type="button" class="seg-btn" data-st="out" aria-pressed="false">Step Esterno (Out)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="step-svg" viewBox="0 0 820 156" role="img" aria-label="Differenza tra Step Over, Step Into e Step Out tra main e somma"></svg>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <span class="chip accent" id="st-chip">Step Successivo (Step Over)</span>
+              <p id="st-desc">Esegue somma(a, b) senza entrare nel suo codice e si ferma alla successiva istruzione di main().</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span><strong>Step Esterno (Out)</strong> non salta né annulla le istruzioni rimanenti della funzione: le esegue fino al ritorno al chiamante.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Nuova Osservazione (Watch) mostra il valore delle variabili nel tempo</h2>
+        <div class="prose">
+          <p>
+            Con l'esecuzione sospesa: scheda <strong>Debug</strong> → <strong>Nuova Osservazione</strong> → inserisci il nome esatto della variabile (es. <code>a</code>) → <strong>OK</strong> → leggi il valore nel pannello sinistro (nello screenshot di pagina 7: <code>a = 1</code>). La variabile deve essere visibile nel contesto corrente; prima dell'inizializzazione, <code>result</code> non va considerata pari a zero.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="table-wrap" style="border: none;">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Momento dell'esecuzione</th>
+                  <th class="num"><code>a</code></th>
+                  <th class="num"><code>b</code></th>
+                  <th><code>result</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Dopo le dichiarazioni</td><td class="num">1</td><td class="num">2</td><td><span class="chip warn">Non inizializzata</span></td></tr>
+                <tr><td>Dopo <code>result = a + b;</code></td><td class="num">1</td><td class="num">2</td><td><span class="chip ok">3</span></td></tr>
+                <tr><td>Al breakpoint prima di <code>printf</code></td><td class="num">1</td><td class="num">2</td><td><span class="chip ok">3</span></td></tr>
+                <tr><td>Dopo <code>printf</code></td><td class="num">1</td><td class="num">2</td><td><span class="chip ok">3</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Stato atteso delle variabili nei quattro momenti principali dell'esecuzione del programma di esempio.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Procedura completa in dieci passaggi</h2>
+        <div class="prose">
+          <ol>
+            <li>Creare e salvare <code>main.c</code> con il programma della somma.</li>
+            <li>Attivare, se necessario, le informazioni di debug nelle opzioni di compilazione.</li>
+            <li>Compilare e verificare che la compilazione sia riuscita.</li>
+            <li>Impostare un breakpoint sulla chiamata a <code>printf</code>.</li>
+            <li>Avviare il debugger (<code>F5</code>).</li>
+            <li>Attendere che l'esecuzione si fermi al breakpoint.</li>
+            <li>Aggiungere le osservazioni (<em>watch</em>) per <code>a</code>, <code>b</code> e <code>result</code>.</li>
+            <li>Verificare che i valori siano <code>1</code>, <code>2</code> e <code>3</code>.</li>
+            <li>Usare <strong>Step Successivo</strong> per eseguire <code>printf</code>.</li>
+            <li>Controllare il messaggio in console e proseguire fino al termine (oppure fermare con <code>F6</code>).</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= 08 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto e conclusione del PDF</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Concetto</th>
+                <th>Da ricordare</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Debugging</td><td>Analisi del comportamento del programma per individuare problemi</td></tr>
+              <tr><td class="prop-name">Informazioni di debug</td><td>Collegano l'eseguibile al sorgente e alle variabili (GCC: <code>-g</code>)</td></tr>
+              <tr><td class="prop-name">Breakpoint (<code>F4</code>)</td><td>Punto in cui il debugger sospende l'esecuzione</td></tr>
+              <tr><td class="prop-name">Step Successivo</td><td>Avanza senza entrare nelle funzioni richiamate</td></tr>
+              <tr><td class="prop-name">Step Interno</td><td>Entra nel codice di una funzione richiamata, quando possibile</td></tr>
+              <tr><td class="prop-name">Step Esterno</td><td>Completa la funzione corrente fino al ritorno al chiamante</td></tr>
+              <tr><td class="prop-name">Nuova Osservazione</td><td>Aggiunge una variabile da controllare durante il debug</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip ok">Modulo 00 completato (7 / 7 pagine)</span>
+          <p>Sequenza chiave: <strong>compila con informazioni di debug → imposta breakpoint → avvia debug → osserva variabili → avanza passo per passo → verifica il risultato.</strong> Con le unità <a href="00-1-devcpp-installazione-compilazione-esecuzione.html">00.1</a> (pag. 1–4) e <strong>00.2</strong> (pag. 5–7) l'intero PDF su Dev-C++ è completato.</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/00-2.js"></script>
+</body>
+</html>

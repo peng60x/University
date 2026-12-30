@@ -337,9 +337,355 @@ window.LEZIONI_CATALOG = {
               readTime: "28 min",
               status: "available",
               topics: ["scope", "visibilità", "shadowing", "record di attivazione", "stack", "lifo", "push", "pop", "durata di vita"]
+            },
+            {
+              id: "programmazione-1/04.3",
+              code: "04.3",
+              title: "Scambio di informazioni e passaggio dei parametri",
+              href: "corsi/programmazione-1/04-3-scambio-informazioni-passaggio-parametri.html",
+              slides: "PDF 01_sottoprogrammi (pag. 36–44)",
+              summary: "Comunicazione chiamante–chiamato, passaggio per posizione e per valore, traccia della circonferenza (pag. 40–44), return vs assegnazione e introduzione al passaggio per indirizzo (& e *).",
+              sections: 9,
+              figures: 3,
+              readTime: "26 min",
+              status: "available",
+              topics: ["parametri", "passaggio per valore", "passaggio per indirizzo", "puntatore", "circonferenza", "return", "chiamante", "chiamato"]
+            },
+            {
+              id: "programmazione-1/04.4",
+              code: "04.4",
+              title: "Fattoriale, binomiale e validazione degli interi",
+              href: "corsi/programmazione-1/04-4-fattoriale-binomiale-validazione.html",
+              slides: "PDF 02_esercizi_assegnati(3) (pag. 1)",
+              summary: "Sei esercizi progressivi sui sottoprogrammi: fattoriale (unsigned long long), binomiale composto, acquisizione robusta fgets+strtol, leggi_positivo e binomiale a due livelli di validazione.",
+              sections: 8,
+              figures: 3,
+              readTime: "30 min",
+              status: "available",
+              topics: ["fattoriale", "binomiale", "validazione", "fgets", "strtol", "errno", "eof", "composizione"]
+            },
+            {
+              id: "programmazione-1/04.5",
+              code: "04.5",
+              title: "Esercizi sui sottoprogrammi: valore assoluto, massimo e media",
+              href: "corsi/programmazione-1/04-5-valore-assoluto-massimo-media.html",
+              slides: "PDF 02_esercizi_assegnati(3) (pag. 1–2)",
+              summary: "Tre esercizi di progettazione modulare: val_abs con protezione INT_MIN (unsigned int), massimo riutilizzato in massimo(massimo(a, b), c) con controllo isfinite e media di due interi via double.",
+              sections: 4,
+              figures: 2,
+              readTime: "28 min",
+              status: "available",
+              topics: ["sottoprogrammi", "valore assoluto", "int_min", "unsigned int", "massimo", "isfinite", "media", "double", "composizione"]
+            },
+            {
+              id: "programmazione-1/04.6",
+              code: "04.6",
+              title: "Il cifrario di Cesare: cifratura, decifratura e confronto",
+              href: "corsi/programmazione-1/04-6-cifrario-di-cesare.html",
+              slides: "PDF 02_esercizi_assegnati(3) (pag. 1)",
+              summary: "Unità conclusiva sui sottoprogrammi: ruota circolare mod 26, verificalettera, cifra, decifra, correzione Z→A (z→c), fgets su originale[22], laboratorio sincronizzato e verifica manuale fino a '\\0'.",
+              sections: 8,
+              figures: 4,
+              readTime: "34 min",
+              status: "available",
+              topics: ["cifrario di cesare", "stringhe", "fgets", "modulo 26", "verificalettera", "cifra", "decifra", "terminatore nullo", "confronto stringhe"]
             }
           ],
-          showPlaceholderSlot: true
+          showPlaceholderSlot: false
+        }
+      ]
+    },
+    {
+      id: "programmazione-lab",
+      code: "PROG LAB",
+      title: "Programmazione Laboratorio",
+      shortTitle: "Prog. Laboratorio",
+      area: "Informatica",
+      folder: "corsi/programmazione-lab",
+      description: "Ambiente di lavoro Linux (Ubuntu), file system, shell Bash, terminale e strumenti per scrivere, compilare e verificare programmi in linguaggio C.",
+      modules: [
+        {
+          id: "00",
+          code: "Modulo 00",
+          title: "Dev-C++ e compilatori C su Windows",
+          description: "Installazione, creazione, compilazione, esecuzione e debugging di programmi C in ambiente Dev-C++.",
+          lessons: [
+            {
+              id: "programmazione-lab/00.1",
+              code: "00.1",
+              title: "Dev-C++: installazione, creazione, compilazione ed esecuzione",
+              href: "corsi/programmazione-lab/00-1-devcpp-installazione-compilazione-esecuzione.html",
+              slides: "00 Istruzioni per compilatori C per Windows.pdf (pag. 1–4)",
+              summary: "Ambiente IDE Dev-C++ (6 aree), salvataggio sorgente .c, anatomia hello world, scorciatoie F9/F10/F11/F12, log di compilazione e diagnostica dell'errore ';' mancante.",
+              sections: 9,
+              figures: 5,
+              readTime: "20 min",
+              status: "available",
+              topics: ["dev-c++", "ide", "windows", "compilazione", "esecuzione", "linker", "hello world", "f9", "f10", "f11", "log", "errori", "warning", "punto e virgola"]
+            },
+            {
+              id: "programmazione-lab/00.2",
+              code: "00.2",
+              title: "Dev-C++: debugging, breakpoint e controllo delle variabili",
+              href: "corsi/programmazione-lab/00-2-devcpp-debugging-breakpoint-variabili.html",
+              slides: "00 Istruzioni per compilatori C per Windows.pdf (pag. 5–7)",
+              summary: "Configurazione informazioni di debug (-g), simulatore debugger interattivo, breakpoint (F4), avvio (F5), Step Successivo/Interno/Esterno e osservazione delle variabili (Watch).",
+              sections: 8,
+              figures: 4,
+              readTime: "20 min",
+              status: "available",
+              topics: ["debugging", "debugger", "breakpoint", "f4", "f5", "f6", "step over", "step into", "step out", "watch", "osservazione", "variabili", "-g", "-o0"]
+            }
+          ],
+          showPlaceholderSlot: false
+        },
+        {
+          id: "01",
+          code: "Modulo 01",
+          title: "Linux, file system e ambiente di lavoro",
+          description: "Dalla struttura del sistema operativo Linux e del file system ad albero alla shell Bash e agli strumenti di laboratorio.",
+          lessons: [
+            {
+              id: "programmazione-lab/01.1",
+              code: "01.1",
+              title: "Linux e file system",
+              href: "corsi/programmazione-lab/01-1-linux-e-file-system.html",
+              slides: "LabProgrammazione-Lez1.pdf (slide 1–22)",
+              summary: "Kernel Linux vs sistema operativo, distribuzioni e Ubuntu, tipi di file e link, albero gerarchico con radice /, path assoluti e relativi, simboli ~ . .. e 16 directory principali.",
+              sections: 8,
+              figures: 8,
+              readTime: "24 min",
+              status: "available",
+              topics: ["linux", "kernel", "open source", "distribuzioni", "ubuntu", "debian", "file system", "link", "albero", "radice", "path", "percorso assoluto", "percorso relativo", "home", "directory"]
+            },
+            {
+              id: "programmazione-lab/01.2",
+              code: "01.2",
+              title: "Ambiente di lavoro e shell Bash",
+              href: "corsi/programmazione-lab/01-2-ambiente-lavoro-shell-bash.html",
+              slides: "LabProgrammazione-Lez1.pdf (slide 23–41, 43–44)",
+              summary: "GUI e CLI sullo stesso file system, terminale vs shell Bash, anatomia del prompt, sintassi comando [opzioni] [argomenti], maiuscole/minuscole, man/help/--help, TAB, Gedit e primo esercizio.",
+              sections: 10,
+              figures: 8,
+              readTime: "22 min",
+              status: "available",
+              topics: ["gui", "cli", "terminale", "shell", "bash", "prompt", "sintassi", "opzioni", "case sensitive", "man", "help", "tab", "autocompletamento", "gedit", "pwd", "ls"]
+            },
+            {
+              id: "programmazione-lab/01.3",
+              code: "01.3",
+              title: "Gestione di file e directory",
+              href: "corsi/programmazione-lab/01-3-gestione-file-directory.html",
+              slides: "LabProgrammazione-Lez1.pdf (slide 43–44, 47–53) · unix-commands.pdf",
+              summary: "Navigazione e gestione del file system: pwd, ls (-l/-a/-R/-lh/-1), cd, mkdir (-p), touch, cp, mv, rm/rmdir, cat/less/head/tail, grep, wc, sort, split, cmp, diff ed esercizio ProvaLab01.",
+              sections: 13,
+              figures: 8,
+              readTime: "30 min",
+              status: "available",
+              topics: ["pwd", "ls", "cd", "mkdir", "touch", "cp", "mv", "rm", "rmdir", "cat", "less", "more", "head", "tail", "grep", "wc", "sort", "split", "cmp", "diff", "vi", "emacs"]
+            },
+            {
+              id: "programmazione-lab/01.4",
+              code: "01.4",
+              title: "Proprietà e permessi dei file in Linux",
+              href: "corsi/programmazione-lab/01-4-proprieta-e-permessi.html",
+              slides: "LabProgrammazione-Lez1.pdf (slide 45–46, 54, 60) · unix-commands.pdf",
+              summary: "User (u), group (g), others (o), permessi rwx su file e directory, selezione u/g/o, ls -l e ls -ld, chmod simbolico e ottale (calcolatore 3×3), chown, chgrp, id ed esercizio ProvaPermessi01.",
+              sections: 10,
+              figures: 7,
+              readTime: "26 min",
+              status: "available",
+              topics: ["permessi", "proprietà", "user", "group", "others", "rwx", "chmod", "ottale", "simbolico", "chown", "chgrp", "id", "umask", "directory", "sticky bit"]
+            },
+            {
+              id: "programmazione-lab/01.5",
+              code: "01.5",
+              title: "Funzionalità della shell Bash",
+              href: "corsi/programmazione-lab/01-5-funzionalita-shell-bash.html",
+              slides: "LabProgrammazione-Lez1.pdf (slide 42, 55) · unix-commands.pdf",
+              summary: "Flussi stdin/stdout/stderr (0/1/2), redirezione (>, >>, <, 2>, 2>&1), pipe (|), globbing interattivo, brace expansion, virgolette, alias, variabili d'ambiente, history ed esercizio ProvaShell01.",
+              sections: 10,
+              figures: 7,
+              readTime: "26 min",
+              status: "available",
+              topics: ["stdin", "stdout", "stderr", "redirezione", "pipe", "globbing", "brace expansion", "virgolette", "alias", "export", "printenv", "path", "unset", "history"]
+            },
+            {
+              id: "programmazione-lab/01.6",
+              code: "01.6",
+              title: "Script Bash ed esercitazioni",
+              href: "corsi/programmazione-lab/01-6-script-bash-esercitazioni.html",
+              slides: "LabProgrammazione-Lez1.pdf (slide 56–61)",
+              summary: "Scripting Bash vs compilazione C, shebang #!/bin/bash, ./hello.sh vs bash vs bash -n, set -e e || exit 1, versione corretta dello script trash, Esercizio 1 (USER/C-prog) ed Esercizio 2 (primo.sh).",
+              sections: 9,
+              figures: 6,
+              readTime: "24 min",
+              status: "available",
+              topics: ["script", "bash", "shebang", "chmod", "set -e", "trash", "primo.sh", "stampa.c", "esercizio", "crlf", "lf"]
+            },
+            {
+              id: "programmazione-lab/01.7",
+              code: "01.7",
+              title: "Altri strumenti UNIX",
+              href: "corsi/programmazione-lab/01-7-altri-strumenti-unix.html",
+              slides: "unix-commands.pdf (Process Control, Compiler, Help)",
+              summary: "Programmi e processi (PID), ps, foreground/background (&), job control (jobs, fg, bg, Ctrl+C/Z/S/Q), segnali con kill, info utente/sistema, script, compilazione C con cc (-std=c17 -Wall -Wextra -pedantic) ed esercizio finale.",
+              sections: 11,
+              figures: 6,
+              readTime: "26 min",
+              status: "available",
+              topics: ["pid", "processi", "ps", "foreground", "background", "jobs", "fg", "bg", "kill", "sigterm", "sigkill", "whoami", "quota", "script", "cc", "a.out", "lint"]
+            }
+          ],
+          showPlaceholderSlot: false
+        },
+        {
+          id: "02",
+          code: "Modulo 02",
+          title: "Introduzione a GCC ed esercizi in C",
+          description: "Compilazione da terminale con GCC, conversioni numeriche, cast e parità, calcoli con il denaro e gestione dei caratteri con scanf.",
+          lessons: [
+            {
+              id: "programmazione-lab/02.1",
+              code: "02.1",
+              title: "GCC e primi programmi in C: conversioni e area del cerchio",
+              href: "corsi/programmazione-lab/02-1-gcc-primi-programmi-c.html",
+              slides: "Soluzioni.zip / Testo.pdf (pag. 1–4, Es. 1–4)",
+              summary: "Compilazione GCC (-o, non --o), float, scanf/printf, #define e primi 4 esercizi: gradirad.c, areaCerchio.c, velocita.c (0.64 vs fattore fisico) e temperatura.c (Celsius→Fahrenheit).",
+              sections: 9,
+              figures: 5,
+              readTime: "24 min",
+              status: "available",
+              topics: ["gcc", "-o", "a.out", "float", "scanf", "printf", "define", "gradirad", "area cerchio", "velocita", "mph", "celsius", "fahrenheit"]
+            },
+            {
+              id: "programmazione-lab/02.2",
+              code: "02.2",
+              title: "Conversioni di tipo, parte intera e decimale, resto e parità",
+              href: "corsi/programmazione-lab/02-2-conversioni-tipo-parita.html",
+              slides: "Soluzioni.zip / Testo.pdf (pag. 5, Es. 6–7)",
+              summary: "Conversione implicita e cast (int), troncamento verso zero sulla retta, parteintdec.c (originale vs 2 righe %g), divisione / e resto % (negativi), ! e !!, pari.c corretto con !!(num % 2).",
+              sections: 8,
+              figures: 4,
+              readTime: "24 min",
+              status: "available",
+              topics: ["cast", "troncamento", "float", "int", "parte intera", "parte decimale", "parteintdec", "modulo", "resto", "negazione", "pari", "dispari"]
+            },
+            {
+              id: "programmazione-lab/02.3",
+              code: "02.3",
+              title: "Calcoli con il denaro: banconote, bottigliette e resto in monete",
+              href: "corsi/programmazione-lab/02-3-calcoli-denaro-banconote-resto.html",
+              slides: "Soluzioni.zip / Testo.pdf (pag. 4 Es. 5, pag. 5 Es. 10)",
+              summary: "Totale banconote (portafogli.c), macchinetta.c (bottigliette da 40 cent e resto in monete da 20, 10, 5, 1), posizione del cast (int)cifra*100 e precisione float vs double.",
+              sections: 9,
+              figures: 4,
+              readTime: "26 min",
+              status: "available",
+              topics: ["portafogli", "banconote", "macchinetta", "centesimi", "resto", "monete", "cast", "float", "double", "divisione intera"]
+            },
+            {
+              id: "programmazione-lab/02.4",
+              code: "02.4",
+              title: "Caratteri, conversione minuscolo-maiuscolo e acquisizione con scanf",
+              href: "corsi/programmazione-lab/02-4-caratteri-scanf.html",
+              slides: "Soluzioni.zip / Testo.pdf (pag. 5, Es. 8–9)",
+              summary: "Tipo char e codifica ASCII, conversione car - 'a' + 'A' (carintomaiuscolo.c), newline residuo con scanf %c e confronto delle 4 alternative di duecaratteri.c.",
+              sections: 8,
+              figures: 4,
+              readTime: "24 min",
+              status: "available",
+              topics: ["char", "ascii", "carintomaiuscolo", "duecaratteri", "scanf", "%c", "newline", "spaziatura", "%*c", "maiuscolo", "minuscolo"]
+            }
+          ],
+          showPlaceholderSlot: false
+        },
+        {
+          id: "03",
+          code: "Modulo 03",
+          title: "Costrutti condizionali e primi cicli",
+          description: "Selezione if/else if/else, operatori logici e cortocircuito, esercizi su caratteri, anno bisestile, equazioni, triangoli, scacchiera e primi cicli in C.",
+          lessons: [
+            {
+              id: "programmazione-lab/03.1",
+              code: "03.1",
+              title: "Costrutti condizionali, classificazione dei caratteri e anno bisestile",
+              href: "corsi/programmazione-lab/03-1-costrutti-condizionali-caratteri-bisestile.html",
+              slides: "Soluzioni(1).zip / Testo.pdf (pag. 1–4, 8 · Es. 1, 3)",
+              summary: "if, if-else ed else if vs if separati, operatori relazionali e logici (&&, ||, !) con cortocircuito, classificazione ASCII (esercizio_01.c) e anno bisestile gregoriano (bisestile.c).",
+              sections: 10,
+              figures: 4,
+              readTime: "24 min",
+              status: "available",
+              topics: ["if", "else if", "condizioni", "operatori logici", "cortocircuito", "ascii", "esercizio_01", "bisestile", "modulo", "scanf"]
+            },
+            {
+              id: "programmazione-lab/03.2",
+              code: "03.2",
+              title: "Condizioni annidate, equazione di secondo grado e classificazione dei triangoli",
+              href: "corsi/programmazione-lab/03-2-condizioni-annidate-equazione-triangoli.html",
+              slides: "Soluzioni(1).zip / Testo.pdf (pag. 3–4, 9–10 · Es. 2, 4)",
+              summary: "if annidati, discriminante di ax²+bx+c=0 (eq.c), leggi di De Morgan, disuguaglianza triangolare e classificazione equilatero/isoscele/scaleno (triangolo.c).",
+              sections: 9,
+              figures: 4,
+              readTime: "26 min",
+              status: "available",
+              topics: ["if annidati", "discriminante", "equazione secondo grado", "eq.c", "de morgan", "triangolo.c", "disuguaglianza triangolare", "equilatero", "isoscele", "scaleno"]
+            },
+            {
+              id: "programmazione-lab/03.3",
+              code: "03.3",
+              title: "Calcolatrice e calcolo dei fusi orari",
+              href: "corsi/programmazione-lab/03-3-calcolatrice-fusi-orari.html",
+              slides: "Soluzioni(1).zip / Testo.pdf (pag. 5, 11 · Es. 5, 6)",
+              summary: "Calcolatrice intera con guardia divisione per zero e INT_MIN / -1 (operazione.c), costanti simboliche #define, riporto dei minuti e cambio giorno per San Francisco e Teheran (fuso.c).",
+              sections: 7,
+              figures: 3,
+              readTime: "24 min",
+              status: "available",
+              topics: ["calcolatrice", "operazione.c", "divisione intera", "divisione per zero", "limits.h", "define", "fuso.c", "fusi orari", "riporto", "san francisco", "teheran"]
+            },
+            {
+              id: "programmazione-lab/03.4",
+              code: "03.4",
+              title: "Coordinate della scacchiera, posizione della regina e del re",
+              href: "corsi/programmazione-lab/03-4-scacchiera-regina-re.html",
+              slides: "Soluzioni(1).zip / Testo.pdf (pag. 6 · Es. 7)",
+              summary: "Scacchiera 8×8 con origine (1,1) in basso a sinistra, validazione a 3 livelli, differenze dx/dy, direzioni verticali, orizzontali e diagonali e confronto pendenza float vs intero (regina.c).",
+              sections: 7,
+              figures: 2,
+              readTime: "26 min",
+              status: "available",
+              topics: ["scacchiera", "regina.c", "coordinate", "dx", "dy", "diagonali", "pendenza", "de morgan", "define"]
+            },
+            {
+              id: "programmazione-lab/03.5",
+              code: "03.5",
+              title: "Introduzione ai cicli: tabelline, asterischi e media di dieci numeri",
+              href: "corsi/programmazione-lab/03-5-introduzione-cicli-tabelline-asterischi-media.html",
+              slides: "Soluzioni(1).zip / Testo.pdf (pag. 7 · Es. 8, 9, 11)",
+              summary: "Cicli while, for e do-while, errori off-by-one, contatore vs accumulatore, tabellina con guardia INT_MAX / 10 (Es. 8), riga di asterischi (Es. 9) e media di 10 double senza array (Es. 11).",
+              sections: 8,
+              figures: 4,
+              readTime: "26 min",
+              status: "available",
+              topics: ["cicli", "while", "for", "do-while", "off-by-one", "tabellina", "asterischi", "media", "accumulatore", "contatore", "limits.h"]
+            },
+            {
+              id: "programmazione-lab/03.6",
+              code: "03.6",
+              title: "Conteggio delle cifre e numeri strettamente monotoni decrescenti",
+              href: "corsi/programmazione-lab/03-6-conteggio-cifre-monotonia-decrescente.html",
+              slides: "Soluzioni(1).zip / Testo.pdf (pag. 7 · Es. 10, 12 · nummonotono.c)",
+              summary: "Estrazione cifre con % 10 e /= 10, conteggio cifre inclusi 0 e negativi con while e do-while (Es. 10) e flag logico con terminazione anticipata per numeri strettamente monotoni decrescenti (Es. 12).",
+              sections: 7,
+              figures: 3,
+              readTime: "26 min",
+              status: "available",
+              topics: ["cifre", "modulo", "divisione intera", "while", "do-while", "monotono", "nummonotono.c", "flag", "terminazione anticipata", "int_min"]
+            }
+          ],
+          showPlaceholderSlot: false
         }
       ]
     },

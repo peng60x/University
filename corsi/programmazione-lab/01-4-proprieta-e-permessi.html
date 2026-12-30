@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.4 Proprietà e permessi dei file in Linux — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Sistema multiutente Linux: proprietario (u), gruppo (g), altri (o), permessi rwx su file e directory, ls -l e ls -ld, chmod simbolico e ottale, chown, chgrp, id ed esercizio ProvaPermessi01.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    /* Close-up 10 caratteri permessi (Fig. 1) */
+    .mode-stage {
+      padding: var(--s-5) var(--s-4);
+      background: var(--surface-sunk);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+      align-items: center;
+    }
+    .mode-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      align-items: stretch;
+      max-width: 100%;
+    }
+    .mode-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: var(--r-2);
+      background: var(--surface);
+      border: 1.5px solid var(--border-bright);
+    }
+    .mode-group.is-type { border-color: var(--border-bright); }
+    .mode-group.is-u { border-color: var(--accent); }
+    .mode-group.is-g { border-color: var(--ok); }
+    .mode-group.is-o { border-color: var(--warn); }
+    .mg-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+    .mg-bits {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .mode-group.is-u .mg-bits { color: var(--accent); }
+    .mode-group.is-g .mg-bits { color: var(--ok); }
+    .mode-group.is-o .mg-bits { color: var(--warn); }
+    .mg-oct {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Detail strip condivisa */
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    /* Calcolatore chmod 3x3 (Fig. 4) */
+    .chmod-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+    }
+    .chmod-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+    .chmod-table th,
+    .chmod-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .chmod-table th {
+      background: var(--surface-2);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+    .chmod-table td.row-lbl {
+      text-align: left;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .perm-bit-btn {
+      appearance: none;
+      width: 100%;
+      min-width: 58px;
+      padding: 7px 8px;
+      border: 1.5px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .perm-bit-btn.is-on {
+      background: var(--ok-dim);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .perm-bit-btn:hover { border-color: var(--accent); }
+    .chmod-readouts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 780px) {
+      .chmod-readouts { grid-template-columns: 1fr; }
+    }
+    .cr-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cr-card .cr-k {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .cr-card .cr-v {
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .cr-card.is-accent { border-color: var(--accent); }
+    .cr-card.is-accent .cr-v { color: var(--accent); }
+
+    /* Flowchart decisione permessi (Fig. 2) */
+    .flow-branch {
+      transition: opacity var(--fast) var(--ease);
+    }
+    .flow-branch.is-lit rect.node-box,
+    .flow-branch.is-lit polygon.node-box {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2.3;
+    }
+    .flow-branch.is-win rect.node-box {
+      fill: var(--ok-dim);
+      stroke: var(--ok);
+      stroke-width: 2.4;
+    }
+    .flow-branch.is-dim { opacity: 0.34; }
+
+    /* Diff simbolico chmod (Fig. 5) */
+    .sym-diff {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+      padding: var(--s-4);
+      background: var(--surface);
+    }
+    @media (max-width: 720px) {
+      .sym-diff { grid-template-columns: 1fr; }
+    }
+    .sd-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sd-mode {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    /* Verifica della comprensione */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 780px) {
+      .qa-grid { grid-template-columns: 1fr; }
+    }
+    .qa-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+    }
+    .qa-card summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+    .qa-card summary code { white-space: nowrap; }
+    .qa-card summary::-webkit-details-marker { display: none; }
+    .qa-card summary::after {
+      content: "Mostra";
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      flex-shrink: 0;
+    }
+    .qa-card[open] summary::after { content: "Nascondi"; }
+    .qa-ans {
+      margin-top: var(--s-2);
+      padding-top: var(--s-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text-dim);
+    }
+
+    /* Terminale compatto */
+    .term-shell {
+      background: #14171D;
+      color: #ECE9E2;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      padding: var(--s-3) var(--s-4);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .term-prompt { color: #7BD89E; font-weight: 600; }
+    .term-cmd { color: #FFFFFF; font-weight: 600; }
+    .term-hi { color: #F0C46B; font-weight: 700; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+    @media (max-width: 1120px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/01.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 12</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>User, group e others</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Permessi r, w, x</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Vedere i permessi: ls -l</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Interpretare e selezionare</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Permessi delle directory</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>chmod simbolico</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>chmod numerico (ottale)</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>chown, chgrp e id</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Esercizio ProvaPermessi01</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Verifica comprensione</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.4</span></p>
+        <h1>Proprietà e permessi dei file in Linux</h1>
+        <p class="lead">
+          Linux è multiutente: ogni file e directory assegna tre permessi (<code>r</code>, <code>w</code>, <code>x</code>) a tre categorie distinte — <strong>user</strong> (<code>u</code>), <strong>group</strong> (<code>g</code>) e <strong>others</strong> (<code>o</code>) — letti da <code>ls -l</code> e modificati con <code>chmod</code>, <code>chown</code> e <code>chgrp</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonti: LabProgrammazione-Lez1.pdf (slide 45–46, 54, 60) · unix-commands.pdf</span>
+          <span class="meta-item">Unità successiva: 01.5 — Funzionalità della shell</span>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Anatomia dei 10 caratteri · scegli un esempio</span>
+              <div class="seg-group" id="mode-presets" role="group" aria-label="Esempi di stringhe di permessi">
+                <button type="button" class="seg-btn is-active" data-mp="644" aria-pressed="true">main.c (644)</button>
+                <button type="button" class="seg-btn" data-mp="754" aria-pressed="false">programma (754)</button>
+                <button type="button" class="seg-btn" data-mp="755d" aria-pressed="false">ProgLab (755 dir)</button>
+                <button type="button" class="seg-btn" data-mp="600" aria-pressed="false">stampa.c (600)</button>
+                <button type="button" class="seg-btn" data-mp="link" aria-pressed="false">link (l)</button>
+              </div>
+            </div>
+            <div class="mode-stage">
+              <div class="mode-cells" id="mode-cells" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <span class="chip accent" id="mp-chip">File regolare · 644</span>
+              <p id="mp-desc">Posizione 1: tipo (- = file regolare). Posizioni 2–4: user (rw- = 6). Posizioni 5–7: group (r-- = 4). Posizioni 8–10: others (r-- = 4).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I primi 10 caratteri mostrati da <code>ls -l</code> racchiudono il tipo di file (1° carattere) e tre gruppi fissi <code>rwx</code> per proprietario, gruppo e altri.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Ogni risorsa distingue user, group e others</h2>
+        <div class="prose">
+          <p>
+            In Linux ogni file e directory possiede un <strong>proprietario</strong> e un <strong>gruppo</strong>. Per esempio, <code>main.c</code> può appartenere all'utente Fabio e al gruppo <code>studenti</code>: Fabio può modificarlo, gli altri studenti solo leggerlo e tutti gli altri utenti non avere alcun accesso.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th>Simbolo</th>
+                <th>Significato</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">User</td><td><code>u</code></td><td>Utente proprietario del file</td></tr>
+              <tr><td class="prop-name">Group</td><td><code>g</code></td><td>Utenti appartenenti al gruppo del file</td></tr>
+              <tr><td class="prop-name">Others</td><td><code>o</code></td><td>Tutti gli altri utenti</td></tr>
+              <tr><td class="prop-name">All</td><td><code>a</code></td><td>Tutte e tre le categorie</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>I tre permessi fondamentali sono lettura (r), scrittura (w) ed esecuzione (x)</h2>
+        <div class="prose">
+          <p>
+            Un file sorgente C necessita normalmente di lettura e scrittura per essere modificato, ma <strong>non</strong> di esecuzione per essere compilato. Il file eseguibile prodotto dal compilatore richiede invece il permesso <code>x</code> per poter essere avviato direttamente.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Simbolo</th>
+                <th>Nome</th>
+                <th>Per un file regolare</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>r</code></td><td>Read (lettura)</td><td>Leggere il contenuto</td></tr>
+              <tr><td><code>w</code></td><td>Write (scrittura)</td><td>Modificare il contenuto</td></tr>
+              <tr><td><code>x</code></td><td>Execute (esecuzione)</td><td>Eseguire il file, se è un programma o script di formato appropriato</td></tr>
+              <tr><td><code>-</code></td><td>Permesso assente</td><td>L'operazione non è autorizzata da quel gruppo di bit</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>ls -l mostra tipo e permessi; ls -ld ispeziona la directory stessa</h2>
+        <div class="prose">
+          <p>
+            Con <code>ls -ld ProgLab</code> osservi i permessi della directory <code>ProgLab</code> come oggetto anziché elencarne il contenuto. In alcuni sistemi un indicatore extra (es. <code>+</code>) dopo i dieci caratteri segnala meccanismi di accesso aggiuntivi come le ACL.
+          </p>
+        </div>
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Carattere</th>
+                  <th>Tipo di file</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>-</code></td><td>File regolare (fondamentale)</td></tr>
+                <tr><td><code>d</code></td><td>Directory (fondamentale)</td></tr>
+                <tr><td><code>l</code></td><td>Link simbolico (fondamentale)</td></tr>
+                <tr><td><code>b</code></td><td>Dispositivo a blocchi</td></tr>
+                <tr><td><code>c</code></td><td>Dispositivo a caratteri</td></tr>
+                <tr><td><code>p</code></td><td>FIFO (named pipe)</td></tr>
+                <tr><td><code>s</code></td><td>Socket</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code class="language-bash">ls -l
+-rw-r--r-- 1 fabio studenti 120 Dec 23 10:30 main.c
+drwxr-xr-x 2 fabio studenti 4096 Dec 23 10:35 ProgLab
+
+ls -ld ProgLab
+drwxr-xr-x 2 fabio studenti 4096 Dec 23 10:35 ProgLab</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Linux sceglie una sola categoria: i permessi u, g e o non si sommano</h2>
+        <div class="prose">
+          <p>
+            Nel modello ordinario (senza ACL o privilegi amministrativi), Linux controlla prima se sei il proprietario, altrimenti se appartieni al gruppo del file, e solo in caso contrario applica <code>others</code>. Per questo un proprietario <strong>non eredita</strong> un permesso presente soltanto nel gruppo o negli altri.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulazione accesso su -rwxr-xr-- (fabio : studenti)</span>
+              <div class="seg-group" id="actor-switch" role="group" aria-label="Scegli utente che richiede accesso">
+                <button type="button" class="seg-btn is-active" data-actor="u" aria-pressed="true">fabio (proprietario)</button>
+                <button type="button" class="seg-btn" data-actor="g" aria-pressed="false">anna (gruppo studenti)</button>
+                <button type="button" class="seg-btn" data-actor="o" aria-pressed="false">marco (altri)</button>
+                <button type="button" class="seg-btn" data-actor="trap" aria-pressed="false">trappola: u=---, g=rwx</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 820 190" role="img" aria-label="Diagramma decisionale di Linux per applicare i permessi u, g oppure o">
+                <g class="flow-branch is-lit" id="fb-start">
+                  <rect class="node-box" x="16" y="64" width="142" height="54" rx="27"/>
+                  <text x="87" y="88" text-anchor="middle" font-size="11.5" font-weight="600">Richiesta di</text>
+                  <text x="87" y="103" text-anchor="middle" font-size="11.5" font-weight="600">accesso</text>
+                </g>
+
+                <path class="edge-path is-hot" d="M158 91 H206" marker-end="url(#ah-accent)"/>
+
+                <g class="flow-branch is-lit" id="fb-d1">
+                  <polygon class="node-box" points="208,91 294,48 380,91 294,134"/>
+                  <text x="294" y="88" text-anchor="middle" font-size="11" font-weight="600">Utente</text>
+                  <text x="294" y="102" text-anchor="middle" font-size="11" font-weight="600">proprietario?</text>
+                </g>
+
+                <path class="edge-path" id="fe-u" d="M294 48 V26 H656" marker-end="url(#ah-ok)"/>
+                <text class="mono-t ok-t halo" x="456" y="21" text-anchor="middle" font-size="10">Sì</text>
+
+                <path class="edge-path" id="fe-no1" d="M380 91 H438" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="409" y="83" text-anchor="middle" font-size="10">No</text>
+
+                <g class="flow-branch" id="fb-d2">
+                  <polygon class="node-box" points="440,91 522,48 604,91 522,134"/>
+                  <text x="522" y="88" text-anchor="middle" font-size="11" font-weight="600">Appartiene</text>
+                  <text x="522" y="102" text-anchor="middle" font-size="11" font-weight="600">al gruppo?</text>
+                </g>
+
+                <path class="edge-path" id="fe-g" d="M522 134 V156 H656" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t halo" x="590" y="151" text-anchor="middle" font-size="10">Sì</text>
+
+                <path class="edge-path" id="fe-o" d="M604 91 H656" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="630" y="83" text-anchor="middle" font-size="10">No</text>
+
+                <g class="flow-branch is-win" id="fb-u">
+                  <rect class="node-box" x="658" y="8" width="144" height="38" rx="6"/>
+                  <text class="mono-t" x="730" y="31" text-anchor="middle" font-size="11.5" font-weight="700" id="lbl-fb-u">u: rwx</text>
+                </g>
+                <g class="flow-branch" id="fb-g">
+                  <rect class="node-box" x="658" y="138" width="144" height="38" rx="6"/>
+                  <text class="mono-t" x="730" y="161" text-anchor="middle" font-size="11.5" font-weight="700" id="lbl-fb-g">g: r-x</text>
+                </g>
+                <g class="flow-branch" id="fb-o">
+                  <rect class="node-box" x="658" y="72" width="144" height="38" rx="6"/>
+                  <text class="mono-t" x="730" y="95" text-anchor="middle" font-size="11.5" font-weight="700" id="lbl-fb-o">o: r--</text>
+                </g>
+              </svg>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <span class="chip ok" id="actor-chip">Applicato: u (rwx)</span>
+              <p id="actor-desc">fabio è il proprietario: si ferma al primo controllo e ottiene lettura, scrittura ed esecuzione.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Seleziona l'ultima opzione (<code>trappola</code>) per vedere come il proprietario con <code>u=---</code> venga bloccato anche se il gruppo ha <code>rwx</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Sulle directory, x significa attraversamento e w+x controlla anche l'eliminazione</h2>
+        <div class="prose">
+          <p>
+            Per aprire <code>ProgLab/main.c</code> occorre poter attraversare <code>ProgLab</code> e tutte le directory precedenti del percorso, oltre ad avere il permesso richiesto sul file stesso.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="cases">
+            <article class="case-card" data-st="ok">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3><code>r-x</code></h3>
+                <span class="chip ok">sola esplorazione</span>
+              </div>
+              <p>Elenca i nomi e attraversa la directory; non crea né rimuove voci.</p>
+            </article>
+            <article class="case-card" data-st="warn">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3><code>--x</code></h3>
+                <span class="chip warn">solo nomi noti</span>
+              </div>
+              <p>Permette di attraversare e accedere a un file se conosci il nome esatto; non permette di elencare la directory.</p>
+            </article>
+            <article class="case-card" data-st="warn">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3><code>r--</code></h3>
+                <span class="chip">solo lista</span>
+              </div>
+              <p>Legge i nomi delle voci, ma non consente normalmente di attraversare la directory.</p>
+            </article>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Significati tipici di combinazioni su una directory. Con <code>rwx</code> si può elencare, attraversare e modificare le voci contenute.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Permesso</th>
+                <th>File regolare</th>
+                <th>Directory</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>r</code></td><td>Leggere il contenuto</td><td>Elencare i nomi delle voci contenute</td></tr>
+              <tr><td><code>w</code></td><td>Modificare il contenuto del file</td><td>Modificare le voci della directory (normalmente insieme a <code>x</code>)</td></tr>
+              <tr><td><code>x</code></td><td>Eseguire il file</td><td>Attraversare la directory e accedere alle voci note</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <span class="chip accent">Regola importante sulla cancellazione</span>
+          <p>La possibilità di eliminare un file dipende principalmente dai permessi di scrittura (<code>w</code>) ed esecuzione (<code>x</code>) sulla <strong>directory padre</strong>, non dal permesso di scrittura sul file stesso. Possono esistere restrizioni ulteriori, come lo <em>sticky bit</em> su alcune directory condivise.</p>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>chmod in notazione simbolica usa categoria (u/g/o/a), operatore (+/-/=) e permessi</h2>
+        <div class="prose">
+          <p>
+            <code>chmod</code> (<em>Change Mode</em>) ha sintassi <code>chmod modalità file</code>. Normalmente possono modificare i permessi il proprietario del file o un utente con privilegi appropriati.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esempi di chmod simbolico · clicca un comando</span>
+              <div class="seg-group" id="sym-btns" role="group" aria-label="Comandi chmod simbolici">
+                <button type="button" class="seg-btn is-active" data-sym="u+x" aria-pressed="true">u+x</button>
+                <button type="button" class="seg-btn" data-sym="g-w" aria-pressed="false">g-w</button>
+                <button type="button" class="seg-btn" data-sym="o-r" aria-pressed="false">o-r</button>
+                <button type="button" class="seg-btn" data-sym="u=rwx" aria-pressed="false">u=rwx</button>
+                <button type="button" class="seg-btn" data-sym="combo" aria-pressed="false">u=rw,g=r,o=</button>
+                <button type="button" class="seg-btn" data-sym="a+r" aria-pressed="false">a+r</button>
+              </div>
+            </div>
+            <div class="sym-diff">
+              <div class="sd-box">
+                <span class="label">Prima</span>
+                <span class="sd-mode" id="sd-before">-rw-r--r--</span>
+                <span class="label" id="sd-cmd">chmod u+x programma</span>
+              </div>
+              <div class="sd-box">
+                <span class="label">Dopo</span>
+                <span class="sd-mode ok-t" id="sd-after">-rwxr--r--</span>
+                <span class="label" id="sd-effect">Aggiunge x al proprietario</span>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <span class="chip accent" id="sd-chip">Operatore +</span>
+              <p id="sd-desc">Aggiunge i permessi indicati lasciando invariati quelli di gruppo e altri.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Con <code>+</code> aggiungi, con <code>-</code> rimuovi e con <code>=</code> imposti esattamente i permessi ordinari per la categoria scelta (senza toccare le categorie non nominate).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>La notazione ottale assegna r = 4, w = 2 e x = 1 a ciascuna categoria</h2>
+        <div class="prose">
+          <p>
+            Ogni cifra ottale (da <code>0</code> a <code>7</code>) somma i bit attivi di una sola categoria: le tre cifre sono indipendenti e <strong>non si sommano tra loro</strong>. I permessi iniziali alla creazione di un file dipendono dalla configurazione del sistema e dalla maschera <code>umask</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Calcolatore interattivo chmod (ottale ↔ simbolico)</span>
+              <div class="seg-group" id="oct-presets" role="group" aria-label="Configurazioni comuni">
+                <button type="button" class="seg-btn" data-oct="600">600</button>
+                <button type="button" class="seg-btn" data-oct="640">640</button>
+                <button type="button" class="seg-btn" data-oct="644">644</button>
+                <button type="button" class="seg-btn" data-oct="700">700</button>
+                <button type="button" class="seg-btn" data-oct="750">750</button>
+                <button type="button" class="seg-btn is-active" data-oct="754">754</button>
+                <button type="button" class="seg-btn" data-oct="755">755</button>
+                <button type="button" class="seg-btn" data-oct="777">777</button>
+              </div>
+            </div>
+            <div class="chmod-wrap">
+              <table class="chmod-table" aria-label="Matrice interattiva dei permessi">
+                <thead>
+                  <tr>
+                    <th>Categoria</th>
+                    <th>r (4)</th>
+                    <th>w (2)</th>
+                    <th>x (1)</th>
+                    <th>Somma</th>
+                  </tr>
+                </thead>
+                <tbody id="chmod-matrix"></tbody>
+              </table>
+              <div class="chmod-readouts" aria-live="polite">
+                <div class="cr-card is-accent">
+                  <span class="cr-k">Modalità numerica</span>
+                  <span class="cr-v" id="cr-oct">chmod 754 main.c</span>
+                </div>
+                <div class="cr-card">
+                  <span class="cr-k">Stringa ls -l</span>
+                  <span class="cr-v" id="cr-str">-rwxr-xr--</span>
+                </div>
+                <div class="cr-card">
+                  <span class="cr-k">Equivalente simbolico</span>
+                  <span class="cr-v" id="cr-sym">chmod u=rwx,g=rx,o=r main.c</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <span class="chip ok" id="cr-sec-chip">Configurazione selettiva</span>
+              <p id="cr-sec-note">Proprietario: rwx (4+2+1=7). Gruppo: r-x (4+1=5). Altri: r-- (4).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Attiva o disattiva i singoli bit <code>r</code>, <code>w</code>, <code>x</code> per calcolare in tempo reale il valore ottale, la stringa di <code>ls -l</code> e il comando simbolico equivalente.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th class="num">Valore</th>
+                  <th>Permessi</th>
+                  <th>Calcolo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="num">0</td><td><code>---</code></td><td>0</td></tr>
+                <tr><td class="num">1</td><td><code>--x</code></td><td>1</td></tr>
+                <tr><td class="num">2</td><td><code>-w-</code></td><td>2</td></tr>
+                <tr><td class="num">3</td><td><code>-wx</code></td><td>2 + 1</td></tr>
+                <tr><td class="num">4</td><td><code>r--</code></td><td>4</td></tr>
+                <tr><td class="num">5</td><td><code>r-x</code></td><td>4 + 1</td></tr>
+                <tr><td class="num">6</td><td><code>rw-</code></td><td>4 + 2</td></tr>
+                <tr><td class="num">7</td><td><code>rwx</code></td><td>4 + 2 + 1</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th class="num">Modalità</th>
+                  <th>Permessi</th>
+                  <th>Impiego tipico</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="num">600</td><td><code>rw-------</code></td><td>File privato del proprietario</td></tr>
+                <tr><td class="num">644</td><td><code>rw-r--r--</code></td><td>Leggibile da tutti, modificabile dal proprietario</td></tr>
+                <tr><td class="num">640</td><td><code>rw-r-----</code></td><td>Leggibile dal gruppo, chiuso agli altri</td></tr>
+                <tr><td class="num">700</td><td><code>rwx------</code></td><td>Eseguibile/dir accessibile solo al proprietario</td></tr>
+                <tr><td class="num">750</td><td><code>rwxr-x---</code></td><td>Condiviso con il gruppo</td></tr>
+                <tr><td class="num">755</td><td><code>rwxr-xr-x</code></td><td>Leggibile e attraversabile/eseguibile da tutti</td></tr>
+                <tr><td class="num">777</td><td><code>rwxrwxrwx</code></td><td>Aperto a tutti: evitare se non necessario</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>chown cambia il proprietario, chgrp il gruppo, id mostra chi sei</h2>
+        <div class="prose">
+          <p>
+            Trasferire la proprietà a un altro utente con <code>chown nuovo_utente main.c</code> richiede normalmente privilegi amministrativi (si può indicare anche insieme al gruppo: <code>chown nuovo_utente:studenti main.c</code>). Un proprietario ordinario può invece assegnare al file un gruppo di cui è membro con <code>chgrp studenti main.c</code>. Usa <code>id</code> per controllare la tua identità e i tuoi gruppi.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 820 144" role="img" aria-label="Confronto tra chmod (permessi), chown (proprietario ed eventualmente gruppo) e chgrp (gruppo) sui metadati di main.c">
+                <rect class="node-box is-key" x="24" y="28" width="212" height="52" rx="6"/>
+                <text class="mono-t accent-t" x="130" y="51" text-anchor="middle" font-size="12" font-weight="700">-rw-r--r--</text>
+                <text class="dim-t" x="130" y="69" text-anchor="middle" font-size="10">permessi</text>
+                <path class="edge-path is-hot" d="M130 112 V82" marker-end="url(#ah-accent)"/>
+                <text class="mono-t accent-t" x="130" y="130" text-anchor="middle" font-size="12" font-weight="700">chmod</text>
+
+                <rect class="node-box is-ok" x="294" y="28" width="186" height="52" rx="6"/>
+                <text class="mono-t ok-t" x="387" y="51" text-anchor="middle" font-size="12" font-weight="700">fabio</text>
+                <text class="dim-t" x="387" y="69" text-anchor="middle" font-size="10">proprietario (owner)</text>
+                <path class="edge-path is-ok" d="M387 112 V82" marker-end="url(#ah-ok)"/>
+                <text class="mono-t ok-t" x="387" y="130" text-anchor="middle" font-size="12" font-weight="700">chown</text>
+
+                <rect class="node-box is-warn" x="538" y="28" width="186" height="52" rx="6"/>
+                <text class="mono-t warn-t" x="631" y="51" text-anchor="middle" font-size="12" font-weight="700">studenti</text>
+                <text class="dim-t" x="631" y="69" text-anchor="middle" font-size="10">gruppo</text>
+                <path class="edge-path" d="M631 112 V82" marker-end="url(#ah-main)"/>
+                <text class="mono-t" x="631" y="130" text-anchor="middle" font-size="12" font-weight="700">chgrp (o chown u:g)</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Tre comandi distinti sui metadati di un file. L'opzione ricorsiva <code>-R</code> va usata con cautela perché file e directory richiedono permessi differenti.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 09 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Esercizio pratico: ProvaPermessi01 su stampa.c</h2>
+        <div class="prose">
+          <p>
+            L'esercizio della lezione chiede di creare <code>stampa.c</code> e renderlo leggibile e scrivibile solo dal proprietario, poi aggiungere lettura al gruppo e infine ripristinare i permessi privati. L'esercizio è stato verificato in un ambiente temporaneo Linux.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-7">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Sequenza ProvaPermessi01 · passo dopo passo</span>
+              <span class="chip ok">4 passaggi</span>
+            </div>
+            <div class="term-shell" id="pp-term" style="min-height: 156px;" aria-live="polite"></div>
+            <div class="player-bar">
+              <div class="player-caption" aria-live="polite">
+                <span class="player-step-num" id="pp-num">1 / 4</span>
+                <span id="pp-cap">Creiamo la directory nuova e il file vuoto stampa.c.</span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="pp-prev">← Prec</button>
+                <button type="button" class="player-btn" id="pp-play">▶ Play</button>
+                <button type="button" class="player-btn" id="pp-next">Succ →</button>
+                <input type="range" class="ve-range player-scrub" id="pp-scrub" min="0" max="3" value="0" aria-label="Passaggio ProvaPermessi01">
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 7.</span><code>chmod 600</code> e <code>chmod u=rw,g=,o=</code> producono entrambi la modalità privata <code>-rw-------</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Verifica della comprensione</h2>
+        <div class="qa-grid">
+          <details class="qa-card">
+            <summary><span>1. Che cosa significa <code>-rwxr-x---</code>?</span></summary>
+            <div class="qa-ans">File regolare con tutti i permessi per il proprietario, lettura ed esecuzione per il gruppo, nessun permesso per gli altri; modalità ottale <strong>750</strong>.</div>
+          </details>
+          <details class="qa-card">
+            <summary><span>2. Quale comando assegna r e w solo al proprietario?</span></summary>
+            <div class="qa-ans"><code>chmod 600 file.txt</code>.</div>
+          </details>
+          <details class="qa-card">
+            <summary><span>3. Come aggiungere <code>x</code> al proprietario senza toccare altro?</span></summary>
+            <div class="qa-ans"><code>chmod u+x file</code>.</div>
+          </details>
+          <details class="qa-card">
+            <summary><span>4. Differenza tra <code>r</code> e <code>x</code> su una directory?</span></summary>
+            <div class="qa-ans"><code>r</code> permette di elencare i nomi; <code>x</code> permette di attraversare la directory e raggiungere le voci note.</div>
+          </details>
+          <details class="qa-card">
+            <summary><span>5. Senza <code>w</code> sul file, è impossibile eliminarlo?</span></summary>
+            <div class="qa-ans">No: la rimozione dipende principalmente da <code>w</code> e <code>x</code> sulla <strong>directory padre</strong> (salvo restrizioni aggiuntive).</div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>I permessi ordinari si suddividono in user (<code>u</code>), group (<code>g</code>), others (<code>o</code>).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>r</code> = lettura, <code>w</code> = scrittura, <code>x</code> = esecuzione o attraversamento di directory.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>ls -l</code> mostra tipo, permessi, proprietario, gruppo e altre informazioni.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>chmod</code> modifica i permessi con notazione simbolica o numerica.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>La notazione ottale assegna <code>r = 4</code>, <code>w = 2</code> e <code>x = 1</code>; ogni cifra rappresenta una categoria.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span><code>chown</code> modifica il proprietario; <code>chgrp</code> modifica il gruppo.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>I permessi di file e directory hanno significati differenti.</span></div>
+          <div class="summary-item"><span class="s-num">08</span><span>Concedi solo i permessi necessari ed evita configurazioni indiscriminate come <code>777</code>.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Unità successiva: 01.5 — Funzionalità della shell.</strong> Fonti: <code>LabProgrammazione-Lez1.pdf</code> (slide 45–46, 54, esercizio slide 60) e <code>unix-commands.pdf</code> (voce <code>chmod</code>).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/01-4.js"></script>
+</body>
+</html>

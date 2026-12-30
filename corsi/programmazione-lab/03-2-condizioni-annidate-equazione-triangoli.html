@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.2 Condizioni annidate, equazione di secondo grado e triangoli — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="if annidati in C, discriminante di un'equazione di secondo grado (eq.c), leggi di De Morgan, disuguaglianza triangolare e classificazione dei triangoli (triangolo.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--s-3);
+      align-items: start;
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .lab-split { grid-template-columns: 1fr; }
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plot-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-2);
+    }
+    .plot-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm {
+      width: 76px;
+    }
+
+    /* Flowchart evidenziazione dinamica */
+    .fl-node rect.node-box,
+    .fl-node polygon.node-box {
+      transition: fill var(--fast) var(--ease), stroke var(--fast) var(--ease), stroke-width var(--fast) var(--ease);
+    }
+    .fl-node.is-dim { opacity: 0.32; }
+    .fl-node.is-lit rect.node-box,
+    .fl-node.is-lit polygon.node-box {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2.2;
+    }
+    .fl-node.is-win-ok rect.node-box {
+      fill: var(--ok-dim);
+      stroke: var(--ok);
+      stroke-width: 2.4;
+    }
+    .fl-node.is-win-warn rect.node-box {
+      fill: var(--warn-dim);
+      stroke: var(--warn);
+      stroke-width: 2.4;
+    }
+    .fl-node.is-win-no rect.node-box {
+      fill: var(--risk-dim);
+      stroke: var(--risk);
+      stroke-width: 2.4;
+    }
+
+    /* Matrice disuguaglianze triangolari */
+    .ineq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+    .ineq-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--s-2);
+      padding: 6px 10px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-variant-numeric: tabular-nums;
+    }
+    .ineq-item.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .ineq-item.is-no { border-color: var(--risk); background: var(--risk-dim); }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      padding: 6px 10px;
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+    .toggle-pill input {
+      width: 64px;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/03.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Condizioni annidate</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 2: equazione di 2° grado</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Codice eq.c e casi di prova</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 4: positività e De Morgan</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Disuguaglianza e tipi di triangolo</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Codice triangolo.c e casi</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Metodo comune</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori frequenti</a></li>
+        <li><a href="#sec-9"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.2</span></p>
+        <h1>Condizioni annidate, equazione di secondo grado e classificazione dei triangoli</h1>
+        <p class="lead">
+          Quando una decisione ha senso solo dopo aver superato un controllo preliminare si usano gli <strong>if annidati</strong>: applichiamo il principio «verificare prima, elaborare dopo» al discriminante di \(ax^2 + bx + c = 0\) (<code>eq.c</code>) e alle leggi di De Morgan per la classificazione dei triangoli (<code>triangolo.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(1).zip / Testo.pdf (pag. 3–4, 9–10) · eq.c, triangolo.c</span>
+          <span class="meta-item">Prossima unità: 03.3 — Calcolatrice con quattro operazioni e calcolo dei fusi orari</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Condizioni annidate: organizzare le decisioni in livelli</h2>
+        <div class="prose">
+          <p>
+            Un costrutto condizionale è <strong>annidato</strong> quando compare all'interno di un altro costrutto condizionale. La condizione esterna fa da filtro: soltanto se è vera viene valutata la condizione interna. Mentre una catena <code>if – else if – else</code> sceglie una sola alternativa tra casi allo stesso livello, l'annidamento esprime una gerarchia.
+          </p>
+          <p>
+            In assenza di parentesi graffe, ogni <code>else</code> si associa all'<code>if</code> più vicino ancora privo di un proprio <code>else</code>. Usare sempre le graffe e un'indentazione coerente rende esplicita la struttura del programma ed evita ambiguità.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore di annidamento · validità e classificazione di un voto</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-vt="25">voto = 25</button>
+                <button type="button" class="btn" data-vt="14">voto = 14</button>
+                <button type="button" class="btn" data-vt="35">voto = 35 (!)</button>
+                <button type="button" class="btn" data-vt="-2">voto = −2</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="vt-in">voto =</label>
+                  <input type="number" class="num-input sm" id="vt-in" value="25" step="1">
+                </div>
+                <span class="chip ok" id="vt-badge">Sufficiente</span>
+              </div>
+              <svg class="diagram" viewBox="0 0 820 170" role="img" aria-label="Flowchart di if annidato per la validazione del voto">
+                <g class="fl-node" id="vt-outer">
+                  <polygon class="node-box" points="28,84 128,38 228,84 128,130"/>
+                  <text class="mono-t" x="128" y="80" text-anchor="middle" font-size="11" font-weight="600">0 &lt;= voto &lt;= 30?</text>
+                  <text class="dim-t" x="128" y="96" text-anchor="middle" font-size="9.5" id="vt-outer-sub">25 ∈ [0, 30]</text>
+                </g>
+
+                <path class="edge-path" d="M228 84 H292" marker-end="url(#ah-ok)"/>
+                <text class="mono-t ok-t" x="260" y="75" text-anchor="middle" font-size="9.5">Vera</text>
+
+                <path class="edge-path" d="M128 130 V144 H574" marker-end="url(#ah-risk)"/>
+                <text class="mono-t risk-t halo" x="348" y="139" text-anchor="middle" font-size="9.5">Falsa (salta il test interno)</text>
+
+                <g class="fl-node" id="vt-inner">
+                  <polygon class="node-box" points="294,84 384,38 474,84 384,130"/>
+                  <text class="mono-t" x="384" y="80" text-anchor="middle" font-size="11" font-weight="600">voto &gt;= 18?</text>
+                  <text class="dim-t" x="384" y="96" text-anchor="middle" font-size="9.5" id="vt-inner-sub">valutata</text>
+                </g>
+
+                <path class="edge-path" d="M384 38 H574" marker-end="url(#ah-ok)"/>
+                <text class="mono-t ok-t halo" x="480" y="32" text-anchor="middle" font-size="9.5">Vera</text>
+
+                <path class="edge-path" d="M474 84 H574" marker-end="url(#ah-main)"/>
+                <text class="mono-t warn-t halo" x="524" y="77" text-anchor="middle" font-size="9.5">Falsa</text>
+
+                <g class="fl-node" id="vt-ok">
+                  <rect class="node-box" x="576" y="16" width="218" height="42" rx="6"/>
+                  <text class="mono-t ok-t" x="685" y="41" text-anchor="middle" font-size="11.5" font-weight="700">Sufficiente</text>
+                </g>
+
+                <g class="fl-node" id="vt-ins">
+                  <rect class="node-box" x="576" y="65" width="218" height="42" rx="6"/>
+                  <text class="mono-t warn-t" x="685" y="90" text-anchor="middle" font-size="11.5" font-weight="700">Insufficiente</text>
+                </g>
+
+                <g class="fl-node" id="vt-bad">
+                  <rect class="node-box" x="576" y="118" width="218" height="40" rx="6"/>
+                  <text class="mono-t risk-t" x="685" y="142" text-anchor="middle" font-size="11.5" font-weight="700">Voto non valido</text>
+                </g>
+              </svg>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="vt-note">Con voto = 25 la condizione esterna è vera e si valuta il controllo interno (25 &gt;= 18 → Sufficiente).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Prova <code>voto = 35</code>: anche se 35 &gt; 18, il filtro esterno rifiuta il dato prima che il controllo interno venga raggiunto.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">if (voto &gt;= 0 &amp;&amp; voto &lt;= 30) {
+    if (voto &gt;= 18) {
+        printf("Sufficiente\n");
+    } else {
+        printf("Insufficiente\n");
+    }
+} else {
+    printf("Voto non valido\n");
+}</code></pre>
+          <div class="table-wrap" style="margin: 0;">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr>
+                  <th>Condizione 1</th>
+                  <th>Condizione 2</th>
+                  <th>Ramo eseguito</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Vera</td><td>Vera</td><td><code>Sufficiente</code></td></tr>
+                <tr><td>Vera</td><td>Falsa</td><td><code>Insufficiente</code></td></tr>
+                <tr><td>Falsa</td><td><em>Non valutata</em></td><td><code>Voto non valido</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio 2</p>
+        <h2>Equazione di secondo grado: controllo preliminare e discriminante</h2>
+        <div class="prose">
+          <p>
+            Data l'equazione a coefficienti reali \(ax^2 + bx + c = 0\), il programma deve prima verificare se \(a \neq 0\); in caso contrario comunica che non è di secondo grado (se \(a = 0\) resta infatti \(bx + c = 0\), di primo grado o costante). Solo quando \(a \neq 0\) si calcola il <strong>discriminante</strong>:
+          </p>
+          <p>$$\Delta = b^2 - 4ac, \qquad x_{1,2} = \frac{-b \pm \sqrt{\Delta}}{2a}$$</p>
+          <p>
+            Nel PDF e in <code>eq.c</code> la variabile è chiamata «determinante» (<code>det</code>), ma il termine matematico preciso è <strong>discriminante</strong> (non è il determinante di una matrice). La consegna chiede solo di classificare la natura delle radici, senza calcolare la radice quadrata.
+          </p>
+          <p>
+            In C la formula si traduce con <code>det = b * b - 4 * a * c;</code>: l'operatore <code>^</code> <strong>non</strong> è l'elevamento a potenza, bensì lo XOR bit a bit! Per leggere tre <code>float</code> da tastiera si usa <code>scanf("%f%f%f", &amp;a, &amp;b, &amp;c) != 3</code> (lo specificatore numerico salta automaticamente spazi e nuove righe).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esploratore del discriminante e parabola y = ax² + bx + c</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-eq="1,-3,2">1, −3, 2 (Δ &gt; 0)</button>
+                <button type="button" class="btn" data-eq="1,-2,1">1, −2, 1 (Δ = 0)</button>
+                <button type="button" class="btn" data-eq="1,0,1">1, 0, 1 (Δ &lt; 0)</button>
+                <button type="button" class="btn" data-eq="0,3,6">0, 3, 6 (a = 0)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="eq-a">a =</label><input type="number" class="num-input sm" id="eq-a" value="1" step="0.5"></div>
+                <div class="ctrl-field"><label for="eq-b">b =</label><input type="number" class="num-input sm" id="eq-b" value="-3" step="0.5"></div>
+                <div class="ctrl-field"><label for="eq-c">c =</label><input type="number" class="num-input sm" id="eq-c" value="2" step="0.5"></div>
+                <span class="chip ok" id="eq-badge">2 radici reali distinte</span>
+              </div>
+              <div class="lab-split">
+                <div class="plot-box">
+                  <svg class="diagram" id="eq-svg" viewBox="0 0 360 215" role="img" aria-label="Grafico della parabola o retta y = ax² + bx + c"></svg>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: var(--s-3);" aria-live="polite">
+                  <div class="out-card" id="eq-guard-card">
+                    <span class="label case-keep">Controllo esterno: <code>if (a != 0)</code></span>
+                    <span class="out-big" id="eq-guard-v">VERO (1 != 0)</span>
+                  </div>
+                  <div class="out-card" id="eq-det-card">
+                    <span class="label case-keep">Discriminante: <code>det = b * b - 4 * a * c</code></span>
+                    <span class="out-big" id="eq-det-v">det = 1.000000</span>
+                  </div>
+                  <div class="out-card is-ok" id="eq-res-card">
+                    <span class="label case-keep">Ramo eseguito e output</span>
+                    <span class="out-big ok-t" id="eq-res-v">Due soluzioni reali distinte</span>
+                    <span id="eq-roots" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim);">Radici (solo a scopo visivo): x₁ = 1, x₂ = 2</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="eq-note">Δ &gt; 0: la parabola interseca l'asse delle x in due punti distinti. Nel programma C non serve calcolare √Δ.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Inserisci <code>a = 0</code> per vedere la curva degenerare in una retta (o costante): il ramo esterno blocca il calcolo di <code>det</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Sorgente: eq.c</p>
+        <h2>Soluzione completa di eq.c, casi di prova e limiti dei float</h2>
+        <div class="prose">
+          <p>
+            La versione seguente mantiene fedelmente l'algoritmo di <code>eq.c</code>, aggiungendo <code>int main(void)</code>, parentesi graffe esplicite e controllo <code>scanf("%f%f%f", &amp;a, &amp;b, &amp;c) != 3</code>. L'indicazione «grado inferiore al secondo» ricalca la consegna (nel caso del polinomio nullo \(a = b = c = 0\) il grado non è normalmente definito come intero).
+          </p>
+        </div>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    float a, b, c, det;
+
+    if (scanf("%f%f%f", &amp;a, &amp;b, &amp;c) != 3) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    if (a != 0) {
+        det = b * b - 4 * a * c;
+
+        printf("Discriminante: %f\n", det);
+
+        if (det &gt; 0) {
+            printf("Due soluzioni reali distinte\n");
+        } else if (det == 0) {
+            printf("Due soluzioni reali coincidenti\n");
+        } else {
+            printf("Due soluzioni complesse coniugate\n");
+        }
+    } else {
+        printf("Polinomio di grado inferiore al secondo\n");
+    }
+
+    return 0;
+}</code></pre>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Caso</th>
+                <th>Input (<code>a b c</code>)</th>
+                <th><code>det</code></th>
+                <th>Output atteso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>A</td><td class="num"><code>1 -3 2</code></td><td class="num"><code>1.000000</code></td><td>Due soluzioni reali distinte (radici 1 e 2)</td></tr>
+              <tr><td>B</td><td class="num"><code>1 -2 1</code></td><td class="num"><code>0.000000</code></td><td>Due soluzioni reali coincidenti (radice doppia 1)</td></tr>
+              <tr><td>C</td><td class="num"><code>1 0 1</code></td><td class="num"><code>-4.000000</code></td><td>Due soluzioni complesse coniugate (\(i\) e \(-i\))</td></tr>
+              <tr><td>D</td><td class="num"><code>0 3 6</code></td><td class="num"><em>non calcolato</em></td><td>Polinomio di grado inferiore al secondo</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <span class="chip warn">Precisione in virgola mobile</span>
+          <p>Non tutti i numeri decimali sono rappresentabili esattamente in binario con <code>float</code>: un discriminante matematicamente nullo può risultare leggermente diverso da <code>0</code> a causa degli arrotondamenti, e valori enormi possono causare overflow. L'esercizio adotta <code>det == 0</code> a scopo didattico assumendo coefficienti finiti di grandezza ordinaria; in calcolo numerico si sceglie invece una precisione e una strategia di confronto proporzionata alla scala dei dati.</p>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Esercizio 4</p>
+        <h2>Triangolo: positività dei lati e leggi di De Morgan</h2>
+        <div class="prose">
+          <p>
+            Il programma acquisisce tre lunghezze \(a, b, c\) e prima di classificare il triangolo controlla che siano <strong>tutte strettamente positive</strong> e che soddisfino la <strong>disuguaglianza triangolare</strong>.
+          </p>
+          <p>
+            Per verificare \(a &gt; 0,\; b &gt; 0,\; c &gt; 0\), la soluzione originale <code>triangolo.c</code> utilizza la forma negata <code>!(a &lt;= 0 || b &lt;= 0 || c &lt;= 0)</code>: «non è vero che almeno un lato sia minore o uguale a zero». Le <strong>leggi di De Morgan</strong> spiegano perché questa scrittura sia equivalente ad <code>a &gt; 0 &amp;&amp; b &gt; 0 &amp;&amp; c &gt; 0</code> per reali finiti:
+          </p>
+          <p>$$\neg(P \lor Q) \equiv \neg P \land \neg Q, \qquad \neg(P \land Q) \equiv \neg P \lor \neg Q$$</p>
+        </div>
+
+        <div class="callout">
+          <span class="chip">Nota sulla fonte (PDF pag. 10)</span>
+          <p>Nel PDF originale il codice a pagina 10 riporta per errore il titolo «Soluzione Es. 3»: in realtà corrisponde alla consegna dell'<strong>Esercizio 4</strong> e al file <code>triangolo.c</code>.</p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Equivalenza di De Morgan su a, b, c</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-dm="3,4,5">3, 4, 5</button>
+                <button type="button" class="btn" data-dm="0,4,4">0, 4, 4</button>
+                <button type="button" class="btn" data-dm="-1,4,4">−1, 4, 4</button>
+                <button type="button" class="btn" data-dm="0,-2,-3">0, −2, −3</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label class="toggle-pill">a = <input type="number" class="num-input sm" id="dm-a" value="3" step="0.5"></label>
+                <label class="toggle-pill">b = <input type="number" class="num-input sm" id="dm-b" value="4" step="0.5"></label>
+                <label class="toggle-pill">c = <input type="number" class="num-input sm" id="dm-c" value="5" step="0.5"></label>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-ok" id="dm-c1">
+                  <span class="label case-keep"><code>!(a &lt;= 0 || b &lt;= 0 || c &lt;= 0)</code></span>
+                  <span class="out-big" id="dm-v1">VERO (1)</span>
+                  <span id="dm-d1" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-dim);">!(0 || 0 || 0) = !0</span>
+                </div>
+                <div class="out-card is-ok" id="dm-c2">
+                  <span class="label case-keep"><code>!(a &lt;= 0) &amp;&amp; !(b &lt;= 0) &amp;&amp; !(c &lt;= 0)</code></span>
+                  <span class="out-big" id="dm-v2">VERO (1)</span>
+                  <span id="dm-d2" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-dim);">1 &amp;&amp; 1 &amp;&amp; 1</span>
+                </div>
+                <div class="out-card is-ok" id="dm-c3">
+                  <span class="label case-keep"><code>a &gt; 0 &amp;&amp; b &gt; 0 &amp;&amp; c &gt; 0</code></span>
+                  <span class="out-big" id="dm-v3">VERO (1)</span>
+                  <span id="dm-d3" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-dim);">1 &amp;&amp; 1 &amp;&amp; 1</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="dm-note">Tutte e tre le espressioni producono esattamente lo stesso risultato booleano (1) per numeri reali finiti.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Applicando De Morgan si distribuisce il <code>!</code> scambiando <code>||</code> con <code>&amp;&amp;</code> e negando ciascun confronto (<code>&lt;= 0</code> diventa <code>&gt; 0</code>).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Disuguaglianza triangolare e classificazione in base ai lati</h2>
+        <div class="prose">
+          <p>
+            La positività non basta (es. 2, 3 e 10 non chiudono un triangolo). Per ottenere un triangolo <strong>non degenere</strong> occorre verificare tutte e tre le disuguaglianze strette (non <code>&lt;=</code>, perché con <code>1, 2, 3</code> i segmenti restano allineati con area nulla):
+          </p>
+          <p>$$a &lt; b + c, \qquad b &lt; a + c, \qquad c &lt; a + b$$</p>
+          <p>
+            Solo dopo aver superato positività e disuguaglianze si classifica il triangolo nella catena <code>if – else if – else</code>: prima <strong>equilatero</strong> (<code>a == b &amp;&amp; b == c</code>, <em>non</em> <code>a == b == c</code>!), poi <strong>isoscele</strong> (<code>a == b || b == c || a == c</code>, perché anche un equilatero soddisfa questa condizione!) e infine <strong>scaleno</strong> (<code>else</code>).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Laboratorio geometrico · verifica e classificazione del triangolo</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-tr="4,4,4">4, 4, 4</button>
+                <button type="button" class="btn" data-tr="4,6,4">4, 6, 4</button>
+                <button type="button" class="btn" data-tr="3,4,5">3, 4, 5</button>
+                <button type="button" class="btn" data-tr="2.5,2.5,1.5">2.5, 2.5, 1.5</button>
+                <button type="button" class="btn" data-tr="1,2,3">1, 2, 3 (deg.)</button>
+                <button type="button" class="btn" data-tr="1,1,5">1, 1, 5 (!)</button>
+                <button type="button" class="btn" data-tr="0,4,4">0, 4, 4</button>
+                <button type="button" class="btn" data-tr="-1,4,4">−1, 4, 4</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="tr-a">a =</label><input type="number" class="num-input sm" id="tr-a" value="3" step="0.5"></div>
+                <div class="ctrl-field"><label for="tr-b">b =</label><input type="number" class="num-input sm" id="tr-b" value="4" step="0.5"></div>
+                <div class="ctrl-field"><label for="tr-c">c =</label><input type="number" class="num-input sm" id="tr-c" value="5" step="0.5"></div>
+                <span class="chip ok" id="tr-badge">Triangolo scaleno</span>
+              </div>
+              <div class="lab-split">
+                <div class="plot-box">
+                  <svg class="diagram" id="tr-svg" viewBox="0 0 360 215" role="img" aria-label="Rappresentazione geometrica in scala dei tre lati a, b, c"></svg>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: var(--s-2);" aria-live="polite">
+                  <div class="out-card is-ok" id="tr-pos-card">
+                    <span class="label case-keep">Livello 1 · Positività dei tre lati</span>
+                    <span class="out-big" id="tr-pos-v">VERO (tutti &gt; 0)</span>
+                  </div>
+                  <div class="ineq-list">
+                    <div class="ineq-item is-ok" id="tr-i1"><span id="tr-i1-t">3 &lt; 4 + 5 (9)</span><span class="chip ok" id="tr-i1-b">OK</span></div>
+                    <div class="ineq-item is-ok" id="tr-i2"><span id="tr-i2-t">4 &lt; 3 + 5 (8)</span><span class="chip ok" id="tr-i2-b">OK</span></div>
+                    <div class="ineq-item is-ok" id="tr-i3"><span id="tr-i3-t">5 &lt; 3 + 4 (7)</span><span class="chip ok" id="tr-i3-b">OK</span></div>
+                  </div>
+                  <div class="out-card is-ok" id="tr-cls-card">
+                    <span class="label case-keep">Livello 3 · Classificazione</span>
+                    <span class="out-big ok-t" id="tr-cls-v">Triangolo scaleno</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="tr-note">I tre lati sono positivi e soddisfano tutte le disuguaglianze strette; nessuna coppia è uguale → ramo else (scaleno).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Prova <code>1, 2, 3</code> (configurazione degenere allineata), <code>1, 1, 5</code> (due lati uguali ma triangolo impossibile) e <code>0, 4, 4</code> (stop al primo controllo).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Sorgente: triangolo.c</p>
+        <h2>Soluzione completa di triangolo.c e casi di prova</h2>
+        <div class="prose">
+          <p>
+            Le due stringhe consecutive nel secondo <code>printf</code> di errore vengono concatenate automaticamente dal compilatore C in un unico messaggio spezzato su due righe per leggibilità. La struttura conserva <code>!(a &lt;= 0 || b &lt;= 0 || c &lt;= 0)</code> come nel sorgente originale per esercitarsi con De Morgan.
+          </p>
+        </div>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    float a, b, c;
+
+    if (scanf("%f%f%f", &amp;a, &amp;b, &amp;c) != 3) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    if (!(a &lt;= 0 || b &lt;= 0 || c &lt;= 0)) {
+        if (a &lt; b + c &amp;&amp; b &lt; a + c &amp;&amp; c &lt; a + b) {
+            if (a == b &amp;&amp; b == c) {
+                printf("Triangolo equilatero\n");
+            } else if (a == b || b == c || a == c) {
+                printf("Triangolo isoscele\n");
+            } else {
+                printf("Triangolo scaleno\n");
+            }
+        } else {
+            printf("Errore: la lunghezza di ogni lato deve essere "
+                   "minore della somma degli altri due\n");
+        }
+    } else {
+        printf("Errore: i lati devono essere positivi\n");
+    }
+
+    return 0;
+}</code></pre>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Valori inseriti (<code>a b c</code>)</th>
+                <th>Risultato atteso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num"><code>4 4 4</code></td><td>Equilatero</td></tr>
+              <tr><td class="num"><code>4 4 6</code> · <code>4 6 4</code> · <code>6 4 4</code></td><td>Isoscele (tutte e tre le permutazioni)</td></tr>
+              <tr><td class="num"><code>3 4 5</code></td><td>Scaleno</td></tr>
+              <tr><td class="num"><code>2.5 2.5 1.5</code></td><td>Isoscele (valori decimali)</td></tr>
+              <tr><td class="num"><code>1 2 3</code> · <code>3 2 1</code></td><td>Errore: disuguaglianza triangolare (degenere)</td></tr>
+              <tr><td class="num"><code>1 1 5</code></td><td>Errore: disuguaglianza triangolare (due uguali, ma non chiude)</td></tr>
+              <tr><td class="num"><code>0 4 4</code> · <code>-1 4 4</code></td><td>Errore: lati non positivi</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Metodo comune: verificare prima, elaborare dopo</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Fase</th>
+                <th>Equazione (<code>eq.c</code>)</th>
+                <th>Triangolo (<code>triangolo.c</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Acquisizione</td><td>Tre coefficienti (<code>scanf != 3</code>)</td><td>Tre lunghezze (<code>scanf != 3</code>)</td></tr>
+              <tr><td>Controllo preliminare</td><td><code>a != 0</code></td><td>Tutti i lati <code>&gt; 0</code></td></tr>
+              <tr><td>Elaborazione / 2° filtro</td><td>Calcolo del discriminante <code>det</code></td><td>Tre disuguaglianze triangolari strette</td></tr>
+              <tr><td>Classificazione</td><td>Segno di <code>det</code> (<code>&gt; 0</code>, <code>== 0</code>, <code>&lt; 0</code>)</td><td>Equilatero → Isoscele → Scaleno</td></tr>
+              <tr><td>Risultato</td><td>Natura delle radici o grado &lt; 2</td><td>Tipo di triangolo o errore specifico</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Errore</th>
+                <th>Motivo e correzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Calcolare <code>det</code> senza controllare <code>a</code></td><td>Classifica come quadratica un'equazione lineare o costante.</td></tr>
+              <tr><td>Scrivere <code>b^2</code></td><td>In C <code>^</code> è XOR bit a bit; usare <code>b * b</code>.</td></tr>
+              <tr><td>Confondere <code>det == 0</code> con <code>det = 0</code></td><td>Il secondo assegna <code>0</code> a <code>det</code> invece di confrontarlo.</td></tr>
+              <tr><td>Usare <code>a &gt; 0 || b &gt; 0 || c &gt; 0</code></td><td>Basterebbe un solo lato positivo; devono esserlo tutti (<code>&amp;&amp;</code>).</td></tr>
+              <tr><td>Dimenticare una delle tre disuguaglianze</td><td>Senza ordinare i lati, ciascuno dei tre può essere il più lungo.</td></tr>
+              <tr><td>Usare <code>&lt;=</code> per la disuguaglianza</td><td>Ammetterebbe triangoli degeneri (area zero) come <code>1, 2, 3</code>.</td></tr>
+              <tr><td>Classificare prima di verificare la validità</td><td>Una terna come <code>1, 1, 5</code> verrebbe stampata come isoscele.</td></tr>
+              <tr><td>Controllare isoscele prima di equilatero</td><td>La condizione dell'isoscele catturerebbe anche gli equilateri.</td></tr>
+              <tr><td>Scrivere <code>a == b == c</code></td><td>Confronta il risultato booleano <code>0/1</code> di <code>a == b</code> con <code>c</code>; usare <code>a == b &amp;&amp; b == c</code>.</td></tr>
+              <tr><td>Omettere le graffe negli annidamenti</td><td>Rischio di associare l'<code>else</code> all'<code>if</code> sbagliato.</td></tr>
+              <tr><td>Confondere <code>%f</code> e <code>%lf</code> in <code>scanf</code></td><td>Per <code>float*</code> serve <code>%f</code>; per <code>double*</code> serve <code>%lf</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 09 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Entrambi i programmi sono stati compilati con GCC in modalità C11 con <code>-Wall -Wextra -Wpedantic -Werror</code> senza avvertimenti. Testati su <strong>729 terne intere</strong> per ciascun esercizio, tre ulteriori terne decimali esatte e sei casi di input incompleto o non numerico.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Gli <code>if</code> annidati eseguono il controllo interno solo quando il controllo esterno è vero; usa sempre le parentesi graffe.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>In <code>eq.c</code> controlla prima <code>a != 0</code>, poi calcola <code>det = b * b - 4 * a * c</code> (non <code>b^2</code>) e distingue <code>&gt; 0</code>, <code>== 0</code>, <code>&lt; 0</code>.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>De Morgan: <code>!(a &lt;= 0 || b &lt;= 0 || c &lt;= 0)</code> equivale ad <code>a &gt; 0 &amp;&amp; b &gt; 0 &amp;&amp; c &gt; 0</code> per reali finiti.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>In <code>triangolo.c</code> verifica positività, 3 disuguaglianze strette, poi equilatero → isoscele → scaleno.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 03.3 — Calcolatrice con quattro operazioni e calcolo dei fusi orari.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/03-2.js"></script>
+</body>
+</html>

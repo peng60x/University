@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.3 Calcoli con il denaro: banconote e resto — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Calcoli monetari in C con interi e centesimi: totale banconote (portafogli.c), macchinetta (macchinetta.c), posizione del cast (int)cifra*100, precisione float su 1.05 e 2.37, scomposizione resto in monete da 20, 10, 5 e 1 centesimo.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .bill-inputs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 720px) {
+      .bill-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .bill-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .out-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .mach-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 720px) {
+      .mach-summary { grid-template-columns: 1fr; }
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/02.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Denaro e centesimi interi</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 10: portafogli.c</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 5: macchinetta.c</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Euro → centesimi e float</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Bottigliette e resto</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Scomporre in monete</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Originale vs migliorata</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori frequenti</a></li>
+        <li><a href="#sec-9"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.3</span></p>
+        <h1>Calcoli con il denaro: banconote, bottigliette e resto in monete</h1>
+        <p class="lead">
+          Due esercizi risolti senza cicli né <code>if</code>: calcolare il valore totale nel portafogli (<code>portafogli.c</code>, soluzione aggiunta) e scomporre l'acquisto di bottigliette da 40 centesimi e il resto in monete da 20, 10, 5 e 1 centesimo (<code>macchinetta.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni.zip / Testo.pdf (pag. 4 Es. 5, pag. 5 Es. 10) · macchinetta.c</span>
+          <span class="meta-item">Prossima unità: 02.4 — Caratteri e acquisizione da tastiera</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Esprimere gli importi in centesimi interi evita errori aggiuntivi da virgola mobile</h2>
+        <div class="prose">
+          <p>
+            Occorre sempre distinguere il <strong>numero di pezzi</strong> dal <strong>valore di ciascun pezzo</strong> (es. \(3 \cdot 20 = 60\ \text{euro}\)). Per gestire le monete conviene convertire tutto in centesimi interi (\(1\ \text{euro} = 100\ \text{centesimi}\)).
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th class="num">Euro</th>
+                <th class="num">Centesimi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">0.01 €</td><td class="num">1</td></tr>
+              <tr><td class="num">0.20 €</td><td class="num">20</td></tr>
+              <tr><td class="num">0.40 €</td><td class="num">40</td></tr>
+              <tr><td class="num">1.57 €</td><td class="num">157</td></tr>
+              <tr><td class="num">2.37 €</td><td class="num">237</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Soluzione aggiunta (assente nell'archivio)</p>
+        <h2>Esercizio 10 — Calcolare il denaro nel portafogli (\(T = 50n_{50} + 20n_{20} + 10n_{10} + 5n_5\))</h2>
+        <div class="prose">
+          <p>
+            Poiché sia il numero di banconote sia il valore unitario sono interi in euro, bastano variabili di tipo <code>int</code>. Non sono richieste monete, altri tagli né conversioni di valuta.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Calcolatore portafogli (portafogli.c)</span>
+              <span class="chip ok" id="wal-total">Totale: 170 €</span>
+            </div>
+            <div class="lab-wrap">
+              <div class="bill-inputs">
+                <div class="bill-box">
+                  <label class="label" for="b50">50 € (n50)</label>
+                  <input type="number" class="num-input" id="b50" value="2" min="0" max="20">
+                  <span class="mono" style="font-size: 0.78rem; color: var(--text-dim);" id="s50">= 100 €</span>
+                </div>
+                <div class="bill-box">
+                  <label class="label" for="b20">20 € (n20)</label>
+                  <input type="number" class="num-input" id="b20" value="1" min="0" max="20">
+                  <span class="mono" style="font-size: 0.78rem; color: var(--text-dim);" id="s20">= 20 €</span>
+                </div>
+                <div class="bill-box">
+                  <label class="label" for="b10">10 € (n10)</label>
+                  <input type="number" class="num-input" id="b10" value="3" min="0" max="20">
+                  <span class="mono" style="font-size: 0.78rem; color: var(--text-dim);" id="s10">= 30 €</span>
+                </div>
+                <div class="bill-box">
+                  <label class="label" for="b5">5 € (n5)</label>
+                  <input type="number" class="num-input" id="b5" value="4" min="0" max="20">
+                  <span class="mono" style="font-size: 0.78rem; color: var(--text-dim);" id="s5">= 20 €</span>
+                </div>
+              </div>
+              <div class="token-grid" id="wal-tokens" aria-label="Banconote rappresentate"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <code id="wal-eq">totale = 50*2 + 20*1 + 10*3 + 5*4 = 170</code>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La moltiplicazione ha precedenza sull'addizione: si calcola prima il valore di ciascun taglio e poi si sommano i quattro prodotti.</figcaption>
+        </figure>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int n50, n20, n10, n5;
+    int totale;
+
+    printf("Numero di banconote da 50 euro: ");
+    scanf("%d", &amp;n50);
+    printf("Numero di banconote da 20 euro: ");
+    scanf("%d", &amp;n20);
+    printf("Numero di banconote da 10 euro: ");
+    scanf("%d", &amp;n10);
+    printf("Numero di banconote da 5 euro: ");
+    scanf("%d", &amp;n5);
+
+    totale = 50 * n50 + 20 * n20 + 10 * n10 + 5 * n5;
+
+    printf("Totale nel portafogli: %d euro\n", totale);
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · File originale: macchinetta.c</p>
+        <h2>Esercizio 5 — Bottigliette da 40 centesimi e resto in monete (20, 10, 5, 1)</h2>
+        <div class="prose">
+          <p>
+            Dalla cifra disponibile in euro, il programma calcola il massimo numero di bottigliette da <strong>40 centesimi</strong> acquistabili, il resto dopo l'acquisto e la scomposizione del resto prediligendo i tagli maggiori (<code>20 → 10 → 5 → 1</code> centesimo; non si usano monete da 2 o 50 cent).
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Macro / variabile</th>
+                <th>Tipo</th>
+                <th>Ruolo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>PREZZO</code>, <code>VENTI</code>, <code>DIECI</code>, <code>CINQUE</code></td><td><code>#define</code></td><td>40, 20, 10 e 5 centesimi</td></tr>
+              <tr><td><code>cifra</code></td><td><code>float</code> / <code>double</code></td><td>Denaro disponibile in euro</td></tr>
+              <tr><td><code>cifraCent</code></td><td><code>int</code></td><td>Denaro convertito in centesimi</td></tr>
+              <tr><td><code>nBott</code>, <code>resto</code></td><td><code>int</code></td><td>Bottigliette acquistabili e resto totale in centesimi</td></tr>
+              <tr><td><code>restoTemp</code></td><td><code>int</code></td><td>Resto residuo aggiornato a ogni taglio</td></tr>
+              <tr><td><code>nVenti</code>, <code>nDieci</code>, <code>nCinque</code>, <code>nUno</code></td><td><code>int</code></td><td>Numero di monete (<code>nUno</code> è dichiarata ma non usata nell'originale)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Convertire euro in centesimi: posizione del cast e precisione float</h2>
+        <div class="prose">
+          <p>
+            Il sorgente originale contiene una domanda chiave: <em>cosa cambia scrivendo <code>(int)cifra * 100</code>?</em> Eseguire il cast <strong>prima</strong> della moltiplicazione elimina subito i centesimi (<code>1.57 → 1 → 100</code>!). Inoltre, anche <code>float cifra * 100</code> può perdere 1 centesimo per via dell'approssimazione binaria di valori come <code>1.05</code> (diventa <code>104</code>!) o <code>2.37</code> (<code>236</code>!).
+          </p>
+          <p>
+            Per importi non negativi con al massimo due decimali, usare <code>double</code> con <code>scanf("%lf", &amp;cifra)</code> e <code>(int)(cifra * 100.0 + 0.5)</code> arrotonda al centesimo più vicino (chiarimento aggiunto rispetto al PDF). Per calcoli monetari esatti in sistemi reali conviene acquisire direttamente centesimi interi.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto dei tre metodi di conversione</span>
+              <div class="seg-group" id="cast-btns" role="group" aria-label="Scegli importo di prova">
+                <button type="button" class="seg-btn is-active" data-ca="1.05" aria-pressed="true">1.05 €</button>
+                <button type="button" class="seg-btn" data-ca="1.57" aria-pressed="false">1.57 €</button>
+                <button type="button" class="seg-btn" data-ca="2.37" aria-pressed="false">2.37 €</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid" aria-live="polite">
+                <div class="out-card is-risk">
+                  <span class="label">Errato: (int)cifra * 100</span>
+                  <span class="out-big risk-t" id="ca-bad">100</span>
+                  <span style="font-size: 0.78rem; color: var(--text-dim);">perde i centesimi prima di ×100</span>
+                </div>
+                <div class="out-card is-warn">
+                  <span class="label">Originale: float * 100</span>
+                  <span class="out-big warn-t" id="ca-flt">104</span>
+                  <span style="font-size: 0.78rem; color: var(--text-dim);" id="ca-flt-note">GCC float: resto 24 invece di 25!</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label">Migliorato: double * 100.0 + 0.5</span>
+                  <span class="out-big ok-t" id="ca-dbl">105</span>
+                  <span style="font-size: 0.78rem; color: var(--text-dim);" id="ca-dbl-note">resto corretto: 25 cent</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Con GCC su Linux, la versione originale con <code>float</code> perde un centesimo su <code>1.05</code> (resto 24 invece di 25) e su <code>2.37</code> (resto 36 invece di 37).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Bottigliette = cifraCent / 40 e resto = cifraCent % 40</h2>
+        <div class="prose">
+          <p>
+            Con <code>cifraCent = 157</code>: \(157 = 3 \cdot 40 + 37\), quindi 3 bottigliette e 37 centesimi di resto (sempre tra 0 e 39). Se si dispone di meno di 40 centesimi, la divisione intera dà automaticamente <code>0</code> bottigliette e il resto coincide con l'intera somma — nessun <code>if</code> necessario!
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Scomporre il resto aggiorna restoTemp a ogni taglio (20 → 10 → 5 → 1)</h2>
+        <div class="prose">
+          <p>
+            Dopo ogni taglio bisogna conservare esclusivamente il denaro ancora da restituire in <code>restoTemp</code>: dividere sempre per il resto iniziale conterebbe più volte lo stesso denaro.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore interattivo macchinetta.c (versione migliorata)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-mc="0.01">0.01</button>
+                <button type="button" class="btn" data-mc="0.37">0.37</button>
+                <button type="button" class="btn" data-mc="0.40">0.40</button>
+                <button type="button" class="btn" data-mc="1.05">1.05</button>
+                <button type="button" class="btn" data-mc="1.57">1.57</button>
+                <button type="button" class="btn" data-mc="2.37">2.37</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-field">
+                <label for="mc-in">cifra (euro) =</label>
+                <input type="number" class="num-input" id="mc-in" value="1.57" min="0" step="0.01" style="width: 96px;">
+              </div>
+              <div class="mach-summary" aria-live="polite">
+                <div class="out-card">
+                  <span class="label">Centesimi (cifraCent)</span>
+                  <span class="out-big" id="mc-cent">157</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label">Bottigliette ( / 40 )</span>
+                  <span class="out-big ok-t" id="mc-bott">3</span>
+                </div>
+                <div class="out-card is-warn">
+                  <span class="label">Resto ( % 40 )</span>
+                  <span class="out-big warn-t" id="mc-resto">37 cent</span>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr>
+                      <th class="num">Taglio</th>
+                      <th class="num">Da restituire</th>
+                      <th class="num">Monete</th>
+                      <th class="num">Residuo</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mc-tbody"></tbody>
+                </table>
+              </div>
+              <div class="token-grid" id="mc-coins" aria-label="Monete restituite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <span class="chip ok" id="mc-check">Verifica invarianti OK</span>
+              <code id="mc-eq">157 = 40*3 + 37 · 37 = 20*1 + 10*1 + 5*1 + 1*2</code>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Ogni risultato soddisfa entrambe le uguaglianze di controllo: \(\text{cifraCent} = 40 \cdot \text{nBott} + \text{resto}\) e \(\text{resto} = 20 n_{20} + 10 n_{10} + 5 n_5 + n_1\).</figcaption>
+        </figure>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 840 120" role="img" aria-label="Flusso completo della macchinetta da euro a centesimi, bottigliette e scomposizione resto 20, 10, 5, 1">
+                <rect class="node-box" x="12" y="30" width="106" height="58" rx="6"/>
+                <text class="mono-t" x="65" y="55" text-anchor="middle" font-size="11" font-weight="700">euro → cent</text>
+                <text class="dim-t" x="65" y="72" text-anchor="middle" font-size="9">×100.0 + 0.5</text>
+
+                <path class="edge-path is-hot" d="M118 59 H142" marker-end="url(#ah-accent)"/>
+
+                <rect class="node-box is-key" x="144" y="30" width="114" height="58" rx="6"/>
+                <text class="mono-t accent-t" x="201" y="55" text-anchor="middle" font-size="11" font-weight="700">/ 40 · % 40</text>
+                <text class="dim-t" x="201" y="72" text-anchor="middle" font-size="9">nBott e resto</text>
+
+                <path class="edge-path" d="M258 59 H282" marker-end="url(#ah-main)"/>
+
+                <rect class="node-box" x="284" y="30" width="108" height="58" rx="6"/>
+                <text class="mono-t" x="338" y="55" text-anchor="middle" font-size="11" font-weight="700">/ 20 · % 20</text>
+                <text class="dim-t" x="338" y="72" text-anchor="middle" font-size="9">nVenti</text>
+
+                <path class="edge-path" d="M392 59 H416" marker-end="url(#ah-main)"/>
+
+                <rect class="node-box" x="418" y="30" width="108" height="58" rx="6"/>
+                <text class="mono-t" x="472" y="55" text-anchor="middle" font-size="11" font-weight="700">/ 10 · % 10</text>
+                <text class="dim-t" x="472" y="72" text-anchor="middle" font-size="9">nDieci</text>
+
+                <path class="edge-path" d="M526 59 H550" marker-end="url(#ah-main)"/>
+
+                <rect class="node-box" x="552" y="30" width="108" height="58" rx="6"/>
+                <text class="mono-t" x="606" y="55" text-anchor="middle" font-size="11" font-weight="700">/ 5 · % 5</text>
+                <text class="dim-t" x="606" y="72" text-anchor="middle" font-size="9">nCinque</text>
+
+                <path class="edge-path is-ok" d="M660 59 H684" marker-end="url(#ah-ok)"/>
+
+                <rect class="node-box is-ok" x="686" y="30" width="142" height="58" rx="6"/>
+                <text class="mono-t ok-t" x="757" y="55" text-anchor="middle" font-size="11" font-weight="700">nUno = restoTemp</text>
+                <text class="dim-t" x="757" y="72" text-anchor="middle" font-size="9">stampa risultato</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Sequenza lineare senza cicli né <code>if</code>: ogni blocco divide per il taglio e passa solo il resto al taglio successivo.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>macchinetta.c: confronto tra soluzione originale e versione migliorata</h2>
+        <div class="prose">
+          <p>
+            Nel sorgente originale compare il simbolo <code>∗</code> nel commento e nella stringa di <code>printf</code> (non influisce sul calcolo, ma l'operatore C è <code>*</code>) e <code>nUno</code> è dichiarata senza essere usata. La versione migliorata passa a <code>double</code> con <code>+ 0.5</code>, usa esplicitamente <code>nUno</code> e unifica la firma <code>main(void)</code>.
+          </p>
+        </div>
+        <div class="split-2">
+          <pre><code class="language-c">/* Originale: macchinetta.c */
+float cifra;
+scanf("%f", &amp;cifra);
+cifraCent = cifra * 100;
+nBott = cifraCent / PREZZO;
+resto = cifraCent % PREZZO;
+nVenti = resto / VENTI;
+restoTemp = resto % VENTI;
+nDieci = restoTemp / DIECI;
+restoTemp = restoTemp % DIECI;
+nCinque = restoTemp / CINQUE;
+restoTemp = restoTemp % CINQUE;</code></pre>
+          <pre><code class="language-c">/* Versione migliorata (double + nUno) */
+double cifra;
+scanf("%lf", &amp;cifra);
+cifraCent = (int)(cifra * 100.0 + 0.5);
+nBott = cifraCent / PREZZO;
+resto = cifraCent % PREZZO;
+nVenti = resto / VENTI;
+restoTemp = resto % VENTI;
+nDieci = restoTemp / DIECI;
+restoTemp = restoTemp % DIECI;
+nCinque = restoTemp / CINQUE;
+restoTemp = restoTemp % CINQUE;
+nUno = restoTemp;</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Errore</th>
+                <th>Correzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Mescolare euro e centesimi</td><td>Convertire prima tutti gli importi nella stessa unità</td></tr>
+              <tr><td>Calcolare le bottigliette con divisione reale</td><td>Usare variabili intere per quantità indivisibili</td></tr>
+              <tr><td>Scrivere <code>(int)cifra * 100</code></td><td>Eseguire prima la moltiplicazione per 100</td></tr>
+              <tr><td>Ignorare i troncamenti float</td><td>Usare <code>double</code> con arrotondamento o acquisire centesimi interi</td></tr>
+              <tr><td>Dividere sempre il resto iniziale</td><td>Aggiornare <code>restoTemp</code> dopo ogni taglio</td></tr>
+              <tr><td>Usare monete non previste (es. 2 cent)</td><td>Solo 20, 10, 5 e 1 centesimo</td></tr>
+              <tr><td>Confondere <code>nBott</code> con il denaro speso</td><td>La spesa in centesimi è <code>nBott * PREZZO</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 09 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>portafogli.c</code>: <code>totale = 50 * n50 + 20 * n20 + 10 * n10 + 5 * n5;</code></span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>/</code> tra interi indica <strong>quanti</strong> elementi interi si ottengono; <code>%</code> indica <strong>quanto</strong> rimane.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Con <code>PREZZO = 40</code>: <code>nBott = cifraCent / 40</code> e <code>resto = cifraCent % 40</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Aggiorna <code>restoTemp</code> a ogni taglio (<code>20 → 10 → 5 → 1</code>); alla fine <code>nUno = restoTemp</code>.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 02.4 — Caratteri, conversione minuscolo-maiuscolo e acquisizione di caratteri con <code>scanf</code>.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/02-3.js"></script>
+</body>
+</html>

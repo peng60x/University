@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.1 Costrutti condizionali, caratteri e anno bisestile — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="if, if-else, else if in C, operatori relazionali e logici (&&, ||, !), cortocircuito, classificazione caratteri ASCII (esercizio_01.c) e anno bisestile gregoriano (bisestile.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+    }
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.16rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Flowchart bisestile (Fig. 4) */
+    .ly-node rect.node-box,
+    .ly-node polygon.node-box {
+      transition: fill var(--fast) var(--ease), stroke var(--fast) var(--ease), stroke-width var(--fast) var(--ease);
+    }
+    .ly-node.is-dim { opacity: 0.34; }
+    .ly-node.is-lit rect.node-box,
+    .ly-node.is-lit polygon.node-box {
+      fill: var(--accent-dim);
+      stroke: var(--accent);
+      stroke-width: 2.2;
+    }
+    .ly-node.is-win-ok rect.node-box {
+      fill: var(--ok-dim);
+      stroke: var(--ok);
+      stroke-width: 2.5;
+    }
+    .ly-node.is-win-no rect.node-box {
+      fill: var(--risk-dim);
+      stroke: var(--risk);
+      stroke-width: 2.5;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/03.1">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 11</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Perché servono le condizioni</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>L'istruzione if</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>L'istruzione if-else</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Catena else if vs if separati</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Operatori e cortocircuito</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 1: esercizio_01.c</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Es. 3: bisestile.c</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Metodo generale</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Errori frequenti</a></li>
+        <li><a href="#sec-10"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.1</span></p>
+        <h1>Costrutti condizionali, classificazione dei caratteri e anno bisestile</h1>
+        <p class="lead">
+          Passiamo dalla sequenza alle decisioni: <code>if</code>, <code>if-else</code> e catene <code>else if</code>, operatori relazionali e logici (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>) con cortocircuito, applicati alla classificazione ASCII (<code>esercizio_01.c</code>) e all'anno bisestile gregoriano (<code>bisestile.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(1).zip / Testo.pdf (pag. 1–4, 8) · esercizio_01.c, bisestile.c</span>
+          <span class="meta-item">Prossima unità: 03.2 — Condizioni annidate, equazione 2° grado e triangoli</span>
+        </div>
+      </header>
+
+      <div class="callout" style="margin-top: var(--s-5);">
+        <span class="chip">Struttura del modulo (6 unità · 12 esercizi)</span>
+        <p><strong>03.1</strong> Caratteri e bisestile (Es. 1, 3) · <strong>03.2</strong> Equazione 2° grado e triangoli (Es. 2, 4) · <strong>03.3</strong> Calcolatrice e fusi orari (Es. 5, 6) · <strong>03.4</strong> Scacchiera (Es. 7) · <strong>03.5</strong> Introduzione ai cicli (Es. 8, 9, 11) · <strong>03.6</strong> Cifre e monotonia (Es. 10, 12). Per gli esercizi 8–11 (privi di sorgente nell'archivio) sarà sviluppata una soluzione coerente con la consegna.</p>
+      </div>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Dalla sequenza lineare ai costrutti di selezione</h2>
+        <div class="prose">
+          <p>
+            Finora i programmi eseguivano ogni istruzione in ordine (<strong>sequenza</strong>). Quando il comportamento dipende dai valori delle variabili (per esempio stampare messaggi diversi se un numero è positivo, negativo o zero), il C offre le <strong>strutture condizionali</strong> (costrutti di selezione).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>if esegue il blocco solo se la condizione è diversa da zero</h2>
+        <div class="prose">
+          <p>
+            In C <strong>0 è falso</strong> e <strong>qualunque valore diverso da 0 è vero</strong>. Gli operatori di confronto e logici restituiscono esattamente <code>1</code> (vero) o <code>0</code> (falso): ad esempio <code>(5 &gt; 3)</code> vale <code>1</code>. Anche <code>if (n)</code> è valido, ma negli esercizi iniziali è più chiaro scrivere <code>if (n != 0)</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>if-else sceglie esattamente uno tra due rami</h2>
+        <div class="split-2">
+          <pre><code class="language-c">if (n % 2 == 0) {
+    printf("Pari\n");
+} else {
+    printf("Dispari\n");
+}</code></pre>
+          <div class="callout">
+            <span class="chip">Pari e dispari</span>
+            <p>Un intero è pari quando <code>n % 2 == 0</code>, anche se negativo. Non mettere mai <code>;</code> subito dopo <code>if (condizione)</code>: creerebbe un blocco vuoto eseguendo il blocco tra graffe sempre e comunque!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>La catena else if sceglie una sola alternativa; più if separati possono eseguirsi tutti</h2>
+        <div class="prose">
+          <p>
+            L'indentazione aiuta solo la lettura: sono le <strong>parentesi graffe</strong> a delimitare i blocchi. Conviene usarle sempre, anche per una sola istruzione.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto flussi · scegli il valore di n</span>
+              <div class="seg-group" id="sel-n-btns" role="group" aria-label="Valore di n">
+                <button type="button" class="seg-btn is-active" data-sn="10" aria-pressed="true">n = 10</button>
+                <button type="button" class="seg-btn" data-sn="-8" aria-pressed="false">n = −8</button>
+                <button type="button" class="seg-btn" data-sn="0" aria-pressed="false">n = 0</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label" style="text-transform: none;">Catena <code>if / else if / else</code> (mutuamente esclusiva)</span>
+                  <code style="font-size: 0.78rem; background: none; padding: 0;">if (n &gt; 0) "Positivo" else if (n &lt; 0) "Negativo" else "Zero"</code>
+                  <span class="out-big accent-t" id="sn-chain">Positivo</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label" style="text-transform: none;">Due <code>if</code> indipendenti (entrambi valutati)</span>
+                  <code style="font-size: 0.78rem; background: none; padding: 0;">if (n &gt; 0) "Positivo"  ·  if (n % 2 == 0) "Pari"</code>
+                  <span class="out-big ok-t" id="sn-indep">Positivo + Pari</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Con <code>n = 10</code> entrambi gli <code>if</code> indipendenti si attivano; in una catena <code>else if</code> si esegue soltanto il primo ramo vero.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Operatori relazionali, logici (&amp;&amp;, ||, !), precedenza e cortocircuito</h2>
+        <div class="prose">
+          <p>
+            Ordine di precedenza (dall'alto al basso): <code>!</code> → <code>* / %</code> → <code>+ -</code> → <code>&lt; &lt;= &gt; &gt;=</code> → <code>== !=</code> → <code>&amp;&amp;</code> → <code>||</code> → <code>=</code>. Ricorda: <code>&amp;</code> e <code>|</code> sono bit a bit e <strong>non</strong> sostituiscono <code>&amp;&amp;</code> e <code>||</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Trappole classiche delle condizioni · scegli un caso</span>
+              <div class="seg-group" id="trap-btns" role="group" aria-label="Trappole logiche">
+                <button type="button" class="seg-btn is-active" data-trp="range" aria-pressed="true">1 &lt;= n &lt;= 10</button>
+                <button type="button" class="seg-btn" data-trp="or" aria-pressed="false">n == 1 || 2</button>
+                <button type="button" class="seg-btn" data-trp="assign" aria-pressed="false">if (x = 5)</button>
+                <button type="button" class="seg-btn" data-trp="sc" aria-pressed="false">cortocircuito b != 0</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-risk" id="trp-left">
+                  <span class="label" id="trp-l-lbl">Scrittura errata</span>
+                  <code id="trp-l-code" style="font-size: 0.92rem; font-weight: 700;">1 &lt;= n &lt;= 10</code>
+                  <span id="trp-l-desc" style="font-size: 0.84rem; color: var(--text-dim);">Con n = 50: prima (1 &lt;= 50) = 1, poi (1 &lt;= 10) = 1 (SEMPRE vero!).</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label" id="trp-r-lbl">Forma corretta in C</span>
+                  <code id="trp-r-code" style="font-size: 0.92rem; font-weight: 700;">n &gt;= 1 &amp;&amp; n &lt;= 10</code>
+                  <span id="trp-r-desc" style="font-size: 0.84rem; color: var(--text-dim);">Con n = 50: (50 &gt;= 1) vero, (50 &lt;= 10) falso → risultato 0 (falso).</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>In <code>A &amp;&amp; B</code> se <code>A</code> è falsa <code>B</code> non viene valutata; in <code>A || B</code> se <code>A</code> è vera <code>B</code> non viene valutata.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th class="num">A</th>
+                <th class="num">B</th>
+                <th class="num"><code>A &amp;&amp; B</code></th>
+                <th class="num"><code>A || B</code></th>
+                <th class="num"><code>!A</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr>
+              <tr><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td></tr>
+              <tr><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr>
+              <tr><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Sorgente: esercizio_01.c (pag. 8)</p>
+        <h2>Esercizio 1 — Classificare un carattere (lettera, cifra, speciale)</h2>
+        <div class="prose">
+          <p>
+            Qui <code>scanf("%c", &amp;c)</code> è intenzionalmente <strong>senza spazio iniziale</strong>: lo spazio deve poter essere letto e classificato come <em>speciale</em>. Non usare <code>c &gt;= 'A' &amp;&amp; c &lt;= 'z'</code> perché in ASCII tra <code>'Z'</code> (90) e <code>'a'</code> (97) compaiono simboli non alfabetici come <code>[</code>, <code>]</code> e <code>_</code>! Nel messaggio si usa «cifra» (più preciso di «numero») e si controlla <code>scanf != 1</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Classificatore ASCII interattivo</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-cl="a">a</button>
+                <button type="button" class="btn" data-cl="z">z</button>
+                <button type="button" class="btn" data-cl="G">G</button>
+                <button type="button" class="btn" data-cl="7">7</button>
+                <button type="button" class="btn" data-cl="[">[ (91!)</button>
+                <button type="button" class="btn" data-cl="_">_ (95)</button>
+                <button type="button" class="btn" data-cl="@">@</button>
+                <button type="button" class="btn" data-cl=" ">Spazio</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-field">
+                <label for="cl-in">c =</label>
+                <input type="text" class="txt-input" id="cl-in" value="G" maxlength="1" style="width: 56px; text-align: center; font-weight: 700;">
+                <span class="mono" style="font-size: 0.84rem; color: var(--text-dim);" id="cl-ascii">ASCII: 71</span>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card" id="cl-alpha">
+                  <span class="label" style="text-transform: none;">(a–z) || (A–Z)</span>
+                  <span class="out-big" id="cl-alpha-v">VERO (1)</span>
+                </div>
+                <div class="out-card" id="cl-digit">
+                  <span class="label">0–9</span>
+                  <span class="out-big" id="cl-digit-v">FALSO (0)</span>
+                </div>
+                <div class="out-card is-ok" id="cl-res">
+                  <span class="label">Categoria</span>
+                  <span class="out-big ok-t" id="cl-res-v">Lettera</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="cl-note">Il ramo 'A'..'Z' è vero: l'OR è vero e la catena si ferma senza controllare le cifre.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Prova <code>[</code> o <code>_</code>: sono compresi numericamente tra <code>'Z'</code> (90) e <code>'a'</code> (97), quindi richiedono due intervalli separati con <code>||</code>.</figcaption>
+        </figure>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char c;
+
+    printf("Inserire un carattere: ");
+
+    if (scanf("%c", &amp;c) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    if ((c &gt;= 'a' &amp;&amp; c &lt;= 'z') ||
+        (c &gt;= 'A' &amp;&amp; c &lt;= 'Z')) {
+        printf("Il carattere %c e' una lettera.\n", c);
+    } else if (c &gt;= '0' &amp;&amp; c &lt;= '9') {
+        printf("Il carattere %c e' una cifra.\n", c);
+    } else {
+        printf("Il carattere %c e' speciale.\n", c);
+    }
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07 · Sorgente: bisestile.c</p>
+        <h2>Esercizio 3 — Determinare se un anno è bisestile (1 oppure 0)</h2>
+        <div class="prose">
+          <p>
+            Regola gregoriana: un anno è bisestile se è divisibile per 4 e non per 100, oppure se è divisibile per 400. Nel sorgente originale compare <code>void main()</code> (non standard per programmi C hosted) e mancano le parentesi attorno al gruppo <code>&amp;&amp;</code>; la versione corretta usa <code>int main(void)</code>, controlla <code>scanf != 1</code> ed esplicita le parentesi prevenendo gli avvisi di GCC.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore anno bisestile · gerarchia 400 → 100 → 4</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-yr="2024">2024</button>
+                <button type="button" class="btn" data-yr="2026">2026</button>
+                <button type="button" class="btn" data-yr="1900">1900</button>
+                <button type="button" class="btn" data-yr="2000">2000</button>
+                <button type="button" class="btn" data-yr="2100">2100</button>
+                <button type="button" class="btn" data-yr="2400">2400</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-field">
+                <label for="yr-in">anno =</label>
+                <input type="number" class="num-input" id="yr-in" value="2024" min="1" step="1" style="width: 96px;">
+                <span class="chip ok" id="yr-badge">Bisestile (1)</span>
+              </div>
+              <svg class="diagram" viewBox="0 0 820 176" role="img" aria-label="Flowchart decisionale anno bisestile: controlla 400, poi 100, poi 4">
+                <g class="ly-node" id="ly-400">
+                  <polygon class="node-box" points="28,74 114,34 200,74 114,114"/>
+                  <text class="mono-t" x="114" y="71" text-anchor="middle" font-size="11" font-weight="600">% 400 == 0?</text>
+                  <text class="mono-t dim-t" x="114" y="86" text-anchor="middle" font-size="9.5" id="ly-r400">r = 24</text>
+                </g>
+
+                <path class="edge-path" d="M114 34 V16 H717 V40" marker-end="url(#ah-ok)"/>
+                <text class="mono-t ok-t halo" x="396" y="13" text-anchor="middle" font-size="9.5">Sì</text>
+
+                <path class="edge-path" d="M200 74 H244" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="222" y="66" text-anchor="middle" font-size="9.5">No</text>
+
+                <g class="ly-node" id="ly-100">
+                  <polygon class="node-box" points="246,74 332,34 418,74 332,114"/>
+                  <text class="mono-t" x="332" y="71" text-anchor="middle" font-size="11" font-weight="600">% 100 == 0?</text>
+                  <text class="mono-t dim-t" x="332" y="86" text-anchor="middle" font-size="9.5" id="ly-r100">r = 24</text>
+                </g>
+
+                <path class="edge-path" d="M332 114 V152 H632" marker-end="url(#ah-risk)"/>
+                <text class="mono-t risk-t halo" x="456" y="147" text-anchor="middle" font-size="9.5">Sì</text>
+
+                <path class="edge-path" d="M418 74 H452" marker-end="url(#ah-main)"/>
+                <text class="mono-t dim-t" x="435" y="66" text-anchor="middle" font-size="9.5">No</text>
+
+                <g class="ly-node" id="ly-4">
+                  <polygon class="node-box" points="454,74 528,34 602,74 528,114"/>
+                  <text class="mono-t" x="528" y="71" text-anchor="middle" font-size="11" font-weight="600">% 4 == 0?</text>
+                  <text class="mono-t dim-t" x="528" y="86" text-anchor="middle" font-size="9.5" id="ly-r4">r = 0</text>
+                </g>
+
+                <path class="edge-path" d="M602 74 H616 V64 H632" marker-end="url(#ah-ok)"/>
+                <text class="mono-t ok-t halo" x="615" y="57" text-anchor="middle" font-size="9">Sì</text>
+                <path class="edge-path" d="M528 114 V132 H632" marker-end="url(#ah-risk)"/>
+                <text class="mono-t risk-t halo" x="568" y="127" text-anchor="middle" font-size="9">No</text>
+
+                <g class="ly-node" id="ly-yes">
+                  <rect class="node-box" x="634" y="42" width="166" height="44" rx="6"/>
+                  <text class="mono-t ok-t" x="717" y="68" text-anchor="middle" font-size="12" font-weight="700">Stampa 1 (Sì)</text>
+                </g>
+
+                <g class="ly-node" id="ly-no">
+                  <rect class="node-box" x="634" y="118" width="166" height="44" rx="6"/>
+                  <text class="mono-t risk-t" x="717" y="144" text-anchor="middle" font-size="12" font-weight="700">Stampa 0 (No)</text>
+                </g>
+              </svg>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <code id="yr-expr">(2024 % 4 == 0 &amp;&amp; 2024 % 100 != 0) || (2024 % 400 == 0) → 1</code>
+              <p id="yr-note">Cortocircuito: la prima coppia è vera, quindi (anno % 400 == 0) non deve essere valutata.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Nella catena condizionale controlla prima <code>400</code>, poi <code>100</code> e infine <code>4</code>. L'espressione booleana diretta dà lo stesso risultato in un solo assegnamento.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* Espressione logica compatta (corretta) */
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int anno, ris;
+
+    if (scanf("%d", &amp;anno) != 1) {
+        return 1;
+    }
+
+    ris = (anno % 4 == 0 &amp;&amp; anno % 100 != 0) ||
+          (anno % 400 == 0);
+
+    printf("%d\n", ris);
+
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Catena gerarchica equivalente */
+if (anno % 400 == 0) {
+    printf("1\n");
+} else if (anno % 100 == 0) {
+    printf("0\n");
+} else if (anno % 4 == 0) {
+    printf("1\n");
+} else {
+    printf("0\n");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Metodo generale per scrivere condizioni robuste</h2>
+        <div class="prose">
+          <ol>
+            <li>Individua dati di input e relativi tipi.</li>
+            <li>Elenca tutti i casi che il programma deve distinguere.</li>
+            <li>Traduci ogni caso in confronti semplici e combinali con <code>&amp;&amp;</code>, <code>||</code> e <code>!</code>.</li>
+            <li>Scegli tra controlli indipendenti e catena <code>else if</code>.</li>
+            <li>Controlla ordine delle condizioni ed estremi inclusi (<code>&gt;=</code>, <code>&lt;=</code>).</li>
+            <li>Testa almeno un input per ramo e tutti i casi limite (<code>1900</code>, <code>2000</code>, <code>'A'</code>, <code>'Z'</code>, <code>'['</code>, spazio).</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= 09 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Errore</th>
+                <th>Spiegazione</th>
+                <th>Correzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>if (x = 5)</code></td><td>Assegna 5 invece di confrontare</td><td><code>if (x == 5)</code></td></tr>
+              <tr><td><code>1 &lt;= x &lt;= 10</code></td><td>Confronto concatenato sempre vero</td><td><code>x &gt;= 1 &amp;&amp; x &lt;= 10</code></td></tr>
+              <tr><td><code>c &gt;= 'A' &amp;&amp; c &lt;= 'z'</code></td><td>Include simboli non alfabetici (<code>[</code>, <code>_</code>)</td><td>Separare i due intervalli con <code>||</code></td></tr>
+              <tr><td><code>scanf("%c", c)</code></td><td>Manca l'indirizzo della variabile</td><td><code>scanf("%c", &amp;c)</code></td></tr>
+              <tr><td>Solo <code>anno % 4 == 0</code></td><td>Ignora i secoli 1900, 2100</td><td>Includere <code>100</code> e <code>400</code></td></tr>
+              <tr><td>Controllare <code>% 4</code> per primo</td><td>Intercetta 1900 troppo presto</td><td>Ordine: <code>400 → 100 → 4</code></td></tr>
+              <tr><td><code>if (cond);</code></td><td>Istruzione vuota chiude l'<code>if</code></td><td>Togliere <code>;</code> dopo la condizione</td></tr>
+              <tr><td><code>void main()</code></td><td>Non standard in C hosted</td><td><code>int main(void)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 10 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>I tre programmi completi e la variante a catena sono stati compilati con GCC in modalità C11 con <code>-Wall -Wextra -Wpedantic -Werror</code> senza avvertimenti. Verificati tutti i 128 valori ASCII e tutti gli anni da 1 a 2400 (incluso input assente).</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>In C zero è falso, ogni valore diverso da zero è vero; confronti e logici restituiscono <code>0</code> o <code>1</code>.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>else if</code> sceglie un solo ramo; <code>if</code> indipendenti possono eseguirsi tutti.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>esercizio_01.c</code> usa intervalli separati <code>'a'–'z'</code>, <code>'A'–'Z'</code> e <code>'0'–'9'</code> con <code>scanf("%c", &amp;c)</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>bisestile.c</code>: <code>(anno % 4 == 0 &amp;&amp; anno % 100 != 0) || (anno % 400 == 0)</code>.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 03.2 — Condizioni annidate, equazione di secondo grado e classificazione dei triangoli.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/03-1.js"></script>
+</body>
+</html>

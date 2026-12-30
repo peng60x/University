@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.4 Caratteri, minuscolo-maiuscolo e scanf %c — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Tipo char e codifica ASCII in C, conversione minuscolo-maiuscolo (carintomaiuscolo.c: car - 'a' + 'A'), problema del newline residuo con scanf %c e quattro alternative di duecaratteri.c.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+
+    /* Strip buffer stdin (Fig. 2) */
+    .buf-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .buf-cell {
+      min-width: 68px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .buf-cell.is-c1 { border-color: var(--accent); background: var(--accent-dim); }
+    .buf-cell.is-c2 { border-color: var(--ok); background: var(--ok-dim); }
+    .buf-cell.is-skip { border-style: dashed; border-color: var(--warn); background: var(--warn-dim); opacity: 0.85; }
+    .buf-cell.is-bad { border-color: var(--risk); background: var(--risk-dim); }
+    .bc-ch { font-size: 1.05rem; font-weight: 700; }
+    .bc-tag { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; color: var(--text-dim); }
+
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 720px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1120px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    /* Strip ASCII compatta (Fig. 1) */
+    .ascii-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-2);
+      padding: var(--s-4);
+      background: var(--bg);
+    }
+    @media (max-width: 760px) {
+      .ascii-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .ascii-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ascii-box code { width: fit-content; font-weight: 700; }
+    .ascii-box span { font-size: 0.82rem; color: var(--text-dim); font-family: var(--font-mono); }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/02.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 9</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Il tipo char e ASCII</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>scanf con %c</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 8: carintomaiuscolo.c</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 9: duecaratteri.c</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Le 4 alternative di scanf</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Versione conforme</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Errori frequenti</a></li>
+        <li><a href="#sec-8"><span class="toc-num">Σ</span>Riassunto e fine archivio</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.4 (conclusiva M02)</span></p>
+        <h1>Caratteri, conversione minuscolo-maiuscolo e acquisizione con scanf</h1>
+        <p class="lead">
+          Ultimi due esercizi di <code>Soluzioni.zip</code> (senza cicli né <code>if</code>): convertire una lettera minuscola in maiuscola tramite aritmetica ASCII (<code>car - 'a' + 'A'</code>) e risolvere il problema del carattere <code>'\n'</code> lasciato nell'input da Invio quando si legge con <code>scanf("%c", ...)</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni.zip / Testo.pdf (pag. 5, Es. 8–9) · carintomaiuscolo.c, duecaratteri.c</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>char è un tipo intero a un byte: '7' non è 7 e 'a' non è "a"</h2>
+        <div class="prose">
+          <p>
+            Per un singolo carattere si usano gli <strong>apici singoli</strong> (es. <code>'a'</code>); le virgolette doppie (<code>"a"</code>) indicano una stringa con terminatore nullo. Il carattere <code>'7'</code> ha codice ASCII <code>55</code>, ben diverso dal numero intero <code>7</code>. In UTF-8 un carattere accentato può occupare più byte, e lo standard C non impone la disposizione ASCII: gli esercizi assumono lettere <code>a–z</code> senza accenti in ambiente compatibile ASCII.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Intervalli chiave nella codifica ASCII</span>
+              <span class="chip accent">'a' − 'A' = 32</span>
+            </div>
+            <div class="ascii-strip">
+              <div class="ascii-box">
+                <code>'0' .. '9'</code>
+                <span>48 .. 57 ('7' = 55)</span>
+              </div>
+              <div class="ascii-box">
+                <code>'A' .. 'Z'</code>
+                <span>65 .. 90 (maiuscole)</span>
+              </div>
+              <div class="ascii-box">
+                <code>'a' .. 'z'</code>
+                <span>97 .. 122 (minuscole)</span>
+              </div>
+              <div class="ascii-box">
+                <code>' ' / '\n'</code>
+                <span>32 (spazio) / 10 (invio)</span>
+              </div>
+            </div>
+            <div class="detail-strip">
+              <code>printf("%c %d", 'a', (int)'a');</code>
+              <span class="chip ok">Output: a 97</span>
+              <p><code>%c</code> visualizza il carattere; <code>%d</code> visualizza il suo valore numerico intero.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>In ASCII le maiuscole e le minuscole sono consecutive nello stesso ordine e distano esattamente <code>32</code> posizioni.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>scanf("%c", &amp;car) non salta spazi, tabulazioni né nuova riga</h2>
+        <div class="prose">
+          <p>
+            A differenza di <code>%d</code> e <code>%f</code> (che saltano automaticamente gli spazi iniziali), lo specificatore <code>%c</code> legge esattamente il prossimo carattere disponibile (un byte nel caso ordinario), inclusi spazio (<code>' '</code>), tabulazione (<code>'\t'</code>) e Invio (<code>'\n'</code>).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · File originale: carintomaiuscolo.c</p>
+        <h2>Esercizio 8 — Conversione minuscolo → maiuscolo (car - 'a' + 'A')</h2>
+        <div class="prose">
+          <p>
+            Sottraendo <code>'a'</code> otteniamo la posizione della lettera nell'alfabeto (0..25); aggiungendo <code>'A'</code> otteniamo il codice della maiuscola corrispondente. Il file originale include anche la conversione inversa (<code>carmaiuscolo - 'A' + 'a'</code>) e contiene il refuso <code>trosformato</code> nel messaggio (corretto sotto insieme alla richiesta di input).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Convertitore ASCII passo per passo (a–z)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-ch="a">a</button>
+                <button type="button" class="btn" data-ch="b">b</button>
+                <button type="button" class="btn" data-ch="c">c</button>
+                <button type="button" class="btn" data-ch="m">m</button>
+                <button type="button" class="btn" data-ch="z">z</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ascii-svg" viewBox="0 0 840 124" role="img" aria-label="Pipeline di conversione da lettera minuscola a maiuscola in ASCII"></svg>
+            </div>
+            <div class="lab-wrap" style="padding-top: var(--s-2);">
+              <div class="ctrl-field">
+                <label for="ch-range">lettera =</label>
+                <input type="range" class="ve-range" id="ch-range" min="97" max="122" value="99" style="width: 240px;">
+                <strong class="mono" id="ch-val">'c' (99)</strong>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <code id="ch-inv">Inversa: 'C' - 'A' + 'a' = 67 - 65 + 97 = 99 ('c')</code>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Scrivere <code>car - 'a' + 'A'</code> rende esplicito il calcolo tramite la posizione alfabetica, evitando il numero magico <code>32</code>.</figcaption>
+        </figure>
+
+        <div class="split-2">
+          <pre><code class="language-c">/* Originale: carintomaiuscolo.c */
+#include &lt;stdio.h&gt;
+int main( ){
+
+    char car,carmaiuscolo,carminuscolo;
+    scanf("%c",&amp;car);
+    carmaiuscolo=car-'a'+'A';
+    carminuscolo=carmaiuscolo-'A'+'a';
+    printf("\nHai inserito %c e ho trosformato in %c\n", car,carmaiuscolo);
+    printf("\n Ritrasformo %c in minuscolo %c",carmaiuscolo,carminuscolo);
+    return(0);
+}</code></pre>
+          <pre><code class="language-c">/* Versione con messaggi più chiari */
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    char car, carmaiuscolo, carminuscolo;
+
+    printf("Inserisci una lettera minuscola: ");
+    scanf("%c", &amp;car);
+
+    carmaiuscolo = car - 'a' + 'A';
+    carminuscolo = carmaiuscolo - 'A' + 'a';
+
+    printf("Hai inserito %c e ho trasformato in %c\n",
+           car, carmaiuscolo);
+    printf("Ritrasformo %c in minuscolo %c\n",
+           carmaiuscolo, carminuscolo);
+
+    return 0;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · File originale: duecaratteri.c</p>
+        <h2>Esercizio 9 — Perché il secondo scanf("%c") legge il tasto Invio</h2>
+        <div class="prose">
+          <p>
+            Digitando <code>a</code> e premendo Invio, nell'input standard arrivano <strong>due</strong> caratteri: <code>'a'</code> e <code>'\n'</code>. Non è un errore di compilazione: il primo <code>scanf("%c", &amp;car1)</code> consuma <code>'a'</code>, e il secondo legge subito il <code>'\n'</code> già presente senza aspettare la seconda lettera.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Buffer stdin con input: a + Invio + b + Invio</span>
+              <div class="seg-group" id="buf-btns" role="group" aria-label="Formato secondo scanf">
+                <button type="button" class="seg-btn is-active" data-bf="raw" aria-pressed="true">scanf("%c", &amp;car2)</button>
+                <button type="button" class="seg-btn" data-bf="space" aria-pressed="false">scanf(" %c", &amp;car2)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="buf-cells" id="buf-cells" aria-live="polite"></div>
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-accent" style="border-color: var(--accent);">
+                  <span class="label">car1</span>
+                  <span class="out-big accent-t" id="bf-c1">'a'</span>
+                </div>
+                <div class="out-card is-risk" id="bf-c2-card">
+                  <span class="label">car2</span>
+                  <span class="out-big risk-t" id="bf-c2">'\n' (Invio!)</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip">
+              <p id="bf-note">Senza spazio nel formato, %c legge il '\n' rimasto dal primo Invio e non attende 'b'.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Lo spazio prima di <code>%c</code> chiede a <code>scanf</code> di scartare eventuali spaziature (spazi, tabulazioni, nuove righe) prima di leggere il carattere.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto tra le quattro alternative commentate in duecaratteri.c</h2>
+        <div class="prose">
+          <p>
+            Prova <strong>una sola alternativa alla volta</strong> nel punto appropriato. Attenzione: <code>"%*c %c"</code> <strong>non</strong> è equivalente a <code>" %c"</code> se i caratteri arrivano senza separatore (es. <code>ab\n</code>), perché <code>%*c</code> sopprime obbligatoriamente un carattere! Invece <code>"\n%c"</code> e <code>" %c"</code> si comportano nello stesso modo.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore delle 4 alternative · scegli il flusso di input</span>
+              <div class="seg-group" id="alt-in-btns" role="group" aria-label="Flusso stdin">
+                <button type="button" class="seg-btn is-active" data-ai="ab" aria-pressed="true">ab\n</button>
+                <button type="button" class="seg-btn" data-ai="anb" aria-pressed="false">a\nb\n</button>
+                <button type="button" class="seg-btn" data-ai="asb" aria-pressed="false">a b\n</button>
+                <button type="button" class="seg-btn" data-ai="annb" aria-pressed="false">a\n\n\tb\n</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="border: none;">
+              <table class="data-table compact-tbl">
+                <thead>
+                  <tr>
+                    <th>Alternativa (dopo <code>car1 = 'a'</code>)</th>
+                    <th>Cosa scarta</th>
+                    <th><code>car2</code> letto</th>
+                  </tr>
+                </thead>
+                <tbody id="alt-tbody" aria-live="polite"></tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span><code>" %c"</code> (e l'equivalente <code>"\n%c"</code>) funzionano in tutti e quattro gli esempi quando cerchi caratteri non di spaziatura.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Versione conforme alla consegna di duecaratteri.c</h2>
+        <div class="prose">
+          <p>
+            Usando <code>" %c"</code> per entrambe le letture (quando l'utente deve inserire caratteri non di spaziatura), il programma stampa le richieste, ignora spaziature residue e non lascia variabili temporanee inutilizzate.
+          </p>
+        </div>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void) {
+    char car1, car2;
+
+    printf("Inserisci il primo carattere: ");
+    scanf(" %c", &amp;car1);
+    printf("Hai inserito %c\n", car1);
+
+    printf("Inserisci il secondo carattere: ");
+    scanf(" %c", &amp;car2);
+    printf("Hai inserito %c\n", car2);
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Errore</th>
+                <th>Correzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Confondere <code>'a'</code> con <code>"a"</code></td><td>Apici singoli = carattere; virgolette doppie = stringa</td></tr>
+              <tr><td>Confondere <code>'7'</code> con <code>7</code></td><td><code>'7'</code> è il carattere (codice ASCII 55), <code>7</code> è l'intero</td></tr>
+              <tr><td>Usare <code>%d</code> per leggere un <code>char</code></td><td>Usare <code>%c</code> con l'indirizzo <code>&amp;car</code></td></tr>
+              <tr><td>Pensare che <code>%c</code> salti Invio</td><td><code>%c</code> acquisisce anche le spaziature</td></tr>
+              <tr><td>Pensare che <code>\n</code> in <code>scanf</code> scarti un solo Invio</td><td>Nel formato, qualunque spaziatura scarta sequenze di spaziature</td></tr>
+              <tr><td>Decommentare tutte le alternative insieme</td><td>Provarne una sola per volta sostituendo la lettura</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip ok">Verifiche effettuate</span>
+          <p>Entrambi i file allegati e le versioni conformi sono stati compilati ed eseguiti con GCC: conversione verificata su tutte le 26 lettere <code>a–z</code> e tutte e 4 le alternative testate con caratteri consecutivi, spazi, nuove righe e tabulazioni.</p>
+        </div>
+      </section>
+
+      <!-- ================= 08 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto e conclusione dell'intero archivio (Soluzioni.zip)</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>char</code> è un tipo intero (1 byte); in ASCII <code>'a'–'z'</code> (97–122) e <code>'A'–'Z'</code> (65–90) distano 32.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>car - 'a' + 'A'</code> converte da minuscola a maiuscola; <code>- 'A' + 'a'</code> inverte.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>scanf("%c", &amp;car)</code> legge anche spaziature; <code>scanf(" %c", &amp;car)</code> le salta prima del carattere.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>%*c</code> consuma obbligatoriamente 1 carattere senza assegnarlo (attenzione su <code>ab\n</code>!).</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip ok">Modulo 02 completato (10 / 10 esercizi)</span>
+          <p>Con questa unità si conclude tutto il materiale di <code>Soluzioni.zip</code> / <code>Testo.pdf</code>: <a href="02-1-gcc-primi-programmi-c.html">02.1</a> (Es. 1–4), <a href="02-2-conversioni-tipo-parita.html">02.2</a> (Es. 6–7), <a href="02-3-calcoli-denaro-banconote-resto.html">02.3</a> (Es. 5 e 10) e <strong>02.4</strong> (Es. 8–9).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/02-4.js"></script>
+</body>
+</html>

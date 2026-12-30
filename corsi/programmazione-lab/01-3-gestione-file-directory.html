@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.3 Gestione di file e directory — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Comandi essenziali Linux per navigare e gestire il file system: pwd, ls, cd, mkdir, touch, cp, mv, rm, rmdir, cat, less, head, tail, grep, wc, sort, split, cmp, diff ed esercizio pratico ProvaLab01.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    /* Anatomia ls -l (Fig. 1) */
+    .lsl-stage {
+      padding: var(--s-5) var(--s-4);
+      background: var(--surface-sunk);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+      align-items: center;
+    }
+    .lsl-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-2);
+      font-family: var(--font-mono);
+      font-size: clamp(0.88rem, 1.8vw, 1.08rem);
+      font-weight: 600;
+      max-width: 100%;
+    }
+    .lsl-tok {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .lsl-tok:hover { border-color: var(--accent); color: var(--accent); }
+    .lsl-tok.is-active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    /* Navigatore cd (Fig. 2) */
+    .cd-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+    .cd-layout > .fig-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cd-side {
+      padding: var(--s-4);
+      background: var(--surface-2);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .cd-layout { grid-template-columns: 1fr; }
+      .cd-side { border-left: none; border-top: 1px solid var(--border); }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    .cmd-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+    }
+    .cmd-btn {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 5px 9px;
+      border-radius: var(--r-1);
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .cmd-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .cmd-btn.is-active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .state-kv {
+      padding: var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .state-kv .sk-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .state-kv .sk-row + .sk-row {
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .state-kv .sk-k {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .state-kv .sk-v {
+      font-weight: 600;
+      overflow-wrap: break-word;
+    }
+
+    /* Viewer finestre file (Fig. 5) */
+    .file-lines {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .fl-row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: var(--s-2);
+      padding: 3px 8px;
+      border-radius: var(--r-1);
+      color: var(--text-muted);
+      opacity: 0.45;
+      transition: background var(--fast) var(--ease), opacity var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .fl-row.is-shown {
+      opacity: 1;
+      color: var(--text);
+      background: var(--accent-dim);
+    }
+    .fl-n {
+      text-align: right;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+    .fl-row.is-shown .fl-n { color: var(--accent); font-weight: 600; }
+
+    /* Terminale scuro compatto */
+    .term-shell {
+      background: #14171D;
+      color: #ECE9E2;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      padding: var(--s-3) var(--s-4);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .term-prompt { color: #7BD89E; font-weight: 600; }
+    .term-path { color: #7FB2FF; font-weight: 600; }
+    .term-cmd { color: #FFFFFF; font-weight: 600; }
+    .term-dim { color: #A6ACB8; }
+    .term-add { color: #7BD89E; }
+    .term-del { color: #F58A7E; }
+    .term-warn { color: #F0C46B; }
+
+    /* Diff viewer (Fig. 7) */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+      padding: var(--s-4);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 720px) {
+      .diff-grid { grid-template-columns: 1fr; }
+    }
+    .diff-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .diff-box pre {
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-size: 0.82rem;
+    }
+
+    /* ProvaLab01 (Fig. 8) */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+    .lab-split > .fig-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lab-term-col {
+      background: #14171D;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    @media (max-width: 1120px) {
+      .lab-split { grid-template-columns: 1fr; }
+      .lab-term-col { border-left: none; border-top: 1px solid var(--border); }
+    }
+
+    /* Workbench testi (Fig. 6) e mkdir (Fig. 3) */
+    .wb-stage {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .wb-stage { grid-template-columns: 1fr; }
+    }
+    .wb-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      min-width: 0;
+    }
+    .wb-panel pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .btn[hidden] { display: none; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/01.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 15</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Posizione: pwd</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Contenuto: ls</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Spostarsi: cd</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Creare dir: mkdir</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Creare file: touch</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Copiare: cp</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Spostare/rinominare: mv</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Eliminare: rm e rmdir</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Leggere file di testo</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>grep, wc, sort, split</a></li>
+        <li><a href="#sec-11"><span class="toc-num">11</span>Confronto: cmp e diff</a></li>
+        <li><a href="#sec-12"><span class="toc-num">12</span>Altri editor UNIX</a></li>
+        <li><a href="#sec-13"><span class="toc-num">13</span>Esercizio ProvaLab01</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.3</span></p>
+        <h1>Gestione di file e directory</h1>
+        <p class="lead">
+          I comandi essenziali Linux per orientarsi nel file system, creare, copiare, spostare ed eliminare file e cartelle, leggere testi e cercare informazioni senza uscire dal terminale.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonti: LabProgrammazione-Lez1.pdf (slide 43–44, 47–53) · unix-commands.pdf</span>
+          <span class="meta-item">Unità successiva: 01.4 — Proprietà e permessi</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>pwd mostra il percorso assoluto della directory corrente</h2>
+        <div class="prose">
+          <p>
+            Il comando <code>pwd</code> (<em>Print Working Directory</em>) stampa il percorso assoluto della directory in cui si sta lavorando. È utile ogni volta che non sei sicuro della tua posizione.
+          </p>
+        </div>
+        <div class="split-2">
+          <pre><code class="language-bash">pwd
+/home/fabio</code></pre>
+          <pre><code class="language-bash">pwd
+/home/fabio/ProgLab</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>ls elenca file e directory; ls -l espone sette campi dettagliati</h2>
+        <div class="prose">
+          <p>
+            <code>ls</code> (<em>list</em>) mostra il contenuto della directory corrente oppure di un percorso passato come argomento senza entrarvi (es. <code>ls Documenti</code>). Fai attenzione alla differenza tra <code>-l</code> (lettera elle minuscola, formato lungo) e <code>-1</code> (cifra uno, un elemento per riga).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Anatomia interattiva di ls -l · clicca un campo</span>
+              <div class="seg-group" id="lsl-switch" role="group" aria-label="Scegli voce file o directory">
+                <button type="button" class="seg-btn is-active" data-lsl="file" aria-pressed="true">main.c (file)</button>
+                <button type="button" class="seg-btn" data-lsl="dir" aria-pressed="false">ProgLab (dir)</button>
+              </div>
+            </div>
+            <div class="lsl-stage">
+              <div class="lsl-line" id="lsl-line" aria-label="Riga di output ls -l"></div>
+              <span class="label">Clicca ciascun campo per vedere cosa indica</span>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <code id="lsl-tok">-rw-r--r--</code>
+              <span class="chip accent" id="lsl-role">Tipo e permessi</span>
+              <p id="lsl-desc">Il primo carattere (-) indica un file regolare; i nove successivi indicano i permessi (approfonditi nell'unità 01.4).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I sette campi principali restituiti da <code>ls -l</code>. Un nome che inizia con punto (es. <code>.bashrc</code>, <code>.config</code>, <code>.profile</code>) resta nascosto finché non usi <code>ls -a</code>, che mostra anche <code>.</code> e <code>..</code>.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ls</code></td><td>Elenca il contenuto non nascosto</td></tr>
+              <tr><td><code>ls -l</code></td><td>Mostra informazioni dettagliate</td></tr>
+              <tr><td><code>ls -a</code></td><td>Mostra anche i file nascosti (e <code>.</code>, <code>..</code>)</td></tr>
+              <tr><td><code>ls -R</code></td><td>Esplora ricorsivamente le sottodirectory</td></tr>
+              <tr><td><code>ls -lh</code></td><td>Mostra dimensioni leggibili, come <code>4K</code> e <code>2M</code></td></tr>
+              <tr><td><code>ls -la</code></td><td>Elenco dettagliato, compresi i file nascosti</td></tr>
+              <tr><td><code>ls -1</code></td><td>Mostra un elemento per ogni riga</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>cd sposta soltanto la directory corrente della shell</h2>
+        <div class="prose">
+          <p>
+            <code>cd</code> (<em>Change Directory</em>) cambia la posizione di lavoro della shell senza spostare né rinominare alcun file. Se il percorso è errato o non esiste, segnala un errore e lascia invariata la directory corrente.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore di navigazione cd · clicca un comando</span>
+              <span class="chip accent">traccia cwd e OLDPWD</span>
+            </div>
+            <div class="cd-layout">
+              <div class="fig-stage">
+                <svg class="diagram" id="cd-svg" viewBox="0 0 500 220" role="img" aria-label="Albero /home/fabio con ProgLab e Documenti per simulare cd"></svg>
+              </div>
+              <div class="cd-side">
+                <div class="cmd-chip-grid" id="cd-btns">
+                  <button type="button" class="cmd-btn" data-cd="ProgLab">cd ProgLab</button>
+                  <button type="button" class="cmd-btn" data-cd="..">cd ..</button>
+                  <button type="button" class="cmd-btn" data-cd="../..">cd ../..</button>
+                  <button type="button" class="cmd-btn" data-cd="~">cd ~</button>
+                  <button type="button" class="cmd-btn" data-cd="">cd</button>
+                  <button type="button" class="cmd-btn" data-cd="/">cd /</button>
+                  <button type="button" class="cmd-btn" data-cd="-">cd -</button>
+                  <button type="button" class="cmd-btn" data-cd="/home/fabio/Documenti">cd /home/fabio/Documenti</button>
+                </div>
+                <div class="state-kv" aria-live="polite">
+                  <div class="sk-row">
+                    <span class="sk-k">Directory corrente (pwd)</span>
+                    <span class="sk-v accent-t" id="cd-cwd">/home/fabio</span>
+                  </div>
+                  <div class="sk-row">
+                    <span class="sk-k">Directory precedente (cd -)</span>
+                    <span class="sk-v" id="cd-prev">/home/fabio</span>
+                  </div>
+                  <div class="sk-row">
+                    <span class="sk-k">Esito</span>
+                    <span class="sk-v" id="cd-msg">Pronto: scegli un comando cd.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Prova <code>cd ProgLab</code>, poi <code>cd ..</code> oppure <code>cd -</code> per tornare alla directory di lavoro precedente.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>mkdir crea directory; l'opzione -p crea anche le cartelle intermedie</h2>
+        <div class="prose">
+          <p>
+            <code>mkdir</code> (<em>Make Directory</em>) crea una o più directory nuove (es. <code>mkdir ProgLab</code> oppure <code>mkdir Esercizi Appunti</code>). Senza l'opzione <code>-p</code>, tutte le directory intermedie nel percorso devono già esistere.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto mkdir · scegli il comando</span>
+              <div class="seg-group" id="mkdir-btns" role="group" aria-label="Varianti del comando mkdir">
+                <button type="button" class="seg-btn is-active" data-mk="single" aria-pressed="true">mkdir ProgLab</button>
+                <button type="button" class="seg-btn" data-mk="multi" aria-pressed="false">mkdir Esercizi Appunti</button>
+                <button type="button" class="seg-btn" data-mk="p" aria-pressed="false">mkdir -p C-prog/ProgLab/Lezione1</button>
+                <button type="button" class="seg-btn" data-mk="err" aria-pressed="false">senza -p</button>
+              </div>
+            </div>
+            <div class="wb-stage">
+              <div class="wb-panel">
+                <span class="label">Prima</span>
+                <pre data-no-code-tools="true"><code id="mk-before">/home/fabio/
+└── (vuota)</code></pre>
+              </div>
+              <div class="wb-panel">
+                <span class="label">Dopo</span>
+                <pre data-no-code-tools="true"><code id="mk-after">/home/fabio/
+└── ProgLab/</code></pre>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <span class="chip ok" id="mk-chip">Creata 1 directory</span>
+              <p id="mk-note">Crea la nuova directory ProgLab se non esiste già.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Senza <code>-p</code> non si possono creare più livelli annidati se le directory intermedie non esistono ancora.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>touch crea un file vuoto o aggiorna le date di un file esistente</h2>
+        <div class="prose">
+          <p>
+            <code>touch main.c</code> crea un file vuoto se non esiste; puoi indicarne più di uno insieme (es. <code>touch es1.c es2.c appunti.txt</code>). Se il file esiste già, <code>touch</code> aggiorna normalmente le date di ultimo accesso e modifica <strong>senza cancellarne il contenuto</strong>.
+          </p>
+          <p>
+            <code>touch</code> non scrive codice e non compila il programma: per inserire codice in <code>main.c</code> serve un editor di testo.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>cp crea una copia mantenendo il file originale</h2>
+        <div class="prose">
+          <p>
+            La sintassi è <code>cp origine destinazione</code>. Se la destinazione è una directory esistente, la copia viene creata al suo interno (es. <code>cp main.c ProgLab/</code> o <code>cp es1.c es2.c ProgLab/</code>). Per copiare un'intera directory con tutto il contenuto usa l'opzione ricorsiva <code>-R</code>: <code>cp -R ProgLab Backup</code> (se <code>Backup</code> esiste già, normalmente <code>ProgLab</code> viene copiato dentro <code>Backup</code>).
+          </p>
+        </div>
+        <div class="callout">
+          <span class="chip warn">Attenzione alla sovrascrittura</span>
+          <p>Se il file di destinazione esiste già, <code>cp</code> può sovrascriverlo. Usa <code>cp -i main.c copia.c</code> per chiedere conferma prima della sovrascrittura.</p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="cases">
+            <article class="case-card" data-st="ok">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3>cp (copia)</h3>
+                <span class="chip ok">originale resta</span>
+              </div>
+              <div class="case-mini">
+                <svg class="diagram" viewBox="0 0 260 100" role="img" aria-label="cp main.c copia.c mantiene main.c e crea copia.c">
+                  <rect class="node-box" x="12" y="30" width="76" height="36" rx="6"/>
+                  <text class="mono-t" x="50" y="52" text-anchor="middle" font-size="11" font-weight="600">main.c</text>
+                  <path class="edge-path is-ok" d="M88 42 H130 V26 H158" marker-end="url(#ah-ok)"/>
+                  <path class="edge-path is-hot" d="M88 54 H130 V70 H158" marker-end="url(#ah-accent)"/>
+                  <rect class="node-box is-ok" x="160" y="10" width="88" height="32" rx="6"/>
+                  <text class="mono-t ok-t" x="204" y="30" text-anchor="middle" font-size="11" font-weight="600">main.c</text>
+                  <rect class="node-box is-key" x="160" y="54" width="88" height="32" rx="6"/>
+                  <text class="mono-t accent-t" x="204" y="74" text-anchor="middle" font-size="11" font-weight="600">copia.c</text>
+                </svg>
+              </div>
+              <p><code>cp main.c copia.c</code> lascia intatto l'originale e aggiunge un secondo file indipendente.</p>
+            </article>
+
+            <article class="case-card" data-st="warn">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3>mv (sposta / rinomina)</h3>
+                <span class="chip accent">vecchio nome sparisce</span>
+              </div>
+              <div class="case-mini">
+                <svg class="diagram" viewBox="0 0 260 100" role="img" aria-label="mv copia.c esercizio1.c sostituisce il vecchio nome con il nuovo">
+                  <rect class="node-box is-dashed" x="12" y="30" width="82" height="36" rx="6"/>
+                  <text class="mono-t dim-t" x="53" y="52" text-anchor="middle" font-size="10.5">copia.c</text>
+                  <path class="edge-path is-hot" d="M94 48 H150" marker-end="url(#ah-accent)"/>
+                  <text class="mono-t dim-t" x="122" y="40" text-anchor="middle" font-size="9">sposta</text>
+                  <rect class="node-box is-key" x="152" y="30" width="98" height="36" rx="6"/>
+                  <text class="mono-t accent-t" x="201" y="52" text-anchor="middle" font-size="10" font-weight="600">esercizio1.c</text>
+                </svg>
+              </div>
+              <p><code>mv copia.c esercizio1.c</code> cambia nome o posizione senza duplicare il file.</p>
+            </article>
+
+            <article class="case-card" data-st="risk">
+              <div class="ctrl-row" style="justify-content: space-between;">
+                <h3>rm (elimina)</h3>
+                <span class="chip risk">no cestino grafico</span>
+              </div>
+              <div class="case-mini">
+                <svg class="diagram" viewBox="0 0 260 100" role="img" aria-label="rm copia.c elimina il file senza passarlo nel cestino">
+                  <rect class="node-box is-risk is-dashed" x="28" y="30" width="88" height="36" rx="6"/>
+                  <text class="mono-t risk-t" x="72" y="52" text-anchor="middle" font-size="11" font-weight="600">copia.c</text>
+                  <path class="edge-path is-risk" d="M116 48 H162" marker-end="url(#ah-risk)"/>
+                  <text class="mono-t risk-t" x="202" y="46" text-anchor="middle" font-size="11.5" font-weight="700">rimosso</text>
+                  <text class="dim-t" x="202" y="61" text-anchor="middle" font-size="9.5">controlla prima</text>
+                </svg>
+              </div>
+              <p><code>rm copia.c</code> rimuove il file direttamente, senza trasferirlo nel cestino grafico.</p>
+            </article>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Confronto visivo tra le tre operazioni fondamentali: <code>cp</code> duplica, <code>mv</code> sposta o rinomina, <code>rm</code> elimina definitivamente.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>mv sposta e rinomina file e directory senza duplicarli</h2>
+        <div class="prose">
+          <p>
+            A seconda della destinazione, <code>mv</code> (<em>move</em>) rinomina un file, lo sposta dentro una directory esistente o fa entrambe le cose insieme. Con più file di origine la destinazione deve essere una directory esistente. Per chiedere conferma prima di sovrascrivere usa <code>mv -i</code>.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Operazione</th>
+                <th>Comando</th>
+                <th>Effetto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Rinominare</td><td><code>mv copia.c esercizio1.c</code></td><td>Il nome precedente non rimane come copia separata</td></tr>
+              <tr><td class="prop-name">Spostare</td><td><code>mv esercizio1.c ProgLab/</code></td><td>Trasferisce il file in <code>ProgLab/</code> (deve esistere)</td></tr>
+              <tr><td class="prop-name">Spostare + rinominare</td><td><code>mv main.c ProgLab/programma.c</code></td><td>Sposta il file e gli assegna il nuovo nome</td></tr>
+              <tr><td class="prop-name">Più file</td><td><code>mv es1.c es2.c ProgLab/</code></td><td>Sposta entrambi nella directory esistente</td></tr>
+              <tr><td class="prop-name">Con conferma</td><td><code>mv -i main.c programma.c</code></td><td>Chiede conferma prima di sovrascrivere</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>rm elimina file e cartelle senza cestino; rmdir rimuove solo directory vuote</h2>
+        <div class="prose">
+          <p>
+            Quando devi eliminare soltanto una directory vuota preferisci <code>rmdir</code>: se contiene ancora file si rifiuta normalmente di rimuoverla. Per file o cartelle non vuote si usa <code>rm</code> (<em>remove</em>).
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Funzione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>rm file.txt</code></td><td>Elimina il file indicato</td></tr>
+              <tr><td><code>rm -i file.txt</code></td><td>Chiede conferma prima di ogni rimozione</td></tr>
+              <tr><td><code>rm -R cartella</code></td><td>Elimina ricorsivamente la directory e il suo contenuto</td></tr>
+              <tr><td><code>rm -f file.txt</code></td><td>Non chiede conferma e ignora file inesistenti; non aggira i permessi</td></tr>
+              <tr><td><code>rmdir cartella</code></td><td>Elimina una directory vuota</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <span class="chip risk">Pericolo: rm -rf</span>
+          <p>I file eliminati con <code>rm</code> non finiscono nel cestino grafico. La combinazione <code>rm -rf</code> rimuove ricorsivamente e senza conferma: non eseguirla mai su percorsi non controllati. Verifica prima posizione e contenuto con <code>pwd</code> e <code>ls</code>.</p>
+        </div>
+      </section>
+
+      <!-- ================= 09 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>cat, less, more, head e tail leggono file di testo senza modificarli</h2>
+        <div class="prose">
+          <p>
+            <code>cat</code> (<em>concatenate</em>) stampa il contenuto di uno o più file in successione (es. <code>cat es1.txt es2.txt</code>; la redirezione <code>cat f1 f2 &gt; f3</code> verrà approfondita nell'unità 01.5 — non usare come destinazione un file che vuoi conservare). Per testi lunghi usa <code>less</code> (scorre avanti/indietro; <kbd>/</kbd><code>parola</code> cerca, <kbd>Spazio</kbd> avanza, <kbd>q</kbd> esce) oppure <code>more</code> (lettura progressiva tradizionale).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Finestra di lettura su appunti.txt (12 righe)</span>
+              <div class="seg-group" id="slice-btns" role="group" aria-label="Scegli comando di lettura">
+                <button type="button" class="seg-btn is-active" data-sl="cat" aria-pressed="true">cat</button>
+                <button type="button" class="seg-btn" data-sl="head" aria-pressed="false">head (10)</button>
+                <button type="button" class="seg-btn" data-sl="head3" aria-pressed="false">head -n 3</button>
+                <button type="button" class="seg-btn" data-sl="tail" aria-pressed="false">tail (10)</button>
+                <button type="button" class="seg-btn" data-sl="tail3" aria-pressed="false">tail -n 3</button>
+              </div>
+            </div>
+            <div class="file-lines" id="file-lines" aria-live="polite"></div>
+            <div class="detail-strip">
+              <span class="chip accent" id="sl-badge">Righe 1–12</span>
+              <p id="sl-note">cat mostra l'intero file senza modificarlo.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span><code>head</code> e <code>tail</code> mostrano per impostazione predefinita 10 righe; l'opzione <code>-n</code> permette di scegliere un numero diverso.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Analizzare testo senza editor: grep, wc, sort e split</h2>
+        <div class="prose">
+          <p>
+            Questi comandi della scheda riepilogativa UNIX permettono di cercare righe, contare elementi, ordinare o dividere file direttamente dal terminale. Nota importante su <code>wc</code>: byte (<code>-c</code>) e caratteri (<code>-m</code>) possono differire con caratteri accentati in UTF-8, e un'ultima riga senza newline non viene contata da <code>wc -l</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Banco prova strumenti di testo</span>
+              <div class="seg-group" id="wb-tabs" role="group" aria-label="Scegli strumento di testo">
+                <button type="button" class="seg-btn is-active" data-wb="grep-n" aria-pressed="true">grep -n</button>
+                <button type="button" class="seg-btn" data-wb="grep-i" aria-pressed="false">grep -i</button>
+                <button type="button" class="seg-btn" data-wb="wc" aria-pressed="false">wc</button>
+                <button type="button" class="seg-btn" data-wb="sort" aria-pressed="false">sort</button>
+                <button type="button" class="seg-btn" data-wb="sort-r" aria-pressed="false">sort -r</button>
+                <button type="button" class="seg-btn" data-wb="split" aria-pressed="false">split -l 2</button>
+              </div>
+            </div>
+            <div class="wb-stage">
+              <div class="wb-panel">
+                <span class="label" id="wb-in-lbl">File di ingresso: main.c</span>
+                <pre data-no-code-tools="true"><code id="wb-in"></code></pre>
+              </div>
+              <div class="wb-panel">
+                <span class="label" id="wb-cmd-lbl">Comando e output</span>
+                <div class="term-shell" id="wb-out" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="detail-strip">
+              <span class="chip accent" id="wb-badge">Ricerca con numeri di riga</span>
+              <p id="wb-note">Normalmente grep usa espressioni regolari; grep -F cerca una stringa letterale.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Ogni strumento legge il file e mostra (o crea con <code>split</code>) il risultato lasciando intatto il file originale. Con <code>sort -n</code> si ordina per valore numerico iniziale.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 11 ================= -->
+      <section class="unit" id="sec-11">
+        <p class="sec-kicker">Sezione 11</p>
+        <h2>cmp confronta byte per byte; diff -u mostra le differenze riga per riga</h2>
+        <div class="prose">
+          <p>
+            Se due file sono identici, <code>cmp</code> non produce normalmente output; se differiscono segnala la prima differenza a livello di byte. <code>diff -u</code> è ideale per confrontare due versioni di un programma C: le righe con <code>-</code> risultano rimosse e quelle con <code>+</code> aggiunte rispetto al primo file.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-7">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto tra es1.txt e es2.txt</span>
+              <div class="seg-group" id="cmp-btns" role="group" aria-label="Scegli cmp o diff">
+                <button type="button" class="seg-btn is-active" data-cmp="diff" aria-pressed="true">diff -u</button>
+                <button type="button" class="seg-btn" data-cmp="cmp" aria-pressed="false">cmp</button>
+              </div>
+            </div>
+            <div class="diff-grid">
+              <div class="diff-box">
+                <span class="label">es1.txt</span>
+                <pre data-no-code-tools="true"><code>int x = 1;
+printf("Ciao\n");
+return 0;</code></pre>
+              </div>
+              <div class="diff-box">
+                <span class="label">es2.txt</span>
+                <pre data-no-code-tools="true"><code>int x = 2;
+printf("Ciao\n");
+return 0;</code></pre>
+              </div>
+            </div>
+            <div class="term-shell" id="cmp-out" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 7.</span><code>diff -u</code> mostra l'intero contesto con righe <code>-</code>/<code>+</code>; <code>cmp</code> si ferma alla prima differenza di byte.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 12 ================= -->
+      <section class="unit" id="sec-12">
+        <p class="sec-kicker">Sezione 12</p>
+        <h2>Altri editor UNIX citati nella scheda</h2>
+        <div class="prose">
+          <p>Oltre a Gedit, se installati nel sistema esistono editor testuali storici e avanzati. Non serve impararli tutti per le prime esercitazioni.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Editor</th>
+                <th>Caratteristica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>vi file.c</code></td><td>Editor testuale tradizionale, con diverse modalità operative</td></tr>
+              <tr><td><code>emacs file.c</code></td><td>Editor avanzato ed estensibile</td></tr>
+              <tr><td><code>ed file.c</code></td><td>Editor storico a riga di comando, orientato alle righe</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 13 ================= -->
+      <section class="unit" id="sec-13">
+        <p class="sec-kicker">Sezione 13</p>
+        <h2>Esercizio pratico: organizza e ripulisci ProvaLab01 passo dopo passo</h2>
+        <div class="prose">
+          <p>
+            L'esempio presuppone che nella home non esista già <code>ProvaLab01</code> (altrimenti usa un altro nome libero). Usa i pulsanti per osservare come cambiano l'albero su disco e l'output del terminale a ogni comando.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-8">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulazione guidata · ProvaLab01</span>
+              <span class="chip ok">11 comandi</span>
+            </div>
+            <div class="lab-split">
+              <div class="fig-stage">
+                <svg class="diagram" id="plab-svg" viewBox="0 0 420 220" role="img" aria-label="Evoluzione dell'albero della directory ProvaLab01"></svg>
+              </div>
+              <div class="lab-term-col">
+                <div class="term-shell" id="plab-term" style="min-height: 220px;" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="player-bar">
+              <div class="player-caption" aria-live="polite">
+                <span class="player-step-num" id="plab-num">1 / 11</span>
+                <span id="plab-cap">Torniamo nella home directory dell'utente.</span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="plab-prev">← Prec</button>
+                <button type="button" class="player-btn" id="plab-play">▶ Play</button>
+                <button type="button" class="player-btn" id="plab-next">Succ →</button>
+                <input type="range" class="ve-range player-scrub" id="plab-scrub" min="0" max="10" value="0" aria-label="Passo dell'esercizio ProvaLab01">
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 8.</span>Alla fine dell'esercizio <code>Lezione1/esercizio1.c</code> e la directory vuota <code>Lezione1</code> sono rimossi, mentre <code>main.c</code> resta intatto dentro <code>ProvaLab01/</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr>
+                <th>Operazione</th>
+                <th>Comando</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Visualizzare la posizione corrente</td><td><code>pwd</code></td></tr>
+              <tr><td>Elencare il contenuto</td><td><code>ls</code></td></tr>
+              <tr><td>Cambiare directory</td><td><code>cd</code></td></tr>
+              <tr><td>Creare directory</td><td><code>mkdir</code></td></tr>
+              <tr><td>Creare file vuoti o aggiornare date</td><td><code>touch</code></td></tr>
+              <tr><td>Copiare</td><td><code>cp</code></td></tr>
+              <tr><td>Spostare o rinominare</td><td><code>mv</code></td></tr>
+              <tr><td>Eliminare file</td><td><code>rm</code></td></tr>
+              <tr><td>Eliminare directory vuote</td><td><code>rmdir</code></td></tr>
+              <tr><td>Leggere file</td><td><code>cat</code>, <code>less</code>, <code>more</code></td></tr>
+              <tr><td>Visualizzare inizio o fine</td><td><code>head</code>, <code>tail</code></td></tr>
+              <tr><td>Cercare testo</td><td><code>grep</code></td></tr>
+              <tr><td>Contare righe, parole, byte o caratteri</td><td><code>wc</code></td></tr>
+              <tr><td>Ordinare righe</td><td><code>sort</code></td></tr>
+              <tr><td>Suddividere un file</td><td><code>split</code></td></tr>
+              <tr><td>Confrontare file</td><td><code>cmp</code>, <code>diff</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p>Ricorda soprattutto la differenza tra <code>cp</code> (mantiene l'originale), <code>mv</code> (cambia posizione o nome) e <code>rm</code> (rimuove definitivamente). <strong>Unità successiva: 01.4 — Proprietà e permessi.</strong> Fonti: <code>LabProgrammazione-Lez1.pdf</code> (slide 43–44, 47–53) e <code>unix-commands.pdf</code>.</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/01-3.js"></script>
+</body>
+</html>
