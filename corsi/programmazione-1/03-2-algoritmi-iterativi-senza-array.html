@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.2 Algoritmi iterativi senza array — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Otto esercizi iterativi in C che non richiedono array: numeri pari, somma, multipli di 3, vocali con sentinella #, tabellina, numeri primi, media fino a 0, pari/dispari e variante -1.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .ex-tabs.is-9 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 780px) { .ex-tabs.is-9 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .ex-tabs.is-9 { grid-template-columns: 1fr; } }
+
+    .ex-panel[hidden] { display: none; }
+    #fig-1 .ex-grid { grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); }
+    #fig-1 .ex-pane:first-child {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: var(--s-2);
+      background-image: none;
+    }
+    #fig-1 .ex-pane:last-child pre { font-size: 0.81rem; }
+    @media (max-width: 980px) {
+      #fig-1 .ex-grid { grid-template-columns: 1fr; }
+      #fig-1 .ex-pane:first-child { border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+
+    .txt-input {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      padding: 6px 9px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+    .mul-wrap { overflow-x: auto; }
+    .mul-table {
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      width: 100%;
+    }
+    .mul-table td {
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      text-align: center;
+      background: var(--surface);
+    }
+    .mul-table td.is-diag { background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/03.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 4</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Quando non serve un array</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Gli esercizi svolti (1–8v)</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.2 (Unità 2 PDF)</span><span class="dot-sep">·</span><span>PDF 03 (es. 1–5) · PDF 02 (es. 2–4)</span></p>
+        <h1>Algoritmi iterativi senza array</h1>
+        <p class="lead">
+          Quando basta elaborare un dato alla volta senza conservarli tutti: <strong>contatori, accumulatori, validazione con <code>do-while</code>, sentinelle (<code>#</code>, <code>0</code>, <code>-1</code>), <code>break</code> / <code>continue</code>, test di primalità</strong> e tabelline con cicli annidati.
+        </p>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Quando non serve un array?</h2>
+        <div class="prose">
+          <p>Se dobbiamo soltanto sommare, contare o verificare una sequenza mentre la leggiamo, bastano: una variabile per il dato corrente, un <strong>contatore</strong> (<code>contatore++</code>), un <strong>accumulatore</strong> (<code>somma += x</code>) e una condizione di terminazione. Nessun esercizio di questa unità richiede un array.</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table">
+            <thead><tr><th>Situazione</th><th>Struttura adatta</th></tr></thead>
+            <tbody>
+              <tr><td>Numero noto di iterazioni</td><td><code>for</code></td></tr>
+              <tr><td>Lettura da ripetere finché non valida</td><td><code>do-while</code></td></tr>
+              <tr><td>Sequenza di lunghezza ignota</td><td><code>while</code> o ciclo con <code>break</code></td></tr>
+              <tr><td>Conteggio / Somma di elementi</td><td>Contatore / Accumulatore inizializzato a <code>0</code></td></tr>
+              <tr><td>Tabella di righe e colonne</td><td>Due cicli annidati</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip">Nota sugli input</span>
+          <p>I valori numerici fuori dominio vengono richiesti nuovamente. Se <code>scanf</code> non converte il dato (o termina il flusso), il programma segnala l'errore e termina. Per somme/conteggi potenzialmente grandi si usano <code>long long</code> o <code>double</code>.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2: WORKBENCH ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Banco di prova interattivo</p>
+        <h2>Esercizi 1–8 e variante con sentinella <code>-1</code></h2>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame" style="padding: var(--s-4);">
+            <div class="ex-tabs is-9" id="ex-tabs" role="tablist" aria-label="Elenco degli esercizi">
+              <button type="button" class="ex-tab is-active" data-ex="1" role="tab" aria-selected="true"><span class="ex-num">Es. 1</span>Numeri pari 0..n</button>
+              <button type="button" class="ex-tab" data-ex="2" role="tab" aria-selected="false"><span class="ex-num">Es. 2</span>Somma 0..n</button>
+              <button type="button" class="ex-tab" data-ex="3" role="tab" aria-selected="false"><span class="ex-num">Es. 3</span>Multipli di 3</button>
+              <button type="button" class="ex-tab" data-ex="4" role="tab" aria-selected="false"><span class="ex-num">Es. 4</span>Vocali fino a #</button>
+              <button type="button" class="ex-tab" data-ex="5" role="tab" aria-selected="false"><span class="ex-num">Es. 5</span>Tabellina n×n</button>
+              <button type="button" class="ex-tab" data-ex="6" role="tab" aria-selected="false"><span class="ex-num">Es. 6</span>Numero primo</button>
+              <button type="button" class="ex-tab" data-ex="7" role="tab" aria-selected="false"><span class="ex-num">Es. 7</span>Media fino a 0</button>
+              <button type="button" class="ex-tab" data-ex="8" role="tab" aria-selected="false"><span class="ex-num">Es. 8</span>Pari/dispari (10)</button>
+              <button type="button" class="ex-tab" data-ex="9" role="tab" aria-selected="false"><span class="ex-num">Es. 8v</span>Sentinella -1</button>
+            </div>
+
+            <div id="ex-panels">
+              <!-- ES 1 -->
+              <div class="ex-panel" data-ex-panel="1" role="tabpanel">
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · PDF 03 Es. 1</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Chiedere un intero positivo <code>n</code> e stampare i soli numeri pari in <code>[0, n]</code> (<code>0</code> è pari: <code>0 = 2 × 0</code>).</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e1-n">n =</label><input class="num-input" style="width:74px;" id="e1-n" type="number" max="100" value="7"></span>
+                        <button type="button" class="player-btn" data-e1="5">5</button>
+                        <button type="button" class="player-btn" data-e1="7">7</button>
+                        <button type="button" class="player-btn" data-e1="8">8</button>
+                        <button type="button" class="player-btn" data-e1="0">0</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e1-out"></div>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-dim); margin: 0;">Variante più diretta: <code>for (long long i = 0; i &lt;= n; i += 2)</code> evita il test <code>% 2 == 0</code>.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n;
+
+    do {
+        printf("Intero positivo: ");
+        if (scanf("%d", &amp;n) != 1) {
+            printf("Input non valido\n");
+            return 1;
+        }
+    } while (n &lt;= 0);
+
+    for (long long i = 0; i &lt;= n; i++) {
+        if (i % 2 == 0) {
+            printf("%lld ", i);
+        }
+    }
+    printf("\n");
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 2 -->
+              <div class="ex-panel" data-ex-panel="2" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · PDF 03 Es. 2</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Somma dei naturali da <code>0</code> a <code>n</code> con accumulatore. Formula di controllo:</p>
+                    <p style="margin: 2px 0;">$$S = \frac{n(n+1)}{2}$$</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e2-n">n =</label><input class="num-input" style="width:78px;" id="e2-n" type="number" max="10000" value="5"></span>
+                        <button type="button" class="player-btn" data-e2="5">5</button>
+                        <button type="button" class="player-btn" data-e2="10">10</button>
+                        <button type="button" class="player-btn" data-e2="100">100</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e2-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n;
+    long long somma = 0;
+
+    do {
+        printf("Intero positivo: ");
+        if (scanf("%d", &amp;n) != 1) {
+            printf("Input non valido\n");
+            return 1;
+        }
+    } while (n &lt;= 0);
+
+    for (long long i = 0; i &lt;= n; i++) {
+        somma += i;
+    }
+
+    printf("Somma: %lld\n", somma);
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 3 -->
+              <div class="ex-panel" data-ex-panel="3" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · PDF 03 Es. 3</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Contare i multipli di <code>3</code> in <code>[0, n]</code> (<code>0</code> è incluso: <code>0 = 3 × 0</code>). Verifica: <code>n / 3 + 1</code>.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e3-n">n =</label><input class="num-input" style="width:78px;" id="e3-n" type="number" max="1000" value="10"></span>
+                        <button type="button" class="player-btn" data-e3="6">6</button>
+                        <button type="button" class="player-btn" data-e3="10">10</button>
+                        <button type="button" class="player-btn" data-e3="15">15</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e3-out"></div>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-dim); margin: 0;"><code>contatore++</code> aggiunge sempre <code>1</code>; <code>somma += i</code> aggiunge il valore corrente.</p>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n;
+    long long contatore = 0;
+
+    do {
+        printf("Intero positivo: ");
+        if (scanf("%d", &amp;n) != 1) {
+            printf("Input non valido\n");
+            return 1;
+        }
+    } while (n &lt;= 0);
+
+    for (long long i = 0; i &lt;= n; i++) {
+        if (i % 3 == 0) {
+            contatore++;
+        }
+    }
+
+    printf("Multipli di 3: %lld\n",
+           contatore);
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 4 -->
+              <div class="ex-panel" data-ex-panel="4" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · PDF 03 Es. 4</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Leggere caratteri fino alla sentinella <code>#</code> e contare le vocali <strong>minuscole</strong> (<code>a, e, i, o, u</code>). <code>getchar()</code> restituisce <code>int</code> per rappresentare anche <code>EOF</code>.</p>
+                    <div class="sim-box">
+                      <label for="e4-txt" style="font-size:0.8rem;color:var(--text-dim);">Sequenza (include <code>#</code>):</label>
+                      <input type="text" class="txt-input" id="e4-txt" value="aBcEdio#">
+                      <div class="ctrl-row">
+                        <button type="button" class="player-btn" data-e4="aBcEdio#">aBcEdio#</button>
+                        <button type="button" class="player-btn" data-e4="AEIOU#">AEIOU#</button>
+                        <button type="button" class="player-btn" data-e4="#">#</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e4-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int c;
+    long long vocali = 0;
+
+    printf("Caratteri (# per fine): ");
+
+    while ((c = getchar()) != '#' &amp;&amp;
+           c != EOF) {
+        if (c == 'a' || c == 'e' ||
+            c == 'i' || c == 'o' ||
+            c == 'u') {
+            vocali++;
+        }
+    }
+
+    if (c == EOF) {
+        printf("Manca sentinella.\n");
+        return 1;
+    }
+
+    printf("Vocali minuscole: %lld\n",
+           vocali);
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 5 -->
+              <div class="ex-panel" data-ex-panel="5" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · PDF 03 Es. 5</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Stampare la tabella <code>n × n</code> dei prodotti <code>i * j</code> (indici da <code>1</code> a <code>n</code>, totale <code>n²</code> prodotti). <code>\n</code> è fuori dal ciclo interno.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e5-n">n =</label><input class="num-input" style="width:68px;" id="e5-n" type="number" min="1" max="10" value="3"></span>
+                        <button type="button" class="player-btn" data-e5="3">3×3</button>
+                        <button type="button" class="player-btn" data-e5="5">5×5</button>
+                        <button type="button" class="player-btn" data-e5="8">8×8</button>
+                      </div>
+                      <div class="mul-wrap" id="e5-grid"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n;
+
+    do {
+        printf("Intero positivo: ");
+        if (scanf("%d", &amp;n) != 1) {
+            printf("Input non valido\n");
+            return 1;
+        }
+    } while (n &lt;= 0);
+
+    for (long long i = 1; i &lt;= n; i++) {
+        for (long long j = 1; j &lt;= n; j++) {
+            printf("%lld", i * j);
+            if (j &lt; n) {
+                printf("\t");
+            }
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 6 -->
+              <div class="ex-panel" data-ex-panel="6" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · PDF 02 Es. 2</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Verificare se un intero <code>n &gt; 1</code> è primo provando divisori <code>d &lt;= n / d</code> (evita <code>sqrt</code> e overflow). Se ne trova uno, imposta flag <code>primo = 0</code> ed esce con <code>break</code>.</p>
+                    <div class="sim-box">
+                      <div class="ctrl-row">
+                        <span class="ctrl-field"><label for="e6-n">n =</label><input class="num-input" style="width:82px;" id="e6-n" type="number" value="15"></span>
+                        <button type="button" class="player-btn" data-e6="2">2</button>
+                        <button type="button" class="player-btn" data-e6="9">9</button>
+                        <button type="button" class="player-btn" data-e6="13">13</button>
+                        <button type="button" class="player-btn" data-e6="15">15</button>
+                      </div>
+                      <div class="sim-out" id="e6-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n;
+    int primo = 1;
+
+    do {
+        printf("Intero &gt; 1: ");
+        if (scanf("%d", &amp;n) != 1) {
+            printf("Input non valido\n");
+            return 1;
+        }
+    } while (n &lt;= 1);
+
+    for (int d = 2; d &lt;= n / d; d++) {
+        if (n % d == 0) {
+            primo = 0;
+            break;
+        }
+    }
+
+    if (primo == 1) {
+        printf("%d e' primo.\n", n);
+    } else {
+        printf("%d non e' primo.\n", n);
+    }
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 7 -->
+              <div class="ex-panel" data-ex-panel="7" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · PDF 02 Es. 3</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Media di una sequenza di reali terminata da <code>0</code> (escluso). Controlla sequenza vuota per evitare la divisione per zero.</p>
+                    <div class="sim-box">
+                      <label for="e7-seq" style="font-size:0.8rem;color:var(--text-dim);">Numeri separati da spazi (<code>0</code> termina):</label>
+                      <input type="text" class="txt-input" id="e7-seq" value="5 8 -1 0">
+                      <div class="ctrl-row">
+                        <button type="button" class="player-btn" data-e7="5 8 -1 0">5 8 -1 0</button>
+                        <button type="button" class="player-btn" data-e7="0">0 (vuota)</button>
+                        <button type="button" class="player-btn" data-e7="2.5 7.5 0">2.5 7.5 0</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e7-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    double x, somma = 0.0;
+    long long cont = 0;
+
+    while (1) {
+        printf("Numero (0 fine): ");
+        if (scanf("%lf", &amp;x) != 1) {
+            printf("Input non valido\n");
+            return 1;
+        }
+        if (x == 0.0) {
+            break;
+        }
+        somma += x;
+        cont++;
+    }
+
+    if (cont == 0) {
+        printf("Sequenza vuota.\n");
+        return 1;
+    }
+
+    printf("Media: %.2f\n",
+           somma / cont);
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 8 -->
+              <div class="ex-panel" data-ex-panel="8" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Traccia · PDF 02 Es. 4</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Acquisire <strong>10 interi positivi validi</strong> (rifiutando <code>&lt;= 0</code> senza far avanzare il ciclo esterno). Al termine vale <code>pari + dispari == 10</code>.</p>
+                    <div class="sim-box">
+                      <label for="e8-seq" style="font-size:0.8rem;color:var(--text-dim);">Flusso di tentativi (es. include <code>-4</code> e <code>0</code>):</label>
+                      <input type="text" class="txt-input" id="e8-seq" value="1 2 -4 3 4 0 5 6 7 8 9 10">
+                      <div class="sim-out is-ok" id="e8-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+#define DIM 10
+
+int main(void)
+{
+    int n, pari = 0, dispari = 0;
+
+    for (int i = 0; i &lt; DIM; i++) {
+        do {
+            printf("%d° positivo: ",
+                   i + 1);
+            if (scanf("%d", &amp;n) != 1) {
+                printf("Input errato\n");
+                return 1;
+            }
+        } while (n &lt;= 0);
+
+        if (n % 2 == 0) {
+            pari++;
+        } else {
+            dispari++;
+        }
+    }
+
+    printf("Pari: %d, Dispari: %d\n",
+           pari, dispari);
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ES 8v -->
+              <div class="ex-panel" data-ex-panel="9" role="tabpanel" hidden>
+                <div class="ex-grid">
+                  <div class="ex-pane">
+                    <p class="label">Variante · Sentinella -1</p>
+                    <p style="margin: 4px 0; font-size: 0.9rem;">Controllare <strong><code>n == -1</code> prima</strong> della validazione <code>n &lt;= 0</code>. <code>break</code> esce dal ciclo; <code>continue</code> rifiuta il dato e riparte.</p>
+                    <div class="sim-box">
+                      <label for="e9-seq" style="font-size:0.8rem;color:var(--text-dim);">Input separati da spazi (<code>-1</code> termina):</label>
+                      <input type="text" class="txt-input" id="e9-seq" value="2 5 0 -3 8 7 -1">
+                      <div class="ctrl-row">
+                        <button type="button" class="player-btn" data-e9="2 5 0 -3 8 7 -1">esempio PDF</button>
+                        <button type="button" class="player-btn" data-e9="-1">solo -1</button>
+                      </div>
+                      <div class="sim-out is-ok" id="e9-out"></div>
+                    </div>
+                  </div>
+                  <div class="ex-pane">
+                    <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n;
+    long long pari = 0, dispari = 0;
+
+    while (1) {
+        printf("Positivo (-1 fine): ");
+        if (scanf("%d", &amp;n) != 1) {
+            printf("Input errato\n");
+            return 1;
+        }
+        if (n == -1) {
+            break;
+        }
+        if (n &lt;= 0) {
+            printf("Non valido.\n");
+            continue;
+        }
+        if (n % 2 == 0) {
+            pari++;
+        } else {
+            dispari++;
+        }
+    }
+
+    printf("Pari: %lld, Dispari: %lld\n",
+           pari, dispari);
+    return 0;
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Tutti gli esercizi iterativi senza array di <code>03_esercizi_assegnati_array_cicli.pdf</code> (1–5) e <code>02_esercizi_assegnati_array.pdf</code> (2–4 + variante <code>-1</code>).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Problema</th><th>Tecnica principale</th><th>Controllo / Verifica</th></tr></thead>
+            <tbody>
+              <tr><td>Numeri pari 0..n</td><td>Ciclo e resto <code>% 2</code></td><td><code>0</code> incluso</td></tr>
+              <tr><td>Somma 0..n</td><td>Accumulatore</td><td><code>n(n+1)/2</code></td></tr>
+              <tr><td>Multipli di 3</td><td>Contatore e <code>% 3</code></td><td><code>n / 3 + 1</code></td></tr>
+              <tr><td>Vocali minuscole</td><td><code>getchar()</code>, OR, sentinella</td><td><code>'#'</code> ed <code>EOF</code> esclusi</td></tr>
+              <tr><td>Tabellina n×n</td><td>Due cicli annidati</td><td><code>n²</code> prodotti</td></tr>
+              <tr><td>Numero primo</td><td>Flag, <code>break</code></td><td><code>n &gt; 1</code>, <code>d &lt;= n / d</code></td></tr>
+              <tr><td>Media fino a 0</td><td>Accumulatore e contatore</td><td>Errore se sequenza vuota</td></tr>
+              <tr><td>Parità 10 valori</td><td>Validazione e due contatori</td><td><code>pari + dispari = 10</code></td></tr>
+              <tr><td>Variante <code>-1</code></td><td>Sentinella, <code>break</code>, <code>continue</code></td><td><code>-1</code> prima di <code>n &lt;= 0</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Prossima unità:</strong> esercizi sugli array (media, scansione diretta e inversa, conteggi, somme di elementi consecutivi, coppia di somma massima e duplicazione delle vocali).
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/03-2.js"></script>
+</body>
+</html>

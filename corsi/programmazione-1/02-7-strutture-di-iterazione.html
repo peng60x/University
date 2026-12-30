@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.7 Strutture di iterazione — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva su while, for, do-while, fattoriale con tracciamento passo-passo e controllo overflow, contatori, autoincremento, cicli annidati ed errori frequenti in C.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    @media (max-width: 1180px) { .split-2 { grid-template-columns: 1fr; } }
+    #fig-3 table.data-table th,
+    #fig-3 table.data-table td { font-size: 0.78rem; padding: 6px 8px; }
+    #fig-3 .table-wrap { overflow-x: auto; }
+    .flow-wrap svg.diagram { max-height: 360px; margin: 0 auto; }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+
+    tr.is-active-row td {
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .inc-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    .inc-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: var(--s-3);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-mono);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+    .inc-card:hover { border-color: var(--accent); }
+    .inc-card.is-active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .inc-card small { font-family: var(--font-sans); font-size: 0.74rem; color: var(--text-dim); }
+    @media (max-width: 780px) { .inc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .nest-grid {
+      display: grid;
+      gap: 6px;
+      justify-content: start;
+    }
+    .nest-cell {
+      width: 68px;
+      height: 40px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .nest-cell.is-done { background: var(--ok-dim); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+    .nest-cell.is-cur { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    [data-theme="dark"] .nest-cell.is-cur { color: #0E131D; }
+
+    .err-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .err-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .err-card h3 { font-size: 0.98rem; margin: 0; }
+    .err-card p { font-size: 0.86rem; color: var(--text-dim); margin: 0; line-height: 1.48; }
+    @media (max-width: 820px) { .err-grid-2 { grid-template-columns: 1fr; } }
+
+    .method-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    .method-step {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: var(--s-3);
+      font-size: 0.85rem;
+      line-height: 1.42;
+    }
+    .method-step .m-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 3px;
+    }
+    @media (max-width: 900px) { .method-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .method-strip { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/02.7">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 14</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Dalla selezione all'iterazione</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Il ciclo while</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Fattoriale con while</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Contare da 0 a n</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Il ciclo for</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Equivalenza while ↔ for</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Autoincremento ++ / --</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Il ciclo do-while</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Confronto dei tre cicli</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Combinazione dei costrutti</a></li>
+        <li><a href="#sec-11"><span class="toc-num">11</span>Errori frequenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#percorso"><span class="toc-num">✓</span>Percorso completato</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.7 (Unità 6 PDF)</span><span class="dot-sep">·</span><span>PDF 01_strutture_controllo (pag. 16–33)</span></p>
+        <h1>Strutture di iterazione</h1>
+        <p class="lead">
+          Ripetere istruzioni finché una condizione è vera: <strong><code>while</code>, <code>for</code>, <code>do-while</code>, fattoriale con accumulatore e controllo overflow, contatori, autoincremento/autodecremento, cicli annidati</strong> ed errori tipici (cicli infiniti, <em>off-by-one</em>, <code>;</code> accidentale).
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 186" role="img" aria-label="Confronto visivo tra while e for a condizione iniziale (0 o più esecuzioni) e do-while a condizione finale (almeno 1 esecuzione)">
+                <defs>
+                  <marker id="ah-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--border-bright)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                  <marker id="ah-ac" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                </defs>
+                <!-- Left panel: while / for -->
+                <rect class="bnd-rect" x="18" y="12" width="414" height="162" rx="8"/>
+                <text class="mono-t accent-t" x="34" y="34" font-size="11.5" font-weight="600">while / for · Condizione INIZIALE (min. 0 esecuzioni)</text>
+                <path class="edge-path is-hot" d="M170 96 H224" marker-end="url(#ah-ac)"/>
+                <path class="edge-path is-hot" d="M292 120 V148 H110 V128" marker-end="url(#ah-ac)"/>
+                <path class="edge-path" d="M110 66 V50 H386 V96 H396" marker-end="url(#ah-m)"/>
+                <polygon class="node-box is-key" points="110,66 170,96 110,126 50,96"/>
+                <text class="mono-t accent-t" x="110" y="100" text-anchor="middle" font-size="11" font-weight="600">Test?</text>
+                <text class="mono-t accent-t" x="196" y="88" text-anchor="middle" font-size="10">Vero</text>
+                <text class="mono-t muted-t" x="240" y="45" text-anchor="middle" font-size="10">Falso (può saltare il corpo)</text>
+                <rect class="node-box" x="226" y="72" width="132" height="48" rx="6"/>
+                <text x="292" y="101" text-anchor="middle" font-size="12" font-weight="600">Corpo ciclo</text>
+                <text class="mono-t dim-t" x="200" y="162" text-anchor="middle" font-size="10">ripete (aggiornamento)</text>
+
+                <!-- Right panel: do-while -->
+                <rect class="bnd-rect" x="448" y="12" width="414" height="162" rx="8"/>
+                <text class="mono-t ok-t" x="464" y="34" font-size="11.5" font-weight="600">do-while · Condizione FINALE (min. 1 esecuzione)</text>
+                <path class="edge-path is-ok" d="M604 96 H656" marker-end="url(#ah-ok)"/>
+                <path class="edge-path is-ok" d="M718 126 V148 H538 V122" marker-end="url(#ah-ok)"/>
+                <path class="edge-path" d="M780 96 H834" marker-end="url(#ah-m)"/>
+                <rect class="node-box is-ok" x="472" y="72" width="132" height="48" rx="6"/>
+                <text class="ok-t" x="538" y="101" text-anchor="middle" font-size="12" font-weight="600">Corpo ciclo</text>
+                <polygon class="node-box is-key" points="718,66 778,96 718,126 658,96"/>
+                <text class="mono-t accent-t" x="718" y="100" text-anchor="middle" font-size="11" font-weight="600">Test?</text>
+                <text class="mono-t ok-t" x="628" y="162" text-anchor="middle" font-size="10">Vero → ripete</text>
+                <text class="mono-t muted-t" x="808" y="88" text-anchor="middle" font-size="10">Falso</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La differenza strutturale decisiva: <code>while</code> e <code>for</code> controllano la condizione <strong>prima</strong> del corpo (0+ iterazioni); <code>do-while</code> controlla <strong>dopo</strong> (almeno 1 iterazione).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Dalla selezione all'iterazione</h2>
+        <div class="split-2">
+          <pre><code>/* Senza ciclo */
+printf("1\n");
+printf("2\n");
+printf("3\n");
+printf("4\n");
+printf("5\n");</code></pre>
+          <pre><code>/* Con ciclo while */
+int i = 1;
+
+while (i &lt;= 5) {
+    printf("%d\n", i);
+    i = i + 1;
+}</code></pre>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-4);">
+          <table class="data-table">
+            <thead><tr><th>Costrutto</th><th>Controllo della condizione</th><th class="num">Esecuzioni minime del corpo</th></tr></thead>
+            <tbody>
+              <tr><td><code>while</code></td><td>Prima del corpo</td><td class="num">0</td></tr>
+              <tr><td><code>for</code></td><td>Prima del corpo</td><td class="num">0</td></tr>
+              <tr><td><code>do-while</code></td><td>Dopo il corpo</td><td class="num">1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Il ciclo <code>while</code></h2>
+        <div class="split-2" style="align-items: start;">
+          <div>
+            <div class="prose">
+              <p>Costrutto a <strong>condizione iniziale</strong>: valuta la condizione; se vera esegue il corpo e ritorna al test; quando falsa esce. Se falsa al primo controllo, il corpo non viene mai eseguito.</p>
+            </div>
+            <div class="table-wrap" style="margin-top: var(--s-3);">
+              <table class="data-table">
+                <thead><tr><th>Elemento</th><th>Funzione</th></tr></thead>
+                <tbody>
+                  <tr><td>Inizializzazione</td><td>Imposta lo stato iniziale</td></tr>
+                  <tr><td>Test</td><td>Verifica se continuare</td></tr>
+                  <tr><td>Aggiornamento</td><td>Avvicina alla terminazione</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout" style="margin-top: var(--s-3);">
+              <span class="chip warn">Ciclo infinito</span>
+              <p>Se manca <code>i = i + 1;</code> (o se l'aggiornamento va nella direzione sbagliata), la condizione resta vera all'infinito (o causa overflow).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <p class="label" style="margin-bottom: 6px;">Traccia per i = 1 fino a i &lt;= 5</p>
+            <table class="data-table">
+              <thead><tr><th class="num">Controllo</th><th class="num">i</th><th><code>i &lt;= 5</code></th><th>Azione</th><th class="num">i succ.</th></tr></thead>
+              <tbody>
+                <tr><td class="num">1</td><td class="num">1</td><td>Vero</td><td>Stampa 1</td><td class="num">2</td></tr>
+                <tr><td class="num">2</td><td class="num">2</td><td>Vero</td><td>Stampa 2</td><td class="num">3</td></tr>
+                <tr><td class="num">3</td><td class="num">3</td><td>Vero</td><td>Stampa 3</td><td class="num">4</td></tr>
+                <tr><td class="num">4</td><td class="num">4</td><td>Vero</td><td>Stampa 4</td><td class="num">5</td></tr>
+                <tr><td class="num">5</td><td class="num">5</td><td>Vero</td><td>Stampa 5</td><td class="num">6</td></tr>
+                <tr><td class="num">6</td><td class="num">6</td><td>Falso</td><td>Esce</td><td class="num">6</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size: 0.82rem; color: var(--text-dim); margin: 6px 0 0;">5 esecuzioni del corpo, <strong>6 valutazioni</strong> della condizione. Se <code>i = 6</code>, 0 esecuzioni.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3: FATTORIALE ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esempio fondamentale</p>
+        <h2>Fattoriale con <code>while</code></h2>
+        <div class="prose">
+          <p>$$n! = n \cdot (n - 1) \cdots 2 \cdot 1, \qquad 0! = 1, \qquad 5! = 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1 = 120$$</p>
+          <p><code>f</code> è un <strong>accumulatore</strong> inizializzato a <strong><code>1</code></strong> (mai a <code>0</code>, altrimenti il prodotto resterebbe sempre <code>0</code>). Con <code>unsigned long long</code> a 64 bit, <code>20!</code> è rappresentabile mentre <code>21!</code> genera overflow: controlliamo <code>f &gt; ULLONG_MAX / n</code> prima di moltiplicare.</p>
+        </div>
+
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Traccia passo-passo del fattoriale · f = f * n; n = n - 1;</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="fac-n">n =</label><input class="num-input" style="width:68px;" id="fac-n" type="number" min="0" max="21" value="5"></span>
+                <button type="button" class="player-btn" data-fac="0">0!</button>
+                <button type="button" class="player-btn" data-fac="5">5!</button>
+                <button type="button" class="player-btn" data-fac="10">10!</button>
+                <button type="button" class="player-btn" data-fac="20">20!</button>
+                <button type="button" class="player-btn" data-fac="21">21!</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ctrl-row" style="margin-bottom: var(--s-3);">
+                <button type="button" class="player-btn" id="fac-prev">← Passo prec.</button>
+                <button type="button" class="player-btn is-playing" id="fac-next">Passo succ. →</button>
+                <button type="button" class="player-btn" id="fac-all">Mostra tutto</button>
+                <span id="fac-status" style="font-family:var(--font-mono);font-size:0.84rem;color:var(--text-dim);"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th class="num">Iterazione</th><th class="num">n iniziale</th><th>Operazione</th><th class="num">f dopo</th><th class="num">n dopo</th></tr></thead>
+                  <tbody id="fac-tbody"></tbody>
+                </table>
+              </div>
+              <div class="sim-out" id="fac-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Con <code>n = 0</code> il ciclo <code>while (n &gt; 0)</code> non viene eseguito e <code>f</code> mantiene il valore iniziale <code>1</code>. Prova <code>21!</code> per vedere il controllo anti-overflow prima del prodotto.</figcaption>
+        </figure>
+
+        <div class="split-2" style="margin-top: var(--s-4); align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    int n;
+    unsigned long long f = 1;
+
+    printf("Intero >= 0: ");
+    if (scanf("%d", &amp;n) != 1 ||
+        n &lt; 0) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    while (n &gt; 0) {
+        if (f &gt; ULLONG_MAX /
+            (unsigned long long)n) {
+            printf("Overflow\n");
+            return 1;
+        }
+        f = f * (unsigned long long)n;
+        n = n - 1;
+    }
+
+    printf("Fattoriale: %llu\n", f);
+    return 0;
+}</code></pre>
+          <div class="table-wrap">
+            <p class="label" style="margin-bottom: 6px;">Casi di prova principali</p>
+            <table class="data-table">
+              <thead><tr><th class="num">n</th><th class="num">Risultato</th></tr></thead>
+              <tbody>
+                <tr><td class="num">0</td><td class="num">1</td></tr>
+                <tr><td class="num">1</td><td class="num">1</td></tr>
+                <tr><td class="num">3</td><td class="num">6</td></tr>
+                <tr><td class="num">5</td><td class="num">120</td></tr>
+                <tr><td class="num">10</td><td class="num">3628800</td></tr>
+                <tr><td class="num">-1</td><td class="num">Input non valido</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Visualizzare i numeri da <code>0</code> a <code>n</code></h2>
+        <div class="split-2" style="align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    int n, c;
+
+    printf("Intero >= 0: ");
+    if (scanf("%d", &amp;n) != 1 ||
+        n &lt; 0 || n == INT_MAX) {
+        printf("Input non valido\n");
+        return 1;
+    }
+
+    c = 0;
+    while (c &lt;= n) {
+        printf("%d ", c);
+        c = c + 1;
+    }
+    printf("\n");
+    return 0;
+}</code></pre>
+          <div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th class="num">n</th><th>Valori stampati</th><th class="num">Iterazioni</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">0</td><td><code>0</code></td><td class="num">1</td></tr>
+                  <tr><td class="num">1</td><td><code>0 1</code></td><td class="num">2</td></tr>
+                  <tr><td class="num">4</td><td><code>0 1 2 3 4</code></td><td class="num">5</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout" style="margin-top: var(--s-3);">
+              <span class="chip warn">Off-by-one</span>
+              <p>Da <code>0</code> a <code>n</code> incluso avvengono <strong><code>n + 1</code> iterazioni</strong>. Cambiare <code>c &lt;= n</code> in <code>c &lt; n</code> esclude <code>n</code> (errore di un'unità). Il controllo <code>n == INT_MAX</code> evita l'overflow dell'ultimo incremento.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Il ciclo <code>for</code></h2>
+        <div class="prose">
+          <p>Costrutto a condizione iniziale ideale per i cicli di conteggio: <code>for (inizializzazione; condizione; aggiornamento) { ... }</code>. La dichiarazione del contatore nell'intestazione (<code>for (int i = 0; ...)</code>) è consentita a partire dal <strong>C99</strong>.</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table">
+            <thead><tr><th>Parte</th><th>Quando viene eseguita</th><th>Esempio</th><th>Output</th></tr></thead>
+            <tbody>
+              <tr><td>Inizializzazione</td><td>Una sola volta all'ingresso</td><td><code>int i = 0; i &lt; 5; i++</code></td><td><code>0 1 2 3 4</code></td></tr>
+              <tr><td>Condizione</td><td>Prima di ogni iterazione</td><td><code>int i = 5; i &gt;= 1; i--</code></td><td><code>5 4 3 2 1</code></td></tr>
+              <tr><td>Aggiornamento</td><td>Dopo ogni esecuzione del corpo</td><td><code>int i = 0; i &lt;= 10; i += 2</code></td><td><code>0 2 4 6 8 10</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Equivalenza tra <code>while</code> e <code>for</code></h2>
+        <div class="split-2">
+          <pre><code>/* Forma while */
+c = 0;
+
+while (c &lt;= n) {
+    printf("%d ", c);
+    c = c + 1;
+}</code></pre>
+          <pre><code>/* Forma for equivalente */
+for (c = 0; c &lt;= n; c = c + 1) {
+    printf("%d ", c);
+}</code></pre>
+        </div>
+        <p style="font-size: 0.86rem; color: var(--text-dim); margin-top: var(--s-3);">
+          Usiamo normalmente <code>for</code> per i cicli di conteggio e <code>while</code> per condizioni più generali (l'equivalenza è diretta per i cicli semplici; istruzioni come <code>continue</code> richiedono attenzione sull'aggiornamento).
+        </p>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Autoincremento e autodecremento (<code>++</code> / <code>--</code>)</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto prefisso vs postfisso (partendo da a = 5)</span>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="inc-cards" id="inc-cards">
+                <button type="button" class="inc-card is-active" data-inc="postinc"><strong>b = a++;</strong><small>Postincremento</small></button>
+                <button type="button" class="inc-card" data-inc="preinc"><strong>b = ++a;</strong><small>Preincremento</small></button>
+                <button type="button" class="inc-card" data-inc="postdec"><strong>b = a--;</strong><small>Postdecremento</small></button>
+                <button type="button" class="inc-card" data-inc="predec"><strong>b = --a;</strong><small>Predecremento</small></button>
+              </div>
+              <div class="sim-out is-ok" id="inc-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Come istruzioni autonome (es. nel passo di un <code>for</code>), <code>i++</code> e <code>++i</code> hanno lo stesso effetto. Evitare di usarli in espressioni complesse: in C17 <code>i++ + i++</code> ha <strong>comportamento indefinito</strong>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Il ciclo <code>do-while</code></h2>
+        <div class="prose">
+          <p>Costrutto a <strong>condizione finale</strong>: esegue il corpo almeno una volta prima del test. Il <strong>punto e virgola finale</strong> dopo <code>while (condizione);</code> è obbligatorio. Nella convalida di un numero positivo, la condizione di <em>permanenza</em> è <code>n &lt;= 0</code> (non <code>n &gt; 0</code>).</p>
+        </div>
+
+        <div class="split-2" style="margin-top: var(--s-4); align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int n;
+
+    do {
+        printf("Numero positivo: ");
+        if (scanf("%d", &amp;n) != 1) {
+            printf("Input errato\n");
+            return 1;
+        }
+    } while (n &lt;= 0);
+
+    printf("Numero valido: %d\n", n);
+    return 0;
+}</code></pre>
+          <div class="sim-box">
+            <span class="label">Simulatore interazione (inserisci -3, 0, poi 5)</span>
+            <div class="ctrl-row">
+              <button type="button" class="player-btn" data-dw="-3">Digita -3</button>
+              <button type="button" class="player-btn" data-dw="0">Digita 0</button>
+              <button type="button" class="player-btn is-playing" data-dw="5">Digita 5</button>
+              <button type="button" class="player-btn" id="dw-reset">Azzera</button>
+            </div>
+            <div class="sim-out" id="dw-out"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 9 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Confronto tra <code>while</code>, <code>for</code> e <code>do-while</code></h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Caratteristica</th><th><code>while</code></th><th><code>for</code></th><th><code>do-while</code></th></tr></thead>
+            <tbody>
+              <tr><td>Controllo</td><td>Prima</td><td>Prima</td><td>Dopo</td></tr>
+              <tr><td>Può eseguire 0 iterazioni</td><td>Sì</td><td>Sì</td><td>No</td></tr>
+              <tr><td>Inizializzazione nell'intestazione</td><td>No</td><td>Sì</td><td>No</td></tr>
+              <tr><td>Aggiornamento nell'intestazione</td><td>No</td><td>Sì</td><td>No</td></tr>
+              <tr><td>Uso tipico</td><td>Condizione generale</td><td>Conteggio</td><td>Azione almeno una volta</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="split-2" style="margin-top: var(--s-4);">
+          <pre><code>/* Condizione subito falsa: 0 stampe */
+int i = 5;
+while (i &lt; 3) {
+    printf("while\n");
+}</code></pre>
+          <pre><code>/* Condizione subito falsa: 1 stampa */
+int i = 5;
+do {
+    printf("do-while\n");
+} while (i &lt; 3);</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Combinazione di più costrutti</h2>
+        <div class="split-2">
+          <pre><code>/* if dentro for */
+for (int i = 1; i &lt;= 10; i++) {
+    if (i % 2 == 0) {
+        printf("%d: pari\n", i);
+    } else {
+        printf("%d: dispari\n", i);
+    }
+}</code></pre>
+          <pre><code>/* while dentro if */
+if (n &gt; 0) {
+    while (n &gt; 0) {
+        printf("%d ", n);
+        n--;
+    }
+    printf("\n");
+} else {
+    printf("Nessun positivo\n");
+}</code></pre>
+        </div>
+
+        <figure class="fig" id="fig-6" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Cicli annidati · for (i = 1..R) for (j = 1..C) printf("(%d,%d)", i, j)</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" id="ns-prev">←</button>
+                <button type="button" class="player-btn is-playing" id="ns-next">Avanti →</button>
+                <button type="button" class="player-btn" id="ns-reset">Reset</button>
+                <button type="button" class="player-btn" data-ns="3">3×3</button>
+                <button type="button" class="player-btn" data-ns="4">4×4</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="nest-grid" id="nest-grid"></div>
+              <p id="ns-status" style="font-family:var(--font-mono);font-size:0.84rem;color:var(--text-dim);margin:var(--s-3) 0 0;"></p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Per ogni iterazione esterna (<code>i</code>), il ciclo interno (<code>j</code>) riparte dall'inizializzazione e completa tutte le colonne (totale coppie: <code>R × C</code>).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 11 ================= -->
+      <section class="unit" id="sec-11">
+        <p class="sec-kicker">Sezione 11</p>
+        <h2>Errori frequenti e casi limite</h2>
+        <div class="err-grid-2">
+          <div class="err-card">
+            <span class="chip risk">Errore 1</span>
+            <h3>Contatore non inizializzato</h3>
+            <p><code>int i; while (i &lt; 5) { i++; }</code> legge un valore indeterminato. Inizializzare sempre: <code>int i = 0;</code>.</p>
+          </div>
+          <div class="err-card">
+            <span class="chip risk">Errore 2</span>
+            <h3>Aggiornamento mancante</h3>
+            <p><code>while (i &lt; 5) { printf("%d\n", i); }</code> produce un ciclo infinito perché <code>i</code> non cambia mai.</p>
+          </div>
+          <div class="err-card">
+            <span class="chip warn">Errore 3</span>
+            <h3>Limite errato (<em>off-by-one</em>)</h3>
+            <p><code>i &lt; 5</code> stampa <code>0 1 2 3 4</code> (5 valori); <code>i &lt;= 5</code> stampa anche <code>5</code> (6 valori).</p>
+          </div>
+          <div class="err-card">
+            <span class="chip risk">Errore 4</span>
+            <h3><code>;</code> dopo <code>while</code> / <code>for</code></h3>
+            <p><code>while (i &lt; 5); { i++; }</code> ha corpo vuoto e si blocca. Il <code>;</code> finale è obbligatorio <strong>solo</strong> nel <code>do-while</code>.</p>
+          </div>
+          <div class="err-card">
+            <span class="chip warn">Errore 5</span>
+            <h3>Accumulatore inizializzato male</h3>
+            <p>Per una somma partire da <code>0</code>; per un prodotto (come il fattoriale) partire sempre da <code>1</code>.</p>
+          </div>
+          <div class="err-card">
+            <span class="chip warn">Errore 6</span>
+            <h3>Confondere permanenza e uscita</h3>
+            <p>Per richiedere un numero positivo, la condizione del <code>do-while</code> è <code>n &lt;= 0</code> (ripeti finché non valido), non <code>n &gt; 0</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità 6</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>while</code> e <code>for</code> controllano la condizione prima del corpo (0+ iterazioni).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>do-while</code> controlla dopo il corpo (almeno 1 iterazione; <code>;</code> obbligatorio).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Ogni ciclo controllato richiede inizializzazione, test e aggiornamento.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>++</code> e <code>--</code> incrementano/decrementano di 1; evitare espressioni complesse.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>Accumulatore: <code>0</code> per somme, <code>1</code> per prodotti (<code>0! = 1</code>).</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Evitare cicli infiniti, overflow (<code>ULLONG_MAX / n</code>) e <em>off-by-one</em>.</span></div>
+        </div>
+
+        <h3 style="margin-top: var(--s-5);">Metodo in sette passi per progettare un ciclo</h3>
+        <div class="method-strip">
+          <div class="method-step"><span class="m-num">01</span>Stabilire quali istruzioni ripetere.</div>
+          <div class="method-step"><span class="m-num">02</span>Identificare le variabili di controllo.</div>
+          <div class="method-step"><span class="m-num">03</span>Definire l'inizializzazione.</div>
+          <div class="method-step"><span class="m-num">04</span>Definire la condizione di permanenza.</div>
+          <div class="method-step"><span class="m-num">05</span>Definire l'aggiornamento.</div>
+          <div class="method-step"><span class="m-num">06</span>Verificare terminazione e numero di giri.</div>
+          <div class="method-step"><span class="m-num">07</span>Testare casi limite (anche 0 giri).</div>
+        </div>
+      </section>
+
+      <!-- ================= PERCORSO COMPLETATO ================= -->
+      <section class="unit" id="percorso">
+        <p class="sec-kicker">Riepilogo del percorso · Modulo 02</p>
+        <h2>Tutte le sei unità completate</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th class="num">Unità PDF</th><th>Nel portale</th><th>Argomento</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td><code>02.1</code></td><td>Introduzione al linguaggio C</td></tr>
+              <tr><td class="num">2</td><td><code>02.3</code></td><td>Variabili, tipi di dato, costanti e operatori</td></tr>
+              <tr><td class="num">3</td><td><code>02.4</code></td><td>Input, output e programmazione sequenziale (9 esercizi)</td></tr>
+              <tr><td class="num">4</td><td><code>02.5</code></td><td>Strutture di selezione</td></tr>
+              <tr><td class="num">5</td><td><code>02.6</code></td><td>10 esercizi sulle strutture di selezione</td></tr>
+              <tr><td class="num">6</td><td><code>02.7</code></td><td>Strutture di iterazione (<code>while</code>, <code>for</code>, <code>do-while</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-3);">
+          Completate tutte le sei unità dai cinque PDF originali (97 pagine complessive, 19 esercizi assegnati). Nota: <code>02.2</code> ospita inoltre gli esercizi iniziali <code>1.4–1.8</code> dal PDF 04.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/02-7.js"></script>
+</body>
+</html>

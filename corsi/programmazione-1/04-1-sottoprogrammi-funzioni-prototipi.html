@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.1 I sottoprogrammi: funzioni, prototipi, definizione e chiamata — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva sui sottoprogrammi in C: funzioni e procedure void, black box, prototipi, definizione, parametri formali e attuali, return, chiamata, fattoriale e coefficiente binomiale.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    @media (max-width: 1120px) { .split-2 { grid-template-columns: 1fr; } }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.87rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+
+    .step-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    @media (max-width: 780px) { .step-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .step-list { grid-template-columns: 1fr; } }
+    .step-pill {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .step-pill strong {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      display: block;
+      color: var(--text-muted);
+    }
+    .step-pill.is-done { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .step-pill.is-cur { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+    .step-pill.is-cur strong, .step-pill.is-done strong { color: inherit; }
+
+    .binom-calls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    @media (max-width: 720px) { .binom-calls { grid-template-columns: 1fr; } }
+    .binom-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: var(--s-3);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .binom-card .bc-call { color: var(--accent); font-weight: 600; }
+    .binom-card .bc-val { color: var(--text); font-size: 0.94rem; font-weight: 600; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/04.1">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 14</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Perché i sottoprogrammi</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Libreria e black box</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Vantaggi e scomposizione</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Funzioni e procedure (void)</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Le tre componenti</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Prototipi in C17</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Definizione della funzione</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Parametri formali/attuali</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>L'istruzione return</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Chiamata e flusso</a></li>
+        <li><a href="#sec-11"><span class="toc-num">11</span>Fattoriale e binomiale</a></li>
+        <li><a href="#sec-12"><span class="toc-num">12</span>Errori frequenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto &amp; percorso</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.1 (Unità 1 PDF)</span><span class="dot-sep">·</span><span>PDF 01_sottoprogrammi (pag. 1–20)</span></p>
+        <h1>I sottoprogrammi: funzioni, prototipi, definizione e chiamata</h1>
+        <p class="lead">
+          Definire un'operazione una sola volta e richiamarla ovunque serva: <strong>funzioni e procedure <code>void</code>, modello <em>black box</em>, prototipi C17, parametri formali e attuali, <code>return</code>, flusso chiamante → chiamato</strong>, fino al fattoriale e al coefficiente binomiale.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 132" role="img" aria-label="Modello black box di una funzione: argomenti in ingresso, elaborazione interna nascosta, valore restituito">
+                <defs>
+                  <marker id="ah-ac" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                </defs>
+                <path class="edge-path is-hot" d="M254 66 H308" marker-end="url(#ah-ac)"/>
+                <path class="edge-path is-ok" d="M572 66 H626" marker-end="url(#ah-ok)"/>
+                <rect class="node-box" x="24" y="26" width="230" height="80" rx="8"/>
+                <text class="mono-t muted-t" x="139" y="50" text-anchor="middle" font-size="11" font-weight="600">CHIAMANTE (es. main)</text>
+                <text class="mono-t accent-t" x="139" y="75" text-anchor="middle" font-size="13.5" font-weight="600">somma(4, 7)</text>
+                <text class="dim-t" x="139" y="95" text-anchor="middle" font-size="10.5">argomenti in ingresso</text>
+
+                <rect class="node-box is-key" x="310" y="20" width="262" height="92" rx="8"/>
+                <text class="mono-t accent-t" x="441" y="47" text-anchor="middle" font-size="11.5" font-weight="600">BLACK BOX · somma(a, b)</text>
+                <text x="441" y="72" text-anchor="middle" font-size="13.5" font-weight="600">Elaborazione incapsulata</text>
+                <text class="dim-t" x="441" y="94" text-anchor="middle" font-size="10.5">definita una volta, richiamabile n volte</text>
+
+                <rect class="node-box is-ok" x="628" y="26" width="228" height="80" rx="8"/>
+                <text class="mono-t ok-t" x="742" y="50" text-anchor="middle" font-size="11" font-weight="600">OUTPUT · return</text>
+                <text class="mono-t ok-t" x="742" y="75" text-anchor="middle" font-size="13.5" font-weight="600">return 11;</text>
+                <text class="dim-t" x="742" y="95" text-anchor="middle" font-size="10.5">risultato o effetto</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Chi usa una funzione conosce l'<strong>interfaccia</strong> (nome, parametri, tipo restituito) e il comportamento atteso, senza dover conoscere ogni dettaglio interno (<em>black box</em>).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Perché utilizzare i sottoprogrammi?</h2>
+        <div class="prose">
+          <p>Un <strong>sottoprogramma</strong> è un insieme di istruzioni identificato da un nome, <strong>definito una sola volta</strong> e <strong>richiamabile più volte</strong> dal <code>main</code> o da altri sottoprogrammi. Evita di duplicare lo stesso codice (es. stampare una matrice tre volte o riscrivere il ciclo del fattoriale per <code>fattoriale(5)</code>, <code>fattoriale(3)</code> e <code>fattoriale(2)</code>).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Libreria standard e funzioni definite dall'utente</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Funzione</th><th>Compito</th><th>Header da includere</th></tr></thead>
+            <tbody>
+              <tr><td><code>printf</code></td><td>Visualizzare dati formattati</td><td><code>&lt;stdio.h&gt;</code></td></tr>
+              <tr><td><code>scanf</code></td><td>Leggere dati formattati</td><td><code>&lt;stdio.h&gt;</code></td></tr>
+              <tr><td><code>pow</code></td><td>Calcolare una potenza</td><td><code>&lt;math.h&gt;</code></td></tr>
+              <tr><td><code>cos</code></td><td>Coseno di un angolo in radianti</td><td><code>&lt;math.h&gt;</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: var(--s-2);">Gli header dichiarano le funzioni (non sono necessariamente il loro codice eseguibile). Funzioni come <code>fattoriale</code> o <code>somma</code> non fanno parte della libreria standard: dobbiamo implementarle.</p>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>I sei vantaggi e la scomposizione del problema</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Vantaggio</th><th>Spiegazione</th></tr></thead>
+            <tbody>
+              <tr><td>Astrazione e leggibilità</td><td>Il nome descrive il compito senza mostrare ogni dettaglio</td></tr>
+              <tr><td>Scomposizione funzionale</td><td>Divide un problema complesso in sottoproblemi più piccoli</td></tr>
+              <tr><td>Collaudo</td><td>Si verifica prima ogni singola funzione, poi il programma intero</td></tr>
+              <tr><td>Compattezza</td><td>Elimina la ripetizione delle stesse sequenze di istruzioni</td></tr>
+              <tr><td>Modificabilità</td><td>Una correzione nella definizione vale per tutte le chiamate</td></tr>
+              <tr><td>Riuso</td><td>Una funzione generale può essere riutilizzata in altri programmi</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 124" role="img" aria-label="Scomposizione funzionale: main coordina acquisizione, elaborazione e visualizzazione">
+                <defs><marker id="ah-dc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                <path class="edge-path is-hot" d="M236 62 H302" marker-end="url(#ah-dc)"/>
+                <path class="edge-path is-hot" d="M484 62 H516" marker-end="url(#ah-dc)"/>
+                <path class="edge-path is-hot" d="M684 62 H714" marker-end="url(#ah-dc)"/>
+                <rect class="node-box is-key" x="28" y="34" width="206" height="56" rx="8"/>
+                <text class="mono-t accent-t" x="131" y="58" text-anchor="middle" font-size="12" font-weight="600">main()</text>
+                <text class="dim-t" x="131" y="76" text-anchor="middle" font-size="10.5">coordina il programma</text>
+
+                <rect class="node-box" x="304" y="34" width="178" height="56" rx="8"/>
+                <text x="393" y="58" text-anchor="middle" font-size="12" font-weight="600">Acquisizione</text>
+                <text class="dim-t" x="393" y="76" text-anchor="middle" font-size="10.5">legge e valida i dati</text>
+
+                <rect class="node-box" x="518" y="34" width="164" height="56" rx="8"/>
+                <text x="600" y="58" text-anchor="middle" font-size="12" font-weight="600">Elaborazione</text>
+                <text class="dim-t" x="600" y="76" text-anchor="middle" font-size="10.5">calcola il risultato</text>
+
+                <rect class="node-box is-ok" x="716" y="34" width="142" height="56" rx="8"/>
+                <text class="ok-t" x="787" y="58" text-anchor="middle" font-size="12" font-weight="600">Visualizzazione</text>
+                <text class="dim-t" x="787" y="76" text-anchor="middle" font-size="10.5">stampa l'output</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Il vantaggio principale non è necessariamente la velocità (una chiamata ha un costo), ma l'organizzazione e la manutenibilità del codice.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Funzioni e procedure (<code>void</code>)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Caratteristica</th><th>Funzione (ritorno)</th><th>Procedura (<code>void</code>)</th></tr></thead>
+            <tbody>
+              <tr><td>Tipo restituito</td><td><code>int, float, double, char</code></td><td><code>void</code></td></tr>
+              <tr><td>Compito</td><td>Calcolare e restituire un valore</td><td>Eseguire un'operazione (es. stampa)</td></tr>
+              <tr><td>Chiamata tipica</td><td><code>x = somma(4, 7);</code></td><td><code>stampa_risultato(11);</code></td></tr>
+              <tr><td>Istruzione <code>return</code></td><td><code>return espressione;</code></td><td><code>return;</code> opzionale o fine del corpo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: var(--s-2);">A differenza di una funzione matematica pura, una funzione C può anche leggere input, stampare o modificare uno stato. <strong>Stampare un risultato e restituirlo sono operazioni diverse!</strong></p>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Le tre componenti: prototipo, definizione e chiamata</h2>
+        <pre><code>#include &lt;stdio.h&gt;
+
+// 1. Prototipi (prima del main)
+int somma(int a, int b);
+void stampa_risultato(int valore);
+
+int main(void)
+{
+    // 3. Chiamate
+    int risultato = somma(4, 7);
+    stampa_risultato(risultato);
+    return 0;
+}
+
+// 2. Definizioni (dopo il main)
+int somma(int a, int b)
+{
+    return a + b;
+}
+
+void stampa_risultato(int valore)
+{
+    printf("Risultato: %d\n", valore);
+}</code></pre>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Dichiarazione del prototipo in C17</h2>
+        <div class="split-2">
+          <pre><code class="language-c">int fattoriale(int n);
+int fattoriale(int);    // equivalente
+
+int somma(int, int);
+double media(int, int);
+char cifra(char);
+void stampa_risultato(int);
+void messaggio(void);   // 0 parametri</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th class="num">Ordine</th><th>Sezione consigliata del file</th></tr></thead>
+              <tbody>
+                <tr><td class="num">1</td><td>Direttive <code>#include</code></td></tr>
+                <tr><td class="num">2</td><td>Direttive <code>#define</code> e tipi</td></tr>
+                <tr><td class="num">3</td><td>Prototipi delle funzioni</td></tr>
+                <tr><td class="num">4</td><td>Definizione di <code>int main(void)</code></td></tr>
+                <tr><td class="num">5</td><td>Definizioni delle altre funzioni</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip warn">C17: (void)</span>
+          <p>Per una funzione senza parametri usare sempre <strong><code>void messaggio(void);</code></strong>, non <code>void messaggio();</code> (che in C17 non specifica numero e tipi dei parametri).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Definizione della funzione</h2>
+        <div class="prose">
+          <p>La definizione contiene <strong>intestazione</strong> e <strong>corpo</strong> tra parentesi graffe — <strong>senza punto e virgola</strong> dopo l'intestazione! Tipo di ritorno, nome e tipi dei parametri devono corrispondere al prototipo (i nomi possono anche differire).</p>
+        </div>
+        <pre style="margin-top: var(--s-2);"><code class="language-c">int somma(int a, int b)   // formali: a, b
+{
+    int risultato;        // locale
+    risultato = a + b;
+    return risultato;     // ritorno
+}</code></pre>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Parametri formali e parametri attuali (argomenti)</h2>
+        <div class="prose">
+          <p>I <strong>parametri formali</strong> sono le variabili dichiarate nell'intestazione (es. <code>a</code> e <code>b</code>). I <strong>parametri attuali</strong> (argomenti) sono costanti, variabili o espressioni passate durante la chiamata (es. <code>somma(4, 7)</code>, <code>somma(x, y)</code>, <code>somma(x + 1, 2 * y)</code>). Nel passaggio per valore i parametri formali sono oggetti distinti dalle variabili del chiamante.</p>
+          <p>Gli array in C <strong>non</strong> vengono passati per valore come array interi: i parametri di array sono trattati come puntatori (argomento distinto trattato successivamente).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 9 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>L'istruzione <code>return</code></h2>
+        <div class="split-2">
+          <pre><code class="language-c">/* Più return in percorsi distinti */
+int massimo(int a, int b)
+{
+    if (a &gt; b) {
+        return a;
+    }
+    return b;
+}</code></pre>
+          <pre><code>/* return; senza espressione in void */
+void stampa_positivo(int n)
+{
+    if (n &lt;= 0) {
+        return;
+    }
+    printf("%d\n", n);
+}</code></pre>
+        </div>
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip">Precisazione sulle slide</span>
+          <p><code>return;</code> (senza espressione) è ammesso anche nelle funzioni <code>void</code>. Una funzione non-<code>void</code> restituisce un solo valore (mai un array diretto) e deve restituirlo su tutti i percorsi; solo <code>main</code> in C17 restituisce implicitamente <code>0</code> raggiungendo la graffa finale.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Chiamata e flusso di esecuzione</h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Traccia passo-passo di una chiamata · chiamante → chiamato</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn is-playing" data-cs="4,7">somma(4, 7)</button>
+                <button type="button" class="player-btn" data-cs="10,5">somma(10, 5)</button>
+                <button type="button" class="player-btn" id="cs-prev">←</button>
+                <button type="button" class="player-btn is-playing" id="cs-next">Avanti →</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="step-list" id="cs-steps"></div>
+              <div class="sim-out is-ok" id="cs-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Una funzione viene eseguita solo quando viene chiamata. Se una stessa espressione contiene più chiamate, in generale il C non garantisce l'ordine di valutazione degli operandi.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 11: FATTORIALE E BINOMIALE ================= -->
+      <section class="unit" id="sec-11">
+        <p class="sec-kicker">Sezione 11 · Esempio centrale del PDF</p>
+        <h2>Fattoriale e coefficiente binomiale</h2>
+        <div class="prose">
+          <p>$$\binom{n}{k} = \frac{n!}{k!(n-k)!}, \qquad 0 \le k \le n \le 20$$ La funzione <code>fattoriale</code> è definita una sola volta usando <code>unsigned long long</code> (<code>%llu</code>, esatto fino a <code>20!</code>) e richiamata tre volte con argomenti diversi: <code>n</code>, <code>k</code> e <code>n − k</code>.</p>
+        </div>
+
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Calcolatore interattivo delle tre chiamate a fattoriale()</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="bn-n">n:</label><input class="num-input" style="width:66px;" id="bn-n" type="number" value="5"></span>
+                <span class="ctrl-field"><label for="bn-k">k:</label><input class="num-input" style="width:66px;" id="bn-k" type="number" value="2"></span>
+                <button type="button" class="player-btn" data-bn="5,2">5, 2</button>
+                <button type="button" class="player-btn" data-bn="0,0">0, 0</button>
+                <button type="button" class="player-btn" data-bn="20,10">20, 10</button>
+                <button type="button" class="player-btn" data-bn="3,5">3, 5</button>
+                <button type="button" class="player-btn" data-bn="21,2">21, 2</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="binom-calls" id="bn-calls"></div>
+              <div class="sim-out is-ok" id="bn-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Per <code>0 ≤ k ≤ n ≤ 20</code> anche il denominatore <code>k!(n−k)!</code> non supera <code>n!</code> e il calcolo intero è esatto (nessun bisogno di <code>float</code>/<code>double</code>). La firma standard corretta è <code>int main(void)</code> (non <code>void main()</code> delle slide).</figcaption>
+        </figure>
+
+        <pre style="margin-top: var(--s-4);"><code>#include &lt;stdio.h&gt;
+#define MAX_N 20
+
+unsigned long long fattoriale(int n);
+
+int main(void)
+{
+    int n, k;
+
+    printf("Inserisci n e k: ");
+    if (scanf("%d %d", &amp;n, &amp;k) != 2) {
+        printf("Input non valido.\n");
+        return 1;
+    }
+    if (n &lt; 0 || n &gt; MAX_N || k &lt; 0 || k &gt; n) {
+        printf("Richiesto 0 &lt;= k &lt;= n &lt;= %d.\n", MAX_N);
+        return 1;
+    }
+
+    unsigned long long coeffbin =
+        fattoriale(n) / (fattoriale(k) * fattoriale(n - k));
+
+    printf("Coefficiente binomiale: %llu\n", coeffbin);
+    return 0;
+}
+
+unsigned long long fattoriale(int n)
+{
+    unsigned long long risultato = 1;
+    for (int i = 1; i &lt;= n; i++) {
+        risultato *= (unsigned long long)i;
+    }
+    return risultato;
+}</code></pre>
+      </section>
+
+      <!-- ================= SEZIONE 12: ERRORI ================= -->
+      <section class="unit" id="sec-12">
+        <p class="sec-kicker">Sezione 12</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Errore</th><th>Conseguenza o correzione</th></tr></thead>
+            <tbody>
+              <tr><td>Confondere prototipo e definizione</td><td>Il prototipo dichiara l'interfaccia; la definizione contiene il corpo</td></tr>
+              <tr><td>Dimenticare <code>;</code> alla fine del prototipo</td><td>Errore di sintassi</td></tr>
+              <tr><td>Mettere <code>;</code> dopo l'intestazione della definizione</td><td>La definizione non è corretta</td></tr>
+              <tr><td>Chiamare una funzione senza dichiarazione visibile</td><td>Non conforme al C17</td></tr>
+              <tr><td>Stampare con <code>printf</code> pensando di restituire</td><td><code>printf</code> mostra; <code>return</code> consegna un valore al chiamante</td></tr>
+              <tr><td>Assegnare il risultato di una funzione <code>void</code></td><td>Non esiste alcun valore da assegnare</td></tr>
+              <tr><td>Dimenticare <code>return</code> in un percorso non-<code>void</code></td><td>Comportamento indefinito se il valore viene usato</td></tr>
+              <tr><td>Inizializzare il fattoriale a <code>0</code></td><td>Il prodotto resta sempre <code>0</code></td></tr>
+              <tr><td>Non verificare <code>0 &lt;= k &lt;= n</code> o overflow</td><td>Calcolo fuori dominio o oltre <code>20!</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO & PERCORSO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto e percorso del Modulo 04 (6 unità)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Unità</th><th>Contenuti</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1 (04.1)</strong></td><td>Funzioni, procedure <code>void</code>, prototipi, definizione, parametri, <code>return</code>, fattoriale e binomiale</td></tr>
+              <tr><td>2</td><td>Struttura del programma, visibilità, ambienti globale/locale, record di attivazione e stack</td></tr>
+              <tr><td>3</td><td>Scambio chiamante/chiamato, passaggio per valore e introduzione al passaggio per indirizzo</td></tr>
+              <tr><td>4</td><td>Esercizi su fattoriale, coefficiente binomiale, acquisizione e validazione degli interi</td></tr>
+              <tr><td>5</td><td>Esercizi su valore assoluto, massimo reale, media di coppie e composizione di funzioni</td></tr>
+              <tr><td>6</td><td>Cifrario di Cesare completo: verifica lettere, cifratura, decifratura, array e confronto</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-3);">
+          <strong>Materiale di riferimento:</strong> <code>01_sottoprogrammi.pdf</code> (pag. 1–20). <strong>Prossima unità:</strong> visibilità degli identificatori, record di attivazione e stack.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/04-1.js"></script>
+</body>
+</html>

@@ -185,7 +185,7 @@ window.LEZIONI_CATALOG = {
               slides: "PDF 01_strutture_controllo (pag. 1–15)",
               summary: "Costrutti if, if-else, else if e selezioni annidate, valori di verità (0 / ≠0), operatori relazionali e logici (&&, ||, !), corto circuito, precedenza, dangling else ed errori classici.",
               sections: 11,
-              figures: 6,
+              figures: 5,
               readTime: "30 min",
               status: "available",
               topics: ["selezione", "if", "else", "else if", "annidamento", "relazionali", "logici", "corto circuito", "precedenza", "dangling else", "valore assoluto", "voto"]
@@ -202,6 +202,141 @@ window.LEZIONI_CATALOG = {
               readTime: "32 min",
               status: "available",
               topics: ["esercizi", "multipli", "caratteri consecutivi", "triangolo", "valore assoluto", "bisestile", "promosso", "maggiore", "segno", "equazione", "voto"]
+            },
+            {
+              id: "programmazione-1/02.7",
+              code: "02.7",
+              title: "Strutture di iterazione",
+              href: "corsi/programmazione-1/02-7-strutture-di-iterazione.html",
+              slides: "PDF 01_strutture_controllo (pag. 16–33)",
+              summary: "Cicli while, for e do-while, fattoriale con accumulatore e controllo anti-overflow, contatori, autoincremento/autodecremento, cicli annidati ed errori tipici.",
+              sections: 11,
+              figures: 4,
+              readTime: "30 min",
+              status: "available",
+              topics: ["iterazione", "while", "for", "do-while", "fattoriale", "accumulatore", "overflow", "contatore", "autoincremento", "cicli annidati", "off-by-one"]
+            }
+          ],
+          showPlaceholderSlot: false
+        },
+        {
+          id: "03",
+          code: "Modulo 03",
+          title: "Array, cicli e matrici",
+          description: "Array monodimensionali, algoritmi iterativi senza array, esercizi e applicazioni avanzate (polinomi e istogrammi), matrici bidimensionali ed esercizi.",
+          lessons: [
+            {
+              id: "programmazione-1/03.1",
+              code: "03.1",
+              title: "Gli array: dichiarazione, indici, memoria e operazioni",
+              href: "corsi/programmazione-1/03-1-array-dichiarazione-indici-memoria.html",
+              slides: "PDF 01_array (14 pag.)",
+              summary: "Dichiarazione e indici da 0 a DIM-1, accessi fuori dai limiti (UB), memoria contigua e sizeof (%zu), divieto VLA, inizializzazione, scansione con for e copia elemento per elemento.",
+              sections: 10,
+              figures: 4,
+              readTime: "28 min",
+              status: "available",
+              topics: ["array", "vettore", "indici", "memoria contigua", "sizeof", "size_t", "vla", "inizializzazione", "for", "copia"]
+            },
+            {
+              id: "programmazione-1/03.2",
+              code: "03.2",
+              title: "Algoritmi iterativi senza array",
+              href: "corsi/programmazione-1/03-2-algoritmi-iterativi-senza-array.html",
+              slides: "PDF 03 (es. 1–5) · PDF 02 (es. 2–4)",
+              summary: "Otto esercizi iterativi (più variante -1) senza array: numeri pari, somma 0..n, multipli di 3, vocali fino a #, tabellina n×n, test di primalità, media fino a 0 e pari/dispari.",
+              sections: 2,
+              figures: 1,
+              readTime: "30 min",
+              status: "available",
+              topics: ["iterazione", "contatore", "accumulatore", "pari", "multipli", "vocali", "getchar", "eof", "sentinella", "tabellina", "primo", "break", "continue"]
+            },
+            {
+              id: "programmazione-1/03.3",
+              code: "03.3",
+              title: "Esercizi sugli array",
+              href: "corsi/programmazione-1/03-3-esercizi-sugli-array.html",
+              slides: "PDF 02 · PDF 03 · PDF 02_matrici",
+              summary: "Cinque esercizi completi sugli array: media di 15 interi, scansione diretta/inversa e conteggi, somme col precedente, coppia di somma massima e duplicazione delle vocali.",
+              sections: 2,
+              figures: 1,
+              readTime: "28 min",
+              status: "available",
+              topics: ["array", "media", "scansione inversa", "conteggi", "somme consecutive", "coppia massima", "vocali", "due indici"]
+            },
+            {
+              id: "programmazione-1/03.4",
+              code: "03.4",
+              title: "Polinomi e istogrammi verticali",
+              href: "corsi/programmazione-1/03-4-polinomi-e-istogrammi.html",
+              slides: "PDF 02_matrici (primi 3 es.)",
+              summary: "Prodotto di due polinomi di grado massimo 8 (tabella dei termini incrociati e risultato[i+j]) e istogrammi verticali verso il basso e verso l'alto con allineamento dinamico %*d.",
+              sections: 4,
+              figures: 2,
+              readTime: "30 min",
+              status: "available",
+              topics: ["polinomi", "grado", "convoluzione", "istogramma", "verticale", "massimo", "printf", "allineamento"]
+            },
+            {
+              id: "programmazione-1/03.5",
+              code: "03.5",
+              title: "Le matrici: dichiarazione, indici, memoria e cicli annidati",
+              href: "corsi/programmazione-1/03-5-matrici-dichiarazione-indici-memoria.html",
+              slides: "PDF 01_matrici (3 pag.)",
+              summary: "Array bidimensionali in C: dichiarazione m[RIGHE][COLONNE], indici (i, j), linearizzazione row-major k = i*C + j, sizeof, scansione per righe e colonne e copia cella per cella.",
+              sections: 8,
+              figures: 2,
+              readTime: "24 min",
+              status: "available",
+              topics: ["matrici", "array 2d", "row-major", "linearizzazione", "sizeof", "righe", "colonne", "copia"]
+            },
+            {
+              id: "programmazione-1/03.6",
+              code: "03.6",
+              title: "Esercizi sulle matrici: identità, rotazione e simmetria",
+              href: "corsi/programmazione-1/03-6-esercizi-sulle-matrici.html",
+              slides: "PDF 02_matrici (ultimi 3 es.)",
+              summary: "Tre esercizi completi sulle matrici quadrate: verifica identità 8×8, rotazione 90° antioraria 5×5 (con confronto trasposizione e oraria) e simmetria 5×5 sul triangolo superiore.",
+              sections: 5,
+              figures: 3,
+              readTime: "28 min",
+              status: "available",
+              topics: ["matrici", "identità", "diagonale principale", "rotazione", "antioraria", "trasposta", "simmetria"]
+            }
+          ],
+          showPlaceholderSlot: false
+        },
+        {
+          id: "04",
+          code: "Modulo 04",
+          title: "Sottoprogrammi e funzioni",
+          description: "Funzioni e procedure void, prototipi C17, visibilità e stack, passaggio dei parametri, esercizi su fattoriale/binomiale/composizione e cifrario di Cesare.",
+          lessons: [
+            {
+              id: "programmazione-1/04.1",
+              code: "04.1",
+              title: "I sottoprogrammi: funzioni, prototipi, definizione e chiamata",
+              href: "corsi/programmazione-1/04-1-sottoprogrammi-funzioni-prototipi.html",
+              slides: "PDF 01_sottoprogrammi (pag. 1–20)",
+              summary: "Modello black box, vantaggi e scomposizione funzionale, funzioni vs procedure void, prototipi (void) in C17, parametri formali/attuali, return, fattoriale e coefficiente binomiale.",
+              sections: 12,
+              figures: 4,
+              readTime: "30 min",
+              status: "available",
+              topics: ["sottoprogrammi", "funzioni", "void", "prototipo", "parametri", "return", "black box", "fattoriale", "binomiale"]
+            },
+            {
+              id: "programmazione-1/04.2",
+              code: "04.2",
+              title: "Visibilità, record di attivazione e stack",
+              href: "corsi/programmazione-1/04-2-visibilita-record-attivazione-stack.html",
+              slides: "PDF 01_sottoprogrammi (pag. 21–35)",
+              summary: "Struttura del programma, scope locale e globale, shadowing, struct, record di attivazione, stack LIFO (push/pop) con simulatore main -> a -> b -> c e chiamate ripetute.",
+              sections: 12,
+              figures: 3,
+              readTime: "28 min",
+              status: "available",
+              topics: ["scope", "visibilità", "shadowing", "record di attivazione", "stack", "lifo", "push", "pop", "durata di vita"]
             }
           ],
           showPlaceholderSlot: true

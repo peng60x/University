@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.1 Gli array: dichiarazione, indici, memoria e operazioni — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva sugli array monodimensionali in C: dichiarazione, indici 0..DIM-1, memoria contigua, sizeof, divieto VLA, inizializzazione, scansione con for e copia.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    @media (max-width: 1120px) { .split-2 { grid-template-columns: 1fr; } }
+
+    .mem-strip {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 4px;
+    }
+    @media (max-width: 1020px) { .mem-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .mem-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .mem-cell {
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: 8px 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), transform var(--fast) var(--ease);
+    }
+    .mem-cell:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .mem-cell.is-active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .mem-cell .mc-idx { font-size: 0.66rem; color: var(--text-muted); }
+    .mem-cell.is-active .mc-idx { color: var(--accent); font-weight: 600; }
+    .mem-cell .mc-val { font-size: 0.86rem; font-weight: 600; }
+    .mem-cell .mc-addr { font-size: 0.64rem; color: var(--text-dim); }
+
+    .arr-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 560px) { .arr-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .arr-cell {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: 10px 6px;
+      text-align: center;
+      font-family: var(--font-mono);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+    .arr-cell .ac-idx { font-size: 0.7rem; color: var(--text-muted); }
+    .arr-cell .ac-val { font-size: 1.02rem; font-weight: 600; color: var(--text); }
+    .arr-cell.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .arr-cell.is-ok .ac-val { color: var(--ok); }
+    .arr-cell.is-zero { border-style: dashed; background: var(--surface-2); }
+    .arr-cell.is-zero .ac-val { color: var(--text-muted); }
+    .arr-cell.is-unk { border-color: var(--warn); background: var(--warn-dim); }
+    .arr-cell.is-unk .ac-val { color: var(--warn); }
+    .arr-cell.is-hot { border-color: var(--accent); background: var(--accent-dim); }
+    .arr-cell.is-hot .ac-val { color: var(--accent); }
+    .arr-cell.is-mut { border-color: var(--risk); background: var(--risk-dim); }
+    .arr-cell.is-mut .ac-val { color: var(--risk); }
+
+    .bounds-row {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 4px;
+    }
+    @media (max-width: 780px) { .bounds-row { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .bnd-slot {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      padding: 8px 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .bnd-slot.is-oob { border-style: dashed; border-color: var(--risk); opacity: 0.75; color: var(--risk); }
+    .bnd-slot.is-sel-ok { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); font-weight: 600; opacity: 1; }
+    .bnd-slot.is-sel-bad { border-color: var(--risk); background: var(--risk-dim); color: var(--risk); font-weight: 600; opacity: 1; }
+
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.87rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/03.1">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 12</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Perché servono gli array</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Che cos'è un array</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Dichiarazione</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Indici e limiti</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Memoria e sizeof</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Dimensioni fisse e VLA</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Inizializzazione</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Operazioni ammesse</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Scansione con for</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Copiare un array</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto &amp; percorso</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.1 (Unità 1 PDF)</span><span class="dot-sep">·</span><span>PDF 01_array (14 pag.)</span></p>
+        <h1>Gli array: dichiarazione, indici, memoria e operazioni</h1>
+        <p class="lead">
+          Raggruppare più valori omogenei sotto un unico nome e accedervi con un indice: <strong>dichiarazione, indici da <code>0</code> a <code>DIM − 1</code>, memoria contigua, <code>sizeof</code>, regola anti-VLA, inizializzazione, cicli <code>for</code></strong> e copia elemento per elemento.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Mappa contigua di int v[12] (base ipotetica: 1000) · clicca una cella</span>
+              <div class="ctrl-row" role="group" aria-label="Dimensione del tipo">
+                <button type="button" class="player-btn" data-sz="1">char (1B)</button>
+                <button type="button" class="player-btn is-playing" data-sz="4">int (4B)</button>
+                <button type="button" class="player-btn" data-sz="8">double (8B)</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="mem-strip" id="mem-strip"></div>
+              <div class="sim-out is-ok" id="mem-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I dodici elementi dell'esempio di <code>01_array.pdf</code> occupano un'unica sequenza contigua di indirizzi: posizione di <code>v[i]</code> = base + <code>i × sizeof(tipo)</code>. Le dimensioni reali in byte vanno sempre lette con <code>sizeof</code>.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Perché servono gli array?</h2>
+        <div class="prose">
+          <p>Memorizzare sette temperature settimanali con variabili separate (<code>lun, mar, mer, ...</code>) si complica subito su un mese intero e impedisce a un ciclo di selezionarle automaticamente. Lo stesso vale per i vertici di un triangolo (<code>x1, x2, x3</code> e <code>y1, y2, y3</code>).</p>
+        </div>
+        <div class="split-2" style="margin-top: var(--s-3);">
+          <pre><code>/* Senza array: 7 nomi distinti */
+int lun, mar, mer, gio;
+int ven, sab, dom;
+
+scanf("%d", &amp;lun);
+scanf("%d", &amp;mar);
+/* ... ripetuto 7 (o 30) volte */</code></pre>
+          <pre><code>/* Con array: un nome + indice */
+int temperature[7];
+int x[3];  // x[0], x[1], x[2]
+int y[3];  // y[0], y[1], y[2]
+
+for (int i = 0; i &lt; 7; i++) {
+    scanf("%d", &amp;temperature[i]);
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Che cos'è un array?</h2>
+        <div class="prose">
+          <p>Un <strong>array</strong> (detto anche <em>vettore</em> quando monodimensionale) raggruppa valori correlati dello stesso tipo (<code>int</code>, <code>float</code>, <code>double</code>, <code>char</code> o tipi composti) in una sequenza ordinata:</p>
+        </div>
+        <div class="strip-4" style="margin-top: var(--s-3);">
+          <div><span class="label">01</span><h3>Stesso tipo</h3><p>Tutti gli elementi condividono lo stesso tipo di dato.</p></div>
+          <div><span class="label">02</span><h3>Indicizzati</h3><p>Ordinati e distinti tramite un indice intero.</p></div>
+          <div><span class="label">03</span><h3>Dimensione fissa</h3><p>Immutabile per l'intera durata dell'oggetto array.</p></div>
+          <div><span class="label">04</span><h3>Contigui</h3><p>Memorizzati in posizioni consecutive senza spazi.</p></div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Dichiarazione di un array</h2>
+        <div class="split-2" style="align-items: start;">
+          <pre><code class="language-c">tipo_dato nome[dimensione];
+
+int temperature[7];
+float voti[10];
+char lettere[5];</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Parte di <code>int temperature[7];</code></th><th>Significato</th></tr></thead>
+              <tbody>
+                <tr><td><code>int</code></td><td>Tipo di ogni elemento</td></tr>
+                <tr><td><code>temperature</code></td><td>Nome dell'array</td></tr>
+                <tr><td><code>7</code></td><td>Numero di elementi (costante positiva)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip warn">Attenzione</span>
+          <p>Dichiarare un array locale senza inizializzatore <strong>non</strong> assegna automaticamente zero agli elementi: occorre inizializzarli o scriverli prima di leggerli.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Indici e accessi fuori dai limiti</h2>
+        <div class="prose">
+          <p>In C gli indici partono da <strong><code>0</code></strong>: per un array di dimensione <code>DIM</code>, gli indici validi soddisfano $$0 \le i &lt; \mathrm{DIM}$$ (ultimo indice: <code>DIM − 1</code>). Ogni elemento può essere usato come una normale variabile (<code>temperature[0] = 12; temperature[0] = temperature[0] + 2;</code>) e anche una variabile intera può fungere da indice (<code>temperature[i]</code>).</p>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verifica limiti · int temperature[7] (indici validi: 0..6)</span>
+              <div class="ctrl-row">
+                <span class="ctrl-field"><label for="bnd-i">i =</label><input class="num-input" style="width:68px;" id="bnd-i" type="number" min="-1" max="8" value="1"></span>
+                <button type="button" class="player-btn" data-bi="-1">-1</button>
+                <button type="button" class="player-btn" data-bi="0">0</button>
+                <button type="button" class="player-btn" data-bi="3">3</button>
+                <button type="button" class="player-btn" data-bi="6">6</button>
+                <button type="button" class="player-btn" data-bi="7">7</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="bounds-row" id="bounds-row"></div>
+              <div class="sim-out" id="bounds-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Il C <strong>non controlla automaticamente</strong> i limiti dell'indice: scrivere su <code>temperature[-1]</code> o <code>temperature[7]</code> causa <em>comportamento indefinito</em> (può apparire funzionante, corrompere altri dati o arrestarsi in modo anomalo). Controllare sempre <code>i &gt;= 0 &amp;&amp; i &lt; DIM</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Organizzazione in memoria e <code>sizeof</code></h2>
+        <div class="prose">
+          <p>Se ogni elemento occupa <code>sizeof(tipo)</code> byte, l'array occupa $$\text{byte totali} = \mathrm{DIM} \cdot \mathrm{sizeof}(\text{tipo})$$ e la distanza dall'inizio all'elemento <code>i</code> è <code>i × sizeof(tipo)</code>. Il C non impone che <code>int</code> occupi sempre 4 byte: usare <code>sizeof</code> (tipo <code>size_t</code>, specificatore <strong><code>%zu</code></strong>).</p>
+        </div>
+        <div class="split-2" style="margin-top: var(--s-3); align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+
+#define DIM 12
+
+int main(void)
+{
+    int v[DIM];
+
+    printf("Elemento: %zu B\n",
+           sizeof(v[0]));
+    printf("Array: %zu B\n",
+           sizeof(v));
+    printf("Num. elem.: %zu\n",
+           sizeof(v) / sizeof(v[0]));
+
+    return 0;
+}</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Elemento</th><th class="num">Valore</th><th class="num">Indirizzo (base 1000)</th></tr></thead>
+              <tbody>
+                <tr><td><code>v[0]</code></td><td class="num">-45</td><td class="num">1000</td></tr>
+                <tr><td><code>v[1]</code></td><td class="num">6</td><td class="num">1004</td></tr>
+                <tr><td><code>v[2]</code></td><td class="num">0</td><td class="num">1008</td></tr>
+                <tr><td><code>v[3]</code></td><td class="num">72</td><td class="num">1012</td></tr>
+                <tr><td><code>v[11]</code></td><td class="num">78</td><td class="num">1044</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin: 6px 0 0;">La contiguità riguarda gli indirizzi del programma (virtuali), non richiede pagine fisiche contigue. <code>sizeof(v) / sizeof(v[0])</code> funziona qui perché <code>v</code> è un array, non un puntatore.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Dimensioni fisse (<code>#define</code>) e VLA</h2>
+        <div class="split-2">
+          <pre><code>/* CORRETTO: dimensione costante */
+#define DIM 10
+
+int v[DIM];
+
+/* In C17, const int n = 10; NON
+   è costante per la dimensione */</code></pre>
+          <pre><code>/* VLA: VIETATO nel corso */
+int n;
+scanf("%d", &amp;n);
+int x[n]; // facoltativo in C11/C17</code></pre>
+        </div>
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip risk">Regola del corso</span>
+          <p><strong>Non utilizzare VLA</strong> (Variable Length Array): sono facoltativi in C11/C17, non supportati ovunque e rischiosi se <code>n &lt;= 0</code>, non inizializzato o troppo grande. Dichiarare sempre la capacità con <code>#define DIM ...</code> (l'allocazione dinamica verrà trattata separatamente).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Inizializzazione degli array</h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esploratore forme di inizializzazione (5 elementi)</span>
+              <div class="ctrl-row" role="group" aria-label="Scegli inizializzazione">
+                <button type="button" class="player-btn is-playing" data-init="full">{4,7,2,9,1}</button>
+                <button type="button" class="player-btn" data-init="auto">[]={4,7,2,9,1}</button>
+                <button type="button" class="player-btn" data-init="part">{4,7}</button>
+                <button type="button" class="player-btn" data-init="zero">{0}</button>
+                <button type="button" class="player-btn" data-init="none">non iniz.</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="arr-5" id="init-cells"></div>
+              <div class="sim-out" id="init-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>L'inizializzatore tra graffe vale <strong>solo nella dichiarazione</strong>: scrivere successivamente <code>v = {4, 7, 2, 9, 1};</code> non è valido in C.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Operazioni sugli elementi vs sull'intero array</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Espressione</th><th>Esito / Significato</th></tr></thead>
+            <tbody>
+              <tr><td><code>x = v[1] * 7;</code></td><td><strong>Valida</strong>: moltiplica un singolo elemento (<code>20 * 7 = 140</code>)</td></tr>
+              <tr><td><code>v[0] = v[1] + v[2];</code></td><td><strong>Valida</strong>: assegna alla cella <code>0</code> (diventa <code>50</code>)</td></tr>
+              <tr><td><code>x = v * 7;</code></td><td><strong>Non valida</strong>: non si può moltiplicare il vettore intero</td></tr>
+              <tr><td><code>a = b;</code></td><td><strong>Non valida</strong> per due array</td></tr>
+              <tr><td><code>a == b</code></td><td>Confronta gli <strong>indirizzi</strong> (dopo conversione a puntatore), <em>non</em> i contenuti</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 9 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Scorrere, leggere e stampare un array con <code>for</code></h2>
+        <div class="split-2" style="align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+
+#define DIM 7
+
+int main(void)
+{
+    int temp[DIM];
+
+    for (int i = 0; i &lt; DIM; i++) {
+        printf("Giorno %d: ", i + 1);
+        if (scanf("%d", &amp;temp[i]) != 1) {
+            printf("Input non valido\n");
+            return 1;
+        }
+    }
+
+    printf("Temperature: ");
+    for (int i = 0; i &lt; DIM; i++) {
+        printf("%d", temp[i]);
+        if (i &lt; DIM - 1) {
+            printf(" ");
+        }
+    }
+    printf("\n");
+    return 0;
+}</code></pre>
+          <div>
+            <p class="label" style="margin-bottom: 6px;">Errori frequenti nei cicli sugli array</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Errore</th><th>Problema</th></tr></thead>
+                <tbody>
+                  <tr><td><code>for (i = 0; i &lt;= DIM; i++)</code></td><td>Accede a <code>v[DIM]</code> (fuori dai limiti!)</td></tr>
+                  <tr><td><code>for (i = 1; i &lt; DIM; i++)</code></td><td>Salta l'elemento <code>v[0]</code></td></tr>
+                  <tr><td><code>scanf("%d", v[i]);</code></td><td>Manca <code>&amp;</code> (indirizzo)</td></tr>
+                  <tr><td><code>printf("%d", &amp;v[i]);</code></td><td>Passa indirizzo invece del valore</td></tr>
+                  <tr><td><code>v[DIM]</code></td><td>Oltre l'ultimo indice (<code>DIM − 1</code>)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size: 0.84rem; color: var(--text-dim); margin-top: var(--s-2);">
+              Nel messaggio utente stampiamo <code>i + 1</code> (giorni 1–7), mentre nell'accesso all'array usiamo sempre <code>i</code> (0–6). Con input <code>12 14 11 15 17 16 13</code> stampa esattamente la sequenza separata da spazi.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Copiare un array (indipendenza dei contenuti)</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore copia elemento per elemento · for (i = 0; i &lt; 5; i++) a[i] = b[i];</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn is-playing" id="cp-step">Copia passo →</button>
+                <button type="button" class="player-btn" id="cp-all">Copia tutto</button>
+                <button type="button" class="player-btn" id="cp-mut">Esegui a[0] = 100</button>
+                <button type="button" class="player-btn" id="cp-reset">Reset</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <p class="label" style="margin-bottom: 6px;">Array sorgente b[5]</p>
+              <div class="arr-5" id="cp-b"></div>
+              <p class="label" style="margin: var(--s-3) 0 6px;">Array destinazione a[5]</p>
+              <div class="arr-5" id="cp-a"></div>
+              <div class="sim-out" id="cp-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Dopo la copia, <code>a</code> e <code>b</code> sono array distinti: modificare <code>a[0] = 100</code> non altera <code>b[0]</code> (che rimane <code>9</code>).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO & PERCORSO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto e struttura del percorso (Modulo 03)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Concetto</th><th>Regola da ricordare</th></tr></thead>
+            <tbody>
+              <tr><td>Array</td><td>Sequenza ordinata e contigua di elementi dello stesso tipo</td></tr>
+              <tr><td>Dichiarazione</td><td><code>int v[DIM];</code> con <code>#define DIM ...</code> (<strong>no VLA</strong>)</td></tr>
+              <tr><td>Indici validi</td><td>Da <code>0</code> a <code>DIM − 1</code> (oltre: comportamento indefinito)</td></tr>
+              <tr><td>Memoria</td><td><code>DIM * sizeof(tipo)</code> byte; <code>%zu</code> per stampare <code>size_t</code></td></tr>
+              <tr><td>Inizializzazione a 0</td><td><code>int v[DIM] = {0};</code> (solo in dichiarazione)</td></tr>
+              <tr><td>Lettura / Stampa</td><td><code>scanf("%d", &amp;v[i]);</code> / <code>printf("%d", v[i]);</code></td></tr>
+              <tr><td>Copia</td><td><code>a[i] = b[i];</code> in un ciclo <code>for (int i = 0; i &lt; DIM; i++)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: var(--s-5);">Percorso del Modulo 03 (6 unità progressive)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th class="num">Unità</th><th>Argomenti</th></tr></thead>
+            <tbody>
+              <tr><td class="num"><strong>1 (03.1)</strong></td><td>Array: dichiarazione, indici, memoria, dimensioni, inizializzazione, lettura, stampa e copia</td></tr>
+              <tr><td class="num">2</td><td>Algoritmi iterativi senza array: somme, conteggi, validazione, numeri primi, sentinelle e tabelline</td></tr>
+              <tr><td class="num">3</td><td>Esercizi sugli array: media, scansione diretta/inversa, conteggi, somme consecutive, coppia max e vocali</td></tr>
+              <tr><td class="num">4</td><td>Applicazioni avanzate degli array: prodotto di polinomi e istogrammi verticali</td></tr>
+              <tr><td class="num">5</td><td>Matrici: dichiarazione, righe e colonne, memoria e cicli annidati</td></tr>
+              <tr><td class="num">6</td><td>Esercizi sulle matrici: identità, rotazione di 90° antioraria e simmetria</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-3);">
+          <strong>Materiale di riferimento:</strong> <code>01_array.pdf</code> (14 pagine). <strong>Prossima unità:</strong> algoritmi iterativi senza array.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/03-1.js"></script>
+</body>
+</html>

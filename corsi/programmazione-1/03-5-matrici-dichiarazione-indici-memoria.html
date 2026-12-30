@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.5 Le matrici: dichiarazione, indici, memoria e cicli annidati — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva sulle matrici (array bidimensionali) in C: dichiarazione, righe e colonne, linearizzazione row-major k = i*C + j, sizeof, scansione per righe e colonne e copia.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    @media (max-width: 1120px) { .split-2 { grid-template-columns: 1fr; } }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.87rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+
+    .mat-grid {
+      display: inline-grid;
+      gap: 6px;
+    }
+    .mat-cell {
+      appearance: none;
+      min-width: 78px;
+      padding: 10px 8px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+    .mat-cell:hover { border-color: var(--accent); }
+    .mat-cell .mc-coord { font-size: 0.66rem; color: var(--text-muted); }
+    .mat-cell .mc-val { font-size: 0.96rem; font-weight: 600; }
+    .mat-cell.is-active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .mat-cell.is-active .mc-coord { color: var(--accent); font-weight: 600; }
+    .mat-cell.is-done { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .mat-cell.is-done .mc-coord { color: var(--ok); }
+
+    .lin-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .lin-cell {
+      appearance: none;
+      min-width: 60px;
+      padding: 7px 6px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .lin-cell:hover { border-color: var(--accent); }
+    .lin-cell .lc-k { font-size: 0.64rem; color: var(--text-muted); }
+    .lin-cell .lc-v { font-weight: 600; }
+    .lin-cell.is-active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .lin-cell.is-active .lc-k { color: var(--accent); font-weight: 600; }
+    .lin-cell.is-row0 { border-top: 3px solid var(--accent); }
+    .lin-cell.is-row1 { border-top: 3px solid var(--ok); }
+    .lin-cell.is-row2 { border-top: 3px solid var(--warn); }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/03.5">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Array 2D (matrici)</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Dichiarazione e forma</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Indici di riga e colonna</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Inizializzazione</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Memoria e sizeof</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Cicli annidati</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Copiare una matrice</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori frequenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.5 (Unità 5 PDF)</span><span class="dot-sep">·</span><span>PDF 01_matrici (3 pag.)</span></p>
+        <h1>Le matrici: dichiarazione, indici, memoria e cicli annidati</h1>
+        <p class="lead">
+          Un array i cui elementi sono altri array: <strong>dichiarazione <code>m[RIGHE][COLONNE]</code>, indici <code>(i, j)</code>, linearizzazione <em>row-major</em> in memoria (<code>k = i × C + j</code>), <code>sizeof</code></strong>, scansione per righe o per colonne e copia cella per cella.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Mappa 2D ↔ memoria linearizzata (row-major) · clicca una cella</span>
+              <div class="ctrl-row" role="group" aria-label="Scegli forma matrice">
+                <button type="button" class="player-btn is-playing" data-mf="3x3">3×3 (PDF)</button>
+                <button type="button" class="player-btn" data-mf="3x4">3×4 (rettangolare)</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <p class="label" style="margin-bottom: 6px;">Vista logica 2D (righe i × colonne j)</p>
+              <div style="overflow-x: auto;">
+                <div class="mat-grid" id="mat-2d"></div>
+              </div>
+              <p class="label" style="margin: var(--s-3) 0 6px;">Sequenza linearizzata in memoria (colori per riga)</p>
+              <div class="lin-strip" id="mat-1d"></div>
+              <div class="sim-out is-ok" id="mat-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>In C le matrici sono memorizzate <strong>per righe</strong> (<em>row-major</em>): nella formula <code>k = i × C + j</code> si moltiplica <code>i</code> per il <strong>numero di colonne <code>C</code></strong>, non per il numero di righe.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Dall'array monodimensionale alla matrice</h2>
+        <div class="prose">
+          <p>Un <strong>array bidimensionale</strong> (comunemente chiamato <em>matrice</em>) è un array i cui elementi sono a loro volta array monodimensionali dello stesso tipo e lunghezza. Servono due indici: la <strong>riga</strong> (<code>i</code>) e la <strong>colonna</strong> (<code>j</code>).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Dichiarazione di una matrice e numero di elementi</h2>
+        <div class="split-2" style="align-items: start;">
+          <div>
+            <pre><code>#define RIGHE 3
+#define COLONNE 4
+
+int matrice[RIGHE][COLONNE];</code></pre>
+            <div class="callout" style="margin-top: var(--s-3);">
+              <span class="chip">Nota sul PDF</span>
+              <p>Nel PDF compare <code>int matrice[DIM2][DIM1];</code>: è la <strong>posizione</strong> della dimensione nella dichiarazione a stabilire righe (1ª) e colonne (2ª), non il suo nome. Rispettare la regola del corso: dimensioni costanti e positive, <strong>niente VLA</strong>.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Dichiarazione</th><th class="num">Righe</th><th class="num">Colonne</th><th class="num">Elementi</th></tr></thead>
+              <tbody>
+                <tr><td><code>int a[2][3];</code></td><td class="num">2</td><td class="num">3</td><td class="num">6</td></tr>
+                <tr><td><code>int b[3][2];</code></td><td class="num">3</td><td class="num">2</td><td class="num">6</td></tr>
+                <tr><td><code>int c[3][4];</code></td><td class="num">3</td><td class="num">4</td><td class="num">12</td></tr>
+                <tr><td><code>int d[5][5];</code></td><td class="num">5</td><td class="num">5</td><td class="num">25</td></tr>
+                <tr><td><code>int e[8][8];</code></td><td class="num">8</td><td class="num">8</td><td class="num">64</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>$$N = R \cdot C$$ Una matrice è <strong>quadrata</strong> quando <code>R == C</code>; altrimenti è rettangolare non quadrata (es. <code>2×3</code> e <code>3×2</code> hanno entrambe 6 elementi ma forme diverse).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Indici di riga e colonna</h2>
+        <div class="prose">
+          <p>$$0 \le i &lt; R, \qquad 0 \le j &lt; C$$ Il primo indice seleziona la riga; il secondo l'elemento di quella riga. Il C non controlla i limiti: accedere fuori dai range provoca <strong>comportamento indefinito</strong>, anche se la posizione ricade su una riga adiacente.</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table">
+            <thead><tr><th>Espressione (<code>int m[3][4];</code>)</th><th>Validità</th></tr></thead>
+            <tbody>
+              <tr><td><code>m[0][0]</code></td><td>Valida: prima riga, prima colonna</td></tr>
+              <tr><td><code>m[1][2]</code></td><td>Valida: seconda riga, terza colonna</td></tr>
+              <tr><td><code>m[2][3]</code></td><td>Valida: ultima riga, ultima colonna</td></tr>
+              <tr><td><code>m[3][0]</code></td><td>Non valida: riga fuori dai limiti</td></tr>
+              <tr><td><code>m[0][4]</code></td><td>Non valida: colonna fuori dai limiti</td></tr>
+              <tr><td><code>m[-1][1]</code></td><td>Non valida: riga negativa</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Inizializzazione delle matrici</h2>
+        <div class="split-2">
+          <pre><code class="language-c">/* Completa per righe */
+int m[2][3] = {
+    {10, 20, 30},
+    {40, 50, 60}
+};
+
+/* Tutti gli elementi a zero */
+int z[2][3] = {{0}};</code></pre>
+          <pre><code class="language-c">/* Parziale: mancanti = 0 */
+int p[2][3] = {
+    {1, 2},   // riga 0: 1, 2, 0
+    {3}       // riga 1: 3, 0, 0
+};
+
+/* Locale non inizializzata:
+   valori indeterminati! */
+int u[2][3];</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Memoria e verifica con <code>sizeof</code></h2>
+        <div class="prose">
+          <p>$$k = i \cdot C + j, \qquad \text{offset} = (i \cdot C + j) \cdot \operatorname{sizeof}(T)$$ Benché il PDF parli di locazioni fisiche contigue, la garanzia del C riguarda la contiguità nello <strong>spazio di indirizzamento del programma</strong>. Con <code>sizeof</code> (specificatore <code>%zu</code>):</p>
+        </div>
+        <div class="split-2" style="margin-top: var(--s-3); align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+#define RIGHE 3
+#define COLONNE 4
+
+int main(void)
+{
+    int m[RIGHE][COLONNE];
+
+    printf("Cella: %zu B\n",
+           sizeof(m[0][0]));
+    printf("Riga:  %zu B\n",
+           sizeof(m[0]));
+    printf("Matr.: %zu B\n",
+           sizeof(m));
+    printf("Righe: %zu\n",
+           sizeof(m) / sizeof(m[0]));
+    printf("Col.:  %zu\n",
+           sizeof(m[0]) /
+           sizeof(m[0][0]));
+    return 0;
+}</code></pre>
+          <pre data-no-code-tools="true"><code>/* Possibile output (int = 4 B): */
+Byte di un elemento: 4
+Byte di una riga:    16
+Byte della matrice:  48
+Righe:               3
+Colonne:             4</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6: SCANSIONE ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Scorrere una matrice: per righe vs per colonne</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore ordine di visita su m[2][3]</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn is-playing" id="sc-row">Per righe (i, j)</button>
+                <button type="button" class="player-btn" id="sc-col">Per colonne (j, i)</button>
+                <button type="button" class="player-btn" id="sc-step">Passo →</button>
+                <button type="button" class="player-btn" id="sc-reset">Reset</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="mat-grid" id="scan-grid"></div>
+              <div class="sim-out is-ok" id="scan-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>La scansione <strong>per righe</strong> segue l'ordine effettivo in memoria; la scansione <strong>per colonne</strong> cambia solo l'ordine di visita, non la disposizione in memoria. Il <code>\n</code> va sempre fuori dal ciclo interno.</figcaption>
+        </figure>
+
+        <div class="split-2" style="margin-top: var(--s-4);">
+          <pre><code>/* Acquisizione e stampa per righe */
+for (int i = 0; i &lt; RIGHE; i++) {
+    for (int j = 0; j &lt; COLONNE; j++) {
+        scanf("%d", &amp;m[i][j]);
+    }
+}
+
+for (int i = 0; i &lt; RIGHE; i++) {
+    for (int j = 0; j &lt; COLONNE; j++) {
+        printf("%d ", m[i][j]);
+    }
+    printf("\n");
+}</code></pre>
+          <pre><code>/* Scansione per colonne */
+for (int j = 0; j &lt; COLONNE; j++) {
+    for (int i = 0; i &lt; RIGHE; i++) {
+        printf("%d ", m[i][j]);
+    }
+    printf("\n");
+}
+/* Output su {{10,20,30},{40,50,60}}:
+   10 40
+   20 50
+   30 60 */</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Copiare una matrice</h2>
+        <div class="prose">
+          <p>Non sono validi né <code>a = b;</code> né <code>a[i] = b[i];</code> (anche una singola riga è un array!). Occorre copiare cella per cella con due cicli annidati; dopo la copia, modificare <code>a[0][0] = 100;</code> lascia invariato <code>b[0][0]</code> (che resta <code>10</code>).</p>
+        </div>
+        <pre style="margin-top: var(--s-3);"><code class="language-c">for (int i = 0; i &lt; RIGHE; i++) {
+    for (int j = 0; j &lt; COLONNE; j++) {
+        a[i][j] = b[i][j];
+    }
+}</code></pre>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Errore</th><th>Conseguenza</th></tr></thead>
+            <tbody>
+              <tr><td>Confondere <code>m[RIGHE][COLONNE]</code> e <code>m[COLONNE][RIGHE]</code></td><td>Forma diversa da quella richiesta</td></tr>
+              <tr><td>Usare <code>i &lt;= RIGHE</code> o <code>j &lt;= COLONNE</code></td><td>Accesso fuori dai limiti (UB)</td></tr>
+              <tr><td>Scrivere <code>m[i, j]</code></td><td>In C la virgola ha un altro significato: errato!</td></tr>
+              <tr><td>Invertire <code>i</code> e <code>j</code> senza cambiare i limiti</td><td>Valori sbagliati o accesso fuori limiti</td></tr>
+              <tr><td><code>scanf("%d", m[i][j]);</code> / <code>printf("%d", &amp;m[i][j]);</code></td><td>Indirizzo mancante / tipo non corrispondente</td></tr>
+              <tr><td><code>\n</code> dentro il ciclo interno</td><td>Una sola cella per riga</td></tr>
+              <tr><td>Usare <code>R</code> al posto di <code>C</code> in <code>i × C + j</code></td><td>Offset errato per matrici non quadrate</td></tr>
+              <tr><td><code>a = b;</code> oppure <code>a[i] = b[i];</code></td><td>Assegnazione non valida tra array</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Concetto</th><th>Regola da ricordare</th></tr></thead>
+            <tbody>
+              <tr><td>Dichiarazione</td><td><code>int m[RIGHE][COLONNE];</code> (dimensioni costanti, no VLA)</td></tr>
+              <tr><td>Indici validi</td><td><code>0 &lt;= i &lt; RIGHE</code> e <code>0 &lt;= j &lt; COLONNE</code></td></tr>
+              <tr><td>Memoria</td><td>Per righe (<em>row-major</em>), posizione lineare <code>i × COLONNE + j</code></td></tr>
+              <tr><td>Inizializzazione a 0</td><td><code>int m[RIGHE][COLONNE] = {{0}};</code></td></tr>
+              <tr><td>Scansione e copia</td><td>Due cicli annidati (<code>\n</code> fuori dal ciclo interno)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Prossima unità:</strong> esercizi sulle matrici — matrice identità, rotazione di 90° in senso antiorario e simmetria rispetto alla diagonale principale.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/03-5.js"></script>
+</body>
+</html>

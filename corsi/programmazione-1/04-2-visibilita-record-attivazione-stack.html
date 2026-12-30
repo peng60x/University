@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.2 Visibilità, record di attivazione e stack — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva su scope locale e globale, shadowing, struct, record di attivazione, stack LIFO (push/pop) e sequenza di chiamate annidate main -> a -> b -> c in C.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    @media (max-width: 1120px) { .split-2 { grid-template-columns: 1fr; } }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+
+    .stack-layout {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.1fr);
+      gap: var(--s-4);
+      align-items: end;
+    }
+    @media (max-width: 760px) { .stack-layout { grid-template-columns: 1fr; align-items: stretch; } }
+    .stack-well {
+      border: 2px solid var(--border-bright);
+      border-top: 0;
+      border-radius: 0 0 8px 8px;
+      min-height: 220px;
+      padding: 10px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+    }
+    .stack-frame {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-dim);
+    }
+    .stack-frame.is-top {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .stack-empty {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 16px 0;
+    }
+
+    .env-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 680px) { .env-grid { grid-template-columns: 1fr; } }
+    .env-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+    .env-box.is-active { border-color: var(--accent); }
+    .env-box.is-off { opacity: 0.55; border-style: dashed; }
+    .env-box .eb-title { font-weight: 600; color: var(--accent); margin-bottom: 6px; display: block; font-size: 0.78rem; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/04.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 14</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Come vengono eseguiti</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Struttura di un programma</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Visibilità (scope)</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Stessi nomi in funzioni diverse</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Blocchi, shadowing e struct</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Dove vivono i dati</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Record di attivazione</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Stack e logica LIFO</a></li>
+        <li><a href="#sec-9"><span class="toc-num">09</span>Esempio: main, a, b, c</a></li>
+        <li><a href="#sec-10"><span class="toc-num">10</span>Chiamate ripetute</a></li>
+        <li><a href="#sec-11"><span class="toc-num">11</span>Scope vs durata di vita</a></li>
+        <li><a href="#sec-12"><span class="toc-num">12</span>Errori frequenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.2 (Unità 2 PDF)</span><span class="dot-sep">·</span><span>PDF 01_sottoprogrammi (pag. 21–35)</span></p>
+        <h1>Esecuzione dei sottoprogrammi: visibilità, record di attivazione e stack</h1>
+        <p class="lead">
+          Due concetti chiave per capire cosa accade a tempo di esecuzione: lo <strong>scope (visibilità)</strong> dei nomi nel codice sorgente e lo <strong>stack LIFO</strong> dei record di attivazione che gestisce chiamate annidate, ambienti locali e ritorni.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore Stack LIFO · main() → a() → b() → c()</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" id="st-prev">← Prec.</button>
+                <button type="button" class="player-btn is-playing" id="st-next">Succ. →</button>
+                <button type="button" class="player-btn" id="st-reset">Reset</button>
+                <span id="st-pos" style="font-family:var(--font-mono);font-size:0.82rem;color:var(--text-dim);"></span>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="stack-layout">
+                <div>
+                  <span class="label" style="display:block;margin-bottom:6px;">Stack (base in basso → cima in alto)</span>
+                  <div class="stack-well" id="st-well"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:var(--s-3);">
+                  <div class="sim-out is-ok" id="st-desc"></div>
+                  <div>
+                    <span class="label" style="display:block;margin-bottom:4px;">Output accumulato (stdout)</span>
+                    <div class="sim-out" id="st-out" style="min-height:110px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Logica <strong>LIFO (Last In, First Out)</strong>: <em>push</em> alla chiamata, <em>pop</em> al ritorno. Le chiamate scendono <code>main → a → b → c</code>; i ritorni risalgono nell'ordine inverso <code>c → b → a → main</code>.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Come vengono eseguiti i sottoprogrammi?</h2>
+        <div class="strip-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);">
+          <div style="border:1px solid var(--border);border-radius:var(--r-2);background:var(--surface);padding:var(--s-4);">
+            <span class="label">Visibilità (scope)</span>
+            <h3 style="margin:6px 0;">Dove vale un nome?</h3>
+            <p style="margin:0;font-size:0.9rem;color:var(--text-dim);">Determina in quale parte del codice sorgente un identificatore denota l'oggetto dichiarato con quel nome.</p>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--r-2);background:var(--surface);padding:var(--s-4);">
+            <span class="label">Record di attivazione</span>
+            <h3 style="margin:6px 0;">Dove vivono i dati?</h3>
+            <p style="margin:0;font-size:0.9rem;color:var(--text-dim);">Contiene parametri, variabili locali automatiche e dati di ritorno associati a una specifica chiamata.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Struttura ordinata di un programma in C</h2>
+        <div class="split-2">
+          <pre><code>#include &lt;stdio.h&gt;   // Direttiva
+#define N 5            // Macro
+
+// Dichiarativa globale
+int quadrato(int n);
+void stampa_risultato(int v);
+
+int main(void)
+{
+    int n = N;
+    int r = quadrato(n);
+    stampa_risultato(r);
+    return 0;
+}
+
+int quadrato(int n)
+{
+    return n * n;
+}
+
+void stampa_risultato(int v)
+{
+    printf("Risultato: %d\n", v);
+}</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Parte</th><th>Contenuto</th></tr></thead>
+              <tbody>
+                <tr><td>Direttiva</td><td><code>#include</code>, <code>#define</code> (preprocessore; non è una variabile)</td></tr>
+                <tr><td>Globale</td><td>Tipi, oggetti globali e prototipi</td></tr>
+                <tr><td><code>main</code></td><td>Coordina chiamate e logica principale</td></tr>
+                <tr><td>Sottoprogrammi</td><td>Definizioni con dichiarazioni locali e corpo</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:0.83rem;color:var(--text-dim);margin-top:var(--s-3);">In C17 le dichiarazioni locali possono comparire anche tra le istruzioni, non solo all'inizio della funzione. Le definizioni possono anche precedere il <code>main</code> se ogni chiamata vede una dichiarazione.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Visibilità degli identificatori (scope)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Elemento</th><th>Dove è dichiarato</th><th>Ambito di visibilità</th></tr></thead>
+            <tbody>
+              <tr><td>Funzione con prototipo globale</td><td>Esterno alle funzioni</td><td>Dal prototipo a fine file (salvo nascondimento)</td></tr>
+              <tr><td>Variabile globale</td><td>Esterno alle funzioni</td><td>Dalla dichiarazione a fine file (preferire parametri/return)</td></tr>
+              <tr><td>Macro (<code>#define</code>)</td><td>Preprocessore</td><td>Occorrenze successive alla definizione</td></tr>
+              <tr><td>Parametro formale</td><td>Intestazione definizione</td><td>Corpo della funzione (non nel prototipo!)</td></tr>
+              <tr><td>Variabile locale</td><td>Dentro un blocco</td><td>Dalla dichiarazione a fine blocco</td></tr>
+              <tr><td>Contatore di un <code>for</code></td><td>Intestazione del <code>for</code></td><td>Solo dentro il ciclo (condizione, corpo, passo)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Variabili con lo stesso nome in funzioni diverse</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Traccia ambienti locali · main(x=10, y=5) chiama f(x)</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" id="ev-prev">← Prec.</button>
+                <button type="button" class="player-btn is-playing" id="ev-next">Succ. →</button>
+                <span id="ev-pos" style="font-family:var(--font-mono);font-size:0.82rem;color:var(--text-dim);"></span>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="env-grid" id="ev-grid"></div>
+              <div class="sim-out is-ok" id="ev-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span><code>x</code> e <code>y</code> in <code>f</code> sono oggetti distinti da <code>x</code> e <code>y</code> nel <code>main</code>: output finale <code>main prima: x=10, y=5</code> → <code>f: x=1, y=1</code> → <code>main dopo: x=10, y=5</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Blocchi, <em>shadowing</em> e campi delle <code>struct</code></h2>
+        <div class="split-2">
+          <pre><code>#include &lt;stdio.h&gt;
+int x = 10;          // Globale
+void mostra_globale(void);
+
+int main(void)
+{
+    int x = 20;      // Locale
+    printf("Main: %d\n", x);
+    {
+        int x = 30;  // Blocco
+        printf("Blocco: %d\n", x);
+    }
+    printf("Dopo: %d\n", x);
+    mostra_globale();
+    return 0;
+}
+
+void mostra_globale(void)
+{
+    printf("Globale: %d\n", x);
+}</code></pre>
+          <div>
+            <pre data-no-code-tools="true"><code>Main: 20
+Blocco: 30
+Dopo: 20
+Globale: 10</code></pre>
+            <div class="prose" style="margin-top: var(--s-3);">
+              <p>Una dichiarazione interna può nascondere (<em>shadowing</em>) un nome esterno senza distruggerlo. Evitare lo shadowing involontario scegliendo nomi chiari.</p>
+              <p><strong>Campi di <code>struct</code>:</strong> i membri di <code>struct Punto { int x; int y; };</code> non sono variabili ordinarie a sé stanti, ma si accedono attraverso un oggetto (es. <code>p.x</code>, <code>q.x</code>).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Dove vengono conservati i dati durante l'esecuzione?</h2>
+        <div class="prose">
+          <p>Quando <code>main</code> chiama <code>a</code>, <code>a</code> chiama <code>b</code> e <code>b</code> chiama <code>c</code>, le funzioni precedenti non sono terminate: restano <strong>sospese</strong> in attesa del ritorno. Il modello deve quindi conservare i dati locali distinti di ogni chiamata attiva e le informazioni per riprendere ciascun chiamante.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Record di attivazione (<em>stack frame</em>)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Componente</th><th>Funzione</th></tr></thead>
+            <tbody>
+              <tr><td>Parametri formali</td><td>Dati ricevuti dal chiamante</td></tr>
+              <tr><td>Variabili locali automatiche</td><td>Dati usati durante quell'attivazione</td></tr>
+              <tr><td>Informazioni di ritorno</td><td>Consentono di riprendere il chiamante nel punto corretto</td></tr>
+              <tr><td>Dati di gestione</td><td>Informazioni di supporto dipendenti dall'implementazione</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip">Nota tecnica</span>
+          <p>Il record è un modello concettuale: lo standard C non impone che tutto risieda fisicamente nello stack (il compilatore può usare registri e ottimizzazioni). Chiamate successive come <code>quadrato(4)</code> e <code>quadrato(7)</code> generano attivazioni distinte.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Lo stack e la logica LIFO</h2>
+        <div class="prose">
+          <p>Come una pila di piatti: si aggiunge in cima (<strong>Push</strong> alla chiamata) e si rimuove dalla cima (<strong>Pop</strong> al ritorno). È gestito automaticamente dall'ambiente di esecuzione; troppe attivazioni contemporanee possono esaurire lo spazio disponibile.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 9 ================= -->
+      <section class="unit" id="sec-9">
+        <p class="sec-kicker">Sezione 09</p>
+        <h2>Codice completo dell'esempio <code>main, a, b, c</code></h2>
+        <div class="split-2">
+          <pre><code>#include &lt;stdio.h&gt;
+void a(void);
+void b(void);
+void c(void);
+
+int main(void) { a(); return 0; }
+
+void a(void) {
+    printf("Esecuzione di a\n");
+    b();
+    printf("Termine di a\n");
+}
+void b(void) {
+    printf("Esecuzione di b\n");
+    c();
+    printf("Termine di b\n");
+}
+void c(void) {
+    printf("Esecuzione di c\n");
+    printf("Termine di c\n");
+}</code></pre>
+          <div>
+            <pre data-no-code-tools="true"><code>Esecuzione di a
+Esecuzione di b
+Esecuzione di c
+Termine di c
+Termine di b
+Termine di a</code></pre>
+            <div class="prose" style="margin-top: var(--s-3);">
+              <p>$$\mathrm{main} \longrightarrow a \longrightarrow b \longrightarrow c$$ $$c \longrightarrow b \longrightarrow a \longrightarrow \mathrm{main}$$</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 10 ================= -->
+      <section class="unit" id="sec-10">
+        <p class="sec-kicker">Sezione 10</p>
+        <h2>Chiamate ripetute e ambiente locale</h2>
+        <div class="split-2" style="align-items: center;">
+          <pre><code>void incrementa(void)
+{
+    int contatore = 0;
+    contatore++;
+    printf("%d\n", contatore);
+}
+
+int main(void)
+{
+    incrementa();  // stampa 1
+    incrementa();  // stampa ancora 1
+    return 0;
+}</code></pre>
+          <div class="prose">
+            <p>Output: <strong><code>1</code></strong> e poi ancora <strong><code>1</code></strong>! Una variabile locale automatica viene ricreata e reinizializzata a ogni nuova attivazione: non conserva il valore della chiamata precedente (a differenza di variabili globali o <code>static</code>).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 11 ================= -->
+      <section class="unit" id="sec-11">
+        <p class="sec-kicker">Sezione 11</p>
+        <h2>Visibilità (scope) e durata di vita non coincidono</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Proprietà</th><th>Domanda a cui risponde</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Scope (visibilità)</strong></td><td>In quale parte del codice sorgente il nome è utilizzabile?</td></tr>
+              <tr><td><strong>Durata di vita</strong></td><td>Per quanto tempo l'oggetto esiste durante l'esecuzione?</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: var(--s-2);">Una variabile locale del <code>main</code> continua a esistere mentre una seconda funzione è in esecuzione, pur non essendo visibile per nome al suo interno. Una globale nascosta da shadowing continua a esistere senza essere modificata.</p>
+      </section>
+
+      <!-- ================= SEZIONE 12 ================= -->
+      <section class="unit" id="sec-12">
+        <p class="sec-kicker">Sezione 12</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Errore</th><th>Spiegazione</th></tr></thead>
+            <tbody>
+              <tr><td>Usare una locale di un'altra funzione per nome</td><td>Non appartiene all'ambiente locale corrente</td></tr>
+              <tr><td>Pensare che nomi uguali in funzioni diverse siano la stessa variabile</td><td>Gli ambiti sono distinti</td></tr>
+              <tr><td>Confondere una macro con una variabile globale</td><td>Le macro sono gestite dal preprocessore</td></tr>
+              <tr><td>Confondere visibilità e durata di vita</td><td>Esistere in memoria ≠ essere visibile per nome</td></tr>
+              <tr><td>Pensare che una locale automatica ricordi il valore tra chiamate</td><td>Ogni attivazione crea oggetti locali distinti</td></tr>
+              <tr><td>Confondere LIFO con FIFO</td><td>LIFO rimuove l'ultima attivazione inserita</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 116" role="img" aria-label="Ciclo di vita del record di attivazione: chiamata, creazione, esecuzione, termine, rilascio, ripresa">
+                <defs><marker id="ah-lf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                <path class="edge-path is-hot" d="M140 58 H156" marker-end="url(#ah-lf)"/>
+                <path class="edge-path is-hot" d="M284 58 H300" marker-end="url(#ah-lf)"/>
+                <path class="edge-path is-hot" d="M428 58 H444" marker-end="url(#ah-lf)"/>
+                <path class="edge-path is-hot" d="M572 58 H588" marker-end="url(#ah-lf)"/>
+                <path class="edge-path is-hot" d="M716 58 H732" marker-end="url(#ah-lf)"/>
+                <rect class="node-box is-key" x="14" y="28" width="126" height="60" rx="7"/>
+                <text class="accent-t" x="77" y="55" text-anchor="middle" font-size="11.5" font-weight="600">main chiama f</text>
+                <text class="dim-t" x="77" y="73" text-anchor="middle" font-size="10">invocazione</text>
+                <rect class="node-box" x="158" y="28" width="126" height="60" rx="7"/>
+                <text x="221" y="55" text-anchor="middle" font-size="11.5" font-weight="600">Push record f</text>
+                <text class="dim-t" x="221" y="73" text-anchor="middle" font-size="10">creazione</text>
+                <rect class="node-box" x="302" y="28" width="126" height="60" rx="7"/>
+                <text x="365" y="55" text-anchor="middle" font-size="11.5" font-weight="600">Esegue f</text>
+                <text class="dim-t" x="365" y="73" text-anchor="middle" font-size="10">dati locali</text>
+                <rect class="node-box" x="446" y="28" width="126" height="60" rx="7"/>
+                <text x="509" y="55" text-anchor="middle" font-size="11.5" font-weight="600">f termina</text>
+                <text class="dim-t" x="509" y="73" text-anchor="middle" font-size="10">return</text>
+                <rect class="node-box" x="590" y="28" width="126" height="60" rx="7"/>
+                <text x="653" y="55" text-anchor="middle" font-size="11.5" font-weight="600">Pop record f</text>
+                <text class="dim-t" x="653" y="73" text-anchor="middle" font-size="10">rilascio</text>
+                <rect class="node-box is-ok" x="734" y="28" width="132" height="60" rx="7"/>
+                <text class="ok-t" x="800" y="55" text-anchor="middle" font-size="11.5" font-weight="600">Riprende main</text>
+                <text class="dim-t" x="800" y="73" text-anchor="middle" font-size="10">dopo chiamata</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Ogni chiamata crea un proprio record di attivazione sullo stack e lo rilascia al ritorno.</figcaption>
+        </figure>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Prossima unità:</strong> scambio di informazioni tra chiamante e chiamato, passaggio per valore e introduzione al passaggio per indirizzo.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/04-2.js"></script>
+</body>
+</html>

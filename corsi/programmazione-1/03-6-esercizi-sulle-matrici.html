@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.6 Esercizi sulle matrici: identità, rotazione e simmetria — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Tre esercizi completi e interattivi sulle matrici quadrate in C: verifica matrice identità 8×8, rotazione di 90° antioraria 5×5 e simmetria rispetto alla diagonale principale 5×5.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    @media (max-width: 1120px) { .split-2 { grid-template-columns: 1fr; } }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+
+    .mat-wrap { overflow-x: auto; }
+    .m-grid {
+      display: inline-grid;
+      gap: 4px;
+    }
+    .m-btn {
+      appearance: none;
+      width: 44px;
+      height: 40px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .m-btn.is-sm { width: 34px; height: 32px; font-size: 0.78rem; }
+    .m-btn:hover { border-color: var(--accent); }
+    .m-btn.is-diag { border-color: var(--accent-line); background: var(--accent-dim); color: var(--accent); }
+    .m-btn.is-ok { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .m-btn.is-bad { border-color: var(--risk); background: var(--risk-dim); color: var(--risk); }
+    .m-btn.is-sel { border-color: var(--accent); background: var(--accent); color: #fff; }
+    [data-theme="dark"] .m-btn.is-sel { color: #0E131D; }
+    .m-btn.is-upper { border-style: dashed; border-color: var(--accent-line); }
+
+    .rot-pair {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-5);
+      align-items: center;
+    }
+    .rot-arrow {
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/03.6">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 7</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Concetti preliminari</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Matrice identità (8×8)</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Rotazione 90° (5×5)</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Simmetria (5×5)</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto ed errori</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto &amp; percorso</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.6 (Unità 6 PDF)</span><span class="dot-sep">·</span><span>PDF 02_matrici (ultimi 3 es.)</span></p>
+        <h1>Esercizi sulle matrici: identità, rotazione e simmetria</h1>
+        <p class="lead">
+          Tre esercizi completi e interattivi su matrici quadrate con dimensioni costanti (nessun VLA): <strong>verifica della matrice identità <code>8×8</code>, rotazione antioraria di <code>90°</code> (<code>5×5</code>) e simmetria rispetto alla diagonale principale (<code>5×5</code>)</strong>.
+        </p>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Concetti preliminari sulle matrici quadrate</h2>
+        <div class="prose">
+          <p>In una matrice quadrata <code>m[DIM][DIM]</code> gli indici <code>i</code> (riga) e <code>j</code> (colonna) vanno entrambi da <code>0</code> a <code>DIM − 1</code>. La <strong>diagonale principale</strong> raccoglie le posizioni con <code>i == j</code> (sopra: <code>i &lt; j</code>; sotto: <code>i &gt; j</code>). Da non confondere con la diagonale <em>secondaria</em> (<code>i + j == DIM − 1</code>).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2: IDENTITÀ ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio 1</p>
+        <h2>Verificare una matrice identità (<code>8×8</code>)</h2>
+        <div class="prose">
+          <p>Una matrice quadrata è <strong>identità</strong> se vale <code>1</code> sulla diagonale principale (<code>i == j</code>) e <code>0</code> in tutte le altre posizioni (<code>i != j</code>). Per <code>8×8</code>: 8 celle diagonali e 56 fuori diagonale.</p>
+          <p>$$I_{ij} = \begin{cases} 1 &amp; \text{se } i = j \\ 0 &amp; \text{se } i \ne j \end{cases}$$</p>
+        </div>
+
+        <figure class="fig" id="fig-1" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verificatore matrice identità · clicca una cella (0 → 1 → 2)</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn is-playing" data-id-sz="3">3×3</button>
+                <button type="button" class="player-btn" data-id-sz="8">8×8</button>
+                <button type="button" class="player-btn" data-id-pre="ok">Identità</button>
+                <button type="button" class="player-btn" data-id-pre="diag">A[1][1]=2</button>
+                <button type="button" class="player-btn" data-id-pre="off">B[1][0]=3</button>
+                <button type="button" class="player-btn" data-id-pre="zero">Tutta 0</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="mat-wrap"><div class="m-grid" id="id-grid"></div></div>
+              <div class="sim-out is-ok" id="id-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La prima violazione trovata imposta <code>identita = 0</code> e interrompe entrambi i cicli grazie a <code>break</code> (ciclo interno) e <code>identita == 1</code> (ciclo esterno).</figcaption>
+        </figure>
+
+        <div class="split-2" style="margin-top: var(--s-4); align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+#define DIM 8
+
+int main(void)
+{
+    int m[DIM][DIM];
+    int identita = 1;
+
+    for (int i = 0; i &lt; DIM; i++) {
+        for (int j = 0; j &lt; DIM; j++) {
+            if (scanf("%d", &amp;m[i][j])
+                != 1) {
+                return 1;
+            }
+        }
+    }
+
+    for (int i = 0;
+         i &lt; DIM &amp;&amp; identita == 1;
+         i++) {
+        for (int j = 0; j &lt; DIM; j++) {
+            if ((i == j &amp;&amp;
+                 m[i][j] != 1) ||
+                (i != j &amp;&amp;
+                 m[i][j] != 0)) {
+                identita = 0;
+                break;
+            }
+        }
+    }
+
+    printf("%d\n", identita);
+    return 0;
+}</code></pre>
+          <pre><code class="language-c">/* Forma alternativa equivalente */
+int atteso;
+
+if (i == j) {
+    atteso = 1;
+} else {
+    atteso = 0;
+}
+
+if (m[i][j] != atteso) {
+    identita = 0;
+    break;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3: ROTAZIONE ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 2</p>
+        <h2>Ruotare una matrice di 90° in senso antiorario (<code>5×5</code>)</h2>
+        <div class="prose">
+          <p>Per ruotare verso sinistra senza sovrascrivere valori ancora necessari, usiamo una <strong>seconda matrice <code>b</code></strong>. La riga di destinazione dipende dalla colonna originale letta al contrario; la colonna di destinazione è la riga originale:</p>
+          <p>$$i' = \mathrm{DIM} - 1 - j, \qquad j' = i \qquad \Longrightarrow \qquad \texttt{b[DIM - 1 - j][i] = a[i][j]}$$</p>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Mappa trasformazione A → B · clicca una cella in A</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn is-playing" data-rt-mode="ccw">90° antioraria</button>
+                <button type="button" class="player-btn" data-rt-mode="tr">Trasposizione</button>
+                <button type="button" class="player-btn" data-rt-mode="cw">90° oraria</button>
+                <button type="button" class="player-btn" id="rt-apply">Applica a A</button>
+                <button type="button" class="player-btn" id="rt-reset">Reset 1..25</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="rot-pair">
+                <div>
+                  <p class="label" style="margin-bottom: 6px;">Sorgente A[5][5]</p>
+                  <div class="m-grid" id="rt-a"></div>
+                </div>
+                <span class="rot-arrow">→</span>
+                <div>
+                  <p class="label" style="margin-bottom: 6px;">Destinazione B[5][5]</p>
+                  <div class="m-grid" id="rt-b"></div>
+                </div>
+              </div>
+              <div class="sim-out is-ok" id="rt-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Applicando <strong>Applica a A</strong> quattro volte di fila in senso antiorario, la matrice torna esattamente allo stato iniziale. L'elemento centrale <code>a[2][2] = 13</code> resta fermo.</figcaption>
+        </figure>
+
+        <div class="split-2" style="margin-top: var(--s-4); align-items: start;">
+          <pre><code>#include &lt;stdio.h&gt;
+#define DIM 5
+
+int main(void)
+{
+    int a[DIM][DIM], b[DIM][DIM];
+
+    for (int i = 0; i &lt; DIM; i++) {
+        for (int j = 0; j &lt; DIM; j++) {
+            if (scanf("%d", &amp;a[i][j])
+                != 1) {
+                return 1;
+            }
+        }
+    }
+
+    for (int i = 0; i &lt; DIM; i++) {
+        for (int j = 0; j &lt; DIM; j++) {
+            b[DIM - 1 - j][i] = a[i][j];
+        }
+    }
+
+    for (int i = 0; i &lt; DIM; i++) {
+        for (int j = 0; j &lt; DIM; j++) {
+            printf("%d ", b[i][j]);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Trasformazione</th><th>Assegnazione <code>a → b</code></th></tr></thead>
+              <tbody>
+                <tr><td>Trasposizione</td><td><code>b[j][i] = a[i][j];</code></td></tr>
+                <tr><td>90° antioraria</td><td><code>b[DIM - 1 - j][i] = a[i][j];</code></td></tr>
+                <tr><td>90° oraria</td><td><code>b[j][DIM - 1 - i] = a[i][j];</code></td></tr>
+              </tbody>
+            </table>
+            <p style="font-size: 0.82rem; color: var(--text-dim); margin: var(--s-2) 0 0;">Formula alternativa equivalente (scorrendo la destinazione <code>b</code>): <code>b[i][j] = a[j][DIM - 1 - i];</code>. Non mescolare gli indici delle due formulazioni!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4: SIMMETRIA ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Esercizio 3</p>
+        <h2>Verificare la simmetria rispetto alla diagonale principale (<code>5×5</code>)</h2>
+        <div class="prose">
+          <p>Una matrice quadrata è simmetrica quando coincide con la propria trasposta (<code>A == Aᵀ</code>): $$A_{ij} = A_{ji}$$ Basta confrontare le coppie strettamente <strong>sopra la diagonale principale</strong> (<code>j = i + 1 .. DIM − 1</code>): per <code>5×5</code> servono al massimo $$\frac{5 \cdot 4}{2} = 10 \text{ confronti.}$$ Gli elementi diagonali coincidono sempre con se stessi e possono avere qualsiasi valore.</p>
+        </div>
+
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verificatore simmetria 5×5 · clicca una cella (i ≠ j)</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn is-playing" id="sym-ok">Simmetrica (PDF)</button>
+                <button type="button" class="player-btn" id="sym-bad">Modifica m[0][4] = 10</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="mat-wrap"><div class="m-grid" id="sym-grid"></div></div>
+              <div class="sim-out is-ok" id="sym-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Le celle con bordo tratteggiato formano il triangolo superiore controllato dal ciclo (<code>i &lt; j</code>, 10 confronti). Una sola coppia diversa rende la matrice non simmetrica.</figcaption>
+        </figure>
+
+        <pre style="margin-top: var(--s-4);"><code>#include &lt;stdio.h&gt;
+#define DIM 5
+
+int main(void)
+{
+    int m[DIM][DIM];
+    int simmetrica = 1;
+
+    for (int i = 0; i &lt; DIM; i++) {
+        for (int j = 0; j &lt; DIM; j++) {
+            if (scanf("%d", &amp;m[i][j]) != 1) { return 1; }
+        }
+    }
+
+    for (int i = 0; i &lt; DIM - 1 &amp;&amp; simmetrica == 1; i++) {
+        for (int j = i + 1; j &lt; DIM; j++) {
+            if (m[i][j] != m[j][i]) {
+                simmetrica = 0;
+                break;
+            }
+        }
+    }
+
+    if (simmetrica == 1) {
+        printf("La matrice e' simmetrica.\n");
+    } else {
+        printf("La matrice non e' simmetrica.\n");
+    }
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= SEZIONE 5: CONFRONTO & ERRORI ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto ed errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Errore</th><th>Conseguenza</th></tr></thead>
+            <tbody>
+              <tr><td>Controllare solo la diagonale per l'identità</td><td>Accetta valori non nulli fuori diagonale</td></tr>
+              <tr><td>Confondere <code>i == j</code> con <code>i + j == DIM − 1</code></td><td>Verifica la diagonale secondaria</td></tr>
+              <tr><td>Reimpostare il flag a <code>1</code> dopo ogni cella corretta</td><td>Una cella valida cancella un errore precedente</td></tr>
+              <tr><td>Pensare che <code>break</code> esca da entrambi i cicli</td><td>Il ciclo esterno prosegue comunque</td></tr>
+              <tr><td>Usare <code>DIM − j</code> invece di <code>DIM − 1 − j</code></td><td>Accesso fuori dai limiti (indice <code>DIM</code>)</td></tr>
+              <tr><td>Sovrascrivere <code>a</code> durante la rotazione</td><td>Perde valori originali ancora necessari</td></tr>
+              <tr><td>Richiedere diagonale uguale a <code>1</code> per simmetria</td><td>Confonde simmetria con identità</td></tr>
+              <tr><td>Confrontare <code>m[i][j]</code> con <code>m[i][j]</code></td><td>Confronta sempre la cella con se stessa</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO & PERCORSO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale · Modulo 03 completato</p>
+        <h2>Riassunto e percorso completo</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Unità PDF</th><th>Nel portale</th><th>Contenuti principali</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><code>03.1</code></td><td>Array: indici, dimensioni costanti, memoria, lettura, stampa e copia</td></tr>
+              <tr><td>2</td><td><code>03.2</code></td><td>Cicli senza array: validazione, contatori, accumulatori, primi, sentinelle e tabelline</td></tr>
+              <tr><td>3</td><td><code>03.3</code></td><td>Array: medie, scansioni, somme consecutive, coppie e duplicazione vocali</td></tr>
+              <tr><td>4</td><td><code>03.4</code></td><td>Polinomi (prodotto) e istogrammi verticali</td></tr>
+              <tr><td>5</td><td><code>03.5</code></td><td>Matrici: dichiarazione, indici, memoria e cicli annidati</td></tr>
+              <tr><td>6</td><td><code>03.6</code></td><td>Identità 8×8, rotazione 90° antioraria 5×5 e simmetria 5×5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-3);">
+          Con questa unità si conclude lo studio integrale dei <strong>cinque PDF</strong> su array, cicli e matrici (incluse tutte le tracce assegnate).
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/03-6.js"></script>
+</body>
+</html>

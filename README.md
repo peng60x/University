@@ -4,7 +4,7 @@ Portale modulare per trasformare le lezioni dei corsi universitari in pagine HTM
 
 ## Corsi inclusi
 
-1. **Programmazione I** (`corsi/programmazione-1/`) — Modulo 01 (`01.1`–`01.7`) e Modulo 02 (`02.1`–`02.6`) disponibili
+1. **Programmazione I** (`corsi/programmazione-1/`) — M01 (`01.1`–`01.7`), M02 (`02.1`–`02.7`), M03 (`03.1`–`03.6`) e M04 (`04.1`–`04.2`) disponibili
 2. **Analisi I** (`corsi/analisi-1/`) — spazio pronto
 3. **Algebra Lineare** (`corsi/algebra-lineare/`) — spazio pronto
 4. **Matematica di Base** (`corsi/matematica-di-base/`) — spazio pronto
@@ -45,12 +45,12 @@ Lezioni/
 │   │   ├── core.js                               # Tema, sidebar, fullscreen, Ctrl+K search, KaTeX, TOC spy, quiz
 │   │   ├── ui-helpers.js                         # Helper condivisi per stepper, tab e primitivi SVG
 │   │   ├── index.js                              # Logica del portale e navigazione corsi
-│   │   └── lessons/programmazione-1/             # 01-1.js … 01-7.js, 02-1.js … 02-6.js
+│   │   └── lessons/programmazione-1/             # 01-1..01-7, 02-1..02-7, 03-1..03-6, 04-1..04-2.js
 │   └── vendor/
 │       ├── fonts/                                # Font offline .woff2 + fonts.css
 │       └── katex/                                # KaTeX v0.16.11 offline + fonts/*.woff2
 ├── corsi/
-│   ├── programmazione-1/                         # 01-1 … 01-7, 02-1 … 02-6
+│   ├── programmazione-1/                         # 01-1..01-7, 02-1..02-7, 03-1..03-6, 04-1..04-2
 │   ├── analisi-1/
 │   ├── algebra-lineare/
 │   ├── matematica-di-base/
@@ -58,6 +58,14 @@ Lezioni/
 └── _template/
     └── lezione-template.html                     # Template minimo per nuove unità
 ```
+
+## Verifica automatica
+
+```powershell
+python scripts/check.py
+```
+
+Controlla risorse offline (font + KaTeX + icone), assenza di CDN esterni, uniformità del guscio HTML, `toc-pos`, link/ID, marker SVG, `catalog.js` e CSS.
 
 ## Anteprima locale consigliata
 

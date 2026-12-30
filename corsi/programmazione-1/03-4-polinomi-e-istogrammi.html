@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.4 Polinomi e istogrammi verticali — Programmazione I · Università di Verona</title>
+  <meta name="description" content="Applicazioni avanzate degli array monodimensionali in C: prodotto di due polinomi di grado massimo 8 e istogrammi verticali rivolti verso il basso e verso l'alto con allineamento %*d.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    @media (max-width: 1120px) { .split-2 { grid-template-columns: 1fr; } }
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .sim-out {
+      font-family: var(--font-mono);
+      font-size: 0.87rem;
+      padding: var(--s-3);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sim-out.is-ok { border-color: var(--ok); }
+    .sim-out.is-warn { border-color: var(--warn); }
+    .sim-out.is-risk { border-color: var(--risk); }
+
+    .txt-input {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: 6px 9px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+    .poly-wrap { overflow-x: auto; }
+    .poly-grid {
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      width: 100%;
+    }
+    .poly-grid th, .poly-grid td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+      background: var(--surface);
+    }
+    .poly-grid th { background: var(--surface-2); color: var(--text-dim); font-weight: 600; }
+    .poly-grid td.is-diag-even { background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+    .poly-grid td.is-diag-odd { background: var(--ok-dim); color: var(--ok); font-weight: 600; }
+
+    .hist-ascii {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      line-height: 1.4;
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      white-space: pre;
+      overflow-x: auto;
+      margin: 0;
+    }
+    .hist-panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 720px) { .hist-panels { grid-template-columns: 1fr; } }
+    .hist-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .hist-card[hidden] { display: none; }
+    .hist-bars {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+      height: 140px;
+      padding: 8px 6px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+    }
+    .hist-bars.is-down { align-items: start; padding: 0 6px 8px; }
+    .hist-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .hist-bars.is-down .hist-col { justify-content: flex-start; }
+    .hist-bar-fill {
+      width: 68%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: height var(--med) var(--ease);
+    }
+    .hist-bars.is-down .hist-bar-fill { background: var(--ok); }
+    .hist-lbl { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-1" data-lesson-id="programmazione-1/03.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 6</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Obiettivi e metodo</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Prodotto di polinomi</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Istogrammi verticali</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Errori frequenti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione I</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.4 (Unità 4 PDF)</span><span class="dot-sep">·</span><span>PDF 02_matrici (primi 3 es.)</span></p>
+        <h1>Applicazioni avanzate degli array: polinomi e istogrammi</h1>
+        <p class="lead">
+          Cicli annidati su array monodimensionali a dimensione costante (nessun VLA): <strong>prodotto di due polinomi di grado massimo 8</strong> tramite <code>risultato[i + j] += p[i] * q[j]</code> e <strong>istogrammi verticali</strong> verso il basso e verso l'alto con allineamento dinamico <code>%*d</code> / <code>%*s</code>.
+        </p>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Obiettivi e metodo</h2>
+        <div class="strip-3">
+          <div><span class="label">Esercizio 1</span><h3>Prodotto di polinomi</h3><p>Grado max 8 → risultato fino a grado 16 (capacità <code>17</code> elementi).</p></div>
+          <div><span class="label">Esercizio 2</span><h3>Istogramma in basso</h3><p>Livelli da <code>1</code> a <code>massimo</code>; riga dei valori in alto.</p></div>
+          <div><span class="label">Esercizio 3</span><h3>Istogramma in alto</h3><p>Livelli da <code>massimo</code> a <code>1</code>; riga dei valori come base.</p></div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2: POLINOMI ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio 1</p>
+        <h2>Prodotto di due polinomi (grado massimo 8)</h2>
+        <div class="prose">
+          <p>Usiamo gli <strong>indici</strong> dell'array per gli esponenti e i <strong>valori</strong> per i coefficienti (in <code>double</code> per ammettere numeri reali). Per esempio, <code>P(x) = 2 + 3x + 4x<sup>2</sup></code> diventa <code>{2, 3, 4}</code>, mentre <code>P(x) = 5 − 2x<sup>3</sup></code> diventa <code>{5, 0, 0, -2}</code> (non saltare i coefficienti nulli intermedi!).</p>
+          <p>La regola del prodotto termine a termine è $$(a_i x^i)(b_j x^j) = a_i b_j x^{i+j}$$ tradotta in C con <code>risultato[i + j] += p[i] * q[j];</code> (usare <code>+=</code>, non <code>=</code>, partendo da <code>risultato[2 * MAX_GRADO + 1] = {0.0};</code>).</p>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table">
+            <thead><tr><th>Array</th><th class="num">Grado massimo</th><th class="num">Capacità (elementi)</th></tr></thead>
+            <tbody>
+              <tr><td><code>p</code></td><td class="num">8</td><td class="num">9 (indici 0..8)</td></tr>
+              <tr><td><code>q</code></td><td class="num">8</td><td class="num">9 (indici 0..8)</td></tr>
+              <tr><td><code>risultato</code></td><td class="num">16</td><td class="num">17 (indici 0..16)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="fig" id="fig-1" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tabella dei prodotti incrociati · risultato[i + j] += p[i] * q[j]</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" data-poly="2,3|4,5">(2+3x)(4+5x)</button>
+                <button type="button" class="player-btn" data-poly="5,0,0,-2|1,1">(5-2x³)(1+x)</button>
+                <button type="button" class="player-btn" data-poly="1,2,1|1,-1">(1+2x+x²)(1-x)</button>
+                <button type="button" class="player-btn" data-poly="0|3,2">nullo</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="split-2" style="margin-bottom: var(--s-3);">
+                <div>
+                  <label for="poly-p" style="font-size:0.8rem;color:var(--text-dim);">Coefficienti P (<code>x^0, x^1, …</code>):</label>
+                  <input type="text" class="txt-input" id="poly-p" value="2, 3">
+                </div>
+                <div>
+                  <label for="poly-q" style="font-size:0.8rem;color:var(--text-dim);">Coefficienti Q (<code>x^0, x^1, …</code>):</label>
+                  <input type="text" class="txt-input" id="poly-q" value="4, 5">
+                </div>
+              </div>
+              <div class="poly-wrap" id="poly-matrix"></div>
+              <div class="sim-out is-ok" id="poly-out" style="margin-top: var(--s-3);"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I colori alternati raggruppano le celle con la stessa somma di indici <code>k = i + j</code>: i prodotti della stessa diagonale si sommano nel coefficiente di <code>x^k</code>. Numero totale di prodotti elementari: <code>(n + 1)(m + 1)</code> (al massimo 81).</figcaption>
+        </figure>
+
+        <pre style="margin-top: var(--s-4);"><code>#include &lt;stdio.h&gt;
+#define MAX_GRADO 8
+
+int main(void)
+{
+    int n, m;
+    double p[MAX_GRADO + 1];
+    double q[MAX_GRADO + 1];
+    double risultato[2 * MAX_GRADO + 1] = {0.0};
+
+    do {
+        printf("Grado del primo polinomio (0-8): ");
+        if (scanf("%d", &amp;n) != 1) { return 1; }
+    } while (n &lt; 0 || n &gt; MAX_GRADO);
+
+    for (int i = 0; i &lt;= n; i++) {
+        printf("Coeff. x^%d di P: ", i);
+        if (scanf("%lf", &amp;p[i]) != 1) { return 1; }
+    }
+    if (n &gt; 0 &amp;&amp; p[n] == 0.0) {
+        printf("Il coeff. di grado max deve essere != 0.\n");
+        return 1;
+    }
+
+    do {
+        printf("Grado del secondo polinomio (0-8): ");
+        if (scanf("%d", &amp;m) != 1) { return 1; }
+    } while (m &lt; 0 || m &gt; MAX_GRADO);
+
+    for (int j = 0; j &lt;= m; j++) {
+        printf("Coeff. x^%d di Q: ", j);
+        if (scanf("%lf", &amp;q[j]) != 1) { return 1; }
+    }
+    if (m &gt; 0 &amp;&amp; q[m] == 0.0) {
+        printf("Il coeff. di grado max deve essere != 0.\n");
+        return 1;
+    }
+
+    for (int i = 0; i &lt;= n; i++) {
+        for (int j = 0; j &lt;= m; j++) {
+            risultato[i + j] += p[i] * q[j];
+        }
+    }
+
+    printf("\nCoefficienti del prodotto:\n");
+    for (int k = 0; k &lt;= n + m; k++) {
+        printf("x^%d: %g\n", k, risultato[k]);
+    }
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= SEZIONE 3: ISTOGRAMMI ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizi 2 e 3</p>
+        <h2>Istogrammi verticali (verso il basso e verso l'alto)</h2>
+        <div class="prose">
+          <p>Cinque interi non negativi (<code>0</code> è ammesso) rappresentano le altezze delle colonne. Dopo aver trovato <code>massimo</code>, il numero di righe di asterischi è proprio <code>massimo</code>. La condizione per stampare <code>'*'</code> al livello corrente è sempre <strong><code>v[j] &gt;= livello</code></strong>: cambia soltanto la direzione del ciclo esterno (<code>1 → massimo</code> oppure <code>massimo → 1</code>) e la posizione della riga dei valori.</p>
+          <p>Per allineare anche valori con più cifre (es. <code>10</code>, <code>100</code>), calcoliamo <code>larghezza</code> (numero di cifre del massimo) e usiamo <code>printf("%*d", larghezza, v[j])</code> e <code>printf("%*s", larghezza, "*")</code> (oppure <code>""</code> per gli spazi vuoti).</p>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Generatore istogrammi verticali (5 valori non negativi)</span>
+              <div class="ctrl-row">
+                <button type="button" class="player-btn" data-h="1 4 5 2 1">1 4 5 2 1</button>
+                <button type="button" class="player-btn" data-h="0 2 1 0 3">0 2 1 0 3</button>
+                <button type="button" class="player-btn" data-h="12 4 100 0 7">multi-cifra</button>
+                <button type="button" class="player-btn" data-h="0 0 0 0 0">tutti 0</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="ctrl-row" style="margin-bottom: var(--s-3);">
+                <span class="ctrl-field"><label for="h-0">v[0]:</label><input class="num-input" style="width:66px;" id="h-0" type="number" min="0" value="1"></span>
+                <span class="ctrl-field"><label for="h-1">v[1]:</label><input class="num-input" style="width:66px;" id="h-1" type="number" min="0" value="4"></span>
+                <span class="ctrl-field"><label for="h-2">v[2]:</label><input class="num-input" style="width:66px;" id="h-2" type="number" min="0" value="5"></span>
+                <span class="ctrl-field"><label for="h-3">v[3]:</label><input class="num-input" style="width:66px;" id="h-3" type="number" min="0" value="2"></span>
+                <span class="ctrl-field"><label for="h-4">v[4]:</label><input class="num-input" style="width:66px;" id="h-4" type="number" min="0" value="1"></span>
+                <button type="button" class="player-btn is-playing" data-ho="both">Entrambi</button>
+                <button type="button" class="player-btn" data-ho="down">Solo basso</button>
+                <button type="button" class="player-btn" data-ho="up">Solo alto</button>
+              </div>
+              <div class="hist-panels">
+                <div class="hist-card" id="hist-down-card">
+                  <span class="label">Es. 2 · Verso il basso (livello 1 → max)</span>
+                  <div class="hist-bars is-down" id="hist-down-bars"></div>
+                  <pre class="hist-ascii" data-no-code-tools="true" id="hist-down-ascii"></pre>
+                </div>
+                <div class="hist-card" id="hist-up-card">
+                  <span class="label">Es. 3 · Verso l'alto (livello max → 1)</span>
+                  <div class="hist-bars" id="hist-up-bars"></div>
+                  <pre class="hist-ascii" data-no-code-tools="true" id="hist-up-ascii"></pre>
+                </div>
+              </div>
+              <p id="hist-meta" style="font-family:var(--font-mono);font-size:0.82rem;color:var(--text-dim);margin:var(--s-3) 0 0;"></p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Il numero totale di asterischi coincide sempre con la somma dei cinque valori (per <code>1 4 5 2 1</code>: 13 asterischi). Per valori molto grandi, il grafico ASCII viene limitato a 20 righe in anteprima, mentre le barre grafiche restano in scala reale.</figcaption>
+        </figure>
+
+        <div class="split-2" style="margin-top: var(--s-4); align-items: start;">
+          <pre><code>/* Es. 2: verso il basso */
+for (int j = 0; j &lt; DIM; j++) {
+    printf("%*d", larghezza, v[j]);
+    if (j &lt; DIM - 1) printf(" ");
+}
+printf("\n");
+
+for (long long liv = 1;
+     liv &lt;= massimo; liv++) {
+    for (int j = 0; j &lt; DIM; j++) {
+        printf("%*s", larghezza,
+               v[j] &gt;= liv ? "*" : "");
+        if (j &lt; DIM - 1) printf(" ");
+    }
+    printf("\n");
+}</code></pre>
+          <pre><code>/* Es. 3: verso l'alto */
+for (int liv = massimo;
+     liv &gt;= 1; liv--) {
+    for (int j = 0; j &lt; DIM; j++) {
+        printf("%*s", larghezza,
+               v[j] &gt;= liv ? "*" : "");
+        if (j &lt; DIM - 1) printf(" ");
+    }
+    printf("\n");
+}
+
+for (int j = 0; j &lt; DIM; j++) {
+    printf("%*d", larghezza, v[j]);
+    if (j &lt; DIM - 1) printf(" ");
+}
+printf("\n");</code></pre>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-4);">
+          <table class="data-table">
+            <thead><tr><th>Caratteristica</th><th>Verso il basso</th><th>Verso l'alto</th></tr></thead>
+            <tbody>
+              <tr><td>Riga dei valori</td><td>Prima delle barre</td><td>Dopo le barre</td></tr>
+              <tr><td>Livello iniziale → finale</td><td><code>1 → massimo</code> (<code>livello++</code>)</td><td><code>massimo → 1</code> (<code>livello--</code>)</td></tr>
+              <tr><td>Condizione per <code>'*'</code></td><td><code>v[j] &gt;= livello</code></td><td><code>v[j] &gt;= livello</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4: ERRORI ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Errore</th><th>Conseguenza</th></tr></thead>
+            <tbody>
+              <tr><td>Usare 8 elementi per un polinomio di grado 8</td><td>Manca una posizione per <code>x⁰</code> o <code>x⁸</code></td></tr>
+              <tr><td>Riservare solo 16 elementi per il prodotto</td><td>L'indice <code>16</code> è fuori dai limiti</td></tr>
+              <tr><td>Scrivere <code>risultato[i+j] = p[i] * q[j]</code></td><td>Sovrascrive contributi precedenti allo stesso grado</td></tr>
+              <tr><td>Non inizializzare <code>risultato</code> a zero</td><td>Si somma a valori indeterminati</td></tr>
+              <tr><td>Saltare i coefficienti nulli intermedi</td><td>Si perde la corrispondenza indice ↔ esponente</td></tr>
+              <tr><td>Cercare il massimo con <code>i &lt;= DIM</code></td><td>Accesso fuori dai limiti</td></tr>
+              <tr><td>Rifiutare <code>v[i] &lt;= 0</code> negli istogrammi</td><td>Esclude erroneamente il valore <code>0</code></td></tr>
+              <tr><td>Usare <code>v[j] &gt; livello</code> invece di <code>&gt;=</code></td><td>Ogni barra positiva perde un asterisco</td></tr>
+              <tr><td>Non stampare gli spazi delle celle vuote</td><td>Le colonne si spostano e il grafico è errato</td></tr>
+              <tr><td>Stampare <code>'\n'</code> dentro il ciclo delle colonne</td><td>A capo dopo ogni cella invece che dopo ogni riga</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Problema</th><th>Struttura fondamentale</th></tr></thead>
+            <tbody>
+              <tr><td>Rappresentazione polinomio</td><td><code>p[i]</code> = coefficiente di <code>xⁱ</code> (capacità: grado max + 1)</td></tr>
+              <tr><td>Capacità prodotto (max grado 8)</td><td><code>2 × 8 + 1 = 17</code> elementi (indici 0..16)</td></tr>
+              <tr><td>Prodotto polinomiale</td><td><code>risultato[i + j] += p[i] * q[j];</code></td></tr>
+              <tr><td>Istogramma verso il basso / alto</td><td><code>livello: 1 → max</code> oppure <code>max → 1</code> con <code>v[j] &gt;= livello</code></td></tr>
+              <tr><td>Allineamento multi-cifra</td><td><code>printf("%*d", larghezza, v[j])</code> e <code>%*s</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: var(--s-4);">
+          <strong>Prossima unità:</strong> le matrici — dichiarazione, indici, righe e colonne, memoria e scansione con cicli annidati.
+        </p>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-1/03-4.js"></script>
+</body>
+</html>
