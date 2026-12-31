@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.4 Funzione esponenziale e disequazioni esponenziali — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: numero di Eulero e, funzione esponenziale naturale exp(x)=e^x, proprietà delle potenze, monotonia e disequazioni esponenziali svolte.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.96rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.5; }
+
+    .live-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+      text-align: center;
+    }
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .prop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .prop-cell {
+      min-width: 0;
+      padding: var(--s-3) var(--s-4);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .prop-cell:nth-child(3n) { border-right: none; }
+    .prop-cell:nth-last-child(-n+3) { border-bottom: none; }
+    .prop-cell h3 { font-size: 0.9rem; }
+    .prop-cell .p-math { font-size: 1rem; color: var(--accent); }
+    .prop-cell small { font-size: 0.78rem; color: var(--text-dim); }
+    @media (max-width: 1120px) {
+      .prop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .prop-cell { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+      .prop-cell:nth-child(2n) { border-right: none; }
+      .prop-cell:nth-child(3) { border-right: 1px solid var(--border); }
+      .prop-cell:nth-last-child(-n+2) { border-bottom: none; }
+    }
+    @media (max-width: 580px) {
+      .prop-grid { grid-template-columns: 1fr; }
+      .prop-cell { border-right: none !important; border-bottom: 1px solid var(--border) !important; }
+      .prop-cell:last-child { border-bottom: none !important; }
+    }
+
+    .an-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .an-kpi {
+      min-width: 0;
+      padding: var(--s-3) var(--s-4);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .an-kpi:last-child { border-right: none; }
+    .an-kpi strong { font-family: var(--font-mono); font-size: 0.96rem; color: var(--accent); }
+    .an-kpi span { font-size: 0.76rem; color: var(--text-dim); }
+    @media (max-width: 1080px) {
+      .an-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .an-kpi:nth-child(2) { border-right: none; }
+      .an-kpi:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    }
+
+    .tight-table th, .tight-table td { padding: 9px 10px; }
+    .tight-table td.prop-name { white-space: normal; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/02.4" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Numero di Eulero $e$</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Funzione $\exp(x) = e^x$</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Proprietà algebriche</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Proprietà analitiche</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Disequazioni esponenziali</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Esercizio 1 del PDF</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Esercizio 2 del PDF</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Metodo generale</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.4</span><span class="dot-sep">·</span><span>02. Funzioni.pdf, pp. 11–12</span></p>
+        <h1>Funzione esponenziale e disequazioni esponenziali</h1>
+        <p class="lead">
+          La funzione esponenziale naturale $\exp(x) = e^x$ ($e \approx 2{,}71828$) è definita su tutto $\mathbb{R}$, è <strong>sempre positiva</strong> e <strong>strettamente crescente</strong>: per questo nelle disequazioni possiamo passare direttamente agli esponenti mantenendo invariato il verso ($e^a \le e^b \iff a \le b$).
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Grafico interattivo di $y = e^x$ e confronto con $y = 1$</span>
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="exp-x">x =</label>
+                  <input type="range" id="exp-x" class="ve-range" min="-3" max="1.9" step="0.1" value="1">
+                  <span class="live-val" id="exp-x-val">1</span>
+                </div>
+                <div class="ex-chips" id="exp-presets">
+                  <button type="button" class="ex-chip" data-ex="-2">−2</button>
+                  <button type="button" class="ex-chip" data-ex="0">0</button>
+                  <button type="button" class="ex-chip is-active" data-ex="1">1</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="exp-svg" viewBox="0 0 880 232" role="img" aria-label="Grafico della funzione esponenziale y = e^x con retta y = 1 e asintoto y = 0"></svg>
+            </div>
+            <div class="verdict-bar" id="exp-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La curva passa per $(0, 1)$, tende all'asintoto orizzontale $y = 0$ per $x \to -\infty$ senza mai toccarlo e cresce rapidamente per $x &gt; 0$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Il numero di Eulero $e$</h2>
+        <div class="an-kpis">
+          <div class="an-kpi"><strong>$e \approx 2{,}71828$</strong><span>costante irrazionale</span></div>
+          <div class="an-kpi"><strong>$D_{\exp} = \mathbb{R}$</strong><span>dominio completo</span></div>
+          <div class="an-kpi"><strong>$\exp(\mathbb{R}) = (0, +\infty)$</strong><span>sempre positiva ($e^x &gt; 0$)</span></div>
+          <div class="an-kpi"><strong>$(0, 1)$</strong><span>intersezione asse $y$</span></div>
+        </div>
+        <div class="prose">
+          <p>Come $\pi$, il numero di Eulero $e \approx 2{,}718281828\ldots$ ha infinite cifre decimali non periodiche. La sua definizione formale viene rimandata a un momento successivo del corso.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Valori della funzione esponenziale naturale</h2>
+        <div class="prose">
+          <p>In $\exp(x) = e^x$ la base $e$ è costante mentre l'esponente $x$ varia in $\mathbb{R}$. La retta $y = 0$ è asintoto orizzontale per $x \to -\infty$.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th class="num">$x$</th><th class="num">$-3$</th><th class="num">$-2$</th><th class="num">$-1$</th><th class="num">$0$</th><th class="num">$1$</th><th class="num">$2$</th><th class="num">$3$</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">$\exp(x)$</td><td class="num">$e^{-3}$</td><td class="num">$e^{-2}$</td><td class="num">$e^{-1}$</td><td class="num">$e^0$</td><td class="num">$e^1$</td><td class="num">$e^2$</td><td class="num">$e^3$</td></tr>
+              <tr><td class="prop-name">Valore $\approx$</td><td class="num">0,050</td><td class="num">0,135</td><td class="num">0,368</td><td class="num"><strong>1</strong></td><td class="num">2,718</td><td class="num">7,389</td><td class="num">20,086</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Proprietà delle potenze esponenziali</h2>
+        <div class="prop-grid">
+          <div class="prop-cell"><h3>Esponente zero</h3><div class="p-math">$e^0 = 1$</div><small>Valore di partenza in $x = 0$</small></div>
+          <div class="prop-cell"><h3>Prodotto (stessa base)</h3><div class="p-math">$e^x \cdot e^y = e^{x+y}$</div><small>es. $e^3 \cdot e^2 = e^5$</small></div>
+          <div class="prop-cell"><h3>Potenza di potenza</h3><div class="p-math">$(e^x)^y = e^{xy}$</div><small>es. $(e^2)^3 = e^6$</small></div>
+          <div class="prop-cell"><h3>Esponente negativo</h3><div class="p-math">$e^{-x} = \dfrac{1}{e^x}$</div><small>es. $e^{-2} \approx 0{,}135 &gt; 0$</small></div>
+          <div class="prop-cell"><h3>Quoziente (stessa base)</h3><div class="p-math">$\dfrac{e^x}{e^y} = e^{x-y}$</div><small>es. $e^5 / e^2 = e^3$</small></div>
+          <div class="prop-cell" style="background: var(--accent-dim);"><h3>Segno</h3><div class="p-math">$e^x &gt; 0\ \forall x \in \mathbb{R}$</div><small>Mai zero, mai negativa</small></div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Proprietà analitiche: monotonia stretta e biettività su $(0, +\infty)$</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Monotonia: $x_1 &lt; x_2 \Rightarrow e^{x_1} &lt; e^{x_2}$</span>
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="m-x1">x₁</label><input type="range" id="m-x1" class="ve-range" min="-1.5" max="1.2" step="0.05" value="0.3"><span class="live-val" id="m-x1-val">0,3</span></div>
+                <div class="ctrl-field"><label for="m-x2">x₂</label><input type="range" id="m-x2" class="ve-range" min="-1.0" max="1.6" step="0.05" value="1.25"><span class="live-val" id="m-x2-val">1,25</span></div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="mono-svg" viewBox="0 0 880 214" role="img" aria-label="Due punti x1 e x2 su e^x che mostrano come x1 minore di x2 implichi e^x1 minore di e^x2"></svg>
+            </div>
+            <div class="verdict-bar" id="mono-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Essendo strettamente crescente, $\exp$ è iniettiva ($e^x = e^y \iff x = y$). Con codominio $\mathbb{R}$ non è suriettiva; con codominio $(0, +\infty)$ è <strong>biettiva</strong>.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Proprietà</th><th>Valore</th><th>Proprietà</th><th>Valore</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Dominio</td><td>$\mathbb{R}$</td><td class="prop-name">Monotonia</td><td>Strett. crescente</td></tr>
+              <tr><td class="prop-name">Immagine</td><td>$(0, +\infty)$</td><td class="prop-name">Iniettiva</td><td><span class="chip ok">Sì</span></td></tr>
+              <tr><td class="prop-name">Asse $y$</td><td>$(0, 1)$</td><td class="prop-name">Suriettiva su $\mathbb{R}$</td><td><span class="chip risk">No</span></td></tr>
+              <tr><td class="prop-name">Asse $x$</td><td>Nessuna</td><td class="prop-name">Limitata / Parità</td><td>No (solo inf.) / Né/né</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Risolvere le disequazioni esponenziali</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Eliminare la base $e$</span><span class="chip ok">verso invariato</span></h3>
+            <div class="formula-box">$$e^a \le e^b \iff a \le b$$</div>
+            <p>Vale per tutti i confronti ($&lt;, \le, =, &gt;, \ge$). Ad esempio: $e^{2x+1} &gt; e^7 \iff 2x + 1 &gt; 7 \iff x &gt; 3$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Confronto con $1 = e^0$</span><span class="chip accent">caso frequente</span></h3>
+            <div class="formula-box">$$\begin{gathered} e^x &lt; 1 \iff x &lt; 0 \qquad e^x = 1 \iff x = 0 \\ e^x &gt; 1 \iff x &gt; 0 \end{gathered}$$</div>
+            <p>La curva $y = e^x$ sta sotto $y = 1$ per $x &lt; 0$ e sopra per $x &gt; 0$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Esercizio 1: $\exp(x^3 - 8) \le 1$</h2>
+        <div class="formula-box">$$\begin{gathered} e^{x^3 - 8} \le e^0 \iff x^3 - 8 \le 0 \iff x^3 \le 2^3 \\ \iff x \le 2 \qquad S = (-\infty, 2] \end{gathered}$$</div>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verifica grafica di $y = e^{x^3 - 8}$ rispetto a $y = 1$</span>
+              <span class="chip ok">S = (−∞, 2]</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ex1-svg" viewBox="0 0 880 232" role="img" aria-label="Grafico di e^(x^3-8) rispetto alla retta y=1 con soluzione x minore o uguale a 2"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Anche la funzione cubica $x^3$ è strettamente crescente su $\mathbb{R}$, quindi $x^3 \le 2^3 \iff x \le 2$. Per $x = 2$ si ha $e^{8-8} = e^0 = 1$, dunque $2$ è incluso ($\bullet$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Esercizio 2: $\exp(x^2 + 1) \cdot \exp(5x - 7) \le \exp(2x^2)$</h2>
+        <div class="formula-box">$$\begin{gathered} e^{x^2 + 5x - 6} \le e^{2x^2} \iff x^2 + 5x - 6 \le 2x^2 \\ \iff x^2 - 5x + 6 \ge 0 \iff (x-2)(x-3) \ge 0 \end{gathered}$$</div>
+        <div class="prose">
+          <p>Nel PDF lo svolgimento si ferma al confronto tra gli esponenti; qui completiamo lo studio del segno fino agli intervalli esterni <strong>$S = (-\infty, 2] \cup [3, +\infty)$</strong>.</p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Segno della parabola $y = x^2 - 5x + 6 = (x-2)(x-3)$</span>
+              <span class="chip ok">S = (−∞, 2] ∪ [3, +∞)</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ex2-svg" viewBox="0 0 880 232" role="img" aria-label="Parabola x^2-5x+6 con intervalli esterni non negativi evidenziati"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>La parabola ha concavità verso l'alto e zeri in $2$ e $3$: è non negativa ($\ge 0$) all'esterno dell'intervallo delle radici, con entrambi gli estremi inclusi ($\bullet$).</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr>
+                <th>Fattore</th>
+                <th style="text-align:center;">$x &lt; 2$</th>
+                <th style="text-align:center;">$2$</th>
+                <th style="text-align:center;">$2 &lt; x &lt; 3$</th>
+                <th style="text-align:center;">$3$</th>
+                <th style="text-align:center;">$x &gt; 3$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>$x - 2$</td><td style="text-align:center;">−</td><td style="text-align:center;">0</td><td style="text-align:center;">+</td><td style="text-align:center;">+</td><td style="text-align:center;">+</td></tr>
+              <tr><td>$x - 3$</td><td style="text-align:center;">−</td><td style="text-align:center;">−</td><td style="text-align:center;">−</td><td style="text-align:center;">0</td><td style="text-align:center;">+</td></tr>
+              <tr><td class="prop-name">$(x-2)(x-3)$</td><td style="text-align:center;"><span class="chip ok">+</span></td><td style="text-align:center;">0</td><td style="text-align:center;">−</td><td style="text-align:center;">0</td><td style="text-align:center;"><span class="chip ok">+</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Metodo generale in 5 passi</h2>
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 104" role="img" aria-label="Flusso in 5 passi per risolvere disequazioni esponenziali in base e">
+                <path class="edge-path is-hot" d="M 162 52 H 184" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M 338 52 H 360" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M 514 52 H 536" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M 690 52 H 712" marker-end="url(#ah-accent)"/>
+                <g>
+                  <rect class="node-box" x="14" y="20" width="148" height="64" rx="8"/>
+                  <text class="mono-t accent-t" x="88" y="42" text-anchor="middle" font-size="10" font-weight="600">PASSO 1</text>
+                  <text x="88" y="64" text-anchor="middle" font-size="11.5" font-weight="600">Scrivi in base e</text>
+                </g>
+                <g>
+                  <rect class="node-box" x="190" y="20" width="148" height="64" rx="8"/>
+                  <text class="mono-t accent-t" x="264" y="42" text-anchor="middle" font-size="10" font-weight="600">PASSO 2</text>
+                  <text x="264" y="64" text-anchor="middle" font-size="11.5" font-weight="600">Proprietà potenze</text>
+                </g>
+                <g>
+                  <rect class="node-box is-key" x="366" y="20" width="148" height="64" rx="8"/>
+                  <text class="mono-t accent-t" x="440" y="42" text-anchor="middle" font-size="10" font-weight="600">PASSO 3</text>
+                  <text x="440" y="64" text-anchor="middle" font-size="11.5" font-weight="600">Confronta esponenti</text>
+                </g>
+                <g>
+                  <rect class="node-box" x="542" y="20" width="148" height="64" rx="8"/>
+                  <text class="mono-t accent-t" x="616" y="42" text-anchor="middle" font-size="10" font-weight="600">PASSO 4</text>
+                  <text x="616" y="64" text-anchor="middle" font-size="11.5" font-weight="600">Risolvi disequazione</text>
+                </g>
+                <g>
+                  <rect class="node-box is-ok" x="718" y="20" width="148" height="64" rx="8"/>
+                  <text class="mono-t ok-t" x="792" y="42" text-anchor="middle" font-size="10" font-weight="600">PASSO 5</text>
+                  <text x="792" y="64" text-anchor="middle" font-size="11.5" font-weight="600">Scrivi soluzione S</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Il verso della disuguaglianza rimane sempre invariato nel Passo 3 perché la base è $e &gt; 1$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Disequazione del PDF</th><th class="num">Soluzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$\exp(x^3 - 8) \le 1$</td><td class="num">$(-\infty, 2]$</td></tr>
+              <tr><td>$\exp(x^2+1)\cdot\exp(5x-7) \le \exp(2x^2)$</td><td class="num">$(-\infty, 2] \cup [3, +\infty)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>$\exp(x) = e^x$ ($e \approx 2{,}71828$) ha dominio $\mathbb{R}$, immagine $(0, +\infty)$, è strettamente crescente e iniettiva.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Regola chiave per le disequazioni: $e^a \le e^b \iff a \le b$ <span style="white-space:nowrap;">(e $1 = e^0$).</span></span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/02-4.js"></script>
+</body>
+</html>

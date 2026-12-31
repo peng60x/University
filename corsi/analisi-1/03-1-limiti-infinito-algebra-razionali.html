@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.1 Limiti per x → +∞: definizioni, algebra dei limiti e funzioni razionali — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: definizione epsilon-K di limite finito e infinito per x che tende a +∞, unicità, algebra dei limiti, forme indeterminate, polinomi e funzioni razionali.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.94rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .live-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+      text-align: center;
+    }
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .quant-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .q-cell {
+      min-width: 0;
+      padding: var(--s-3);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: center;
+    }
+    .q-cell:last-child { border-right: none; }
+    .q-cell strong { font-size: 0.96rem; color: var(--accent); }
+    .q-cell span { font-size: 0.76rem; color: var(--text-dim); line-height: 1.35; }
+    @media (max-width: 1080px) {
+      .quant-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .q-cell:nth-child(2) { border-right: none; }
+      .q-cell:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    }
+
+    .alg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) { .alg-3 { grid-template-columns: 1fr; } }
+
+    .tight-table th, .tight-table td { padding: 8px 10px; }
+    .tight-table td.prop-name { white-space: normal; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/03.1" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Che cos'è un limite</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Limite finito ($\varepsilon$–$K$)</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Limiti infiniti ($M$–$K$)</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Esistenza e unicità</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Algebra dei limiti</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Forme indeterminate</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Polinomi e grado max</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Funzioni razionali</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.1</span><span class="dot-sep">·</span><span>03. Limiti.pdf, pp. 1–12</span></p>
+        <h1>Limiti per $x \to +\infty$: definizioni, algebra dei limiti e funzioni razionali</h1>
+        <p class="lead">
+          Studiare $\lim_{x \to +\infty} f(x)$ significa descrivere il comportamento di $f(x)$ quando $x$ diventa arbitrariamente grande nel dominio: un <strong>limite finito $L$</strong> cattura definitivamente il grafico dentro qualsiasi fascia $[L-\varepsilon, L+\varepsilon]$ a destra di una soglia $K$.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Definizione $\varepsilon$–$K$ interattiva su $f(x) = 1/x \to 0$</span>
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="ek-eps">ε =</label>
+                  <input type="range" id="ek-eps" class="ve-range" min="0.1" max="0.6" step="0.05" value="0.25">
+                  <span class="live-val" id="ek-eps-val">0,25</span>
+                </div>
+                <div class="ex-chips" id="ek-presets">
+                  <button type="button" class="ex-chip" data-eps="0.5">ε = 0,5</button>
+                  <button type="button" class="ex-chip is-active" data-eps="0.25">ε = 0,25</button>
+                  <button type="button" class="ex-chip" data-eps="0.1">ε = 0,1</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ek-svg" viewBox="0 0 880 232" role="img" aria-label="Grafico di f(x) = 1/x con fascia orizzontale [-epsilon, +epsilon] e soglia verticale K = 1/epsilon"></svg>
+            </div>
+            <div class="verdict-bar" id="ek-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Più stringi la fascia $\varepsilon$, più la soglia $K = 1/\varepsilon$ si sposta a destra. Da $K$ in poi (tratto verde), <strong>tutti</strong> i valori di $1/x$ restano permanentemente intrappolati tra $-\varepsilon$ e $+\varepsilon$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Che cos'è un limite per $x \to +\infty$</h2>
+        <div class="prose">
+          <p>Il concetto di limite è alla base del calcolo infinitesimale (Newton, Leibniz; formalizzazione rigorosa di Bolzano, Cauchy 1821 e Weierstrass). Per studiare $x \to +\infty$ occorre che il dominio $A \subseteq \mathbb{R}$ sia <strong>non limitato superiormente</strong> ($\forall K \in \mathbb{R}\ \exists x \in A : x &gt; K$): ad esempio $\mathbb{R}$, $(0, +\infty)$ e $\mathbb{N}$ vanno bene; $[0, 10]$ e $(-\infty, 5]$ no.</p>
+          <p><strong>Attenzione:</strong> $+\infty$ non è un numero reale. I quattro esiti possibili sono limite finito $L$, limite $+\infty$, limite $-\infty$, oppure <strong>non esistenza</strong> del limite.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Limite finito per $x \to +\infty$: ordine dei quantificatori</h2>
+        <div class="formula-box">$$\begin{gathered} \lim_{x \to +\infty} f(x) = L \iff \forall \varepsilon &gt; 0\ \exists K &gt; 0\ \forall x \in A, \\ x \ge K \implies |f(x) - L| \le \varepsilon \end{gathered}$$</div>
+        <div class="quant-strip">
+          <div class="q-cell"><strong>$\forall \varepsilon &gt; 0$</strong><span>Si fissa una precisione arbitraria</span></div>
+          <div class="q-cell"><strong>$\exists K &gt; 0$</strong><span>Soglia scelta in funzione di $\varepsilon$</span></div>
+          <div class="q-cell"><strong>$\forall x \in A$</strong><span>Vale per <em>tutti</em> gli $x \ge K$</span></div>
+          <div class="q-cell"><strong>$|f(x)-L| \le \varepsilon$</strong><span>$f(x) \in [L-\varepsilon, L+\varepsilon]$</span></div>
+        </div>
+        <div class="prose">
+          <p><strong>Dimostrazione per $f(x) = 1/x$ ($L = 0$):</strong> dato $\varepsilon &gt; 0$, scegliamo $K := 1/\varepsilon &gt; 0$. Per ogni $x \in \mathbb{R}\setminus\{0\}$ con $x \ge K$, si ha $-\varepsilon \le 0 &lt; 1/x \le 1/K = \varepsilon$. Dunque $\lim_{x \to +\infty} \frac{1}{x} = 0$. (Usare $x &gt; K$ e $|f(x)-L| &lt; \varepsilon$ è equivalente.)</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Limiti infiniti ($+\infty$ e $-\infty$): soglia $M$–$K$</h2>
+        <div class="pair-2">
+          <div class="formula-box">$$\begin{gathered} \lim_{x \to +\infty} f(x) = +\infty \iff \\ \forall M &gt; 0\ \exists K &gt; 0\ \forall x \in A,\ x \ge K \implies f(x) \ge M \end{gathered}$$</div>
+          <div class="formula-box">$$\begin{gathered} \lim_{x \to +\infty} f(x) = -\infty \iff \\ \forall M &gt; 0\ \exists K &gt; 0\ \forall x \in A,\ x \ge K \implies f(x) \le -M \end{gathered}$$</div>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto grafico $f(x) = x \to +\infty$ vs $g(x) = -x \to -\infty$</span>
+              <div class="ctrl-field">
+                <label for="mk-m">M =</label>
+                <input type="range" id="mk-m" class="ve-range" min="1" max="3.5" step="0.5" value="2">
+                <span class="live-val" id="mk-m-val">2</span>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="mk-svg" viewBox="0 0 880 212" role="img" aria-label="Due pannelli che mostrano la regione verde x maggiore o uguale a K con y >= M oppure y <= -M"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Con $f(x)=x$ e $g(x)=-x$ basta scegliere $K = M$. <strong>Attenzione:</strong> essere non limitata superiormente non implica tendere a $+\infty$ (qui è richiesto che <em>tutti</em> i valori oltre $K$ superino $M$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Esistenza e unicità del limite</h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Perché $\lim_{x \to +\infty} \sin x$ non esiste</span>
+              <span class="chip risk">oscilla tra −1 e +1</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="osc-svg" viewBox="0 0 880 198" role="img" aria-label="Grafico di sin(x) tra 0 e 4pi con fascia [-0.25, 0.25] incapace di contenere i picchi 1 e -1"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Per ogni $n \ge 0$, $\sin(\frac{\pi}{2}+2n\pi)=1$ e $\sin(\frac{3\pi}{2}+2n\pi)=-1$: la loro distanza è $2$, quindi nessuna fascia di raggio $\varepsilon = \frac{1}{2}$ (o minore) può contenerli entrambi oltre una soglia $K$. Analogamente $\lim_{x\to+\infty}\cos x$ non esiste.</figcaption>
+        </figure>
+        <div class="callout">
+          <span class="chip accent" style="align-self:flex-start;">Unicità del limite</span>
+          <p>Se il limite esiste, è <strong>unico</strong>. Per assurdo, se esistessero due limiti finiti $L_1 \ne L_2$, scegliendo $\varepsilon = \frac{|L_1 - L_2|}{3} &gt; 0$ si ottengono due fasce disgiunte: per $x \ge \max(K_1, K_2)$ il valore $f(x)$ dovrebbe stare in entrambe, impossibile.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Algebra dei limiti (limiti finiti e con $\infty$)</h2>
+        <div class="prose">
+          <p>Se $f(x) \to F$ e $g(x) \to G$ ($F, G \in \mathbb{R}$), allora somma $\to F+G$, differenza $\to F-G$, prodotto $\to FG$, quoziente $\to F/G$ (se $G \ne 0$). In particolare $\lim_{x\to+\infty} 1/x^m = 0$ e $\lim_{x\to+\infty} x^m = +\infty$ ($m \in \mathbb{N}, m \ge 1$). Esempio: $\lim_{x\to+\infty} \frac{3+1/x}{2-1/x} = \frac{3}{2}$.</p>
+        </div>
+        <div class="alg-3">
+          <div class="def-card">
+            <h3><span>Somme e differenze</span><span class="chip ok">con $\pm\infty$</span></h3>
+            <p style="font-size:0.84rem;">$F + (+\infty) = +\infty$<br>$F + (-\infty) = -\infty$<br>$(+\infty) + (+\infty) = +\infty$<br>$(-\infty) + (-\infty) = -\infty$<br><strong style="color:var(--risk);">$\infty - \infty$: indeterminata</strong></p>
+          </div>
+          <div class="def-card">
+            <h3><span>Prodotti</span><span class="chip accent">regola segni</span></h3>
+            <p style="font-size:0.84rem;">$F \cdot (+\infty) = +\infty$ ($F &gt; 0$)<br>$F \cdot (+\infty) = -\infty$ ($F &lt; 0$)<br>$(+\infty)\cdot(+\infty) = +\infty$<br>$(-\infty)\cdot(-\infty) = +\infty$<br><strong style="color:var(--risk);">$0 \cdot \infty$: indeterminata</strong></p>
+          </div>
+          <div class="def-card">
+            <h3><span>Quozienti ($0^+$ vs $0^-$)</span><span class="chip warn">verifica segno</span></h3>
+            <p style="font-size:0.84rem;">$F / (\pm\infty) \to 0$<br>$F&gt;0$ su $0^+ \to +\infty$, su $0^- \to -\infty$<br>$F&lt;0$ su $0^+ \to -\infty$, su $0^- \to +\infty$<br>Se il segno oscilla (es. $n/(-1)^n$): <strong>nessun limite</strong>.<br><strong style="color:var(--risk);">$0/0$ e $\infty/\infty$: indeterminate</strong></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Forme indeterminate: la stessa forma dà esiti diversi</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">7 forme principali: $\infty-\infty$, $0\cdot\infty$, $0/0$, $\infty/\infty$, $0^0$, $1^\infty$, $\infty^0$</span>
+              <div class="ex-chips" id="ind-chips" role="group" aria-label="Filtra per forma">
+                <button type="button" class="ex-chip is-active" data-ind="all">Tutte</button>
+                <button type="button" class="ex-chip" data-ind="diff">∞ − ∞</button>
+                <button type="button" class="ex-chip" data-ind="quot">∞ / ∞</button>
+                <button type="button" class="ex-chip" data-ind="other">0·∞ e 0/0</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="border:none; border-radius:0;">
+              <table class="data-table tight-table" id="ind-table">
+                <thead>
+                  <tr><th>Forma</th><th>Espressione ($x \to +\infty$)</th><th class="num">Limite</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Una forma indeterminata non significa che il limite non esista: occorre trasformare l'espressione. Nota del PDF: per base positiva $\to +\infty$ ed esponente $\to +\infty$, $\infty^\infty$ tende a $+\infty$ (non è indeterminata).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Polinomi a $+\infty$: domina il termine di grado massimo</h2>
+        <div class="formula-box">$$\lim_{x \to +\infty} (a_m x^m + \cdots + a_0) = \begin{cases} +\infty & \text{se } a_m &gt; 0 \\ -\infty & \text{se } a_m &lt; 0 \end{cases} \qquad (m \ge 1,\ a_m \ne 0)$$</div>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Esempio del PDF</th><th>Raccolta potenza max</th><th class="num">Limite ($x \to +\infty$)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$x^2 + 1/x$</td><td>Già determinata: $+\infty + 0$</td><td class="num"><span class="chip ok">$+\infty$</span></td></tr>
+              <tr><td>$x^2 - x^3$</td><td>$x^3(\frac{1}{x} - 1) \to (+\infty)(-1)$</td><td class="num"><span class="chip risk">$-\infty$</span></td></tr>
+              <tr><td>$5x^6 - 4x$</td><td>$x^6(5 - \frac{4}{x^5}) \to (+\infty)(5)$</td><td class="num"><span class="chip ok">$+\infty$</span></td></tr>
+              <tr><td>$2x^4 - 100x^3 + 1$</td><td>Dominante $2x^4$ ($a_4 = 2 &gt; 0$)</td><td class="num"><span class="chip ok">$+\infty$</span></td></tr>
+              <tr><td>$-3x^5 + 2x^4 + 8$</td><td>Dominante $-3x^5$ ($a_5 = -3 &lt; 0$)</td><td class="num"><span class="chip risk">$-\infty$</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Funzioni razionali: confronto dei gradi ($p$ vs $q$)</h2>
+        <div class="formula-box">$$\lim_{x \to +\infty} \frac{P(x)}{Q(x)} = \begin{cases} +\infty & p &gt; q,\ a_p/b_q &gt; 0 \\ -\infty & p &gt; q,\ a_p/b_q &lt; 0 \\ 0 & p &lt; q \\ a_p/b_q & p = q \end{cases}$$</div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto interattivo sui 4 esempi del PDF</span>
+              <div class="ex-chips" id="ratlim-chips" role="group" aria-label="Scegli funzione razionale">
+                <button type="button" class="ex-chip is-active" data-rl="0">p &gt; q (+∞)</button>
+                <button type="button" class="ex-chip" data-rl="1">p &lt; q (0)</button>
+                <button type="button" class="ex-chip" data-rl="2">p = q (1/6)</button>
+                <button type="button" class="ex-chip" data-rl="3">p &gt; q (−∞)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ratlim-svg" viewBox="0 0 880 212" role="img" aria-label="Comportamento per x grande del rapporto tra polinomi selezionato"></svg>
+            </div>
+            <div class="verdict-bar" id="ratlim-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Quando $p &gt; q$ il risultato è infinito ma conta il <strong>segno</strong> del rapporto $a_p / b_q$ (es. $-2/4 = -1/2 &lt; 0 \Rightarrow -\infty$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Espressione del PDF</th><th class="num">$\lim_{x \to +\infty}$</th><th>Espressione del PDF</th><th class="num">$\lim_{x \to +\infty}$</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$1/x$</td><td class="num">$0$</td><td>$5x^6 - 4x$</td><td class="num">$+\infty$</td></tr>
+              <tr><td>$x$</td><td class="num">$+\infty$</td><td>$(x^3+x^2)/(6x-1)$</td><td class="num">$+\infty$</td></tr>
+              <tr><td>$\sin x,\ \cos x$</td><td class="num">Non esistono</td><td>$(x^3+x^2)/(6x^7-1)$</td><td class="num">$0$</td></tr>
+              <tr><td>$x^2 + 1/x$</td><td class="num">$+\infty$</td><td>$(x^3+x^2)/(6x^3-1)$</td><td class="num">$1/6$</td></tr>
+              <tr><td>$x^2 - x^3$</td><td class="num">$-\infty$</td><td>$(-2x^5+3x^2)/(4x^2-1)$</td><td class="num">$-\infty$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Unicità:</strong> il limite può non esistere (es. $\sin x$), ma se esiste è unico.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Metodo pratico:</strong> verifica il dominio illimitato, controlla se la forma è determinata, altrimenti raccogli le potenze massime e verifica il segno.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/03-1.js"></script>
+</body>
+</html>

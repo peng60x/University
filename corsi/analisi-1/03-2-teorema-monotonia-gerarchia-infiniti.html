@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.2 Teorema di monotonia e gerarchia degli infiniti — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: teorema di monotonia per limiti a +∞, dimostrazione epsilon-K, limiti di logaritmi ed esponenziali (inclusi a <= 0) e gerarchia degli infiniti.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.94rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .proof-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    @media (max-width: 1120px) { .proof-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .proof-steps { grid-template-columns: 1fr; } }
+    .pf-step {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      line-height: 1.38;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+    .pf-step strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .pf-step.is-active { border-color: var(--accent); background: var(--accent-dim); }
+
+    .tight-table th, .tight-table td { padding: 8px 10px; }
+    .tight-table td.prop-name { white-space: normal; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/03.2" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Monotonia e limiti</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Sup, inf e inclusione</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Teorema di monotonia</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Dimostrazione</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Logaritmo ed esponenziale</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Basi $a &gt; 0$ e $a \le 0$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Gerarchia degli infiniti</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Esempi ed errori</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.2</span><span class="dot-sep">·</span><span>03. Limiti.pdf, pp. 13–21</span></p>
+        <h1>Teorema di monotonia e gerarchia degli infiniti</h1>
+        <p class="lead">
+          Una funzione <strong>monotona</strong> (anche solo da una certa soglia in poi) ammette sempre limite per $x \to +\infty$, uguale a $\sup f(A)$ se cresce o a $\inf f(A)$ se decresce. Con le funzioni divergenti vale poi la gerarchia asintotica <strong>$\log x \ll x^\alpha \ll b^x$</strong> ($\alpha &gt; 0,\ b &gt; 1$).
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esempi grafici del teorema di monotonia (pp. 13–14)</span>
+              <div class="ex-chips" id="mt-chips" role="group" aria-label="Scegli esempio">
+                <button type="button" class="ex-chip is-active" data-mt="0">Crescenti (f→5, g→+∞)</button>
+                <button type="button" class="ex-chip" data-mt="1">Monotona da x &gt; 5 (f→7)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="mt-svg" viewBox="0 0 880 232" role="img" aria-label="Grafici del teorema di monotonia: crescente limitata vs illimitata e funzione monotona solo da x > 5"></svg>
+            </div>
+            <div class="verdict-bar" id="mt-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La monotonia garantisce sempre l'esistenza del limite (finito se limitata nel verso giusto, infinito altrimenti) e basta che valga da una soglia $x &gt; 5$ in poi.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Richiamo: funzioni monotone e limitatezza</h2>
+        <div class="prose">
+          <p>Su un dominio $A \subseteq \mathbb{R}$ non limitato superiormente, $f$ è <strong>monotona</strong> se è non decrescente ($x_1 &lt; x_2 \Rightarrow f(x_1) \le f(x_2)$) oppure non crescente ($x_1 &lt; x_2 \Rightarrow f(x_1) \ge f(x_2)$). Anche una funzione costante è monotona. La limitatezza riguarda l'immagine $f(A)$, non il dominio $A$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Supremum, infimum e proprietà di inclusione</h2>
+        <div class="formula-box">$$B \subseteq C \quad (B, C \ne \varnothing) \implies \sup B \le \sup C, \qquad \inf B \ge \inf C$$</div>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Insieme</th><th class="num">$\inf$</th><th class="num">$\sup$</th><th class="num">Minimo</th><th class="num">Massimo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$(0, 5)$</td><td class="num">$0$</td><td class="num">$5$</td><td class="num">Non esiste</td><td class="num">Non esiste</td></tr>
+              <tr><td>$[0, 5]$</td><td class="num">$0$</td><td class="num">$5$</td><td class="num">$0$</td><td class="num">$5$</td></tr>
+              <tr><td>$(0, +\infty)$</td><td class="num">$0$</td><td class="num">$+\infty$</td><td class="num">Non esiste</td><td class="num">Non esiste</td></tr>
+              <tr><td>$(-\infty, 7]$</td><td class="num">$-\infty$</td><td class="num">$7$</td><td class="num">Non esiste</td><td class="num">$7$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p><strong>Dimostrazione per $\sup$:</strong> ogni maggiorante di $C$ (in particolare $\sup C$) è maggiorante anche del sottoinsieme $B$, quindi $\sup B \le \sup C$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Teorema di monotonia: i quattro casi possibili</h2>
+        <div class="formula-box">$$\lim_{x \to +\infty} f(x) = \begin{cases} \sup f(A) & \text{se } f \text{ è crescente} \\ \inf f(A) & \text{se } f \text{ è decrescente} \end{cases}$$</div>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Monotonia</th><th>Condizione sull'immagine $f(A)$</th><th class="num">Risultato</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Crescente</td><td>Limitata superiormente</td><td class="num">Limite finito $\sup f(A)$</td></tr>
+              <tr><td class="prop-name">Crescente</td><td>Non limitata superiormente</td><td class="num">$+\infty$</td></tr>
+              <tr><td class="prop-name">Decrescente</td><td>Limitata inferiormente</td><td class="num">Limite finito $\inf f(A)$</td></tr>
+              <tr><td class="prop-name">Decrescente</td><td>Non limitata inferiormente</td><td class="num">$-\infty$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Dimostrazione (crescente e limitata superiormente)</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">I 5 passi della dimostrazione ($L := \sup f(A)$)</span>
+              <span class="chip accent">clicca un passo</span>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="proof-steps" id="pf-steps"></div>
+            </div>
+            <div class="verdict-bar" id="pf-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Nota tecnica: $K = \max\{\widetilde{K}, 1\}$ garantisce $K &gt; 0$ anche se $\widetilde{K} \le 0$ e non richiede che $K \in A$ (basta confrontare $f(x)$ con $f(\widetilde{K})$). Gli altri tre casi si provano in modo analogo.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Limiti di $\log x$ ed $e^x$ per $x \to +\infty$</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Logaritmo naturale</span><span class="chip ok">$\to +\infty$</span></h3>
+            <div class="formula-box">$$\lim_{x \to +\infty} \log x = +\infty$$</div>
+            <p>Considerando $B = \{\log(e^n) : n \ge 1\} = \{n : n \ge 1\} \subseteq \{\log x : x &gt; 0\}$, per Eudosso-Archimede $\sup B = +\infty$, quindi $\sup C = +\infty$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Esponenziale naturale</span><span class="chip ok">$\to +\infty$</span></h3>
+            <div class="formula-box">$$\lim_{x \to +\infty} e^x = +\infty$$</div>
+            <p>Per assurdo, se $L = \sup\{e^n : n \ge 1\}$ fosse finito, esisterebbe $n$ con $e^n &gt; L/2$. Moltiplicando per $e &gt; 2$ si otterrebbe $e^{n+1} &gt; L$: contraddizione!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Potenze $a^x$ ($a &gt; 0$) e successioni $a^n$ ($a \le 0$)</h2>
+        <figure class="fig" id="fig-3">
+          <div class="pair-2">
+            <div class="fig-frame">
+              <div class="fig-toolbar"><span class="fig-toolbar-title">Comportamento di $a^x$ per $a &gt; 0$</span></div>
+              <div class="fig-stage">
+                <svg class="diagram" id="ax-svg" viewBox="0 0 420 220" role="img" aria-label="Curve di 2^x, 1^x e (1/2)^x che passano per (0,1)"></svg>
+              </div>
+            </div>
+            <div class="fig-frame">
+              <div class="fig-toolbar">
+                <span class="fig-toolbar-title">Esercizio $a^n$ ($a \le 0$, $n \in \mathbb{N}$)</span>
+                <div class="ex-chips" id="an-chips">
+                  <button type="button" class="ex-chip" data-a="0">0</button>
+                  <button type="button" class="ex-chip is-active" data-a="-0.75">−0,75</button>
+                  <button type="button" class="ex-chip" data-a="-1">−1</button>
+                  <button type="button" class="ex-chip" data-a="-1.25">−1,25</button>
+                </div>
+              </div>
+              <div class="fig-stage">
+                <svg class="diagram" id="an-svg" viewBox="0 0 420 220" role="img" aria-label="Valori discreti della successione a^n per n da 1 a 10"></svg>
+              </div>
+              <div class="verdict-bar" id="an-verdict" aria-live="polite"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Nel primo grafico ($a^x$, $a &gt; 0$): $a &gt; 1 \to +\infty$, $a = 1 \to 1$, $0 &lt; a &lt; 1 \to 0$. Nel secondo ($a^n$, $a \le 0$ e $n \ge 1$ intero): converge a $0$ se $-1 &lt; a \le 0$ e <strong>non esiste</strong> se $a \le -1$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Gerarchia degli infiniti: $\log x \ll x^\alpha \ll b^x$</h2>
+        <div class="formula-box">$$\begin{gathered} \lim_{x \to +\infty} \frac{b^x}{x^\alpha} = +\infty \qquad \lim_{x \to +\infty} \frac{x^\alpha}{\log x} = +\infty \qquad (\alpha &gt; 0,\ b &gt; 1) \\ \text{Inverse:} \quad \frac{x^\alpha}{b^x} \to 0, \quad \frac{\log x}{x^\alpha} \to 0, \quad \frac{\log x}{b^x} \to 0 \end{gathered}$$</div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto di crescita: $\log x$, $\sqrt{x}$, $x^2$, $2^x$</span>
+              <div class="ex-chips" id="hier-chips" role="group" aria-label="Scegli scala">
+                <button type="button" class="ex-chip is-active" data-sc="log">Scala log₁₀</button>
+                <button type="button" class="ex-chip" data-sc="lin">Scala lineare (x ≤ 10)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="hier-svg" viewBox="0 0 880 220" role="img" aria-label="Confronto asintotico tra log(x), sqrt(x), x^2 e 2^x"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>In scala $\log_{10}$ si vede chiaramente il distacco enorme di $2^x$ rispetto a $x^2$, $\sqrt{x}$ e $\log x$ già per $x = 20$ e $x = 30$. È una proprietà asintotica (non vieta incroci per $x$ piccoli).</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th class="num">$x$</th><th class="num">$\log x \approx$</th><th class="num">$\sqrt{x} \approx$</th><th class="num">$x^2$</th><th class="num">$2^x$</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">4</td><td class="num">1,386</td><td class="num">2</td><td class="num">16</td><td class="num">16</td></tr>
+              <tr><td class="num">10</td><td class="num">2,303</td><td class="num">3,162</td><td class="num">100</td><td class="num">1 024</td></tr>
+              <tr><td class="num">20</td><td class="num">2,996</td><td class="num">4,472</td><td class="num">400</td><td class="num">1 048 576</td></tr>
+              <tr><td class="num">30</td><td class="num">3,401</td><td class="num">5,477</td><td class="num">900</td><td class="num">1 073 741 824</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Esempi svolti del PDF ed errori frequenti</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Esempio 8.1</span><span class="chip ok">$\to +\infty$</span></h3>
+            <div class="formula-box">$$\begin{gathered} \frac{4^{x-2}+x^4}{\log x + x^3} = \frac{4^x}{x^3}\cdot\frac{4^{-2}+x^4/4^x}{\log x/x^3+1} \\ \longrightarrow (+\infty)\cdot\frac{1}{16} = +\infty \end{gathered}$$</div>
+            <p>Numeratore dominato da $4^{x-2} = 4^x/16$; denominatore dominato da $x^3$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Esempio 8.2</span><span class="chip ok">$\to +\infty$</span></h3>
+            <div class="formula-box">$$\begin{gathered} \sqrt{x} - \log x = \sqrt{x}\left(1 - \frac{\log x}{\sqrt{x}}\right) \\ \longrightarrow (+\infty)\cdot 1 = +\infty \end{gathered}$$</div>
+            <p>Anche una potenza lenta come $x^{1/2}$ domina il logaritmo per $x \to +\infty$.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Errore frequente</th><th>Correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Ogni funzione monotona ha limite finito</td><td>Il limite può essere $+\infty$ o $-\infty$ (serve limitatezza nel verso giusto)</td></tr>
+              <tr><td>Usare $\sup$ per una funzione decrescente</td><td>Per $f$ decrescente il limite a $+\infty$ è $\inf f(A)$</td></tr>
+              <tr><td>Scrivere $\log x \to 0$ perché cresce lentamente</td><td>$\log x$ diverge comunque a $+\infty$</td></tr>
+              <tr><td>Pensare che $x^{100}$ domini $2^x$</td><td>Per $x \to +\infty$ domina sempre l'esponenziale $b^x$ ($b &gt; 1$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Monotonia:</strong> se $f$ è crescente tende a $\sup f(A)$, se è decrescente a $\inf f(A)$ (anche se monotona solo da una soglia in poi).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Log/Exp:</strong> $\log x \to +\infty$; $a^x \to +\infty$ ($a&gt;1$), $1$ ($a=1$), $0$ ($0&lt;a&lt;1$).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Gerarchia:</strong> $\log x \ll x^\alpha \ll b^x$ <span style="white-space:nowrap;">($\alpha &gt; 0,\ b &gt; 1$):</span> raccogli sempre il termine dominante.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/03-2.js"></script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.4 Quantificatori logici e negazioni — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: quantificatori universale, esistenziale, di esistenza e unicità, regole di negazione, negazione delle disuguaglianze e ordine dei quantificatori.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.96rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.16rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    /* Interactive negation token flipper */
+    .neg-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s-2);
+      padding: var(--s-4);
+    }
+    .neg-tok {
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: 10px 14px;
+      font-size: 1.08rem;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 72px;
+      transition: border-color var(--med) var(--ease), background var(--med) var(--ease), transform var(--med) var(--ease);
+    }
+    .neg-tok small {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .neg-tok.is-flipped {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .neg-tok.is-flipped small { color: var(--accent); }
+    .neg-tok.is-fixed {
+      border-style: dashed;
+      background: var(--surface-2);
+    }
+    .neg-tok.is-prop.is-flipped {
+      border-color: var(--warn);
+      background: var(--warn-dim);
+    }
+    .neg-tok.is-prop.is-flipped small { color: var(--warn); }
+
+    /* Order game cards */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1120px) { .game-grid { grid-template-columns: 1fr; } }
+    .game-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .game-card svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/01.4" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: le simulazioni interattive e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>I tre quantificatori</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Universale (∀)</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Esistenziale (∃)</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Esistenza e unicità (∃!)</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Negazione e disuguaglianze</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Ordine dei quantificatori</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.4</span><span class="dot-sep">·</span><span>01. Numeri reali.pdf, pp. 19–20</span></p>
+        <h1>Quantificatori logici e negazioni</h1>
+        <p class="lead">
+          I quantificatori stabiliscono per <strong>quanti</strong> elementi di un insieme vale una proprietà $P(x)$: tutti ($\forall$), almeno uno ($\exists$) o esattamente uno ($\exists!$). Negarli significa <strong>scambiare $\forall$ con $\exists$ e negare $P(x)$</strong>; invertirne l'ordine cambia da chi dipendono le scelte.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 176" role="img" aria-label="Tre pannelli a confronto su un insieme di 6 elementi: per ogni richiede tutti i 6 punti verdi, esiste almeno uno richiede almeno un punto verde, esiste unico richiede esattamente un punto verde">
+                <!-- Panel 1: ∀ -->
+                <g class="node-group" data-ref="q-all" tabindex="0">
+                  <rect class="node-box" x="18" y="18" width="268" height="140" rx="10"/>
+                  <text class="serif-t accent-t" x="152" y="48" text-anchor="middle" font-size="22" font-weight="600">∀x ∈ A, P(x)</text>
+                  <text class="dim-t" x="152" y="68" text-anchor="middle" font-size="11.5">«per ogni» · zero eccezioni</text>
+                  <g transform="translate(52, 92)">
+                    <circle cx="0" cy="0" r="10" fill="var(--ok)"/><circle cx="40" cy="0" r="10" fill="var(--ok)"/>
+                    <circle cx="80" cy="0" r="10" fill="var(--ok)"/><circle cx="120" cy="0" r="10" fill="var(--ok)"/>
+                    <circle cx="160" cy="0" r="10" fill="var(--ok)"/><circle cx="200" cy="0" r="10" fill="var(--ok)"/>
+                  </g>
+                  <text class="mono-t ok-t" x="152" y="136" text-anchor="middle" font-size="11" font-weight="600">6 / 6 soddisfano P</text>
+                </g>
+
+                <!-- Panel 2: ∃ -->
+                <g class="node-group" data-ref="q-ex" tabindex="0">
+                  <rect class="node-box" x="306" y="18" width="268" height="140" rx="10"/>
+                  <text class="serif-t ok-t" x="440" y="48" text-anchor="middle" font-size="22" font-weight="600">∃x ∈ A : P(x)</text>
+                  <text class="dim-t" x="440" y="68" text-anchor="middle" font-size="11.5">«esiste almeno uno» · ne basta 1</text>
+                  <g transform="translate(340, 92)">
+                    <circle cx="0" cy="0" r="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+                    <circle cx="40" cy="0" r="10" fill="var(--ok)"/>
+                    <circle cx="80" cy="0" r="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+                    <circle cx="120" cy="0" r="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+                    <circle cx="160" cy="0" r="10" fill="var(--ok)"/>
+                    <circle cx="200" cy="0" r="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+                  </g>
+                  <text class="mono-t ok-t" x="440" y="136" text-anchor="middle" font-size="11" font-weight="600">≥ 1 soddisfano P (qui 2 / 6)</text>
+                </g>
+
+                <!-- Panel 3: ∃! -->
+                <g class="node-group" data-ref="q-uniq" tabindex="0">
+                  <rect class="node-box" x="594" y="18" width="268" height="140" rx="10"/>
+                  <text class="serif-t warn-t" x="728" y="48" text-anchor="middle" font-size="22" font-weight="600">∃!x ∈ A : P(x)</text>
+                  <text class="dim-t" x="728" y="68" text-anchor="middle" font-size="11.5">«uno e uno solo» · esistenza + unicità</text>
+                  <g transform="translate(628, 92)">
+                    <circle cx="0" cy="0" r="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+                    <circle cx="40" cy="0" r="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+                    <circle cx="80" cy="0" r="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+                    <circle cx="120" cy="0" r="10" fill="var(--warn)" stroke="var(--surface)" stroke-width="2"/>
+                    <circle cx="160" cy="0" r="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+                    <circle cx="200" cy="0" r="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+                  </g>
+                  <text class="mono-t warn-t" x="728" y="136" text-anchor="middle" font-size="11" font-weight="600">esattamente 1 / 6 soddisfa P</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Confronto visivo dei tre quantificatori su uno stesso insieme $A$: cerchio pieno = proprietà $P(x)$ vera, cerchio vuoto = proprietà falsa. Passa il mouse sui pannelli o sui termini nel testo per evidenziarli insieme.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>I tre quantificatori e la proprietà $P(x)$</h2>
+        <div class="prose">
+          <p>Indichiamo con $P(x)$ una proprietà che può essere vera o falsa al variare di $x$ — ad esempio $P(x): x \ge 5$ è vera per $x = 7$ e falsa per $x = 2$. I quantificatori permettono di formulare definizioni e teoremi in modo rigoroso.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="text-align:center;">Simbolo</th>
+                <th>Nome</th>
+                <th>Significato</th>
+                <th>Come si verifica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-ref="q-all"><td style="text-align:center; font-size:1.2rem;">$\forall$</td><td class="prop-name">Universale</td><td>Per ogni</td><td>Vera se non c'è nessuna eccezione; falsa con <strong>1 controesempio</strong></td></tr>
+              <tr data-ref="q-ex"><td style="text-align:center; font-size:1.2rem;">$\exists$</td><td class="prop-name">Esistenziale</td><td>Esiste almeno uno</td><td>Vera con <strong>1 esempio valido</strong>; falsa solo se nessuno la soddisfa</td></tr>
+              <tr data-ref="q-uniq"><td style="text-align:center; font-size:1.2rem;">$\exists!$</td><td class="prop-name">Esistenza e unicità</td><td>Esiste uno e uno solo</td><td>Vera se vale sia l'<strong>esistenza</strong> sia l'<strong>unicità</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Quantificatore universale ($\forall$): basta un controesempio</h2>
+        <div class="prose">
+          <p>La formula $\forall x \in A,\ P(x)$ è vera solo se <strong>tutti</strong> gli elementi di $A$ soddisfano $P(x)$. Nell'esempio del PDF, $\forall n \in \mathbb{Z},\ n \ge 5$ è <strong>falsa</strong>: basta indicare un solo <span class="ref" data-ref="q-all" tabindex="0">controesempio</span> come $0$, $1$ o $-3$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Quantificatore esistenziale ($\exists$): basta un esempio valido</h2>
+        <div class="prose">
+          <p>La formula $\exists x \in A : P(x)$ richiede <strong>almeno un</strong> elemento di $A$ che soddisfi $P(x)$. Nell'esempio del PDF, $\exists n \in \mathbb{Z} : n \ge 5$ è <strong>vera</strong>: possiamo scegliere $n = 5$ (oppure $6, 7, \ldots$).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Esistenza e unicità ($\exists!$): uno e uno solo</h2>
+        <div class="prose">
+          <p>La formula $\exists! x \in A : P(x)$ richiede due condizioni: almeno un elemento soddisfa $P(x)$ (<strong>esistenza</strong>) e non ne esistono due distinti (<strong>unicità</strong>).</p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Valutatore sui 4 esempi del PDF in $\mathbb{Z}$</span>
+              <div class="ex-chips" id="ev-chips" role="group" aria-label="Scegli proposizione da valutare">
+                <button type="button" class="ex-chip is-active" data-ev="0">∀n∈ℤ, n≥5</button>
+                <button type="button" class="ex-chip" data-ev="1">∃n∈ℤ : n≥5</button>
+                <button type="button" class="ex-chip" data-ev="2">∃!n∈ℤ : n≥5</button>
+                <button type="button" class="ex-chip" data-ev="3">∃!n∈ℤ : n+3=5</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ev-svg" viewBox="0 0 880 144" role="img" aria-label="Griglia degli interi da -3 a 8 con pallini verdi per i valori che soddisfano P(n) e cerchi vuoti o barrati per gli altri"></svg>
+            </div>
+            <div class="verdict-bar" id="ev-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Le stesse condizioni su $n \in \mathbb{Z}$ cambiano valore di verità al variare del quantificatore: $\exists n : n \ge 5$ è vera (infiniti testimoni), mentre $\exists! n : n \ge 5$ è falsa (manca l'unicità). Solo $n=2$ soddisfa $n+3=5$, quindi $\exists! n : n+3=5$ è vera.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Negazione dei quantificatori ($\neg$) e delle disuguaglianze</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Negare «per ogni»</span><span class="chip accent">«almeno uno non»</span></h3>
+            <div class="formula-box">$$\begin{gathered} \neg(\forall x \in A,\ P(x)) \\ \iff \exists x \in A : \neg P(x) \end{gathered}$$</div>
+            <p>Esempio PDF: $\neg(\forall n \in \mathbb{Z},\ n \ge 5) \iff \exists n \in \mathbb{Z} : n &lt; 5$. Attenzione: la negazione <strong>non</strong> è «tutti sono minori di 5».</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Negare «esiste almeno uno»</span><span class="chip ok">«nessuno»</span></h3>
+            <div class="formula-box">$$\begin{gathered} \neg(\exists x \in A : P(x)) \\ \iff \forall x \in A,\ \neg P(x) \end{gathered}$$</div>
+            <p>Esempio PDF: $\neg(\exists n \in \mathbb{Z} : n \ge 5) \iff \forall n \in \mathbb{Z},\ n &lt; 5$. La prima è vera, la negazione è falsa (controesempio $n = 5$).</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Macchina della negazione: applica $\neg$ passo per passo</span>
+              <div class="ctrl-row">
+                <div class="ex-chips" id="neg-chips" role="group" aria-label="Scegli proposizione">
+                  <button type="button" class="ex-chip is-active" data-ng="0">∀n, n≥5</button>
+                  <button type="button" class="ex-chip" data-ng="1">∃n : n≥5</button>
+                  <button type="button" class="ex-chip" data-ng="2">∀n ∃k : k&gt;n</button>
+                </div>
+                <button type="button" class="btn btn-primary" id="neg-flip-btn" aria-pressed="false">Applica ¬ (Nega)</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="neg-tokens" id="neg-tokens" aria-live="polite"></div>
+            </div>
+            <div class="verdict-bar" id="neg-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Premi <strong>Applica ¬ (Nega)</strong>: ogni quantificatore si scambia ($\forall \leftrightarrow \exists$), l'ordine delle variabili resta invariato e la proprietà finale viene negata (inclusa l'uguaglianza nella disuguaglianza).</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Proprietà $P(x)$</th>
+                <th>Negazione $\neg P(x)$</th>
+                <th>Proprietà $P(x)$</th>
+                <th>Negazione $\neg P(x)$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>$x \ge a$</td><td>$x &lt; a$</td><td>$x &lt; a$</td><td>$x \ge a$</td></tr>
+              <tr><td>$x &gt; a$</td><td>$x \le a$</td><td>$x = a$</td><td>$x \ne a$</td></tr>
+              <tr><td>$x \le a$</td><td>$x &gt; a$</td><td>$x \ne a$</td><td>$x = a$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>L'ordine dei quantificatori: $\forall n\,\exists k$ non è $\exists k\,\forall n$</h2>
+        <div class="prose">
+          <p>Scambiare un quantificatore universale con uno esistenziale modifica <strong>da quali variabili possono dipendere le scelte successive</strong>. Nel primo caso $k$ può dipendere da $n$; nel secondo serve un unico $k$ valido per tutti gli $n$ contemporaneamente.</p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="game-grid">
+            <div class="game-card">
+              <div class="fig-toolbar">
+                <span class="fig-toolbar-title">$\forall n \in \mathbb{Z},\ \exists k \in \mathbb{Z} : k &gt; n$</span>
+                <span class="chip ok">Vera</span>
+              </div>
+              <div class="fig-stage">
+                <div class="ctrl-row" style="margin-bottom: var(--s-3);">
+                  <span class="label">Scegli n:</span>
+                  <div class="ex-chips" id="ord-a-chips">
+                    <button type="button" class="ex-chip is-active" data-na="3">3</button>
+                    <button type="button" class="ex-chip" data-na="100">100</button>
+                    <button type="button" class="ex-chip" data-na="-10">−10</button>
+                  </div>
+                </div>
+                <svg class="diagram" id="ord-a-svg" viewBox="0 0 420 118" role="img" aria-label="Per ogni n scelto, k = n + 1 supera sempre n"></svg>
+              </div>
+              <div class="verdict-bar" id="ord-a-verdict"></div>
+            </div>
+
+            <div class="game-card">
+              <div class="fig-toolbar">
+                <span class="fig-toolbar-title">$\exists k \in \mathbb{Z} : \forall n \in \mathbb{Z},\ k &gt; n$</span>
+                <span class="chip risk">Falsa</span>
+              </div>
+              <div class="fig-stage">
+                <div class="ctrl-row" style="margin-bottom: var(--s-3);">
+                  <span class="label">Fissa un k:</span>
+                  <div class="ex-chips" id="ord-b-chips">
+                    <button type="button" class="ex-chip is-active" data-kb="3">3</button>
+                    <button type="button" class="ex-chip" data-kb="100">100</button>
+                    <button type="button" class="ex-chip" data-kb="-10">−10</button>
+                  </div>
+                </div>
+                <svg class="diagram" id="ord-b-svg" viewBox="0 0 420 118" role="img" aria-label="Per qualsiasi k fissato, n = k + 1 lo batte sempre"></svg>
+              </div>
+              <div class="verdict-bar" id="ord-b-verdict"></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>A sinistra ($k$ scelto <em>dopo</em> $n$), rispondiamo sempre con $k = n + 1 &gt; n$ (proposizione vera). A destra ($k$ fissato <em>prima</em> di tutti gli $n$), l'avversario sceglie $n = k + 1 &gt; k$ e smentisce la condizione (proposizione falsa).</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ordine</th>
+                <th>Significato</th>
+                <th style="text-align:center;">Esito</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>$\forall n\ \exists k : k &gt; n$</td><td>Per ogni $n$ possiamo scegliere un $k$ anche diverso ($k = n+1$)</td><td style="text-align:center;"><span class="chip ok">Vero</span></td></tr>
+              <tr><td>$\exists k\ \forall n,\ k &gt; n$</td><td>Deve esistere un unico $k$ maggiore di tutti gli interi $n$</td><td style="text-align:center;"><span class="chip risk">Falso</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <span class="chip accent" style="align-self:flex-start;">Negazione multipla</span>
+          <p>$\neg(\forall n \in \mathbb{Z},\ \exists k \in \mathbb{Z} : k &gt; n) \iff \exists n \in \mathbb{Z} : \forall k \in \mathbb{Z},\ k \le n$. La negazione afferma che esiste un intero maggiore o uguale a tutti gli altri: è falsa, coerente col fatto che l'originale è vera.</p>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="pair-2">
+          <div class="formula-box">$$\begin{gathered} \neg(\forall x \in A,\ P(x)) \\ \iff \exists x \in A : \neg P(x) \end{gathered}$$</div>
+          <div class="formula-box">$$\begin{gathered} \neg(\exists x \in A : P(x)) \\ \iff \forall x \in A,\ \neg P(x) \end{gathered}$$</div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>$\forall$ («per ogni»): falsa se basta un solo controesempio.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>$\exists$ («esiste almeno uno»): vera se basta un solo esempio valido.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>$\exists!$ («uno e uno solo»): richiede sia esistenza sia unicità.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Negare richiede di scambiare $\forall \leftrightarrow \exists$ e negare $P(x)$ (attenzione a $=$ vs $\ne$ e $&lt;$ vs $\ge$).</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>L'ordine conta: $\forall x\,\exists y$ e $\exists y\,\forall x$ non sono in generale equivalenti.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/01-4.js"></script>
+</body>
+</html>

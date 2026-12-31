@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.5 Funzione logaritmica, equazioni e disequazioni — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: logaritmo naturale come inversa dell'esponenziale, proprietà algebriche, dominio, segni e 5 esercizi completi di equazioni e disequazioni logaritmiche ed esponenziali.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.95rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.5; }
+
+    .live-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+      text-align: center;
+    }
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .prop-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .prop-cell {
+      min-width: 0;
+      padding: var(--s-3) var(--s-4);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .prop-cell:nth-child(2n) { border-right: none; }
+    .prop-cell:nth-last-child(-n+2) { border-bottom: none; }
+    .prop-cell h3 { font-size: 0.92rem; }
+    .prop-cell .p-math { font-size: 1rem; color: var(--accent); }
+    .prop-cell small { font-size: 0.78rem; color: var(--text-dim); }
+    @media (max-width: 680px) {
+      .prop-grid-4 { grid-template-columns: 1fr; }
+      .prop-cell { border-right: none !important; border-bottom: 1px solid var(--border) !important; }
+      .prop-cell:last-child { border-bottom: none !important; }
+    }
+
+    .an-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .an-kpi {
+      min-width: 0;
+      padding: var(--s-3) var(--s-4);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+    }
+    .an-kpi:last-child { border-right: none; }
+    .an-kpi strong { font-size: 1rem; color: var(--accent); }
+    .an-kpi span { font-size: 0.76rem; color: var(--text-dim); }
+    @media (max-width: 1080px) {
+      .an-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .an-kpi:nth-child(2) { border-right: none; }
+      .an-kpi:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    }
+
+    .step-list-v {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: var(--s-3);
+    }
+    .step-item-v {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: 7px 11px;
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px var(--s-3);
+    }
+    .step-item-v.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .step-item-v .st-k {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 6px;
+      border-radius: var(--r-1);
+      flex-shrink: 0;
+    }
+    .step-item-v.is-ok .st-k { color: var(--ok); background: var(--surface); }
+
+    .tight-table th, .tight-table td { padding: 9px 10px; }
+    .tight-table td.prop-name { white-space: normal; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/02.5" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Definizione di $\log$</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Inversa di $e^x$</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Proprietà analitiche</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Proprietà algebriche</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronti e segno</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 1 · $2^x = 5$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Es. 2 · $\log(x^2-1) \le 0$</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Es. 3, 4 e 5 del PDF</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.5</span><span class="dot-sep">·</span><span>02. Funzioni.pdf, pp. 13–19</span></p>
+        <h1>Funzione logaritmica, equazioni e disequazioni</h1>
+        <p class="lead">
+          Il logaritmo naturale $\log(y) = \ln(y)$ è la <strong>funzione inversa</strong> di $e^x$: esiste solo per argomenti strettamente positivi ($y &gt; 0$), è strettamente crescente su $(0, +\infty)$ e permette di abbassare gli esponenti e trasformare prodotti/quozienti in somme/differenze.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simmetria tra inverse: $y = e^x$ e $y = \log x$ rispetto a $y = x$</span>
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="inv-x">x₀ =</label>
+                  <input type="range" id="inv-x" class="ve-range" min="-1.5" max="1.3" step="0.1" value="0.7">
+                  <span class="live-val" id="inv-x-val">0,7</span>
+                </div>
+                <div class="ex-chips" id="inv-presets">
+                  <button type="button" class="ex-chip" data-ix="-1">−1</button>
+                  <button type="button" class="ex-chip" data-ix="0">0</button>
+                  <button type="button" class="ex-chip" data-ix="1">1</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="inv-svg" viewBox="0 0 880 264" role="img" aria-label="Grafici simmetrici di y = e^x e y = log(x) rispetto alla bisettrice y = x"></svg>
+            </div>
+            <div class="verdict-bar" id="inv-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Trascina $x_0$: ogni punto $(x_0, e^{x_0})$ sulla curva blu si specchia esattamente in $(e^{x_0}, x_0)$ sulla curva arancione rispetto alla retta $y = x$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Definizione di logaritmo naturale</h2>
+        <div class="formula-box">$$x = \log(y) = \ln(y) \iff e^x = y \qquad \log : (0, +\infty) \longrightarrow \mathbb{R}$$</div>
+        <div class="prose">
+          <p>Per $y \le 0$, l'equazione $e^x = y$ non ha soluzioni reali. Per $y &gt; 0$ ha esattamente una soluzione reale: il logaritmo naturale risponde alla domanda «a quale esponente devo elevare $e$ per ottenere $y$?».</p>
+        </div>
+        <div class="an-kpis">
+          <div class="an-kpi"><strong>$\log 1 = 0$</strong><span>perché $e^0 = 1$</span></div>
+          <div class="an-kpi"><strong>$\log e = 1$</strong><span>perché $e^1 = e$</span></div>
+          <div class="an-kpi"><strong>$\log(e^2) = 2$</strong><span>esponente di $e^2$</span></div>
+          <div class="an-kpi"><strong>$\log(1/e) = -1$</strong><span>perché $e^{-1} = 1/e$</span></div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Relazione tra logaritmo ed esponenziale</h2>
+        <div class="pair-2">
+          <div class="formula-box">$$\log(e^x) = x \qquad \forall x \in \mathbb{R}$$</div>
+          <div class="formula-box">$$e^{\log x} = x \qquad \forall x &gt; 0$$</div>
+        </div>
+        <div class="prose">
+          <p>Esponenziale e logaritmo compiono operazioni inverse (es. $2 \xrightarrow{\exp} e^2 \xrightarrow{\log} 2$). La seconda identità vale <strong>solo per $x &gt; 0$</strong>, dove il logaritmo è definito.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Proprietà analitiche: dominio, segno e asintoto verticale</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Segno di $y = \log x$ su $(0, +\infty)$</span>
+              <span class="chip accent">asintoto verticale x = 0</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="log-svg" viewBox="0 0 880 206" role="img" aria-label="Grafico di y = log(x) con zona negativa tra 0 e 1, zero in (1,0) e zona positiva per x > 1"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>$y = \log x$ è negativa su $(0, 1)$, nulla in $x = 1$ e positiva su $(1, +\infty)$. Avvicinandosi a $0^+$ scende a $-\infty$ lungo l'asintoto verticale $x = 0$.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Proprietà</th><th>Valore</th><th>Proprietà</th><th>Valore</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Dominio</td><td>$(0, +\infty)$</td><td class="prop-name">Iniettiva / Suriettiva</td><td><span class="chip ok">Sì</span> / <span class="chip ok">Sì</span> (biettiva)</td></tr>
+              <tr><td class="prop-name">Immagine</td><td>$\mathbb{R}$</td><td class="prop-name">Limitata</td><td><span class="chip risk">No</span></td></tr>
+              <tr><td class="prop-name">Monotonia</td><td>Strett. crescente</td><td class="prop-name">Intersezioni assi</td><td>$(1, 0)$ · asse $y$: nessuna</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Proprietà algebriche dei logaritmi</h2>
+        <div class="prop-grid-4">
+          <div class="prop-cell"><h3>Prodotto ($a, b &gt; 0$)</h3><div class="p-math">$\log(ab) = \log a + \log b$</div><small>es. $\log(2\cdot 3) = \log 2 + \log 3$</small></div>
+          <div class="prop-cell"><h3>Potenza ($a &gt; 0,\ b \in \mathbb{R}$)</h3><div class="p-math">$\log(a^b) = b\log a$</div><small>es. $\log(3^2) = 2\log 3$</small></div>
+          <div class="prop-cell"><h3>Quoziente ($a, b &gt; 0$)</h3><div class="p-math">$\log\left(\dfrac{a}{b}\right) = \log a - \log b$</div><small>deriva da $a/b = a b^{-1}$</small></div>
+          <div class="prop-cell" style="background: var(--accent-dim);"><h3>Cambio in base $e$ ($a &gt; 0$)</h3><div class="p-math">$a^b = e^{b\log a}$</div><small>da $\exp(\log(a^b)) = \exp(b\log a)$</small></div>
+        </div>
+        <div class="callout">
+          <span class="chip risk" style="align-self:flex-start;">Proprietà NON valide</span>
+          <p>In generale <strong>$\log(a + b) \ne \log a + \log b$</strong> e <strong>$\log(a - b) \ne \log a - \log b$</strong>. Le regole valgono solo per prodotti, quozienti e potenze (con argomenti positivi).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronti tra logaritmi (verso invariato)</h2>
+        <div class="formula-box">$$\begin{gathered} \log A \le \log B \iff A \le B \quad (A, B &gt; 0) \\ \log A \le 0 \iff 0 &lt; A \le 1 \qquad \log A &gt; 0 \iff A &gt; 1 \end{gathered}$$</div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Esercizio 1: $2^x = 5$</h2>
+        <div class="formula-box">$$\log(2^x) = \log 5 \iff x\log 2 = \log 5 \iff x = \frac{\log 5}{\log 2} \approx 2{,}322$$</div>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Intersezione tra $y = 2^x$ e la retta $y = 5$</span>
+              <span class="chip ok">x ≈ 2,322</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ex1-svg" viewBox="0 0 880 206" role="img" aria-label="Grafico di 2^x intersecato con y = 5 in x = log(5)/log(2)"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Poiché $2^x &gt; 0$ e $5 &gt; 0$, possiamo applicare $\log$ a entrambi i membri e isolare $x$ dividendo per $\log 2 \ne 0$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Esercizio 2: $\log(x^2 - 1) \le 0$</h2>
+        <div class="formula-box">$$\begin{cases} x^2 - 1 &gt; 0 \implies x &lt; -1 \ \text{o}\ x &gt; 1 \\ x^2 - 1 \le 1 \implies -\sqrt{2} \le x \le \sqrt{2} \end{cases} \implies S = [-\sqrt{2}, -1) \cup (1, \sqrt{2}]$$</div>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Schema di intersezione su 3 rette: Dominio ∩ Disequazione</span>
+              <span class="chip ok">S = [−√2, −1) ∪ (1, √2]</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ex2-svg" viewBox="0 0 880 186" role="img" aria-label="Tre rette reali sovrapposte che mostrano dominio, disequazione e intersezione finale per log(x^2-1) <= 0"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>$-1$ e $1$ restano esclusi ($\circ$) perché annullano l'argomento del logaritmo; $-\sqrt{2}$ e $\sqrt{2}$ sono inclusi ($\bullet$) perché danno $\log 1 = 0$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Esercizi 3, 4 e 5 del PDF (risolutore interattivo)</h2>
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Seleziona l'esercizio per visualizzare passaggi e grafico</span>
+              <div class="ex-chips" id="ex345-chips" role="group" aria-label="Scegli esercizio 3, 4 o 5">
+                <button type="button" class="ex-chip is-active" data-e="0">Es. 3 · più logaritmi</button>
+                <button type="button" class="ex-chip" data-e="1">Es. 4 · quadratica in log x</button>
+                <button type="button" class="ex-chip" data-e="2">Es. 5 · quadratica in eˣ</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="step-list-v" id="ex345-steps"></div>
+              <svg class="diagram" id="ex345-svg" viewBox="0 0 880 218" role="img" aria-label="Verifica grafica dell'esercizio selezionato"></svg>
+            </div>
+            <div class="verdict-bar" id="ex345-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Attenzione nell'Es. 4: $(\log x)^2$ indica il quadrato del logaritmo, non $\log(x^2) = 2\log x$. Nell'Es. 5 la sostituzione $t = e^x$ richiede il vincolo $t &gt; 0$.</figcaption>
+        </figure>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 100" role="img" aria-label="Flusso generale in 5 passi: dominio, proprietà, sostituzione, risoluzione e intersezione finale">
+                <path class="edge-path is-hot" d="M 162 50 H 184" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M 338 50 H 360" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M 514 50 H 536" marker-end="url(#ah-accent)"/>
+                <path class="edge-path is-hot" d="M 690 50 H 712" marker-end="url(#ah-accent)"/>
+                <g><rect class="node-box is-key" x="14" y="18" width="148" height="64" rx="8"/><text class="mono-t accent-t" x="88" y="40" text-anchor="middle" font-size="10" font-weight="600">1 · PRIMA DI TUTTO</text><text x="88" y="62" text-anchor="middle" font-size="11.5" font-weight="600">Dominio (arg. &gt; 0)</text></g>
+                <g><rect class="node-box" x="190" y="18" width="148" height="64" rx="8"/><text class="mono-t accent-t" x="264" y="40" text-anchor="middle" font-size="10" font-weight="600">2 · SEMPLIFICA</text><text x="264" y="62" text-anchor="middle" font-size="11.5" font-weight="600">Proprietà log / exp</text></g>
+                <g><rect class="node-box" x="366" y="18" width="148" height="64" rx="8"/><text class="mono-t accent-t" x="440" y="40" text-anchor="middle" font-size="10" font-weight="600">3 · SE SERVE</text><text x="440" y="62" text-anchor="middle" font-size="11.5" font-weight="600">Sostituzione t</text></g>
+                <g><rect class="node-box" x="542" y="18" width="148" height="64" rx="8"/><text class="mono-t accent-t" x="616" y="40" text-anchor="middle" font-size="10" font-weight="600">4 · RISOLVI</text><text x="616" y="62" text-anchor="middle" font-size="11.5" font-weight="600">Torna alla x</text></g>
+                <g><rect class="node-box is-ok" x="718" y="18" width="148" height="64" rx="8"/><text class="mono-t ok-t" x="792" y="40" text-anchor="middle" font-size="10" font-weight="600">5 · VERIFICA</text><text x="792" y="62" text-anchor="middle" font-size="11.5" font-weight="600">Interseca col dominio</text></g>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Regola d'oro: calcola sempre il dominio degli argomenti <em>originali</em> prima di applicare qualsiasi proprietà del logaritmo.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Esercizio del PDF</th><th class="num">Soluzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$2^x = 5$</td><td class="num">$x = \dfrac{\log 5}{\log 2} \approx 2{,}322$</td></tr>
+              <tr><td>$\log(x^2 - 1) \le 0$</td><td class="num">$[-\sqrt{2}, -1) \cup (1, \sqrt{2}]$</td></tr>
+              <tr><td>$\log(x-4) - \log(x-1) + \log x &gt; 0$</td><td class="num">$\left(\dfrac{5+\sqrt{21}}{2}, +\infty\right)$</td></tr>
+              <tr><td>$(\log x)^2 - 4\log x + 3 &lt; 0$</td><td class="num">$(e, e^3)$</td></tr>
+              <tr><td>$e^{2x} - 10e^x + 9 \le 0$</td><td class="num">$[0, 2\log 3]$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/02-5.js"></script>
+</body>
+</html>

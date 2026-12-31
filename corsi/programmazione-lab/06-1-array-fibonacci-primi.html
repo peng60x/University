@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06.1 Array: numeri di Fibonacci e numeri primi — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Generazione automatica di sequenze in array C: successione di Fibonacci per ricorrenza (fibonacci.c, confronto {1,1} vs {0,1}) e numeri primi minori di 50 con flag isPrime e indice primePos (primi.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 82px; }
+
+    .mem-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .arr-cell {
+      min-width: 48px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      overflow: hidden;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .arr-cell .idx {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 2px 5px;
+    }
+    .arr-cell .val {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 5px 6px;
+    }
+    .arr-cell.is-seed { border-color: var(--accent); }
+    .arr-cell.is-seed .idx { background: var(--accent-dim); color: var(--accent); }
+    .arr-cell.is-src { border-color: var(--warn); background: var(--warn-dim); }
+    .arr-cell.is-src .idx { color: var(--warn); }
+    .arr-cell.is-cur { border-color: var(--ok); background: var(--ok-dim); box-shadow: 0 0 0 1px var(--ok); }
+    .arr-cell.is-cur .idx { color: var(--ok); }
+    .arr-cell.is-zero { opacity: 0.55; border-style: dashed; }
+    .arr-cell.is-empty { opacity: 0.5; border-style: dashed; }
+    .arr-cell.is-empty .val { color: var(--text-dim); font-weight: 400; }
+    .arr-cell.is-filled { border-color: var(--ok); }
+    .arr-cell.is-filled .idx { background: var(--ok-dim); color: var(--ok); }
+
+    .cand-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .cand-pill {
+      min-width: 30px;
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .cand-pill.is-prime {
+      border-color: var(--ok);
+      background: var(--ok-dim);
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .cand-pill.is-ovf {
+      border-color: var(--risk);
+      background: var(--risk-dim);
+      color: var(--risk);
+      font-weight: 700;
+    }
+    .cand-pill.is-skip {
+      opacity: 0.4;
+      border-style: dashed;
+    }
+
+    .out-console {
+      padding: var(--s-2) var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .svg-wrap {
+      padding: var(--s-3);
+      background: var(--surface);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/06.1">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Parte A: Fibonacci in array</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Codice fibonacci.c e schema</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Parte B: numeri primi e n/2</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Capacità, primePos e limiti</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Codice primi.c e cicli</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Confronto dei due esercizi</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Errori, verifica e riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 06</span><span class="dot-sep">·</span><span>Unità 06.1</span></p>
+        <h1>Array: numeri di Fibonacci e numeri primi</h1>
+        <p class="lead">
+          Prima unità del Modulo 06 (<em>Esercizi su ARRAY</em>, 9 pagine, 8 esercizi): generazione automatica di una sequenza mediante relazione di ricorrenza in <code>fibonacci.c</code> (chiarendo la differenza tra <code>{1, 1}</code> del PDF e <code>{0, 1}</code> del sorgente) e riempimento selettivo dei primi 15 numeri primi minori di 50 con flag <code>isPrime</code> e indice <code>primePos</code> in <code>primi.c</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(3).zip / Testo.pdf (pag. 1–3, Es. 1–2) · docente Sara Migliorini</span>
+          <span class="meta-item">Sorgenti: fibonacci.c, primi.c</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Percorso Modulo 06 e Parte A · fibonacci.c</p>
+        <h2>Successione di Fibonacci per ricorrenza e inizializzazione parziale</h2>
+        <div class="table-wrap" style="margin-bottom: var(--s-4);">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Unità</th><th>Argomenti del Modulo 06</th><th>Materiale</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>06.1</strong></td><td>Generazione di sequenze numeriche: Fibonacci e numeri primi</td><td>pag. 1–3, es. 1–2</td></tr>
+              <tr><td>06.2</td><td>Massimi locali e somme cumulative per indici pari e dispari</td><td>pag. 4–5, es. 3–4</td></tr>
+              <tr><td>06.3</td><td>Array di caratteri: vocali, somma cifre e sostituzione occorrenze</td><td>pag. 6–7, es. 5–6</td></tr>
+              <tr><td>06.4</td><td>Eliminazione duplicati (con variante PDF), unici e permutazioni</td><td>pag. 8–9, es. 7–8</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="prose">
+          <p>
+            L'<strong>Esercizio 1</strong> chiede di memorizzare in un array i primi 15 numeri di Fibonacci e stamparli senza input dell'utente. Le slide definiscono la <strong>relazione di ricorrenza</strong> con valori iniziali \(\operatorname{Fib}(0) = 1\) e \(\operatorname{Fib}(1) = 1\):
+          </p>
+          <p>
+            $$\operatorname{Fib}(n) = \operatorname{Fib}(n - 2) + \operatorname{Fib}(n - 1) \qquad (n \ge 2)$$
+          </p>
+          <p>
+            Con <code>int fib[N] = {1, 1};</code> (dove <code>N = 15</code>), l'inizializzazione parziale azzera automaticamente gli elementi da indice <code>2</code> a <code>14</code>. Il ciclo <strong>deve partire da <code>i = 2</code></strong> (altrimenti leggerebbe indici negativi come <code>fib[-1]</code>) e procedere <strong>da sinistra verso destra</strong>, così ogni somma legge due termini già calcolati.
+          </p>
+        </div>
+
+        <div class="callout warn">
+          <span class="chip warn">Differenza PDF vs sorgente originale</span>
+          <p>Nel file <code>fibonacci.c</code> fornito troviamo <code>int fib[15] = {0, 1};</code> (convenzione \(\operatorname{Fib}(0)=0, \operatorname{Fib}(1)=1\), ultimo termine <strong>377</strong>). La consegna del PDF richiede invece <code>{1, 1}</code> (ultimo termine <strong>610</strong>). La ricorrenza è identica: cambia solo la coppia di partenza.</p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore passo-passo di fibonacci.c</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-fib-mode="11">{1, 1} PDF</button>
+                <button type="button" class="btn" data-fib-mode="01">{0, 1} Sorgente</button>
+                <button type="button" class="btn" data-fib-n="15">N = 15</button>
+                <button type="button" class="btn" data-fib-n="8">N = 8</button>
+                <button type="button" class="btn" data-fib-n="2">N = 2</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="fib-n">N =</label><input type="number" class="num-input sm" id="fib-n" value="15" min="2" max="20" step="1"></div>
+                <button type="button" class="btn" id="fib-prev">← Indietro</button>
+                <button type="button" class="btn" id="fib-next">Avanti →</button>
+                <button type="button" class="btn" id="fib-all">Tutti (0..N−1)</button>
+                <span class="chip ok" id="fib-step-badge">i = 14 / 14</span>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Convenzione attiva</span>
+                  <span class="out-big accent-t" id="fib-conv">{1, 1} (PDF)</span>
+                  <span class="out-sub" id="fib-init-sub">fib[0] = 1, fib[1] = 1</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Operazione corrente</span>
+                  <span class="out-big ok-t" id="fib-op">fib[14] = 233 + 377 = 610</span>
+                  <span class="out-sub" id="fib-op-sub">13 iterazioni totali (da i = 2)</span>
+                </div>
+                <div class="out-card is-ok" id="fib-last-card">
+                  <span class="label case-keep">Ultimo termine <code>fib[N-1]</code></span>
+                  <span class="out-big ok-t" id="fib-last">610</span>
+                  <span class="out-sub" id="fib-last-sub">indice 14 · 15° elemento</span>
+                </div>
+              </div>
+              <div class="mem-strip" id="fib-strip" aria-live="polite"></div>
+              <div class="out-console" id="fib-out" aria-live="polite">1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610</div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="fib-note">Le celle in blu sono i due valori iniziali noti; giallo indica fib[i - 2] e fib[i - 1]; verde è la cella fib[i] appena calcolata.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Alterna <code>{1, 1}</code> (PDF) e <code>{0, 1}</code> (sorgente) e scorri <code>i</code> da <code>2</code> a <code>N - 1</code>: gli zeri dell'inizializzazione parziale (tratteggiati) vengono sovrascritti da sinistra verso destra.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Sorgente: fibonacci.c</p>
+        <h2>Programma completo, stampa senza virgola finale e diagramma</h2>
+        <div class="prose">
+          <p>
+            Per evitare la virgola dopo l'ultimo numero, il sorgente stampa i primi <code>N - 1</code> elementi con <code>"%d, "</code> (<code>%i</code> e <code>%d</code> in <code>printf</code> producono lo stesso decimale con segno) e poi <code>fib[N - 1]</code> con <code>"%d\n"</code>. I 15 termini arrivano a <code>610</code>, ampiamente rappresentabili in <code>int</code> (per valori di <code>N</code> molto grandi occorrerebbe un tipo intero più capiente per evitare overflow).
+          </p>
+        </div>
+
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 15
+
+int main(void)
+{
+    int fib[N] = {1, 1};
+
+    // Calcolo dei termini a partire dal terzo
+    for (int i = 2; i &lt; N; i++) {
+        fib[i] = fib[i - 2] + fib[i - 1];
+    }
+
+    // Stampa dei primi N - 1 elementi con virgola
+    printf("I primi %d numeri di Fibonacci sono:\n", N);
+    for (int i = 0; i &lt; N - 1; i++) {
+        printf("%d, ", fib[i]);
+    }
+
+    // Ultimo elemento senza virgola finale
+    printf("%d\n", fib[N - 1]);
+
+    return 0;
+}</code></pre>
+          <div style="display:flex; flex-direction:column; gap:var(--s-3);">
+            <div class="table-wrap" style="margin:0;">
+              <table class="data-table compact-tbl">
+                <thead>
+                  <tr><th class="num">Indice</th><th class="num">PDF <code>{1,1}</code></th><th class="num">Sorg. <code>{0,1}</code></th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr>
+                  <tr><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+                  <tr><td class="num">2</td><td class="num">2</td><td class="num">1</td></tr>
+                  <tr><td class="num">3</td><td class="num">3</td><td class="num">2</td></tr>
+                  <tr><td class="num">4</td><td class="num">5</td><td class="num">3</td></tr>
+                  <tr><td class="num">5</td><td class="num">8</td><td class="num">5</td></tr>
+                  <tr><td class="num">14</td><td class="num"><strong>610</strong></td><td class="num"><strong>377</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="fig-frame">
+              <div class="svg-wrap">
+                <svg class="diagram" viewBox="0 0 380 286" width="380" height="286" role="img" aria-label="Diagramma di flusso per fibonacci.c">
+                  <rect x="65" y="10" width="250" height="34" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                  <text x="190" y="31" text-anchor="middle" font-size="11" class="mono-t">fib[0]=1, fib[1]=1; i=2</text>
+                  <line x1="190" y1="44" x2="190" y2="70" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                  <polygon points="190,72 252,102 190,132 128,102" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                  <text x="190" y="106" text-anchor="middle" font-size="11" class="mono-t">i &lt; N ?</text>
+                  <line x1="190" y1="132" x2="190" y2="162" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                  <text x="200" y="150" font-size="10" class="ok-t">Sì</text>
+                  <rect x="65" y="164" width="250" height="34" rx="5" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.3"/>
+                  <text x="190" y="185" text-anchor="middle" font-size="10.5" class="mono-t">fib[i] = fib[i-2] + fib[i-1]; i++</text>
+                  <path d="M65,181 L32,181 L32,102 L126,102" fill="none" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                  <path d="M252,102 L348,102 L348,246 L317,246" fill="none" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#ah-accent)"/>
+                  <text x="268" y="96" font-size="10" class="accent-t">No</text>
+                  <rect x="65" y="229" width="250" height="34" rx="5" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.3"/>
+                  <text x="190" y="250" text-anchor="middle" font-size="10.5" class="mono-t">Stampa fib[0..N-2] + ", " e fib[N-1]</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Parte B · Pagina 2–3 · primi.c</p>
+        <h2>Numeri primi: divisibilità, limite n/2 e flag isPrime</h2>
+        <div class="prose">
+          <p>
+            L'<strong>Esercizio 2</strong> chiede di memorizzare in un array di lunghezza <code>15</code> tutti i numeri primi <strong>minori di 50</strong> e stamparli. Un numero primo è un intero naturale maggiore di <code>1</code> con esattamente due divisori positivi distinti: <code>1</code> e se stesso (<code>0</code> ha infiniti divisori positivi, <code>1</code> ne ha uno solo; <code>2</code> è l'unico primo pari). Quindi il ciclo esterno parte da <code>n = 2</code> con condizione stretta <code>n &lt; 50</code>.
+          </p>
+          <p>
+            Per verificare se un candidato <code>n</code> ha un divisore proprio \(d\) (diverso da <code>1</code> e <code>n</code>), il sorgente si ferma a <strong><code>n / 2</code></strong> perché se \(n = d \cdot q\) con \(q \ge 2\), allora \(d = n / q \le n / 2\). Ad ogni nuovo candidato il flag <code>isPrime</code> va <strong>reinizializzato a <code>1</code></strong>; appena si trova <code>n % k == 0</code>, diventa <code>0</code> e la condizione <code>k &lt;= n / 2 &amp;&amp; isPrime</code> garantisce la <strong>terminazione anticipata</strong>. Per <code>n = 2</code> e <code>n = 3</code>, <code>n / 2 == 1</code> quindi il ciclo interno non esegue alcuna iterazione e il flag rimane correttamente <code>1</code>.
+          </p>
+          <p>
+            <em>Nota di efficienza:</em> matematicamente basterebbe fermarsi a \(\sqrt{n}\) (in C <code>k &lt;= n / k</code>, evitando <code>k * k</code>), ma per <code>n &lt; 50</code> manteniamo <code>n / 2</code> fedele al sorgente.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verifica di primalità per un singolo candidato n</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-pr="2">2 (vuoto)</button>
+                <button type="button" class="btn" data-pr="3">3 (vuoto)</button>
+                <button type="button" class="btn" data-pr="4">4</button>
+                <button type="button" class="btn is-active" data-pr="13">13 (primo)</button>
+                <button type="button" class="btn" data-pr="25">25 (stop presto)</button>
+                <button type="button" class="btn" data-pr="49">49</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="pr-n">Candidato <code>n</code> =</label><input type="number" class="num-input sm" id="pr-n" value="13" min="0" max="99" step="1"></div>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-ok" id="pr-res-card">
+                  <span class="label case-keep">Esito <code>isPrime</code></span>
+                  <span class="out-big ok-t" id="pr-res">1 (PRIMO)</span>
+                  <span class="out-sub" id="pr-res-sub">Nessun divisore non banale</span>
+                </div>
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Limite <code>n / 2</code> (sorgente)</span>
+                  <span class="out-big accent-t" id="pr-lim">6</span>
+                  <span class="out-sub" id="pr-steps">5 divisori testati (k = 2..6)</span>
+                </div>
+                <div class="out-card">
+                  <span class="label case-keep">Limite alternativo <code>⌊√n⌋</code></span>
+                  <span class="out-big" id="pr-sqrt">3</span>
+                  <span class="out-sub" id="pr-sqrt-sub">Confronto con k &lt;= n / k</span>
+                </div>
+              </div>
+              <div class="table-wrap" style="margin:0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num"><code>k</code></th><th class="num"><code>n % k</code></th><th class="num"><code>isPrime</code></th><th>Stato del ciclo interno</th></tr>
+                  </thead>
+                  <tbody id="pr-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="pr-note">Per n = 13 il ciclo prova k da 2 a 6: nessun resto vale 0, quindi isPrime resta 1.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Prova <code>25</code> (si ferma subito a <code>k = 5</code> grazie a <code>&amp;&amp; isPrime</code>) e <code>2</code> o <code>3</code> (intervallo vuoto <code>2..1</code>).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Indice separato e guardia di capacità</p>
+        <h2>Capacità fisica dell'array vs <code>primePos</code></h2>
+        <div class="prose">
+          <p>
+            Il sorgente originale dichiara <code>int prime[N / 2];</code> (capacità <code>25</code>, sufficiente per <code>2</code> e i <code>24</code> dispari tra <code>3</code> e <code>49</code>), mentre il PDF specifica un array di lunghezza <code>15</code>. Separiamo quindi le due costanti: <code>LIMITE = 50</code> (estremo escluso dei candidati) e <code>DIM = 15</code> (capacità fisica dell'array).
+          </p>
+          <p>
+            La variabile <code>primePos</code> parte da <code>0</code> e svolge un doppio ruolo: <strong>numero di primi trovati finora</strong> e <strong>indice della prossima posizione libera</strong>. Non si deve mai scrivere <code>prime[n]</code> (perché <code>n</code> arriva a <code>49</code>!) e conviene controllare <code>if (primePos &gt;= DIM)</code> <em>prima</em> della scrittura. Infine si stampa con <code>i &lt; primePos</code>, mai fino alla capacità fisica.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Riempimento selettivo di prime[DIM] con primePos</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-pf="50,15">PDF (50, 15)</button>
+                <button type="button" class="btn" data-pf="50,25">Sorgente (50, 25)</button>
+                <button type="button" class="btn" data-pf="50,10">Array pieno (50, 10)</button>
+                <button type="button" class="btn" data-pf="30,15">Limite 30</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="pf-lim"><code>LIMITE</code> =</label><input type="number" class="num-input sm" id="pf-lim" value="50" min="3" max="80" step="1"></div>
+                <div class="ctrl-field"><label for="pf-dim"><code>DIM</code> =</label><input type="number" class="num-input sm" id="pf-dim" value="15" min="1" max="25" step="1"></div>
+                <span class="chip ok" id="pf-badge">primePos = 15 / 15</span>
+              </div>
+              <div>
+                <span class="label case-keep" style="display:block; margin-bottom:6px;">Candidati analizzati (<code>2 &lt;= n &lt; LIMITE</code>)</span>
+                <div class="cand-grid" id="pf-cands" aria-live="polite"></div>
+              </div>
+              <div>
+                <span class="label case-keep" style="display:block; margin-bottom:6px;">Array fisico <code>prime[DIM]</code> (solo <code>0..primePos−1</code> sono validi)</span>
+                <div class="mem-strip" id="pf-strip" aria-live="polite"></div>
+              </div>
+              <div class="out-console" id="pf-out" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="pf-note">Con LIMITE = 50 e DIM = 15 l'array si riempie esattamente senza posizioni inutilizzate.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Confronta <code>(50, 25)</code> (10 celle non inizializzate <code>?</code> oltre <code>primePos</code>) e <code>(50, 10)</code> (la guardia <code>primePos &gt;= DIM</code> blocca la scrittura prima di sforare).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Sorgente: primi.c</p>
+        <h2>Programma completo, ruoli delle variabili e cicli annidati</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define LIMITE 50
+#define DIM 15
+
+int main(void)
+{
+    int prime[DIM];
+    int primePos = 0;
+    int isPrime;
+
+    // Analisi di ciascun candidato
+    for (int n = 2; n &lt; LIMITE; n++) {
+        isPrime = 1;
+
+        // Ricerca di un divisore non banale fino a n/2
+        for (int k = 2; k &lt;= n / 2 &amp;&amp; isPrime; k++) {
+            if (n % k == 0) {
+                isPrime = 0;
+            }
+        }
+
+        // Inserimento soltanto se n e' primo
+        if (isPrime) {
+            if (primePos &gt;= DIM) {
+                printf("Errore: array pieno.\n");
+                return 1;
+            }
+            prime[primePos] = n;
+            primePos++;
+        }
+    }
+
+    printf("I numeri primi minori di %d sono:\n", LIMITE);
+    for (int i = 0; i &lt; primePos; i++) {
+        printf("%d ", prime[i]);
+    }
+    printf("\nNumero di valori: %d\n", primePos);
+
+    return 0;
+}</code></pre>
+          <div style="display:flex; flex-direction:column; gap:var(--s-3);">
+            <div class="table-wrap" style="margin:0;">
+              <table class="data-table compact-tbl">
+                <thead>
+                  <tr><th>Variabile</th><th>Ruolo</th><th>Intervallo</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>n</code></td><td>Candidato da verificare</td><td><code>2 .. 49</code></td></tr>
+                  <tr><td><code>k</code></td><td>Possibile divisore di <code>n</code></td><td><code>2 .. n/2</code></td></tr>
+                  <tr><td><code>isPrime</code></td><td>Flag di primalità (reset a <code>1</code> per ogni <code>n</code>)</td><td><code>0</code> o <code>1</code></td></tr>
+                  <tr><td><code>primePos</code></td><td>Conteggio e prossimo indice libero</td><td><code>0 .. 15</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="fig-frame">
+              <div class="svg-wrap">
+                <svg class="diagram" viewBox="0 0 380 288" width="380" height="288" role="img" aria-label="Diagramma di flusso dei cicli annidati in primi.c">
+                  <rect x="75" y="8" width="230" height="30" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                  <text x="190" y="27" text-anchor="middle" font-size="11" class="mono-t">primePos = 0; n = 2</text>
+                  <line x1="190" y1="38" x2="190" y2="56" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                  <polygon points="190,58 258,82 190,106 122,82" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                  <text x="190" y="86" text-anchor="middle" font-size="10.5" class="mono-t">n &lt; LIMITE ?</text>
+                  <line x1="190" y1="106" x2="190" y2="128" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                  <text x="198" y="121" font-size="9.5" class="ok-t">Sì</text>
+                  <rect x="48" y="130" width="284" height="32" rx="5" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                  <text x="190" y="150" text-anchor="middle" font-size="10.5" class="mono-t">isPrime=1; cerca k in 2..n/2</text>
+                  <line x1="190" y1="162" x2="190" y2="184" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                  <polygon points="190,186 258,210 190,234 122,210" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                  <text x="190" y="214" text-anchor="middle" font-size="10.5" class="mono-t">isPrime ?</text>
+                  <line x1="190" y1="234" x2="190" y2="252" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                  <text x="198" y="247" font-size="9.5" class="ok-t">Sì</text>
+                  <rect x="44" y="254" width="292" height="28" rx="5" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.3"/>
+                  <text x="190" y="272" text-anchor="middle" font-size="10" class="mono-t">se primePos &lt; DIM: prime[primePos++]=n</text>
+                  <path d="M44,268 L18,268 L18,82 L120,82" fill="none" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                  <path d="M122,210 L18,210" fill="none" stroke="var(--text-dim)" stroke-width="1.2"/>
+                  <text x="26" y="198" font-size="9" class="dim-t">n++</text>
+                  <path d="M258,82 L325,82 L325,194" fill="none" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#ah-accent)"/>
+                  <rect x="278" y="196" width="94" height="28" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.2"/>
+                  <text x="325" y="214" text-anchor="middle" font-size="9.5" class="mono-t">Stampa [0..p-1]</text>
+                  <text x="272" y="76" font-size="9.5" class="accent-t">No</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Confronto tra i due esercizi</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Fibonacci (<code>fibonacci.c</code>)</th><th>Numeri primi (<code>primi.c</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dati iniziali</td><td>Due valori iniziali (<code>{1, 1}</code> nel PDF)</td><td>Limite superiore escluso (<code>50</code>)</td></tr>
+              <tr><td>Generazione</td><td>Ricorrenza sui due elementi precedenti</td><td>Verifica divisibilità su ogni candidato</td></tr>
+              <tr><td>Ciclo interno</td><td>Non necessario</td><td>Cerca un divisore <code>k</code> fino a <code>n / 2</code></td></tr>
+              <tr><td>Indice di scrittura</td><td>Stesso indice <code>i</code> del calcolo</td><td>Indice separato <code>primePos</code></td></tr>
+              <tr><td>Inserimenti</td><td>Uno a ogni iterazione da <code>2</code> a <code>14</code></td><td>Solo quando <code>isPrime == 1</code></td></tr>
+              <tr><td>Stampa finale</td><td>Tutte le <code>N</code> posizioni (virgole, senza finale)</td><td>Solo <code>0 .. primePos - 1</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Errori frequenti, verifica GCC e riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Inizializzare Fibonacci con <code>{0, 1}</code> ignorando il PDF</td><td>Il PDF richiede <code>{1, 1}</code> (15° termine <code>610</code>); <code>{0, 1}</code> è del sorgente (<code>377</code>).</td></tr>
+              <tr><td>Partire da <code>i = 0</code> o <code>i = 1</code> in Fibonacci</td><td>Partire da <code>i = 2</code> per non leggere <code>fib[-2]</code> o <code>fib[-1]</code>.</td></tr>
+              <tr><td>Ciclo decrescente o condizione <code>i &lt;= N</code></td><td>Calcolare da sinistra a destra e fermarsi a <code>i &lt; N</code>.</td></tr>
+              <tr><td>Includere <code>0</code> o <code>1</code> come candidati primi</td><td>Partire da <code>n = 2</code> e usare condizione stretta <code>n &lt; 50</code>.</td></tr>
+              <tr><td>Cercare divisori da <code>k = 1</code> o usare <code>n / k == 0</code></td><td>Partire da <code>k = 2</code> e controllare il resto con <code>n % k == 0</code>.</td></tr>
+              <tr><td>Non reinizializzare <code>isPrime = 1</code> per ogni <code>n</code></td><td>Il flag va resettato all'inizio di ogni iterazione del ciclo esterno.</td></tr>
+              <tr><td>Scrivere <code>prime[n]</code> o stampare fino a <code>DIM</code></td><td>Usare sempre <code>prime[primePos++]</code> (con guardia <code>primePos &lt; DIM</code>) e stampare fino a <code>i &lt; primePos</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Entrambi i sorgenti originali e le soluzioni complete sono stati compilati con GCC in C11 (con warning e UBSan): confermati tutti i <strong>24 casi di prova</strong> (6 dimensioni per Fibonacci, 10 limiti e 4 capacità per i numeri primi, con guardia array pieno senza scritture fuori dai limiti). Output atteso per i primi minori di 50: <code>2 3 5 7 11 13 17 19 23 29 31 37 41 43 47</code> (<code>15</code> valori).</p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>In Fibonacci il PDF fissa <code>{1, 1}</code> (ultimo <code>610</code>); <code>fibonacci.c</code> originale usa <code>{0, 1}</code> (ultimo <code>377</code>).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>fib[i] = fib[i - 2] + fib[i - 1]</code> parte da <code>i = 2</code> procedendo da sinistra verso destra.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>primi.c</code> testa <code>n</code> da <code>2</code> a <code>49</code> cercando divisori <code>k</code> in <code>2..n/2</code> con reset di <code>isPrime = 1</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>primePos</code> conta i risultati e indica la prossima cella libera; verificare <code>primePos &lt; DIM</code> e stampare solo <code>i &lt; primePos</code>.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/06-1.js"></script>
+</body>
+</html>

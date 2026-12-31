@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.3 Funzioni polinomiali, razionali e valore assoluto — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: funzioni polinomiali e grado, funzioni razionali e dominio (buchi e asintoti), valore assoluto, radice di x^2 e disequazioni svolte passo-passo.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.96rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.14rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .poly-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1180px) { .poly-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .poly-4 { grid-template-columns: 1fr; } }
+    .poly-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .poly-card svg { width: 100%; height: auto; display: block; }
+    .poly-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+
+    .tight-table th, .tight-table td { padding: 9px 10px; }
+    .tight-table td.prop-name { white-space: normal; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/02.3" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Funzioni polinomiali</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Funzioni razionali</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Valore assoluto</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>$\sqrt{x^2} = |x|$</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Metodo disequazioni</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Esercizio 1 del PDF</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Esercizio 2 del PDF</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori da evitare</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.3</span><span class="dot-sep">·</span><span>02. Funzioni.pdf, pp. 8–10</span></p>
+        <h1>Funzioni polinomiali, razionali e valore assoluto</h1>
+        <p class="lead">
+          Le prime famiglie di funzioni elementari: i <strong>polinomi</strong> (sempre definiti su $\mathbb{R}$), le <strong>funzioni razionali</strong> (escludendo gli zeri del denominatore <em>prima</em> di semplificare) e il <strong>valore assoluto</strong>, legato a $\sqrt{x^2} = |x|$ e alla risoluzione per casi delle disequazioni.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="poly-4" id="poly4-cards"></div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I quattro polinomi fondamentali per grado: costante ($0$), retta ($1$), parabola ($2$) e cubica ($3$). Tutte le funzioni polinomiali hanno dominio $D_f = \mathbb{R}$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Funzioni polinomiali: dominio $D_f = \mathbb{R}$</h2>
+        <div class="formula-box">$$f(x) = \sum_{j=0}^{n} c_j x^j = c_0 + c_1 x + c_2 x^2 + \cdots + c_n x^n \qquad (D_f = \mathbb{R})$$</div>
+        <div class="prose">
+          <p>I coefficienti $c_j \in \mathbb{R}$ sono costanti e gli esponenti di $x$ sono interi non negativi. Il <strong>grado</strong> è il massimo esponente con coefficiente diverso da zero. Espressioni come $\frac{1}{x}$, $\sqrt{x}$ e $2^x$ <strong>non</strong> sono polinomi.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Termine in $3x^4 - 2x^2 + 5x - 7$</th><th class="num">Coefficiente</th><th class="num">Grado</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$3x^4$</td><td class="num">$3$</td><td class="num">$4$ (grado del polinomio)</td></tr>
+              <tr><td>$-2x^2$</td><td class="num">$-2$</td><td class="num">$2$</td></tr>
+              <tr><td>$5x$</td><td class="num">$5$</td><td class="num">$1$</td></tr>
+              <tr><td>$-7$</td><td class="num">$-7$</td><td class="num">$0$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Funzioni razionali: escludere gli zeri prima di semplificare</h2>
+        <div class="formula-box">$$f(x) = \frac{P(x)}{Q(x)} \qquad D_f = \{x \in \mathbb{R} : Q(x) \ne 0\}$$</div>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esploratore del dominio sui 3 esempi del PDF</span>
+              <div class="ex-chips" id="rat-fn-chips" role="group" aria-label="Scegli funzione razionale">
+                <button type="button" class="ex-chip is-active" data-rf="0">(x+1)/(x−2)</button>
+                <button type="button" class="ex-chip" data-rf="1">(2x+3)/(x²−4)</button>
+                <button type="button" class="ex-chip" data-rf="2">(x²−1)/(x−1) ⚠</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="rat-svg" viewBox="0 0 880 236" role="img" aria-label="Grafico della funzione razionale scelta con asintoti verticali o buco nel dominio"></svg>
+            </div>
+            <div class="verdict-bar" id="rat-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Nel terzo esempio, $\frac{x^2-1}{x-1} = \frac{(x-1)(x+1)}{x-1}$ si semplifica in $x+1$ ma <strong>mantiene il buco in $x = 1$</strong>: il dominio va sempre trovato <em>prima</em> della semplificazione ($D_f = \mathbb{R} \setminus \{1\}$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Funzione valore assoluto: distanza dallo zero</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Definizione a tratti</span><span class="chip accent">$|x| \ge 0$</span></h3>
+            <div class="formula-box">$$|x| = \begin{cases} x & \text{se } x \ge 0 \\ -x & \text{se } x &lt; 0 \end{cases}$$</div>
+            <svg class="diagram" viewBox="0 0 400 84" aria-label="Distanza di -5 e 5 dall'origine">
+              <line x1="20" y1="54" x2="380" y2="54" stroke="var(--border-bright)" stroke-width="1.4"/>
+              <line x1="200" y1="47" x2="200" y2="61" stroke="var(--text)" stroke-width="1.5"/>
+              <text class="mono-t muted-t" x="200" y="75" text-anchor="middle" font-size="10.5">0</text>
+              <line x1="50" y1="48" x2="50" y2="60" stroke="var(--accent)" stroke-width="1.5"/>
+              <text class="mono-t accent-t" x="50" y="75" text-anchor="middle" font-size="10.5">−5</text>
+              <line x1="350" y1="48" x2="350" y2="60" stroke="var(--accent)" stroke-width="1.5"/>
+              <text class="mono-t accent-t" x="350" y="75" text-anchor="middle" font-size="10.5">5</text>
+              <circle cx="50" cy="54" r="5" fill="var(--accent)"/>
+              <circle cx="350" cy="54" r="5" fill="var(--accent)"/>
+              <path d="M 56 32 H 194" stroke="var(--ok)" stroke-width="2" marker-end="url(#ah-ok)" marker-start="url(#ah-ok)"/>
+              <path d="M 206 32 H 344" stroke="var(--ok)" stroke-width="2" marker-end="url(#ah-ok)" marker-start="url(#ah-ok)"/>
+              <text class="mono-t ok-t halo" x="125" y="24" text-anchor="middle" font-size="11.5" font-weight="600">|−5| = 5</text>
+              <text class="mono-t ok-t halo" x="275" y="24" text-anchor="middle" font-size="11.5" font-weight="600">|5| = 5</text>
+            </svg>
+          </div>
+          <div class="def-card">
+            <h3><span>Grafico a V</span><span class="chip ok">pari</span></h3>
+            <svg class="diagram" viewBox="0 0 400 156" aria-label="Grafico di y = |x| formato da due semirette y=-x e y=x">
+              <line x1="30" y1="128" x2="370" y2="128" stroke="var(--border-bright)" stroke-width="1.3"/>
+              <line x1="200" y1="16" x2="200" y2="144" stroke="var(--border-bright)" stroke-width="1.3"/>
+              <polyline points="82,20 200,128 318,20" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="200" cy="128" r="4.5" fill="var(--accent)"/>
+              <text class="mono-t accent-t halo" x="108" y="88" text-anchor="end" font-size="11" font-weight="600">y = −x (x &lt; 0)</text>
+              <text class="mono-t accent-t halo" x="292" y="88" text-anchor="start" font-size="11" font-weight="600">y = x (x ≥ 0)</text>
+              <text class="mono-t muted-t" x="192" y="143" text-anchor="end" font-size="10">0</text>
+            </svg>
+            <p style="font-size:0.84rem;">Dominio $\mathbb{R}$, immagine $[0,+\infty)$, pari, limitata inferiormente, non monotona su $\mathbb{R}$, non iniettiva né suriettiva su $\mathbb{R}$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Relazione tra radice quadrata e valore assoluto</h2>
+        <div class="formula-box">$$\sqrt{x^2} = |x| = \begin{cases} x & \text{se } x \ge 0 \\ -x & \text{se } x &lt; 0 \end{cases} \qquad \forall x \in \mathbb{R}$$</div>
+        <div class="prose">
+          <p>La radice quadrata restituisce sempre il valore non negativo ($\sqrt{5^2} = 5$ e $\sqrt{(-5)^2} = \sqrt{25} = 5$): è quindi errato semplificare $\sqrt{x^2}$ in $x$ senza conoscere il segno di $x$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Come risolvere disequazioni con $|A(x)|$</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Individua l'espressione $A(x)$ dentro il valore assoluto.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Distingui i due casi: $A(x) \ge 0$ (togli le barre) e $A(x) &lt; 0$ (cambia segno).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>In ogni sistema fai l'<strong>intersezione</strong> con la condizione del caso.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Alla fine fai l'<strong>unione</strong> $S = S_1 \cup S_2$ delle soluzioni dei due casi.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Esercizio 1: $\sqrt{x^2 - 4x + 4} \le x + 1$</h2>
+        <div class="prose">
+          <p>Riconosciamo $x^2 - 4x + 4 = (x-2)^2$, quindi $\sqrt{(x-2)^2} = |x-2|$. La disequazione diventa <strong>$|x-2| \le x + 1$</strong>, con cambio di segno in $x = 2$.</p>
+        </div>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Risoluzione per casi e verifica grafica ($|x-2| \le x+1$)</span>
+              <div class="ex-chips" id="ex1-chips" role="group" aria-label="Scegli caso Esercizio 1">
+                <button type="button" class="ex-chip" data-e1="c1">Caso 1: x ≥ 2</button>
+                <button type="button" class="ex-chip" data-e1="c2">Caso 2: x &lt; 2</button>
+                <button type="button" class="ex-chip is-active" data-e1="all">Unione S₁ ∪ S₂</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ex1-svg" viewBox="0 0 880 250" role="img" aria-label="Grafico di y = |x-2| e y = x+1 con regione soluzione evidenziata"></svg>
+            </div>
+            <div class="verdict-bar" id="ex1-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Caso 1: $x-2 \le x+1 \iff -2 \le 1$ (sempre vera) $\Rightarrow S_1 = [2, +\infty)$. Caso 2: $2-x \le x+1 \iff x \ge \frac{1}{2}$, intersecato con $x &lt; 2$ $\Rightarrow S_2 = [\frac{1}{2}, 2)$. L'unione è $S = [\frac{1}{2}, +\infty)$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Esercizio 2: $x^2 - 2x &lt; |x - 2|$</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Risoluzione per casi e verifica grafica ($x^2 - 2x &lt; |x-2|$)</span>
+              <div class="ex-chips" id="ex2-chips" role="group" aria-label="Scegli caso Esercizio 2">
+                <button type="button" class="ex-chip" data-e2="c1">Caso 1: x &lt; 2</button>
+                <button type="button" class="ex-chip" data-e2="c2">Caso 2: x ≥ 2</button>
+                <button type="button" class="ex-chip is-active" data-e2="all">Unione S₁ ∪ S₂</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ex2-svg" viewBox="0 0 880 250" role="img" aria-label="Grafico di y = x^2 - 2x e y = |x-2| con intervallo soluzione (-1, 2) evidenziato"></svg>
+            </div>
+            <div class="verdict-bar" id="ex2-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Caso 1 ($x &lt; 2$): $x^2 - x - 2 = (x+1)(x-2) &lt; 0 \Rightarrow (-1, 2)$. Caso 2 ($x \ge 2$): $x^2 - 3x + 2 = (x-1)(x-2) &lt; 0 \Rightarrow (1, 2)$, incompatibile con $x \ge 2$ ($\Rightarrow S_2 = \varnothing$). Soluzione finale: $S = (-1, 2)$ con estremi esclusi.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr>
+                <th>Segno nel Caso 1</th>
+                <th style="text-align:center;">$x &lt; -1$</th>
+                <th style="text-align:center;">$-1$</th>
+                <th style="text-align:center;">$-1 &lt; x &lt; 2$</th>
+                <th style="text-align:center;">$2$</th>
+                <th style="text-align:center;">$x &gt; 2$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>$x + 1$</td><td style="text-align:center;">−</td><td style="text-align:center;">0</td><td style="text-align:center;">+</td><td style="text-align:center;">+</td><td style="text-align:center;">+</td></tr>
+              <tr><td>$x - 2$</td><td style="text-align:center;">−</td><td style="text-align:center;">−</td><td style="text-align:center;">−</td><td style="text-align:center;">0</td><td style="text-align:center;">+</td></tr>
+              <tr><td class="prop-name">$(x+1)(x-2)$</td><td style="text-align:center;">+</td><td style="text-align:center;">0</td><td style="text-align:center;"><span class="chip ok">−</span></td><td style="text-align:center;">0</td><td style="text-align:center;">+</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Errore frequente</th><th>Forma corretta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Porre $D_f = \mathbb{R}$ per ogni razionale</td><td>Escludere gli zeri del denominatore ($Q(x) \ne 0$)</td></tr>
+              <tr><td>Dimenticare le condizioni dopo la semplificazione</td><td>Calcolare il dominio sull'espressione <strong>originale</strong></td></tr>
+              <tr><td>Scrivere $\sqrt{x^2} = x$ per ogni $x$</td><td>Scrivere sempre $\sqrt{x^2} = |x|$</td></tr>
+              <tr><td>Togliere $|A(x)|$ senza studiare il segno</td><td>Distinguere i due casi $A(x) \ge 0$ e $A(x) &lt; 0$</td></tr>
+              <tr><td>Unire le condizioni dentro un singolo sistema</td><td>Intersecare dentro il sistema; unire solo $S_1 \cup S_2$</td></tr>
+              <tr><td>Includere gli estremi con $&lt;$ o $&gt;$ stretto</td><td>Escludere gli estremi quando la disuguaglianza è stretta</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Disequazione del PDF</th><th class="num">Soluzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$\sqrt{x^2 - 4x + 4} \le x + 1$</td><td class="num">$\left[\frac{1}{2}, +\infty\right)$</td></tr>
+              <tr><td>$x^2 - 2x &lt; |x - 2|$</td><td class="num">$(-1, 2)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Polinomi:</strong> $D_P = \mathbb{R}$. <strong>Razionali:</strong> $D_f = \{x : Q(x) \ne 0\}$ prima di semplificare.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Valore assoluto:</strong> $\sqrt{x^2} = |x|$ per ogni $x \in \mathbb{R}$; nelle disequazioni distingui i casi, interseca nel sistema e unisci $S_1 \cup S_2$.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/02-3.js"></script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.1 Definizione di funzione, dominio, immagine, iniettività, suriettività e biettività — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: definizione di funzione, dominio, codominio, immagine, funzioni iniettive, suriettive e biettive, criterio delle rette orizzontali e influenza di dominio e codominio.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.96rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.5; }
+
+    .live-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+    }
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    /* Bipartite 4-panel overview */
+    .map-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1180px) { .map-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .map-4 { grid-template-columns: 1fr; } }
+    .map-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .map-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .map-card-head strong { font-size: 0.9rem; }
+    .map-card svg { width: 100%; height: auto; display: block; }
+    .map-card p { font-size: 0.78rem; color: var(--text-dim); line-height: 1.38; text-align: center; }
+
+    /* 3-panel domain/codomain restriction */
+    .dom-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1080px) { .dom-3 { grid-template-columns: 1fr; } }
+    .dom-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .dom-card svg { width: 100%; height: auto; display: block; }
+    .dom-badges { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+
+    /* Interactive graph layout */
+    .hlt-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
+      gap: var(--s-4);
+      align-items: center;
+    }
+    @media (max-width: 1020px) { .hlt-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/02.1" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Definizione di funzione</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Funzioni reali</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Immagine $f(A)$</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Funzione suriettiva</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Funzione iniettiva</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Funzione biettiva</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Criterio rette orizzontali</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Ruolo dominio e codominio</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.1</span><span class="dot-sep">·</span><span>02. Funzioni.pdf, pp. 1–4</span></p>
+        <h1>Definizione di funzione, dominio, immagine, iniettività, suriettività e biettività</h1>
+        <p class="lead">
+          Una funzione $f : A \to B$ assegna a ogni elemento del dominio $A$ <strong>esattamente un</strong> elemento del codominio $B$. Guardando quante frecce (o intersezioni orizzontali) colpiscono ciascun valore $y \in B$, si distinguono subito <strong>iniettività</strong> ($\le 1$), <strong>suriettività</strong> ($\ge 1$) e <strong>biettività</strong> ($= 1$).
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="map-4" id="overview-maps"></div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I quattro schemi di freccia a confronto tra dominio $A$ e codominio $B$: una funzione richiede che da ogni $x \in A$ parta esattamente una freccia; il numero di frecce in <em>arrivo</em> su ciascun $y \in B$ determina se $f$ è iniettiva ($\le 1$), suriettiva ($\ge 1$) o biettiva ($= 1$).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Definizione di funzione: una sola uscita per ogni ingresso</h2>
+        <div class="prose">
+          <p>Dati due insiemi $A$ (<strong>dominio</strong>) e $B$ (<strong>codominio</strong>), una funzione $f : A \to B$ è una legge che associa a ogni $x \in A$ uno e un solo $f(x) \in B$. Elementi distinti del dominio possono condividere la stessa immagine — come per $f(x) = x^2$, dove $f(2) = 4$ e $f(-2) = 4$ — e non è obbligatorio raggiungere tutto $B$.</p>
+        </div>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Condizione 1 · Esistenza</span><span class="chip accent">su $A$</span></h3>
+            <p><strong>Ogni</strong> elemento del dominio $A$ deve avere un'immagine in $B$ (nessun ingresso resta senza freccia).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Condizione 2 · Unicità</span><span class="chip accent">su $f(x)$</span></h3>
+            <p>Ogni elemento del dominio $A$ deve avere <strong>una sola</strong> immagine (da ciascun $x$ parte una sola freccia).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Funzioni reali di variabile reale</h2>
+        <div class="prose">
+          <p>Nel corso studiamo soprattutto funzioni del tipo $f : A \subseteq \mathbb{R} \to \mathbb{R}$, con ingressi e uscite reali. Il <strong>dominio va sempre specificato</strong>, perché la stessa legge produce funzioni diverse su domini diversi: ad esempio $f : \mathbb{R} \to \mathbb{R},\ f(x) = x^2$ accetta numeri negativi, mentre $g : [0, +\infty) \to \mathbb{R},\ g(x) = x^2$ no.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Immagine $f(A)$: i valori effettivamente raggiunti</h2>
+        <div class="formula-box">$$f(A) = \{f(x) : x \in A\} = \{y \in B : \exists x \in A,\ f(x) = y\} \subseteq B$$</div>
+        <div class="prose">
+          <p>Codominio e immagine non coincidono necessariamente: per $f : \mathbb{R} \to \mathbb{R},\ f(x) = x^2$, i quadrati non sono mai negativi quindi $f(\mathbb{R}) = [0, +\infty) \subsetneq \mathbb{R}$. Nell'esempio grafico a pagina 2 del PDF, invece, il massimo assunto è $1$ e quindi $f(\mathbb{R}) = (-\infty, 1]$.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Concetto</th><th>Insieme per $f(x) = x^2$ ($\mathbb{R} \to \mathbb{R}$)</th><th>Significato</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Dominio</td><td>$\mathbb{R}$</td><td>Valori ammessi in ingresso</td></tr>
+              <tr><td class="prop-name">Codominio</td><td>$\mathbb{R}$</td><td>Insieme di arrivo dichiarato</td></tr>
+              <tr><td class="prop-name">Immagine</td><td>$[0, +\infty)$</td><td>Valori sull'asse $y$ effettivamente raggiunti</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Funzione suriettiva: $f(A) = B$</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Definizione</span><span class="chip ok">almeno 1</span></h3>
+            <div class="formula-box">$$\begin{gathered} f(A) = B \iff \\ \forall y \in B,\ \exists x \in A : f(x) = y \end{gathered}$$</div>
+            <p>Ogni valore $y$ del codominio viene raggiunto da almeno un elemento $x$ del dominio (eventualmente più di uno).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Esempi chiave</span><span class="chip accent">$x^3$ vs $x^2$</span></h3>
+            <p><strong>$f(x) = x^3$ ($\mathbb{R} \to \mathbb{R}$):</strong> suriettiva, perché per ogni $y \in \mathbb{R}$ esiste $x = \sqrt[3]{y} \in \mathbb{R}$.</p>
+            <p><strong>$g(x) = x^2$ ($\mathbb{R} \to \mathbb{R}$):</strong> non suriettiva, perché per $y = -1$ l'equazione $x^2 = -1$ non ha soluzioni reali ($g(\mathbb{R}) = [0, +\infty) \ne \mathbb{R}$).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Funzione iniettiva: nessuna immagine condivisa</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Definizione</span><span class="chip accent">al massimo 1</span></h3>
+            <div class="formula-box">$$\begin{gathered} x_1 \ne x_2 \Rightarrow f(x_1) \ne f(x_2) \\ \iff \big(f(x_1) = f(x_2) \Rightarrow x_1 = x_2\big) \end{gathered}$$</div>
+            <p>La seconda forma è la più comoda negli esercizi: se due ingressi danno lo stesso risultato, devono coincidere.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Esempi chiave</span><span class="chip accent">$2^x$ vs $x^2$</span></h3>
+            <p><strong>$f(x) = 2^x$ ($\mathbb{R} \to \mathbb{R}$):</strong> iniettiva ($2^{x_1} = 2^{x_2} \Rightarrow x_1 = x_2$), ma non suriettiva perché $f(\mathbb{R}) = (0, +\infty)$.</p>
+            <p><strong>$g(x) = x^2$ ($\mathbb{R} \to \mathbb{R}$):</strong> non iniettiva, perché $g(-2) = 4 = g(2)$ con $-2 \ne 2$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Funzione biettiva: corrispondenza uno a uno</h2>
+        <div class="formula-box">$$\text{Biettiva} \iff \text{Iniettiva e suriettiva} \iff \forall y \in B,\ \exists! x \in A : f(x) = y$$</div>
+        <div class="prose">
+          <p>Ogni elemento del codominio corrisponde a <strong>uno e un solo</strong> elemento del dominio. Ad esempio $f : \mathbb{R} \to \mathbb{R},\ f(x) = x^3$ è biettiva, perché $x^3 = y$ ha esattamente la soluzione reale $x = \sqrt[3]{y}$ per ogni $y \in \mathbb{R}$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Criterio delle rette orizzontali (interattivo)</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Trascina la retta orizzontale $y = c$ e conta le intersezioni</span>
+              <div class="ctrl-row">
+                <div class="ex-chips" id="hlt-fn" role="group" aria-label="Scegli funzione">
+                  <button type="button" class="ex-chip is-active" data-fn="x3">x³ (ℝ→ℝ)</button>
+                  <button type="button" class="ex-chip" data-fn="x2">x² (ℝ→ℝ)</button>
+                  <button type="button" class="ex-chip" data-fn="exp2">2ˣ (ℝ→ℝ)</button>
+                  <button type="button" class="ex-chip" data-fn="x2r">x² ([0,+∞)→[0,+∞))</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <div class="hlt-grid">
+                <svg class="diagram" id="hlt-svg" viewBox="0 0 540 310" role="img" aria-label="Grafico della funzione selezionata con retta orizzontale y = c e punti di intersezione"></svg>
+                <div class="def-card" style="background: var(--bg);">
+                  <div class="ctrl-field" style="justify-content: space-between; width: 100%;">
+                    <label for="hlt-y">Retta y =</label>
+                    <input type="range" id="hlt-y" class="ve-range" min="-2.5" max="4.5" step="0.5" value="1" style="flex:1;">
+                    <span class="live-val" id="hlt-y-val">1</span>
+                  </div>
+                  <div class="ex-chips" id="hlt-presets">
+                    <button type="button" class="ex-chip" data-y="-1">y = −1</button>
+                    <button type="button" class="ex-chip is-active" data-y="1">y = 1</button>
+                    <button type="button" class="ex-chip" data-y="4">y = 4</button>
+                  </div>
+                  <div id="hlt-status" aria-live="polite" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Le rette <strong>orizzontali</strong> verificano iniettività ($\le 1$ intersezione), suriettività ($\ge 1$) e biettività ($= 1$). Le rette <strong>verticali</strong>, invece, verificano che il grafico rappresenti effettivamente una funzione (esattamente una $y$ per ogni $x$ del dominio).</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Proprietà</th><th>Intersezioni con ogni retta orizzontale $y = c$ ($c \in B$)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Iniettiva</td><td>Al massimo una ($\le 1$)</td></tr>
+              <tr><td class="prop-name">Suriettiva</td><td>Almeno una ($\ge 1$)</td></tr>
+              <tr><td class="prop-name">Biettiva</td><td>Esattamente una ($= 1$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>L'importanza del dominio e del codominio: il caso di $f(x) = x^2$</h2>
+        <div class="prose">
+          <p>La formula algebrica resta identica, ma restringendo codominio e dominio la stessa legge $f(x) = x^2$ passa da né iniettiva né suriettiva a <strong>biettiva</strong>.</p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="dom-3" id="dom3-cards"></div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Le tre versioni di $f(x) = x^2$: rendere il codominio $[0, +\infty)$ garantisce la suriettività; restringere anche il dominio a $[0, +\infty)$ elimina il ramo sinistro e rende la funzione biettiva.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Funzione $f(x) = x^2$</th>
+                <th style="text-align:center;">Iniettiva</th>
+                <th style="text-align:center;">Suriettiva</th>
+                <th style="text-align:center;">Biettiva</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>$\mathbb{R} \to \mathbb{R}$</td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip risk">No</span></td></tr>
+              <tr><td>$\mathbb{R} \to [0, +\infty)$</td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip risk">No</span></td></tr>
+              <tr><td>$[0, +\infty) \to [0, +\infty)$</td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Funzione ($\mathbb{R} \to \mathbb{R}$)</th>
+                <th>Immagine</th>
+                <th style="text-align:center;">Iniettiva</th>
+                <th style="text-align:center;">Suriettiva</th>
+                <th style="text-align:center;">Biettiva</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">$x^2$</td><td>$[0, +\infty)$</td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip risk">No</span></td></tr>
+              <tr><td class="prop-name">$x^3$</td><td>$\mathbb{R}$</td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td></tr>
+              <tr><td class="prop-name">$2^x$</td><td>$(0, +\infty)$</td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip risk">No</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Iniettività:</strong> $f(x) = y$ ha al massimo una soluzione per ogni $y \in B$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Suriettività:</strong> $f(x) = y$ ha almeno una soluzione per ogni $y \in B$ ($f(A) = B$).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Biettività:</strong> $f(x) = y$ ha esattamente una soluzione per ogni $y \in B$.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/02-1.js"></script>
+</body>
+</html>

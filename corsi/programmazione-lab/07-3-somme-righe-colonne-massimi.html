@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07.3 Matrici: somme per righe e colonne e massimi — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Concorso di bruttezza (concorso.c): calcolo simultaneo delle somme di righe (Giud) e colonne (Cand) in una singola scansione, verifica del totale incrociato e gestione delle parità con > vs >=.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3, .out-grid-2 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+    .split-2 > * { min-width: 0; }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.03rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+
+    .cc-wrap { overflow-x: auto; }
+    .cc-grid {
+      border-collapse: separate;
+      border-spacing: 4px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .cc-grid th {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      padding: 3px 6px;
+      text-align: center;
+    }
+    .cc-cell {
+      min-width: 42px;
+      height: 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cc-cell:hover { border-color: var(--accent); }
+    .cc-cell.is-row-win { background: var(--accent-dim); border-color: var(--accent); }
+    .cc-cell.is-col-win { background: var(--ok-dim); border-color: var(--ok); }
+    .cc-cell.is-both-win { background: var(--warn-dim); border-color: var(--warn); }
+    .cc-sum {
+      min-width: 44px;
+      padding: 6px 8px;
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .cc-sum.is-gwin { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .cc-sum.is-cwin { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .cc-sum.is-tie { border-style: dashed; border-color: var(--warn); background: var(--warn-dim); color: var(--warn); }
+    .cc-sum.is-grand { border-color: var(--border-strong); background: var(--bg); color: var(--text); }
+
+    .cc-vec {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cc-slot {
+      min-width: 50px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      overflow: hidden;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .cc-slot .si {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--text-dim);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 1px 5px;
+    }
+    .cc-slot .sv {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 4px 5px;
+    }
+    .cc-slot.is-done { border-color: var(--accent); }
+    .cc-slot.is-done .si { background: var(--accent-dim); color: var(--accent); }
+    .cc-slot.is-cur { border-color: var(--ok); background: var(--ok-dim); box-shadow: 0 0 0 1px var(--ok); }
+    .cc-slot.is-cur .si { color: var(--ok); }
+
+    .svg-wrap {
+      padding: var(--s-3);
+      background: var(--surface);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/07.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Consegna e modello</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Righe vs colonne</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Somme in una scansione</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Massimi e parità</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Codice concorso.c</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Varianti e casi limite</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Errori, verifica e sintesi</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 07</span><span class="dot-sep">·</span><span>Unità 07.3</span></p>
+        <h1>Matrici: somme per righe e colonne e ricerca dei punteggi massimi</h1>
+        <p class="lead">
+          Esercizio 5 (<code>concorso.c</code>): modellare un concorso con \(N\) giudici e \(M\) candidati in una matrice <code>voti[N][M]</code>, accumulare in un'unica scansione le somme per <strong>colonna</strong> (<code>Cand[]</code>) e per <strong>riga</strong> (<code>Giud[]</code>), verificare il totale incrociato e gestire le <strong>parità</strong> (candidati <code>3</code> e <code>5</code> entrambi a <code>17</code>!).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(4).zip / Testo.pdf (pag. 8, Es. 5)</span>
+          <span class="meta-item">Sorgente: concorso.c</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Esercizio 5 · Pagina 8 · concorso.c</p>
+        <h2>Dal testo in linguaggio naturale alla matrice dei voti</h2>
+        <div class="prose">
+          <p>
+            In un concorso partecipano <code>N</code> giudici e <code>M</code> candidati (nel sorgente <code>5 × 6</code>); ogni voto è un intero tra <code>0</code> e <code>5</code>. La cella <code>M[i][j]</code> è il voto dato dal <strong>giudice <code>i</code></strong> al <strong>candidato <code>j</code></strong>.
+          </p>
+          <p>
+            Attenzione: <strong>non</strong> basta cercare il singolo voto massimo! Un candidato può prendere un <code>5</code> e due <code>0</code> (totale <code>5</code>) perdendo contro chi prende tre <code>4</code> (totale <code>12</code>). Poiché tutti i giudici valutano esattamente <code>6</code> candidati e tutti i candidati ricevono esattamente <code>5</code> voti, confrontare le <strong>somme intere</strong> è equivalente a confrontare le medie.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Matrice interattiva del concorso (clicca una cella per +1 mod 6!)</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-cc="src">concorso.c (5×6)</button>
+                <button type="button" class="btn" data-cc="trap">Singolo 5 ≠ totale</button>
+                <button type="button" class="btn" data-cc="zero">Tutti 0</button>
+                <button type="button" class="btn" data-cc="five">Tutti 5</button>
+                <button type="button" class="btn" id="cc-tie-btn" aria-pressed="false">Parità: &gt; (primo)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Candidato più brutto (colonna)</span>
+                  <span class="out-big ok-t" id="cc-cwin">Cand. 3 (17 punti)</span>
+                  <span class="out-sub" id="cc-cwin-sub">Parità con: 3, 5</span>
+                </div>
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Giudice più cattivo (riga)</span>
+                  <span class="out-big accent-t" id="cc-gwin">Giud. 3 (26 punti)</span>
+                  <span class="out-sub" id="cc-gwin-sub">Unico vincitore</span>
+                </div>
+                <div class="out-card is-warn" id="cc-tot-card">
+                  <span class="label case-keep">Controllo totale incrociato</span>
+                  <span class="out-big" id="cc-tot">∑Cand = ∑Giud = 82</span>
+                  <span class="out-sub" id="cc-lim">0 ≤ Cand ≤ 25 · 0 ≤ Giud ≤ 30</span>
+                </div>
+              </div>
+              <div class="cc-wrap" id="cc-grid" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="cc-note">I candidati 3 e 5 sono a pari merito con 17 punti: con &gt; il sorgente seleziona il primo (3). Clicca una cella per modificare il voto (0..5)!</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Verde = colonna vincente; blu = riga vincente; ambra tratteggiato = pari merito. Prova <em>Singolo 5 ≠ totale</em> e alterna la regola di parità <code>&gt;</code> / <code>&gt;=</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Significato geometrico</p>
+        <h2>Righe (giudici) e colonne (candidati)</h2>
+        <div class="fig-frame">
+          <div class="svg-wrap">
+            <svg class="diagram" viewBox="0 0 560 198" width="560" height="198" role="img" aria-label="Flusso logico dalla matrice dei voti ai massimi di giudici e candidati">
+              <rect x="190" y="10" width="180" height="32" rx="5" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+              <text x="280" y="30" text-anchor="middle" font-size="11" class="mono-t">Matrice voti M[i][j]</text>
+              <path d="M235,42 L135,70" fill="none" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#ah-accent)"/>
+              <path d="M325,42 L425,70" fill="none" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+              <rect x="42" y="72" width="186" height="34" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+              <text x="135" y="93" text-anchor="middle" font-size="10.2" class="mono-t">Righe i → Giud[i] += M[i][j]</text>
+              <rect x="332" y="72" width="186" height="34" rx="5" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.3"/>
+              <text x="425" y="93" text-anchor="middle" font-size="10.2" class="mono-t">Colonne j → Cand[j] += M[i][j]</text>
+              <line x1="135" y1="106" x2="135" y2="142" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#ah-accent)"/>
+              <line x1="425" y1="106" x2="425" y2="142" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+              <rect x="42" y="144" width="186" height="38" rx="5" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.3"/>
+              <text x="135" y="161" text-anchor="middle" font-size="10" class="mono-t">max indice: cattivo</text>
+              <text x="135" y="174" text-anchor="middle" font-size="9.5" class="dim-t">Giud[3] = 26</text>
+              <rect x="332" y="144" width="186" height="38" rx="5" fill="var(--surface-2)" stroke="var(--ok)" stroke-width="1.3"/>
+              <text x="425" y="161" text-anchor="middle" font-size="10" class="mono-t">max indice: brutto</text>
+              <text x="425" y="174" text-anchor="middle" font-size="9.5" class="dim-t">Cand[3] = 17 (parità con 5)</text>
+            </svg>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>
+            Matematicamente: \(\operatorname{Cand}[j] = \sum_{i=0}^{N-1} M[i][j]\) e \(\operatorname{Giud}[i] = \sum_{j=0}^{M-1} M[i][j]\). Come verifica di coerenza deve sempre valere \(\sum \operatorname{Cand}[j] = \sum \operatorname{Giud}[i]\) (qui <strong>82</strong>).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Accumulo simultaneo</p>
+        <h2>Traccia riga per riga dell'unica scansione</h2>
+        <div class="prose">
+          <p>
+            Inizializzati entrambi i vettori a zero con <code>{0}</code> (mai senza inizializzatore prima di <code>+=</code>!), ogni cella aggiorna insieme <code>Cand[j]</code> e <code>Giud[i]</code>. Nota la differenza fondamentale: dopo ogni riga <code>i</code>, <code>Giud[i]</code> è già <strong>definitivo</strong>, mentre <code>Cand[j]</code> resta <strong>parziale</strong> fino al termine di tutte le 5 righe!
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Avanzamento riga per riga di Cand[] e Giud[]</span>
+              <div class="preset-row">
+                <button type="button" class="btn" id="tr-prev">← Indietro</button>
+                <button type="button" class="btn" id="tr-next">Avanti →</button>
+                <button type="button" class="btn" id="tr-all">Fine (r0..r4)</button>
+                <span class="chip ok" id="tr-badge">Dopo riga 4</span>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div>
+                <span class="label case-keep" style="display:block; margin-bottom:5px;"><code>Cand[6]</code> (somme parziali finché non finiscono tutte le righe)</span>
+                <div class="cc-vec" id="tr-cand" aria-live="polite"></div>
+              </div>
+              <div>
+                <span class="label case-keep" style="display:block; margin-bottom:5px;"><code>Giud[5]</code> (definitivo appena termina la rispettiva riga)</span>
+                <div class="cc-vec" id="tr-giud" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="tr-note">Dopo tutte le 5 righe: Cand = [9, 14, 12, 17, 13, 17], Giud = [7, 20, 18, 26, 11].</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Scorri da <em>Nessuna riga</em> a <em>Riga 4</em>: i giudici si completano uno alla volta, mentre i candidati accumulano fino all'ultima riga.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Indice del massimo e parità</p>
+        <h2>Conservare l'indice (<code>brutto</code>, <code>cattivo</code>) e regola <code>&gt;</code> vs <code>&gt;=</code></h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Variabile / Operatore</th><th>Significato</th><th>Risultato su <code>concorso.c</code></th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>brutto</code> vs <code>Cand[brutto]</code></td><td>Indice (<code>0..5</code>) vs punteggio totale</td><td><code>brutto = 3</code>, <code>Cand[3] = 17</code></td></tr>
+              <tr><td><code>cattivo</code> vs <code>Giud[cattivo]</code></td><td>Indice (<code>0..4</code>) vs punteggio totale</td><td><code>cattivo = 3</code>, <code>Giud[3] = 26</code></td></tr>
+              <tr><td><code>&gt;</code> (sorgente originale)</td><td>Conserva il <strong>primo</strong> a pari merito</td><td>Candidato <code>3</code> (ignora <code>5</code>)</td></tr>
+              <tr><td><code>&gt;=</code> (alternativa)</td><td>Seleziona l'<strong>ultimo</strong> a pari merito</td><td>Candidato <code>5</code></td></tr>
+              <tr><td>Seconda scansione <code>== max</code></td><td>Stampa <strong>tutti</strong> i vincitori a pari merito</td><td>Candidati <code>3</code> e <code>5</code> (<code>17</code> punti)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Sorgente: concorso.c (versione didattica pulita)</p>
+        <h2>Programma completo con costanti simboliche</h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N_GIUDICI 5
+#define N_CANDIDATI 6
+
+int main(void)
+{
+    int voti[N_GIUDICI][N_CANDIDATI] = {
+        {1, 2, 0, 4, 0, 0},
+        {1, 4, 3, 4, 4, 4},
+        {1, 2, 3, 4, 4, 4},
+        {5, 5, 3, 4, 4, 5},
+        {1, 1, 3, 1, 1, 4}
+    };
+
+    int Cand[N_CANDIDATI] = {0};
+    int Giud[N_GIUDICI] = {0};
+    int brutto = 0, cattivo = 0;
+
+    // Calcolo simultaneo di somme di colonna (Cand) e di riga (Giud)
+    for (int i = 0; i &lt; N_GIUDICI; i++) {
+        for (int j = 0; j &lt; N_CANDIDATI; j++) {
+            Cand[j] += voti[i][j];
+            Giud[i] += voti[i][j];
+        }
+    }
+
+    for (int j = 1; j &lt; N_CANDIDATI; j++) {
+        if (Cand[j] &gt; Cand[brutto]) brutto = j;
+    }
+    for (int i = 1; i &lt; N_GIUDICI; i++) {
+        if (Giud[i] &gt; Giud[cattivo]) cattivo = i;
+    }
+
+    printf("Candidato piu' brutto: %d (%d punti)\n", brutto, Cand[brutto]);
+    printf("Giudice piu' cattivo:  %d (%d punti)\n", cattivo, Giud[cattivo]);
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Confronto strategie e casi limite</p>
+        <h2>Due scansioni separate vs unica scansione</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Due scansioni separate</th><th>Unica scansione (<code>concorso.c</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Visite per cella</td><td>2 (una per colonne, una per righe)</td><td>1</td></tr>
+              <tr><td>Operazioni di accumulo</td><td>2 per cella</td><td>2 per cella</td></tr>
+              <tr><td>Complessità</td><td>\(O(NM)\)</td><td>\(O(NM)\) (memoria \(N + M\))</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p>
+            Se la matrice è tutta <code>0</code> o tutta <code>5</code>, il confronto stretto <code>&gt;</code> restituisce indice <code>0</code> (tutti a pari merito). In matrici non quadrate (<code>5 × 6</code>) non bisogna mai usare <code>N_GIUDICI</code> come limite delle colonne! Per leggere voti da tastiera (estensione opzionale), controllare sia <code>scanf("%d", &amp;voti[i][j]) != 1</code> sia l'intervallo <code>0 &lt;= voto &lt;= 5</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Errori frequenti, verifica GCC e riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore frequente</th><th>Correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cercare il singolo voto massimo dentro <code>M[][]</code></td><td>Prima sommare righe e colonne, poi cercare il massimo dei totali.</td></tr>
+              <tr><td>Scrivere <code>Cand[i]</code> e <code>Giud[j]</code></td><td><code>Cand</code> è indicizzato per colonna (<code>j</code>); <code>Giud</code> per riga (<code>i</code>).</td></tr>
+              <tr><td>Omettere <code>= {0}</code> o usare <code>=</code> invece di <code>+=</code></td><td>Gli accumulatori vanno inizializzati a zero e sommati progressivamente.</td></tr>
+              <tr><td>Scrivere <code>brutto = Cand[j]</code></td><td><code>brutto</code> deve salvare l'<em>indice</em> <code>j</code>, non il punteggio.</td></tr>
+              <tr><td>Affermare che il candidato 3 è l'unico a 17 punti</td><td>Anche il candidato 5 ha 17 punti; <code>&gt;</code> seleziona il primo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Compilati in C11 con GCC (warning e UBSan): verificate la matrice originale su entrambe le versioni, <strong>31 matrici alternative</strong> (rettangolari, 1 riga/1 colonna, tutti 0, tutti 5, parità), <strong>8 matrici</strong> sulla variante a due scansioni separate e la variante con input da tastiera (inclusi 5 casi invalidi/fuori intervallo).</p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>M[i][j]</code> è il voto del giudice <code>i</code> (riga) al candidato <code>j</code> (colonna).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>Cand[j] += M[i][j]; Giud[i] += M[i][j];</code> calcola entrambe le somme in una sola passata (verifica: \(\sum \text{Cand} = \sum \text{Giud} = 82\)).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>brutto</code> e <code>cattivo</code> memorizzano gli <em>indici</em> del massimo, non i valori.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Candidati <code>3</code> e <code>5</code> sono pari a <code>17</code> punti; con <code>&gt;</code> vince il primo (<code>3</code>), il giudice massimo è <code>3</code> (<code>26</code>).</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/07-3.js"></script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07.4 Matrici: estremi direzionali e zig-zag — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Unità conclusiva del Modulo 07: discrepanza minimi vs massimi direzionali e doppio conteggio celle/direzioni (M4.c), controllo limiti con cortocircuito && e navigazione diagonale a zig-zag (navigazione.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3, .out-grid-2 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+    .split-2 > * { min-width: 0; }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.03rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-2);
+    }
+
+    .dir-wrap { overflow-x: auto; }
+    .dir-grid {
+      border-collapse: separate;
+      border-spacing: 5px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .dir-grid th {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      padding: 2px 6px;
+      text-align: center;
+    }
+    .dir-btn {
+      min-width: 50px;
+      height: 46px;
+      padding: 2px 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+    .dir-btn .dv { font-size: 0.94rem; font-weight: 700; }
+    .dir-btn .dt { font-size: 0.62rem; color: var(--text-dim); }
+    .dir-btn.is-h { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .dir-btn.is-v { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .dir-btn.is-both { border-color: var(--warn); background: var(--warn-dim); color: var(--warn); }
+    .dir-btn.is-sel { box-shadow: 0 0 0 2px var(--text); }
+
+    .zz-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-4);
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .zz-svg-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-2);
+    }
+    .zz-out {
+      padding: var(--s-2) var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .svg-wrap {
+      padding: var(--s-3);
+      background: var(--surface);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/07.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Discrepanza PDF vs M4.c</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Vicini, bordi e cortocircuito</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Codice minimi direzionali</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Tre interpretazioni (5/9/16)</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Parte B: zig-zag diagonale</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Codice navigazione.c e varianti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riepilogo Modulo 07</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 07</span><span class="dot-sep">·</span><span>Unità 07.4</span></p>
+        <h1>Matrici: estremi direzionali, gestione dei vicini e navigazione diagonale a zig-zag</h1>
+        <p class="lead">
+          Unità conclusiva del Modulo 07 (<em>Le Matrici</em>): chiarimento della discrepanza tra i <strong>minimi</strong> direzionali chiesti dal PDF e i <strong>massimi</strong> calcolati da <code>M4.c</code> (con distinzione tra celle e direzioni e controllo limiti in cortocircuito <code>&amp;&amp;</code>), più la linearizzazione diagonale a <strong>zig-zag</strong> di <code>navigazione.c</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(4).zip / Testo.pdf (pag. 9–10, Es. 6–7) · M4.c, navigazione.c</span>
+          <span class="meta-item">Stato: unità finale del Modulo 07 (4 / 4 unità · 7 / 7 es. + occorrenze.c)</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Parte A · Pagina 9 · M4.c</p>
+        <h2>Discrepanza tra consegna (minimi) e sorgente <code>M4.c</code> (massimi)</h2>
+        <div class="callout warn">
+          <span class="chip warn">Attenzione: PDF vs M4.c</span>
+          <p>Il PDF chiede i <strong>minimi direzionali</strong> (confronti <code>&lt;</code>) e scrive per errore l'adiacenza come <code>|i-p| == 1 || |j-q| == 1</code> (che includerebbe celle lontanissime!). Il sorgente <code>M4.c</code> usa invece i normali <strong>vicini ortogonali opposti</strong> (<code>|i-p| + |j-q| == 1</code>), ma calcola i <strong>massimi</strong> e può contare <strong>due volte</strong> una cella che soddisfa entrambe le direzioni (es. <code>M[2][3] = 3</code> → <strong>6 rilevazioni</strong> per <strong>5 celle distinte</strong>).</p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Mappa degli estremi direzionali (clicca una cella!)</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-dx-mode="min">Minimi (PDF)</button>
+                <button type="button" class="btn" data-dx-mode="max">Massimi (M4.c)</button>
+                <button type="button" class="btn is-active" data-dx-mat="src">M4.c (4×5)</button>
+                <button type="button" class="btn" data-dx-mat="cross">Croce 3×3 (1 / 2!)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Celle distinte (<code>H || V</code>)</span>
+                  <span class="out-big ok-t" id="dx-cells">5 celle</span>
+                  <span class="out-sub" id="dx-cells-sub">Contate una sola volta ciascuna</span>
+                </div>
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Rilevazioni direzionali (<code>H + V</code>)</span>
+                  <span class="out-big accent-t" id="dx-dirs">5 direzioni</span>
+                  <span class="out-sub" id="dx-dirs-sub">Due if separati (stile M4.c)</span>
+                </div>
+                <div class="out-card">
+                  <span class="label case-keep">Tipo cella selezionata</span>
+                  <span class="out-big" id="dx-sel">M[2][3] = 3 (HV)</span>
+                  <span class="out-sub" id="dx-sel-sub">Orizz: 2,3,1 · Vert: 2,3,2</span>
+                </div>
+              </div>
+              <div class="dir-wrap" id="dx-grid" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="dx-note">Verde = solo orizzontale (H); blu = solo verticale (V); ambra = entrambe (HV, incrementa countDirezioni di 2!). Passa a "Massimi (M4.c)" e osserva M[2][3] = 3.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Le etichette <code>A</code> (angolo), <code>H</code> (bordo orizz.), <code>V</code> (bordo vert.) e <code>HV</code> (interna) mostrano quali coppie di vicini opposti esistono in sicurezza.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Gestione sicura dei limiti</p>
+        <h2>Cortocircuito <code>&amp;&amp;</code> e mai confronti concatenati</h2>
+        <div class="prose">
+          <p>
+            Una singola scansione generale evita i 5 blocchi separati di <code>M4.c</code> sfruttando la <strong>valutazione a cortocircuito</strong> di <code>&amp;&amp;</code>: bisogna mettere <strong>prima</strong> i controlli sugli indici (<code>j &gt; 0 &amp;&amp; j &lt; C - 1</code>) e <strong>solo dopo</strong> l'accesso a <code>M[i][j - 1]</code> e <code>M[i][j + 1]</code>! Invertire l'ordine (o usare <code>&amp;</code> bit a bit) leggerebbe fuori dai limiti. I confronti restano sempre stretti (<code>&lt;</code> o <code>&gt;</code>) e collegati con <code>&amp;&amp;</code> (mai concatenati come <code>a &gt; b &lt; c</code>).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Soluzione generale (minimi richiesti dal PDF)</p>
+        <h2>Programma completo dei minimi direzionali</h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#define R 4
+#define C 5
+
+int main(void)
+{
+    int M[R][C] = {
+        {1, 4, 5, 4, 3}, {2, 2, 4, 2, 2},
+        {6, 4, 2, 3, 1}, {1, 5, 1, 2, 8}
+    };
+    int countCelle = 0, countDirezioni = 0;
+
+    for (int i = 0; i &lt; R; i++) {
+        for (int j = 0; j &lt; C; j++) {
+            int orizz = j &gt; 0 &amp;&amp; j &lt; C - 1 &amp;&amp;
+                        M[i][j] &lt; M[i][j - 1] &amp;&amp;
+                        M[i][j] &lt; M[i][j + 1];
+            int vert  = i &gt; 0 &amp;&amp; i &lt; R - 1 &amp;&amp;
+                        M[i][j] &lt; M[i - 1][j] &amp;&amp;
+                        M[i][j] &lt; M[i + 1][j];
+
+            if (orizz || vert) countCelle++;
+            if (orizz) { countDirezioni++; printf("M[%d][%d] min H\n", i, j); }
+            if (vert)  { countDirezioni++; printf("M[%d][%d] min V\n", i, j); }
+        }
+    }
+    printf("Celle: %d | Direzioni: %d\n", countCelle, countDirezioni);
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Confronto delle definizioni di adiacenza</p>
+        <h2>Perché tre interpretazioni danno 5, 9 e 16 celle</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Interpretazione dei minimi su <code>M4.c</code></th><th class="num">Celle risultanti</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Coppie <strong>opposte</strong> orizzontali o verticali (struttura di <code>M4.c</code>)</td><td class="num"><strong>5</strong></td></tr>
+              <tr><td>Due vicini ortogonali distinti <em>qualsiasi</em> (<code>viciniMaggiori &gt;= 2</code>)</td><td class="num">9</td></tr>
+              <tr><td>Formula letterale del PDF (<code>|i-p| == 1 || |j-q| == 1</code>, non geometrica)</td><td class="num">16</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Parte B · Pagina 10 · navigazione.c</p>
+        <h2>Navigazione diagonale a zig-zag (somma \(s = i + j\))</h2>
+        <div class="prose">
+          <p>
+            Le diagonali secondarie parallele di una matrice quadrata \(N \times N\) sono caratterizzate dalla somma costante degli indici \(s = i + j\) (con \(0 \le s \le 2N - 2\): in totale <strong>\(2N - 1 = 11\)</strong> diagonali per \(N = 6\)). Si alterna il verso:
+          </p>
+          <ul>
+            <li><strong>Somma pari</strong> (\(s \bmod 2 = 0\)): alto-destra <code>i--, j++</code> (bordo destro prioritario: <code>if (j == N - 1) i++; else if (i == 0) j++;</code>).</li>
+            <li><strong>Somma dispari</strong> (\(s \bmod 2 = 1\)): basso-sinistra <code>i++, j--</code> (bordo inferiore prioritario: <code>if (i == N - 1) j++; else if (j == 0) i++;</code>).</li>
+          </ul>
+          <p>
+            <em>Nota su <code>navigazione.c</code> originale:</em> usa indici logici <code>1..6</code> accedendo a <code>M[i-1][j-1]</code> (la parità è invariata perché \(i+j = r+c+2\)) e contiene un innocuo <code>printf("");</code> finale. L'ordine di visita visita esattamente una volta tutte le \(N^2 = 36\) celle!
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Animazione percorso zig-zag (M[i][j] → V[k])</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-zz-n="6">navigazione.c (6×6)</button>
+                <button type="button" class="btn" data-zz-n="3">Compatta (3×3)</button>
+                <button type="button" class="btn" id="zz-prev">← Indietro</button>
+                <button type="button" class="btn" id="zz-next">Avanti →</button>
+                <button type="button" class="btn" id="zz-play">Play</button>
+                <button type="button" class="btn" id="zz-end">Fine</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="zz-layout">
+                <div class="zz-svg-box">
+                  <svg class="diagram" id="zz-svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Percorso diagonale a zig-zag sulla matrice"></svg>
+                </div>
+                <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:var(--s-3);">
+                  <div class="out-card is-accent" aria-live="polite">
+                    <span class="label case-keep">Passo corrente</span>
+                    <span class="out-big accent-t" id="zz-step">k = 35 / 35 · M[5][5] = 2</span>
+                    <span class="out-sub" id="zz-rule">s = 10 (pari) · ultima cella: stop!</span>
+                  </div>
+                  <div class="out-card is-ok" aria-live="polite">
+                    <span class="label case-keep">Vettore costruito <code>V[0..k]</code></span>
+                    <div class="zz-out" id="zz-vec" style="border:none; padding:4px 0 0; background:transparent;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="zz-note">Ogni cella mostra in piccolo il numero d'ordine (1..36) e in grande il valore reale copiato da navigazione.c. Usa ← / → o Play per seguire i rimbalzi sui bordi!</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Le diagonali pari salgono verso alto-destra, quelle dispari scendono verso basso-sinistra. Il controllo prioritario del bordo destro (pari) e inferiore (dispari) gestisce anche l'angolo superiore destro e inferiore sinistro.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Sorgente: navigazione.c (indici da 0 e variante per diagonali)</p>
+        <h2>Programma completo pulito e diagramma dei bordi</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+#define N 6
+
+int main(void)
+{
+    int M[N][N] = {
+        {1, 2, 3, 4, 4, 5}, {5, 5, 6, 8, 5, 1},
+        {1, 2, 3, 5, 4, 4}, {1, 2, 5, 4, 4, 4},
+        {1, 5, 3, 4, 7, 4}, {5, 2, 3, 4, 4, 2}
+    };
+    int V[N * N], i = 0, j = 0;
+
+    for (int k = 0; k &lt; N * N; k++) {
+        V[k] = M[i][j];
+        if (k == N * N - 1) break;
+
+        if ((i + j) % 2 == 0) {      // alto-destra
+            if (j == N - 1)   i++;
+            else if (i == 0)  j++;
+            else            { i--; j++; }
+        } else {                     // basso-sinistra
+            if (i == N - 1)   j++;
+            else if (j == 0)  i++;
+            else            { i++; j--; }
+        }
+    }
+
+    for (int k = 0; k &lt; N * N; k++) {
+        printf("%3d ", V[k]);
+    }
+    printf("\n");
+    return 0;
+}</code></pre>
+          <div class="fig-frame">
+            <div class="svg-wrap">
+              <svg class="diagram" viewBox="0 0 360 278" width="360" height="278" role="img" aria-label="Diagramma decisionale dei rimbalzi sui bordi nello zig-zag">
+                <rect x="85" y="10" width="190" height="28" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="28" text-anchor="middle" font-size="10.2" class="mono-t">V[k] = M[i][j] (stop se ultimo)</text>
+                <line x1="180" y1="38" x2="180" y2="58" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,60 250,84 180,108 110,84" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="88" text-anchor="middle" font-size="10" class="mono-t">(i+j) % 2 == 0?</text>
+                <path d="M110,84 L82,84 L82,126" fill="none" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                <text x="58" y="78" font-size="9" class="ok-t">Sì (pari)</text>
+                <path d="M250,84 L278,84 L278,126" fill="none" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#ah-accent)"/>
+                <text x="256" y="78" font-size="9" class="accent-t">No (disp.)</text>
+                <rect x="14" y="128" width="136" height="92" rx="5" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.2"/>
+                <text x="82" y="148" text-anchor="middle" font-size="9.6" class="ok-t">1. j == N-1 → i++</text>
+                <text x="82" y="172" text-anchor="middle" font-size="9.6" class="mono-t">2. i == 0 → j++</text>
+                <text x="82" y="196" text-anchor="middle" font-size="9.6" class="mono-t">3. else → i--, j++</text>
+                <rect x="210" y="128" width="136" height="92" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="278" y="148" text-anchor="middle" font-size="9.6" class="accent-t">1. i == N-1 → j++</text>
+                <text x="278" y="172" text-anchor="middle" font-size="9.6" class="mono-t">2. j == 0 → i++</text>
+                <text x="278" y="196" text-anchor="middle" font-size="9.6" class="mono-t">3. else → i++, j--</text>
+                <path d="M82,220 L82,250 L178,250" fill="none" stroke="var(--text-dim)" stroke-width="1.2"/>
+                <path d="M278,220 L278,250 L182,250" fill="none" stroke="var(--text-dim)" stroke-width="1.2"/>
+                <rect x="120" y="236" width="120" height="28" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <text x="180" y="254" text-anchor="middle" font-size="9.5" class="mono-t">k++ · prossima cella</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>
+            <em>Variante per diagonali dirette (\(O(N^2)\)):</em> si itera <code>s = 0 .. 2*N - 2</code> con <code>iMin = (s &lt; N) ? 0 : s - (N - 1)</code>, <code>iMax = (s &lt; N) ? s : N - 1</code> e <code>j = s - i</code> (decrescente se <code>s</code> pari, crescente se dispari).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 07 (CHIUSURA MODULO 07) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale · Chiusura Modulo 07</p>
+        <h2>Riepilogo di <em>Le Matrici</em> e verifica delle soluzioni</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Unità</th><th>Argomenti completati del Modulo 07</th><th>Materiale</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>07.1</td><td>Row-major, occorrenze, trasposta e vettore</td><td>pp. 1–6 · M1.c, M2.c, M3.c</td></tr>
+              <tr><td>07.2</td><td>Almeno due occorrenze (<code>cont == 2</code>) e carattere max</td><td>p. 7 · almeno2.c, occorrenze.c</td></tr>
+              <tr><td>07.3</td><td>Somme righe/colonne e indici massimi (parità 3/5)</td><td>p. 8 · concorso.c</td></tr>
+              <tr><td><strong>07.4</strong></td><td>Estremi direzionali (min/max) e zig-zag diagonale</td><td>pp. 9–10 · M4.c, navigazione.c</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip ok">Verifica delle soluzioni (Modulo 07 completato)</span>
+          <p>Compilati in C11 con GCC (warning e UBSan): verificate la matrice originale e <strong>32 matrici alternative</strong> per <code>M4.c</code> (incluse 1 riga/1 colonna, uguali e negativi, e le tre interpretazioni <code>5 / 9 / 16</code>), e tutte le dimensioni da <strong>1 × 1 a 12 × 12</strong> per entrambe le varianti di zig-zag. Il file originale <code>navigazione.c</code> emette un avviso per <code>printf("");</code>. Completati tutti i <strong>7 esercizi</strong>, le <strong>10 pagine</strong> di <code>Soluzioni(4).zip</code> e il sorgente aggiuntivo <code>occorrenze.c</code>.</p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Il PDF chiede minimi direzionali mentre <code>M4.c</code> cerca massimi; il cortocircuito <code>&amp;&amp;</code> protegge i bordi.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>H || V</code> conta le celle distinte (<code>5</code>); <code>H + V</code> conta le direzioni (<code>6</code> nei massimi di <code>M4.c</code>).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Nello zig-zag ogni diagonale mantiene costante \(s = i + j\): pari → alto-destra, dispari → basso-sinistra.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Controllare prima bordo destro (pari) e bordo inferiore (dispari), poi fermarsi dopo la cella <code>N² − 1</code>.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/07-4.js"></script>
+</body>
+</html>

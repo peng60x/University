@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.2 Monotonia, limitatezza, funzioni pari e dispari — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: monotonia (non decrescente, strettamente crescente, non crescente, strettamente decrescente), limitatezza, funzioni pari e dispari e parità dei polinomi.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.96rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.14rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.5; }
+
+    .live-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+    }
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    /* 4 monotonicity small multiples */
+    .mono-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1180px) { .mono-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .mono-4 { grid-template-columns: 1fr; } }
+    .mono-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mono-card svg { width: 100%; height: auto; display: block; }
+    .mono-card strong { font-size: 0.88rem; text-align: center; }
+    .mono-card .m-cond { font-size: 0.82rem; text-align: center; color: var(--accent); }
+
+    /* Polynomial term tokens */
+    .poly-terms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+      align-items: center;
+      justify-content: center;
+      padding: var(--s-3) 0;
+    }
+    .p-term {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .p-term.is-even { border-color: var(--ok); background: var(--ok-dim); }
+    .p-term.is-odd { border-color: var(--warn); background: var(--warn-dim); }
+    .p-term small { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); }
+    .p-term.is-even small { color: var(--ok); }
+    #mono-table td, #mono-table th { padding: 10px 10px; }
+    #mono-table td.prop-name { white-space: normal; }
+    .p-term.is-odd small { color: var(--warn); }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/02.2" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 9</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Monotonia (4 casi)</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Funzioni non monotone</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Funzioni limitate</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Dominio vs immagine</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Funzioni pari</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Funzioni dispari</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Parità dei polinomi</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.2</span><span class="dot-sep">·</span><span>02. Funzioni.pdf, pp. 5–7</span></p>
+        <h1>Monotonia, limitatezza, funzioni pari e dispari</h1>
+        <p class="lead">
+          Tre modi rapidi per descrivere il comportamento globale di una funzione $f : A \subseteq \mathbb{R} \to \mathbb{R}$: <strong>monotonia</strong> (come varia quando $x$ cresce), <strong>limitatezza</strong> (se l'immagine resta chiusa tra $-M$ e $M$) e <strong>parità</strong> (simmetria rispetto all'asse $y$ o all'origine).
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="mono-4" id="mono-cards"></div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I quattro tipi di monotonia per ogni coppia $x_1 &lt; x_2$ nel dominio. Le versioni <em>strette</em> vietano tratti orizzontali e implicano sempre l'iniettività; le versioni non strette ammettono tratti costanti.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Monotonia: confronto tra $f(x_1)$ e $f(x_2)$ per $x_1 &lt; x_2$</h2>
+        <div class="table-wrap">
+          <table class="data-table" id="mono-table">
+            <thead>
+              <tr>
+                <th>Proprietà</th>
+                <th>Per $x_1 &lt; x_2$</th>
+                <th style="text-align:center;">Costanti</th>
+                <th>Esempio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Non decrescente</td><td>$f(x_1) \le f(x_2)$</td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td>Spezzata piatta</td></tr>
+              <tr><td class="prop-name">Strett. crescente</td><td>$f(x_1) &lt; f(x_2)$</td><td style="text-align:center;"><span class="chip risk">No</span></td><td>$x^3$ ($1 &lt; 2 \Rightarrow 1 &lt; 8$)</td></tr>
+              <tr><td class="prop-name">Non crescente</td><td>$f(x_1) \ge f(x_2)$</td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td>Spezzata piatta</td></tr>
+              <tr><td class="prop-name">Strett. decrescente</td><td>$f(x_1) &gt; f(x_2)$</td><td style="text-align:center;"><span class="chip risk">No</span></td><td>$-x$ ($1 &lt; 2 \Rightarrow -1 &gt; -2$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>Ogni funzione <strong>strettamente crescente</strong> è anche non decrescente (e ogni strettamente decrescente è anche non crescente), ma non vale il viceversa.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Funzioni non monotone e legame con l'iniettività</h2>
+        <div class="prose">
+          <p>Una funzione è <strong>non monotona</strong> su un dominio se varia in entrambe le direzioni, come $f(x) = x^2$ su tutto $\mathbb{R}$. La monotonia va quindi sempre indicata rispetto all'intervallo considerato.</p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Monotonia di $f(x) = x^2$ al variare dell'intervallo</span>
+              <div class="ex-chips" id="sq-domain" role="group" aria-label="Scegli intervallo">
+                <button type="button" class="ex-chip is-active" data-sd="all">Tutto ℝ</button>
+                <button type="button" class="ex-chip" data-sd="neg">(−∞, 0]</button>
+                <button type="button" class="ex-chip" data-sd="pos">[0, +∞)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="sq-svg" viewBox="0 0 880 220" role="img" aria-label="Grafico della parabola y=x^2 con evidenziazione dell'intervallo selezionato"></svg>
+            </div>
+            <div class="verdict-bar" id="sq-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>$f(x)=x^2$ prima scende ($-3\to 9,\ -2\to 4,\ -1\to 1,\ 0\to 0$) e poi risale ($1\to 1,\ 2\to 4,\ 3\to 9$): non è monotona su $\mathbb{R}$, ma lo diventa separatamente su $(-\infty,0]$ e su $[0,+\infty)$.</figcaption>
+        </figure>
+
+        <div class="callout">
+          <span class="chip accent" style="align-self:flex-start;">Monotonia e iniettività</span>
+          <p>Ogni funzione <strong>strettamente monotona</strong> (crescente o decrescente) è sempre <strong>iniettiva</strong>. Una funzione semplicemente non decrescente o non crescente, invece, può avere tratti piatti e quindi non essere iniettiva.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Funzioni limitate: la fascia $[-M, M]$</h2>
+        <div class="formula-box">$$\begin{gathered} f \text{ limitata} \iff \exists M &gt; 0 : \forall x \in A, \\ -M \le f(x) \le M \iff |f(x)| \le M \end{gathered}$$</div>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Fascia $[-M, M]$ per $f(x) = \sin x$ (radianti)</span>
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="sin-m">M =</label>
+                  <input type="range" id="sin-m" class="ve-range" min="0.4" max="1.6" step="0.1" value="1">
+                  <span class="live-val" id="sin-m-val">1</span>
+                </div>
+                <div class="ex-chips" id="sin-presets">
+                  <button type="button" class="ex-chip" data-m="0.6">M = 0,6</button>
+                  <button type="button" class="ex-chip is-active" data-m="1">M = 1</button>
+                  <button type="button" class="ex-chip" data-m="1.4">M = 1,4</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="sin-svg" viewBox="0 0 880 198" role="img" aria-label="Grafico di sin(x) tra -2pi e 2pi con fascia orizzontale regolabile [-M, M]"></svg>
+            </div>
+            <div class="verdict-bar" id="sin-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Poiché $-1 \le \sin x \le 1$ per ogni $x \in \mathbb{R}$, scegliendo $M \ge 1$ l'intera curva resta dentro la fascia. Con $M &lt; 1$ i picchi escono dalla banda (in rosso).</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Funzione su $\mathbb{R}$</th>
+                <th style="text-align:center;">Limitata sup.</th>
+                <th style="text-align:center;">Limitata inf.</th>
+                <th style="text-align:center;">Limitata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">$x$</td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip risk">No</span></td></tr>
+              <tr><td class="prop-name">$x^2$</td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip risk">No</span></td></tr>
+              <tr><td class="prop-name">$-x^2$</td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip risk">No</span></td></tr>
+              <tr><td class="prop-name">$\sin x$</td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>La limitatezza riguarda l'immagine $f(A)$, non il dominio $A$</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Dominio illimitato, funzione limitata</span><span class="chip ok">$\sin x$</span></h3>
+            <p>Su $A = \mathbb{R}$ (illimitato), l'immagine è $f(\mathbb{R}) = [-1, 1]$: quindi $\sin x$ è <strong>limitata</strong>.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Dominio limitato, funzione illimitata</span><span class="chip risk">$\frac{1}{1-x^2}$</span></h3>
+            <p>Su $A = (-1, 1)$ (limitato), avvicinandosi a $\pm 1$ il denominatore tende a $0$ e i valori esplodono a $+\infty$.</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Caso 2 · $g(x) = \dfrac{1}{1-x^2}$ su $(-1, 1)$</span>
+              <div class="ex-chips" id="pole-chips" role="group" aria-label="Scegli x vicino a 1">
+                <button type="button" class="ex-chip" data-px="0">0</button>
+                <button type="button" class="ex-chip" data-px="0.5">0,5</button>
+                <button type="button" class="ex-chip is-active" data-px="0.9">0,9</button>
+                <button type="button" class="ex-chip" data-px="0.99">0,99</button>
+                <button type="button" class="ex-chip" data-px="0.999">0,999</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="pole-svg" viewBox="0 0 880 206" role="img" aria-label="Grafico di 1/(1-x^2) su (-1, 1) con asintoti verticali in -1 e +1"></svg>
+            </div>
+            <div class="verdict-bar" id="pole-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Clicca i valori sempre più vicini a $1$: il dominio resta chiuso in $(-1,1)$, ma $g(0{,}999) \approx 500{,}25$ e non esiste alcun tetto superiore $M$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Funzioni pari: simmetria rispetto all'asse $y$</h2>
+        <div class="prose">
+          <p>Prima di studiare la parità, il dominio $A$ deve essere <strong>simmetrico rispetto all'origine</strong> ($x \in A \Rightarrow -x \in A$): $\mathbb{R}$ e $[-3, 3]$ lo sono; $[0, 5]$ no. Una funzione è <strong>pari</strong> se $f(-x) = f(x)$ per ogni $x \in A$ (es. $f(x) = x^2$).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Funzioni dispari: simmetria rispetto all'origine</h2>
+        <div class="prose">
+          <p>Su un dominio simmetrico rispetto all'origine, una funzione è <strong>dispari</strong> se $f(-x) = -f(x)$ per ogni $x \in A$ (es. $f(x) = x^3$). Se è definita in $x = 0$, vale necessariamente $f(0) = 0$ (poiché $f(0) = -f(0) \Rightarrow 2f(0) = 0$). Non tutte le funzioni sono pari o dispari (es. $f(x) = x + 1$).</p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto visivo tra $f(x)$ e $f(-x)$</span>
+              <div class="ctrl-row">
+                <div class="ex-chips" id="par-fn" role="group" aria-label="Scegli funzione">
+                  <button type="button" class="ex-chip is-active" data-pf="even">x² (pari)</button>
+                  <button type="button" class="ex-chip" data-pf="odd">x³ (dispari)</button>
+                  <button type="button" class="ex-chip" data-pf="none">x + 1 (né/né)</button>
+                </div>
+                <div class="ctrl-field">
+                  <label for="par-x">x =</label>
+                  <input type="range" id="par-x" class="ve-range" min="0.4" max="1.4" step="0.1" value="1">
+                  <span class="live-val" id="par-x-val">1</span>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="par-svg" viewBox="0 0 880 220" role="img" aria-label="Confronto dei punti (x, f(x)) e (-x, f(-x)) sul piano cartesiano"></svg>
+            </div>
+            <div class="verdict-bar" id="par-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Per $x^2$ i due punti sono simmetrici rispetto all'asse $y$ (stessa quota); per $x^3$ sono simmetrici rispetto all'origine $(0,0)$ (quote opposte); per $x+1$ nessuna delle due simmetrie è soddisfatta.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Parità delle funzioni polinomiali</h2>
+        <div class="prose">
+          <p>Sostituendo $-x$ in un polinomio, i termini di <strong>grado pari</strong> (incluso il termine noto, grado $0$) mantengono il segno, mentre quelli di <strong>grado dispari</strong> cambiano segno. La funzione nulla $f(x) = 0$ è l'unica sia pari sia dispari.</p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Analizzatore dei termini del polinomio</span>
+              <div class="ex-chips" id="poly-chips" role="group" aria-label="Scegli polinomio">
+                <button type="button" class="ex-chip is-active" data-pl="0">3x⁴ − 2x² + 5</button>
+                <button type="button" class="ex-chip" data-pl="1">2x⁵ − 3x³ + x</button>
+                <button type="button" class="ex-chip" data-pl="2">x³ + 2x²</button>
+                <button type="button" class="ex-chip" data-pl="3">0</button>
+              </div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="poly-terms" id="poly-terms"></div>
+            </div>
+            <div class="verdict-bar" id="poly-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>I monomi verdi (grado pari) restano invariati in $f(-x)$; quelli arancioni (grado dispari) cambiano segno. Un polinomio ridotto è pari se ha solo termini verdi, dispari se solo arancioni.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Monotonia stretta</strong> ($&lt;$ o $&gt;$) vieta tratti costanti e implica sempre l'iniettività.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Limitatezza:</strong> $|f(x)| \le M$ riguarda l'immagine $f(A)$, non il dominio $A$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Pari:</strong> $f(-x) = f(x)$, simmetria rispetto all'asse $y$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Dispari:</strong> $f(-x) = -f(x)$, simmetria rispetto all'origine (e $f(0) = 0$ se $0 \in A$).</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span><strong>Verifica parità in 3 passi:</strong> (1) dominio simmetrico, (2) calcola $f(-x)$, (3) confronta con $f(x)$ e $-f(x)$.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/02-2.js"></script>
+</body>
+</html>

@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.1 Insiemi numerici, proprietà dei numeri reali e intervalli — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: insiemi N, Z, Q, R, campo ordinato, postulato di Eudosso-Archimede, intervalli limitati e illimitati, proprietà degli intervalli inscatolati e approssimazione di radice di 2.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .an-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .an-kpi {
+      min-width: 0;
+      padding: var(--s-3) var(--s-4);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow-wrap: anywhere;
+    }
+    .an-kpi:last-child { border-right: none; }
+    .an-kpi-sym {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .an-kpi-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .an-kpi-desc {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+    @media (max-width: 1180px) {
+      .an-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .an-kpi:nth-child(2) { border-right: none; }
+      .an-kpi:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    }
+
+    /* Interactive classifier */
+    .num-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .num-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: 5px 11px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .num-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .num-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .num-chip.is-active { color: #0E131D; }
+
+    .cls-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--s-4);
+      align-items: center;
+    }
+    @media (max-width: 860px) { .cls-grid { grid-template-columns: 1fr; } }
+
+    .cls-detail {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--bg);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .cls-val {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+    }
+    .cls-meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px var(--s-3);
+      font-size: 0.86rem;
+    }
+    .cls-meta dt {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+    .cls-meta dd {
+      margin: 0;
+      color: var(--text);
+    }
+
+    /* Field axioms hairline grid */
+    .axiom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .axiom-cell {
+      min-width: 0;
+      padding: var(--s-4);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .axiom-cell:nth-child(3n) { border-right: none; }
+    .axiom-cell:nth-last-child(-n+3) { border-bottom: none; }
+    .axiom-cell h3 {
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .axiom-math {
+      font-size: 0.92rem;
+      color: var(--accent);
+      line-height: 1.65;
+    }
+    .axiom-note {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+    @media (max-width: 1120px) {
+      .axiom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .axiom-cell { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+      .axiom-cell:nth-child(2n) { border-right: none; }
+      .axiom-cell:nth-child(3) { border-right: 1px solid var(--border); }
+      .axiom-cell:nth-last-child(-n+2) { border-bottom: none; }
+    }
+    @media (max-width: 580px) {
+      .axiom-grid { grid-template-columns: 1fr; }
+      .axiom-cell { border-right: none !important; border-bottom: 1px solid var(--border) !important; }
+      .axiom-cell:last-child { border-bottom: none !important; }
+    }
+
+    /* Slider value badges */
+    .live-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+    }
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+
+    /* Symbol glossary strip */
+    .sym-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .sym-item {
+      padding: var(--s-3) var(--s-4);
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .sym-item:last-child { border-right: none; }
+    .sym-glyph {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      width: 42px;
+      height: 42px;
+      border-radius: var(--r-1);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sym-item strong { display: block; font-size: 0.9rem; }
+    .sym-item span { font-size: 0.8rem; color: var(--text-dim); }
+    @media (max-width: 720px) {
+      .sym-strip { grid-template-columns: 1fr; }
+      .sym-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .sym-item:last-child { border-bottom: none; }
+    }
+
+    /* Small multiples for intervals */
+    .int-cases {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .int-cases.is-unbounded {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    @media (max-width: 1080px) {
+      .int-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .int-cases.is-unbounded { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .int-cases, .int-cases.is-unbounded { grid-template-columns: 1fr; }
+    }
+    .int-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .int-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .int-card-head code {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+    }
+    .int-card svg { width: 100%; height: auto; display: block; }
+    .int-card-cond {
+      font-size: 0.84rem;
+      color: var(--text);
+      text-align: center;
+    }
+    .int-card-note {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    /* Nested interval length bars */
+    #nest-table th, #nest-table td {
+      padding: 10px 14px;
+    }
+    .len-table-bar {
+      display: inline-block;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 2px;
+      vertical-align: middle;
+      transition: width var(--med) var(--ease);
+    }
+    .row-active {
+      background: var(--accent-dim);
+    }
+    .row-active td {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Dual comparison cards */
+    .compare-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 820px) { .compare-2 { grid-template-columns: 1fr; } }
+
+    .svg-ring {
+      transition: fill var(--med) var(--ease), stroke var(--med) var(--ease), stroke-width var(--med) var(--ease), opacity var(--med) var(--ease);
+    }
+    .svg-ring.is-hit {
+      stroke-width: 2.6;
+    }
+    .svg-ring.is-dim {
+      opacity: 0.42;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/01.1" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 7</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Gli insiemi numerici</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Campo ordinato</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Eudosso-Archimede</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Gli intervalli</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Intervalli inscatolati</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.1</span><span class="dot-sep">·</span><span>01. Numeri reali.pdf, pp. 3–5 e 13</span></p>
+        <h1>Insiemi numerici, proprietà dei numeri reali e intervalli</h1>
+        <p class="lead">
+          Dai numeri per contare fino alla retta reale continua: ogni insieme estende il precedente ($\mathbb{N} \subsetneq \mathbb{Z} \subsetneq \mathbb{Q} \subsetneq \mathbb{R}$), i reali formano un <strong>campo ordinato</strong> archimedeo, e gli <strong>intervalli inscatolati</strong> permettono di intrappolare con precisione arbitraria numeri irrazionali come $\sqrt{2}$.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 264" role="img" aria-label="Diagramma a inclusione stretta degli insiemi numerici: N contenuto in Z, contenuto in Q, contenuto in R, con esempi rappresentativi in ciascuna fascia">
+                <!-- R outer -->
+                <g class="node-group" data-ref="set-r" tabindex="0">
+                  <rect class="node-box" x="18" y="16" width="844" height="232" rx="14" style="stroke: var(--accent); stroke-width: 1.8; fill: var(--surface);"/>
+                  <text class="serif-t accent-t" x="42" y="46" font-size="22" font-weight="600">ℝ</text>
+                  <text class="dim-t" x="64" y="45" font-size="13" font-weight="600">Numeri reali</text>
+                  <text class="muted-t" x="42" y="67" font-size="11.5">razionali ∪ irrazionali</text>
+                  <text class="muted-t" x="42" y="96" font-size="11" font-weight="600">IRRAZIONALI (ℝ \ ℚ)</text>
+                  <text class="dim-t" x="42" y="114" font-size="11">decimali infiniti non periodici</text>
+                  <g transform="translate(42, 132)">
+                    <rect x="0" y="0" width="52" height="28" rx="4" fill="var(--accent-dim)" stroke="var(--accent-line)"/>
+                    <text class="serif-t accent-t" x="26" y="19" text-anchor="middle" font-size="14" font-weight="600">√2</text>
+                    <rect x="62" y="0" width="60" height="28" rx="4" fill="var(--accent-dim)" stroke="var(--accent-line)"/>
+                    <text class="serif-t accent-t" x="92" y="19" text-anchor="middle" font-size="14" font-weight="600">√57</text>
+                    <rect x="0" y="38" width="52" height="28" rx="4" fill="var(--accent-dim)" stroke="var(--accent-line)"/>
+                    <text class="serif-t accent-t" x="26" y="57" text-anchor="middle" font-size="15" font-weight="600">π</text>
+                    <rect x="62" y="38" width="60" height="28" rx="4" fill="var(--accent-dim)" stroke="var(--accent-line)"/>
+                    <text class="serif-t accent-t" x="92" y="57" text-anchor="middle" font-size="15" font-style="italic" font-weight="600">e</text>
+                  </g>
+                  <text class="muted-t" x="42" y="226" font-size="10.5">non esprimibili come p/q</text>
+                </g>
+
+                <!-- Q -->
+                <g class="node-group" data-ref="set-q" tabindex="0">
+                  <rect class="node-box" x="226" y="36" width="612" height="192" rx="12" style="stroke: var(--ok); stroke-width: 1.7; fill: var(--bg);"/>
+                  <text class="serif-t ok-t" x="250" y="65" font-size="21" font-weight="600">ℚ</text>
+                  <text class="dim-t" x="272" y="64" font-size="13" font-weight="600">Razionali</text>
+                  <text class="muted-t" x="250" y="85" font-size="11">p/q con p, q ∈ ℤ, q ≠ 0</text>
+                  <text class="muted-t" x="250" y="101" font-size="10.5">decimale finito o periodico</text>
+                  <g transform="translate(250, 122)">
+                    <rect x="0" y="0" width="112" height="28" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-opacity="0.45"/>
+                    <text class="mono-t ok-t" x="56" y="18" text-anchor="middle" font-size="12" font-weight="600">−3/4 = −0,75</text>
+                    <rect x="0" y="38" width="112" height="28" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-opacity="0.45"/>
+                    <text class="mono-t ok-t" x="56" y="56" text-anchor="middle" font-size="12" font-weight="600">27/5 = 5,4</text>
+                  </g>
+                  <text class="muted-t" x="250" y="210" font-size="10.5">anche 3 = 3/1 ∈ ℚ</text>
+                </g>
+
+                <!-- Z -->
+                <g class="node-group" data-ref="set-z" tabindex="0">
+                  <rect class="node-box" x="424" y="56" width="390" height="152" rx="10" style="stroke: var(--warn); stroke-width: 1.7; fill: var(--surface);"/>
+                  <text class="serif-t warn-t" x="448" y="84" font-size="20" font-weight="600">ℤ</text>
+                  <text class="dim-t" x="468" y="83" font-size="13" font-weight="600">Interi</text>
+                  <text class="muted-t" x="448" y="103" font-size="11">naturali, 0 e negativi</text>
+                  <g transform="translate(448, 122)">
+                    <rect x="0" y="0" width="54" height="28" rx="4" fill="var(--warn-dim)" stroke="var(--warn)" stroke-opacity="0.5"/>
+                    <text class="mono-t warn-t" x="27" y="18" text-anchor="middle" font-size="12.5" font-weight="600">−27</text>
+                    <rect x="64" y="0" width="44" height="28" rx="4" fill="var(--warn-dim)" stroke="var(--warn)" stroke-opacity="0.5"/>
+                    <text class="mono-t warn-t" x="86" y="18" text-anchor="middle" font-size="12.5" font-weight="600">−1</text>
+                    <rect x="0" y="38" width="54" height="28" rx="4" fill="var(--warn-dim)" stroke="var(--warn)" stroke-opacity="0.5"/>
+                    <text class="mono-t warn-t" x="27" y="56" text-anchor="middle" font-size="12.5" font-weight="600">−3</text>
+                    <rect x="64" y="38" width="44" height="28" rx="4" fill="var(--warn-dim)" stroke="var(--warn)" stroke-opacity="0.5"/>
+                    <text class="mono-t warn-t" x="86" y="56" text-anchor="middle" font-size="12.5" font-weight="600">−2</text>
+                  </g>
+                  <text class="muted-t" x="448" y="200" font-size="10.5">−27 ∈ ℤ ma −27 ∉ ℕ</text>
+                </g>
+
+                <!-- N -->
+                <g class="node-group" data-ref="set-n" tabindex="0">
+                  <rect class="node-box is-key" x="606" y="76" width="184" height="112" rx="8"/>
+                  <text class="serif-t accent-t" x="626" y="103" font-size="19" font-weight="600">ℕ</text>
+                  <text class="accent-t" x="648" y="102" font-size="13" font-weight="600">Naturali</text>
+                  <text class="dim-t" x="626" y="121" font-size="10.5">per contare: (0), 1, 2…</text>
+                  <g transform="translate(626, 136)">
+                    <rect x="0" y="0" width="38" height="28" rx="4" fill="var(--surface)" stroke="var(--accent-line)" stroke-dasharray="3 2"/>
+                    <text class="mono-t dim-t" x="19" y="18" text-anchor="middle" font-size="12">0</text>
+                    <rect x="46" y="0" width="30" height="28" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+                    <text class="mono-t accent-t" x="61" y="18" text-anchor="middle" font-size="12" font-weight="600">1</text>
+                    <rect x="84" y="0" width="30" height="28" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+                    <text class="mono-t accent-t" x="99" y="18" text-anchor="middle" font-size="12" font-weight="600">3</text>
+                    <rect x="122" y="0" width="30" height="28" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+                    <text class="mono-t accent-t" x="137" y="18" text-anchor="middle" font-size="12" font-weight="600">5</text>
+                  </g>
+                  <text class="muted-t" x="626" y="179" font-size="10">0 tratteggiato = convenzione</text>
+                </g>
+
+                <!-- Strict inclusion chain badge -->
+                <text class="mono-t muted-t" x="848" y="241" text-anchor="end" font-size="10.5">ℕ ⊊ ℤ ⊊ ℚ ⊊ ℝ</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Ogni insieme è strettamente contenuto nel successivo: $\mathbb{N} \subsetneq \mathbb{Z} \subsetneq \mathbb{Q} \subsetneq \mathbb{R}$. Passa il mouse sulle cornici o sui termini sottolineati qui sotto per evidenziarne la regione.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Gli insiemi numerici: ogni estensione aggiunge nuovi numeri</h2>
+        <div class="prose">
+          <p>In matematica i numeri si raggruppano in base alle loro caratteristiche: <span class="ref" data-ref="set-n" tabindex="0">numeri naturali ($\mathbb{N}$)</span> per contare, <span class="ref" data-ref="set-z" tabindex="0">interi ($\mathbb{Z}$)</span> con il segno meno, <span class="ref" data-ref="set-q" tabindex="0">razionali ($\mathbb{Q}$)</span> come frazioni tra interi e <span class="ref" data-ref="set-r" tabindex="0">reali ($\mathbb{R}$)</span> che includono anche gli irrazionali.</p>
+          <p>Ogni elemento di un insieme appartiene a tutti quelli più esterni, ma il contrario in generale non vale: ad esempio $-27 \in \mathbb{Z}$, però $-27 \notin \mathbb{N}$.</p>
+        </div>
+
+        <div class="an-kpis">
+          <div class="an-kpi" data-ref="set-n">
+            <span class="an-kpi-sym">$\mathbb{N}$</span>
+            <span class="an-kpi-name">Naturali</span>
+            <span class="an-kpi-desc">$\{0, 1, 2, 3, 4, \ldots\}$. Lo zero può essere incluso o escluso in base alla convenzione.</span>
+          </div>
+          <div class="an-kpi" data-ref="set-z">
+            <span class="an-kpi-sym">$\mathbb{Z}$</span>
+            <span class="an-kpi-name">Interi</span>
+            <span class="an-kpi-desc">$\{\ldots,-2,-1,0,1,2,\ldots\}$. Naturali, zero e negativi.</span>
+          </div>
+          <div class="an-kpi" data-ref="set-q">
+            <span class="an-kpi-sym">$\mathbb{Q}$</span>
+            <span class="an-kpi-name">Razionali</span>
+            <span class="an-kpi-desc">$\left\{\frac{p}{q}: p, q \in \mathbb{Z},\ q \ne 0\right\}$. Decimale finito o periodico.</span>
+          </div>
+          <div class="an-kpi" data-ref="set-r">
+            <span class="an-kpi-sym">$\mathbb{R}$</span>
+            <span class="an-kpi-name">Reali</span>
+            <span class="an-kpi-desc">Razionali e irrazionali ($\sqrt{2}, \sqrt{57}, \pi, e$). Non periodici se irrazionali.</span>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Classificatore interattivo di appartenenza</span>
+              <div class="num-chips" id="cls-chips" role="group" aria-label="Scegli un numero da classificare"></div>
+            </div>
+            <div class="fig-stage is-plain">
+              <div class="cls-grid">
+                <div>
+                  <svg class="diagram" id="cls-svg" viewBox="0 0 460 156" role="img" aria-label="Catena di appartenenza del numero selezionato rispetto a N, Z, Q e R"></svg>
+                </div>
+                <div class="cls-detail" id="cls-detail" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Seleziona uno degli esempi degli appunti (o gli extra): se un numero entra in un insieme, appartiene automaticamente anche a tutti quelli che lo contengono a destra.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Numero</th>
+                <th>Insieme più piccolo</th>
+                <th>Rappresentazione decimale</th>
+                <th>Nota</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$5$</td>
+                <td><span class="chip accent">$\mathbb{N}$</span></td>
+                <td>$5$ (finita)</td>
+                <td>Anche in $\mathbb{Z}, \mathbb{Q}, \mathbb{R}$</td>
+              </tr>
+              <tr>
+                <td>$-27$</td>
+                <td><span class="chip warn">$\mathbb{Z}$</span></td>
+                <td>$-27$ (finita)</td>
+                <td>$-27 \in \mathbb{Z}$, ma $-27 \notin \mathbb{N}$</td>
+              </tr>
+              <tr>
+                <td>$-\frac{3}{4}$</td>
+                <td><span class="chip ok">$\mathbb{Q}$</span></td>
+                <td>$-0{,}75$ (finita)</td>
+                <td>Rapporto di interi con $q \ne 0$</td>
+              </tr>
+              <tr>
+                <td>$\sqrt{2}$</td>
+                <td><span class="chip">$\mathbb{R}$</span></td>
+                <td>$1{,}414213\ldots$ (infinita non periodica)</td>
+                <td>Irrazionale: $\sqrt{2} \notin \mathbb{Q}$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>$\mathbb{R}$ è un campo ordinato: l'ordine regge somme e prodotti positivi</h2>
+        <div class="prose">
+          <p>Dotato di addizione ($+$), moltiplicazione ($\cdot$) e relazione d'ordine ($\le$), l'insieme $\mathbb{R}$ è un <strong>campo ordinato</strong>. È un <em>campo</em> perché valgono le proprietà algebriche usuali; è <em>ordinato</em> perché due reali qualunque sono sempre confrontabili ($a \le b$ oppure $b \le a$) e l'ordine è compatibile con le operazioni.</p>
+        </div>
+
+        <div class="axiom-grid" aria-label="Proprietà di campo dei numeri reali">
+          <div class="axiom-cell">
+            <h3>Commutativa</h3>
+            <div class="axiom-math">$a+b = b+a$<br>$ab = ba$</div>
+            <p class="axiom-note">L'ordine degli operandi non cambia il risultato.</p>
+          </div>
+          <div class="axiom-cell">
+            <h3>Associativa</h3>
+            <div class="axiom-math">$(a+b)+c = a+(b+c)$<br>$(ab)c = a(bc)$</div>
+            <p class="axiom-note">Il raggruppamento non altera il risultato.</p>
+          </div>
+          <div class="axiom-cell">
+            <h3>Distributiva</h3>
+            <div class="axiom-math">$a(b+c) = ab + ac$</div>
+            <p class="axiom-note">Collega moltiplicazione e addizione.</p>
+          </div>
+          <div class="axiom-cell">
+            <h3>Elementi neutri</h3>
+            <div class="axiom-math">$a+0 = a$<br>$a \cdot 1 = a$</div>
+            <p class="axiom-note">Lo $0$ per la somma, l'$1$ per il prodotto.</p>
+          </div>
+          <div class="axiom-cell">
+            <h3>Opposto e reciproco</h3>
+            <div class="axiom-math">$a+(-a) = 0$<br>$a \cdot \frac{1}{a} = 1\ (a \ne 0)$</div>
+            <p class="axiom-note">Il reciproco esiste solo per $a \ne 0$.</p>
+          </div>
+          <div class="axiom-cell" style="background: var(--accent-dim);">
+            <h3>Ordine compatibile</h3>
+            <div class="axiom-math">$a \le b \implies a+c \le b+c$<br>$c &gt; 0 \implies ac \le bc$</div>
+            <p class="axiom-note">Moltiplicando per $c &lt; 0$ il verso si inverte.</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Effetto di $c$ sulla disuguaglianza $a \le b$</span>
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="ord-a">a</label>
+                  <input type="range" class="ve-range" id="ord-a" min="-4" max="3" step="0.5" value="-1">
+                  <span class="live-val" id="ord-a-val">−1</span>
+                </div>
+                <div class="ctrl-field">
+                  <label for="ord-b">b</label>
+                  <input type="range" class="ve-range" id="ord-b" min="-3" max="4" step="0.5" value="2">
+                  <span class="live-val" id="ord-b-val">2</span>
+                </div>
+                <div class="ctrl-field">
+                  <label for="ord-c">c</label>
+                  <input type="range" class="ve-range" id="ord-c" min="-3" max="3" step="0.5" value="-2">
+                  <span class="live-val" id="ord-c-val">−2</span>
+                </div>
+                <div class="seg-group" id="ord-presets" role="group" aria-label="Preset valore di c">
+                  <button type="button" class="seg-btn" data-ord-c="2">c &gt; 0</button>
+                  <button type="button" class="seg-btn" data-ord-c="0">c = 0</button>
+                  <button type="button" class="seg-btn is-active" data-ord-c="-2">c &lt; 0</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ord-svg" viewBox="0 0 880 286" role="img" aria-label="Confronto visivo tra traslazione a+c, b+c e moltiplicazione a*c, b*c sulla retta reale"></svg>
+            </div>
+            <div class="verdict-bar" id="ord-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Sommare $c$ trasla la coppia $(a, b)$ mantenendo sempre la stessa freccia da $a$ a $b$. Moltiplicare per $c &lt; 0$ riflette entrambi i punti oltre lo zero e inverte il verso della disuguaglianza.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Postulato di Eudosso-Archimede: nessun reale supera tutti i naturali</h2>
+        <div class="prose">
+          <p>Per ogni numero reale $a$, comunque grande, esiste almeno un numero naturale $n$ maggiore o uguale a esso:</p>
+          <p style="font-size: 1.08rem;">$$\forall a \in \mathbb{R}, \quad \exists n \in \mathbb{N} : n \ge a$$</p>
+          <p>Conseguenza diretta: l'insieme $\mathbb{N}$ <strong>non è limitato superiormente</strong>. Se un reale $b$ provasse a superare tutti i naturali, basterebbe applicare il postulato ad $a = b + 1$ per trovare un naturale $n \ge b + 1 &gt; b$, contraddicendo l'ipotesi.</p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esploratore del postulato di Eudosso-Archimede</span>
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="arch-input">a =</label>
+                  <input type="number" class="num-input" id="arch-input" value="4.7" step="0.1" style="width: 92px;">
+                </div>
+                <div class="preset-row" id="arch-presets">
+                  <button type="button" class="player-btn is-playing" data-arch="4.7">4,7</button>
+                  <button type="button" class="player-btn" data-arch="1000.3">1000,3</button>
+                  <button type="button" class="player-btn" data-arch="-3">−3</button>
+                  <button type="button" class="player-btn" data-arch="3.14159">π</button>
+                </div>
+                <button type="button" class="btn" id="arch-proof-btn" aria-pressed="false">Prova a = b + 1</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="arch-svg" viewBox="0 0 880 188" role="img" aria-label="Retta reale che mostra il numero reale a e il primo numero naturale n maggiore o uguale ad a"></svg>
+            </div>
+            <div class="verdict-bar" id="arch-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Dato $a$ (palla vuota), il postulato garantisce un naturale $n \ge a$ (quadrato pieno). Nota: per $a = -3$ negli appunti viene scelto $n = 1$ (valido in entrambe le convenzioni, con o senza lo $0$ in $\mathbb{N}$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Gli intervalli: pallino pieno per $[$, pallino vuoto per $($</h2>
+        <div class="prose">
+          <p>Un <strong>intervallo</strong> raccoglie tutti i numeri reali compresi tra determinati estremi, eventualmente illimitato da uno o entrambi i lati. La definizione standard si legge «l'insieme dei numeri reali $x$ tali che $a \le x \le b$»:</p>
+          <p style="font-size: 1.06rem;">$$[a,b] := \{x \in \mathbb{R} : a \le x \le b\}$$</p>
+          <p>Esiste anche una notazione alternativa equivalente usata in molti testi italiani: $(a,b) = ]a,b[$ e $[a,b) = [a,b[$.</p>
+        </div>
+
+        <div class="sym-strip" aria-label="Legenda simboli insiemistici">
+          <div class="sym-item">
+            <span class="sym-glyph">∈</span>
+            <div><strong>Appartiene a</strong><span>Indica che un elemento fa parte dell'insieme.</span></div>
+          </div>
+          <div class="sym-item">
+            <span class="sym-glyph">:</span>
+            <div><strong>Tale che</strong><span>Introduce la proprietà che seleziona gli elementi.</span></div>
+          </div>
+          <div class="sym-item">
+            <span class="sym-glyph">:=</span>
+            <div><strong>Definizione</strong><span>Assegna un simbolo o nome a un'espressione.</span></div>
+          </div>
+        </div>
+
+        <h3 style="margin-top: var(--s-5); font-family: var(--font-serif); font-size: 1.25rem;">Intervalli limitati ($a \le b$)</h3>
+        <div class="int-cases" id="bounded-cases"></div>
+
+        <h3 style="margin-top: var(--s-5); font-family: var(--font-serif); font-size: 1.25rem;">Intervalli illimitati ($+\infty, -\infty \notin \mathbb{R}$)</h3>
+        <div class="int-cases is-unbounded" id="unbounded-cases"></div>
+
+        <div class="callout">
+          <span class="chip warn" style="align-self: flex-start;">Attenzione</span>
+          <p>I simboli <strong>$+\infty$</strong> e <strong>$-\infty$</strong> non sono numeri reali: indicano che l'intervallo prosegue senza limite. Per questo dal lato dell'infinito si usa <strong>sempre la parentesi tonda</strong> (mai la quadra di inclusione). Inoltre, se $a = b$, $[a,a] = \{a\}$ contiene un solo punto, mentre $(a,a)$, $[a,a)$ e $(a,a]$ sono <strong>vuoti</strong> ($\varnothing$).</p>
+        </div>
+
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Laboratorio degli intervalli e test di appartenenza</span>
+              <div class="ctrl-row">
+                <div class="seg-group" id="int-notation" role="group" aria-label="Notazione parentesi">
+                  <button type="button" class="seg-btn is-active" data-not="round">(a, b)</button>
+                  <button type="button" class="seg-btn" data-not="french">]a, b[</button>
+                </div>
+                <div class="ctrl-field">
+                  <label for="int-type">Tipo</label>
+                  <select id="int-type" class="num-input" style="width: auto; font-family: var(--font-mono);">
+                    <option value="cc">[a, b] chiuso</option>
+                    <option value="oo">(a, b) aperto</option>
+                    <option value="co" selected>[a, b) semiaperto dx</option>
+                    <option value="oc">(a, b] semiaperto sx</option>
+                    <option value="ci">[a, +∞)</option>
+                    <option value="oi">(a, +∞)</option>
+                    <option value="ic">(−∞, a]</option>
+                    <option value="io">(−∞, a)</option>
+                    <option value="ii">(−∞, +∞)</option>
+                  </select>
+                </div>
+                <div class="ctrl-field">
+                  <label for="int-a">a</label>
+                  <input type="number" id="int-a" class="num-input" value="2" step="0.5" min="-4" max="6">
+                </div>
+                <div class="ctrl-field" id="int-b-wrap">
+                  <label for="int-b">b</label>
+                  <input type="number" id="int-b" class="num-input" value="5" step="0.5" min="-4" max="8">
+                </div>
+                <div class="ctrl-field">
+                  <label for="int-x">test x</label>
+                  <input type="number" id="int-x" class="num-input" value="4.9" step="0.1" min="-5" max="9">
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <div class="preset-row" style="margin-bottom: var(--s-3);" id="int-presets">
+                <span class="label" style="margin-right: 4px;">Esempi PDF:</span>
+                <button type="button" class="player-btn" data-ix="co,2,5,2">2 ∈ [2, 5)</button>
+                <button type="button" class="player-btn" data-ix="co,2,5,4.9">4,9 ∈ [2, 5)</button>
+                <button type="button" class="player-btn" data-ix="co,2,5,5">5 ∉ [2, 5)</button>
+                <button type="button" class="player-btn" data-ix="ci,3,6,4.5">4,5 ∈ [3, +∞)</button>
+                <button type="button" class="player-btn" data-ix="cc,3,3,3">a=b chiuso [3,3]</button>
+                <button type="button" class="player-btn" data-ix="co,3,3,3">a=b semiap. [3,3)</button>
+              </div>
+              <svg class="diagram" id="int-svg" viewBox="0 0 880 156" role="img" aria-label="Rappresentazione grafica dell'intervallo scelto con pallini pieni o vuoti agli estremi e punto di test x"></svg>
+            </div>
+            <div class="verdict-bar" id="int-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Prova a muovere $x$ esattamente sopra un estremo o a impostare $a = b$: il colore insieme alla forma del punto (pieno $\bullet$ = incluso, vuoto $\circ$ = escluso) distingue immediatamente il risultato.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Intervalli inscatolati: stringere la trappola attorno a $\sqrt{2}$</h2>
+        <div class="prose">
+          <p>Data una successione di intervalli <strong>chiusi e limitati</strong>, ciascuno contenuto nel precedente:</p>
+          <p style="font-size: 1.05rem;">$$[a_1, b_1] \supseteq [a_2, b_2] \supseteq [a_3, b_3] \supseteq \cdots$$</p>
+          <p>la <strong>proprietà degli intervalli inscatolati</strong> garantisce l'esistenza di almeno un numero reale $c$ che appartiene a tutti gli intervalli contemporaneamente:</p>
+          <p style="font-size: 1.05rem;">$$\exists c \in \mathbb{R} : \forall n \ge 1,\ a_n \le c \le b_n \qquad \Longleftrightarrow \qquad \bigcap_{n=1}^{\infty} [a_n, b_n] \ne \varnothing$$</p>
+          <p>Il simbolo $\supseteq$ indica «contiene», mentre $\bigcap$ indica l'intersezione (la parte comune). Negli esempi decimali si usa il <strong>punto e virgola</strong> tra gli estremi — come $[1{,}4;\, 1{,}5]$ — per non confonderlo con la virgola decimale. Questa stessa idea servirà poi per definire le <strong>potenze con esponente irrazionale</strong>.</p>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Lente di ingrandimento ×10 su $\sqrt{2} = 1{,}414213\ldots$</span>
+              <span class="chip accent" id="nest-chip">Passo 1 / 5 · Lunghezza 1</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="nest-svg" viewBox="0 0 880 260" role="img" aria-label="Ingrandimento progressivo degli intervalli inscatolati che approssimano radice di 2"></svg>
+            </div>
+            <div class="player-bar">
+              <div class="player-caption">
+                <span class="player-step-num" id="nest-step-num">1 / 5</span>
+                <span id="nest-cap"></span>
+              </div>
+              <div class="player-controls">
+                <button type="button" class="player-btn" id="nest-prev" aria-label="Passo precedente">←</button>
+                <button type="button" class="player-btn" id="nest-play" aria-pressed="false" aria-label="Avvia animazione">▶ Play</button>
+                <input type="range" class="ve-range player-scrub" id="nest-scrub" min="0" max="4" value="0" aria-label="Seleziona il passo di approssimazione">
+                <button type="button" class="player-btn" id="nest-next" aria-label="Passo successivo">→</button>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>A ogni passaggio l'intervallo viene ristretto di un fattore $10$ mantenendo $\sqrt{2}$ al suo interno. Premi <strong>Play</strong> per seguire lo zoom progressivo: la barra superiore mostra il passo corrente ingrandito di $10\times$ rispetto a quello sopra.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table" id="nest-table">
+            <thead>
+              <tr>
+                <th>Passo $n$</th>
+                <th>Intervallo $[a_n; b_n]$</th>
+                <th class="num">Lunghezza $b_n - a_n$</th>
+                <th>Scala relativa (log)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-nrow="0">
+                <td class="num">1</td>
+                <td>$[1, 2]$</td>
+                <td class="num">$1$</td>
+                <td><span class="len-table-bar" style="width: 120px;"></span></td>
+              </tr>
+              <tr data-nrow="1">
+                <td class="num">2</td>
+                <td>$[1{,}4;\, 1{,}5]$</td>
+                <td class="num">$0{,}1$</td>
+                <td><span class="len-table-bar" style="width: 82px;"></span></td>
+              </tr>
+              <tr data-nrow="2">
+                <td class="num">3</td>
+                <td>$[1{,}41;\, 1{,}42]$</td>
+                <td class="num">$0{,}01$</td>
+                <td><span class="len-table-bar" style="width: 52px;"></span></td>
+              </tr>
+              <tr data-nrow="3">
+                <td class="num">4</td>
+                <td>$[1{,}414;\, 1{,}415]$</td>
+                <td class="num">$0{,}001$</td>
+                <td><span class="len-table-bar" style="width: 28px;"></span></td>
+              </tr>
+              <tr data-nrow="4">
+                <td class="num">5</td>
+                <td>$[1{,}4142;\, 1{,}4143]$</td>
+                <td class="num">$0{,}0001$</td>
+                <td><span class="len-table-bar" style="width: 10px;"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="fig" id="fig-7">
+          <div class="compare-2">
+            <div class="fig-frame">
+              <div class="fig-toolbar">
+                <span class="fig-toolbar-title">Caso A · Lunghezze $b_n - a_n \to 0$</span>
+                <span class="chip ok">Unico punto</span>
+              </div>
+              <div class="fig-stage">
+                <svg class="diagram" viewBox="0 0 400 176" role="img" aria-label="Intervalli la cui lunghezza tende a zero convergono verso un unico punto c">
+                  <line x1="24" y1="138" x2="376" y2="138" stroke="var(--border-bright)" stroke-width="1.4"/>
+                  <line x1="200" y1="22" x2="200" y2="148" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3"/>
+                  <text class="mono-t ok-t" x="200" y="164" text-anchor="middle" font-size="11.5" font-weight="600">c = √2 (unico)</text>
+                  <g>
+                    <line x1="48" y1="36" x2="352" y2="36" stroke="var(--accent)" stroke-width="3.2"/>
+                    <circle cx="48" cy="36" r="4" fill="var(--accent)"/><circle cx="352" cy="36" r="4" fill="var(--accent)"/>
+                    <text class="mono-t muted-t" x="38" y="40" text-anchor="end" font-size="10">I₁</text>
+                  </g>
+                  <g>
+                    <line x1="96" y1="62" x2="304" y2="62" stroke="var(--accent)" stroke-width="3.2" opacity="0.88"/>
+                    <circle cx="96" cy="62" r="4" fill="var(--accent)"/><circle cx="304" cy="62" r="4" fill="var(--accent)"/>
+                    <text class="mono-t muted-t" x="86" y="66" text-anchor="end" font-size="10">I₂</text>
+                  </g>
+                  <g>
+                    <line x1="142" y1="88" x2="258" y2="88" stroke="var(--accent)" stroke-width="3.2" opacity="0.78"/>
+                    <circle cx="142" cy="88" r="4" fill="var(--accent)"/><circle cx="258" cy="88" r="4" fill="var(--accent)"/>
+                    <text class="mono-t muted-t" x="132" y="92" text-anchor="end" font-size="10">I₃</text>
+                  </g>
+                  <g>
+                    <line x1="176" y1="114" x2="224" y2="114" stroke="var(--accent)" stroke-width="3.2" opacity="0.7"/>
+                    <circle cx="176" cy="114" r="4" fill="var(--accent)"/><circle cx="224" cy="114" r="4" fill="var(--accent)"/>
+                    <text class="mono-t muted-t" x="166" y="118" text-anchor="end" font-size="10">I₄</text>
+                  </g>
+                  <circle cx="200" cy="138" r="5.5" fill="var(--ok)" stroke="var(--surface)" stroke-width="1.5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="fig-frame">
+              <div class="fig-toolbar">
+                <span class="fig-toolbar-title">Caso B · Lunghezze $b_n - a_n \not\to 0$</span>
+                <span class="chip warn">Infiniti punti</span>
+              </div>
+              <div class="fig-stage">
+                <svg class="diagram" viewBox="0 0 400 176" role="img" aria-label="Intervalli la cui lunghezza resta positiva lasciano un intero segmento comune di infiniti punti">
+                  <line x1="24" y1="138" x2="376" y2="138" stroke="var(--border-bright)" stroke-width="1.4"/>
+                  <rect x="148" y="20" width="104" height="118" fill="var(--warn-dim)" opacity="0.7"/>
+                  <line x1="148" y1="20" x2="148" y2="146" stroke="var(--warn)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <line x1="252" y1="20" x2="252" y2="146" stroke="var(--warn)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <text class="mono-t warn-t" x="200" y="164" text-anchor="middle" font-size="11.5" font-weight="600">[−1, 1] (infiniti punti)</text>
+                  <g>
+                    <line x1="48" y1="36" x2="352" y2="36" stroke="var(--accent)" stroke-width="3.2"/>
+                    <circle cx="48" cy="36" r="4" fill="var(--accent)"/><circle cx="352" cy="36" r="4" fill="var(--accent)"/>
+                    <text class="mono-t muted-t" x="38" y="40" text-anchor="end" font-size="10">I₁</text>
+                  </g>
+                  <g>
+                    <line x1="92" y1="62" x2="308" y2="62" stroke="var(--accent)" stroke-width="3.2" opacity="0.88"/>
+                    <circle cx="92" cy="62" r="4" fill="var(--accent)"/><circle cx="308" cy="62" r="4" fill="var(--accent)"/>
+                    <text class="mono-t muted-t" x="82" y="66" text-anchor="end" font-size="10">I₂</text>
+                  </g>
+                  <g>
+                    <line x1="120" y1="88" x2="280" y2="88" stroke="var(--accent)" stroke-width="3.2" opacity="0.78"/>
+                    <circle cx="120" cy="88" r="4" fill="var(--accent)"/><circle cx="280" cy="88" r="4" fill="var(--accent)"/>
+                    <text class="mono-t muted-t" x="110" y="92" text-anchor="end" font-size="10">I₃</text>
+                  </g>
+                  <g>
+                    <line x1="134" y1="114" x2="266" y2="114" stroke="var(--accent)" stroke-width="3.2" opacity="0.7"/>
+                    <circle cx="134" cy="114" r="4" fill="var(--accent)"/><circle cx="266" cy="114" r="4" fill="var(--accent)"/>
+                    <text class="mono-t muted-t" x="124" y="118" text-anchor="end" font-size="10">I₄</text>
+                  </g>
+                  <line x1="148" y1="138" x2="252" y2="138" stroke="var(--warn)" stroke-width="4.5"/>
+                  <circle cx="148" cy="138" r="4.5" fill="var(--warn)"/><circle cx="252" cy="138" r="4.5" fill="var(--warn)"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 7.</span>La proprietà garantisce <em>almeno</em> un punto comune. Il punto è <strong>unico</strong> soltanto quando la lunghezza $b_n - a_n$ tende a zero (Caso A); se rimane una parte comune positiva (Caso B, es. $[-1-\frac{1}{n}, 1+\frac{1}{n}]$), i punti comuni sono infiniti.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>$\mathbb{N}$ rappresenta i numeri naturali; $\mathbb{Z}$ gli interi; $\mathbb{Q}$ i razionali; $\mathbb{R}$ i reali.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Vale la catena di inclusioni strette $\mathbb{N} \subsetneq \mathbb{Z} \subsetneq \mathbb{Q} \subsetneq \mathbb{R}$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>$\mathbb{R}$ è un campo ordinato: addizione, moltiplicazione e relazione $\le$ soddisfano le proprietà algebriche usuali.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Il postulato di Eudosso-Archimede garantisce che ogni numero reale $a$ è minore o uguale ad almeno un naturale $n$.</span></div>
+          <div class="summary-item"><span class="s-num">05</span><span>Gli intervalli limitati possono essere chiusi, aperti o semiaperti a seconda dell'inclusione degli estremi.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Gli intervalli illimitati usano $+\infty$ o $-\infty$, che non sono numeri reali: mai parentesi di inclusione dal lato dell'infinito.</span></div>
+          <div class="summary-item"><span class="s-num">07</span><span>Gli intervalli inscatolati chiusi e limitati hanno almeno un punto comune; se $b_n - a_n \to 0$, tale punto è unico.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/01-1.js"></script>
+</body>
+</html>

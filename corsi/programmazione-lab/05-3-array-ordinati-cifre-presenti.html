@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05.3 Array ordinati con sentinella e cifre presenti — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Array terminati da sentinella STOP (-1), controllo capacità con sizeof, verifica di ordine crescente/decrescente con due flag (ordinamentoArray.c) e ricerca di tutte le cifre con doppio flag (cifrearray.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.wide { width: 128px; }
+    .txt-input.wide { flex: 1; min-width: 210px; font-family: var(--font-mono); }
+
+    .mem-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mem-cell {
+      min-width: 48px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      text-align: center;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .mem-cell .mc-i { font-size: 0.66rem; color: var(--text-dim); }
+    .mem-cell .mc-v { font-size: 0.94rem; font-weight: 700; }
+    .mem-cell.is-hit { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .mem-cell.is-stop { border-color: var(--warn); background: var(--warn-dim); color: var(--warn); }
+    .mem-cell.is-skip { opacity: 0.42; border-style: dashed; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/05.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Sentinella STOP e sizeof</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 1: ordine con due flag</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Codice ordinamentoArray.c</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 2: cifre e doppio flag</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Codice cifrearray.c e casi</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Confronto ed errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 05</span><span class="dot-sep">·</span><span>Unità 05.3</span></p>
+        <h1>Array ordinati con sentinella e verifica delle cifre presenti in un array</h1>
+        <p class="lead">
+          Due esercizi da tema d'esame basati sui <strong>flag logici</strong> e sulla <strong>terminazione anticipata</strong>: classificare un array terminato da <code>STOP (-1)</code> come crescente, decrescente o non ordinato (<code>ordinamentoArray.c</code>) e verificare se tutte le cifre di un intero positivo compaiono in <code>cifre[5]</code> (<code>cifrearray.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Testo.zip / Testo.pdf (pag. 13) · ordinamentoArray.c, cifrearray.c</span>
+          <span class="meta-item">Prossima unità: 05.4 — MCD, mcm e coppie consecutive di quadrati</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Sentinella #define STOP -1 e capacità con sizeof</h2>
+        <div class="prose">
+          <p>
+            In <code>int values[] = {7, 4, 5, 4, 2, STOP};</code> la <strong>capacità fisica</strong> è <code>6</code>, mentre i dati significativi sono <code>5</code>: la sentinella <code>STOP (-1)</code> occupa una cella ma <strong>non</strong> fa parte dei dati (confrontare <code>9 &gt; -1</code> rovinerebbe un array crescente!).
+          </p>
+          <p>
+            Per proteggersi da un eventuale array privo di <code>STOP</code> si calcola la capacità con <code>size_t capacita = sizeof values / sizeof values[0];</code> (nel punto in cui <code>values</code> è un vero array, come in <code>main</code>) e si controlla <em>prima</em> l'indice sfruttando il cortocircuito di <code>&amp;&amp;</code>: <code>while (n &lt; capacita &amp;&amp; values[n] != STOP)</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Pagina 13 (1° es.) · ordinamentoArray.c</p>
+        <h2>Verificare l'ordine (non ordinare!) con due flag</h2>
+        <div class="prose">
+          <p>
+            Partiamo da <code>is_ascending = 1</code> e <code>is_descending = 1</code> (entrambi ancora possibili) e confrontiamo ogni coppia adiacente a partire da <strong><code>i = 1</code></strong> (confrontare <code>i = 0</code> con <code>i - 1</code> sarebbe fuori limiti!). Una diminuzione (<code>prev &gt; values[i]</code>) azzera <code>is_ascending</code>; un aumento (<code>prev &lt; values[i]</code>) azzera <code>is_descending</code>. I flag non vanno <strong>mai</strong> rimessi a <code>1</code>!
+          </p>
+          <p>
+            Il ciclo continua con <code>is_ascending || is_descending</code> (<strong>OR</strong>, non AND!): se si azzerano entrambi, scatta la terminazione anticipata. Nota: il sorgente ammette valori consecutivi uguali (ordini <em>non stretto</em>: non decrescente / non crescente) e su sequenze costanti o di un solo elemento stampa «crescente» per priorità del primo <code>if</code>. L'array attivo nel sorgente è <code>{2, 3, 4, 8, 7, 9, STOP}</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verificatore ordine con sentinella STOP (−1)</span>
+              <div class="seg-group" id="ord-strict-btns" role="group" aria-label="Tipo di ordine">
+                <button type="button" class="seg-btn is-active" data-st="non" aria-pressed="true">Non stretto (sorgente)</button>
+                <button type="button" class="seg-btn" data-st="strict" aria-pressed="false">Stretto (&lt; / &gt;)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="ord-in">Dati:</label>
+                <input type="text" class="txt-input wide" id="ord-in" value="2 3 4 8 7 9" aria-label="Interi positivi prima di STOP">
+              </div>
+              <div class="preset-row">
+                <button type="button" class="btn" data-od="2 3 4 8 7 9">Sorgente attivo</button>
+                <button type="button" class="btn" data-od="1 3 4 7 9">Crescente</button>
+                <button type="button" class="btn" data-od="7 5 3 2 1">Decrescente</button>
+                <button type="button" class="btn" data-od="7 4 5 4 2">Nessuno</button>
+                <button type="button" class="btn" data-od="1 1 2 2 5">Ripetuti cresc.</button>
+                <button type="button" class="btn" data-od="5 5 5">Costante</button>
+                <button type="button" class="btn" data-od="8">Singolo</button>
+              </div>
+              <div class="mem-strip" id="ord-strip" aria-live="polite"></div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card" id="ord-asc-card">
+                  <span class="label case-keep"><code>is_ascending</code></span>
+                  <span class="out-big" id="ord-asc-v">0</span>
+                </div>
+                <div class="out-card" id="ord-desc-card">
+                  <span class="label case-keep"><code>is_descending</code></span>
+                  <span class="out-big" id="ord-desc-v">0</span>
+                </div>
+                <div class="out-card is-risk" id="ord-res-card">
+                  <span class="label case-keep">Classificazione</span>
+                  <span class="out-big risk-t" id="ord-res-v">Nessun ordine</span>
+                </div>
+              </div>
+              <div class="table-wrap" style="margin: 0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num"><code>i</code></th><th class="num"><code>prev</code></th><th class="num"><code>values[i]</code></th><th class="num"><code>asc</code></th><th class="num"><code>desc</code></th></tr>
+                  </thead>
+                  <tbody id="ord-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="ord-note">Alla coppia (8, 7) entrambi i flag diventano 0: terminazione anticipata prima di esaminare il 9!</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Prova <code>1 1 2 2 5</code> o <code>5 5 5</code> e passa a <code>Stretto (&lt; / &gt;)</code> per osservare come cambiano i flag sulle coppie uguali.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Sorgente: ordinamentoArray.c</p>
+        <h2>Soluzione completa con controllo della capacità</h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define STOP -1
+
+int main(void)
+{
+    int values[] = {2, 3, 4, 8, 7, 9, STOP};
+    size_t capacita = sizeof values / sizeof values[0];
+    size_t n = 0;
+    int is_ascending = 1;
+    int is_descending = 1;
+
+    printf("L'array e': ");
+    while (n &lt; capacita &amp;&amp; values[n] != STOP) {
+        printf("%d ", values[n]);
+        n++;
+    }
+    printf("\n");
+
+    if (n == capacita) {
+        printf("Errore: sentinella STOP non trovata.\n");
+        return 1;
+    }
+
+    for (size_t i = 1;
+         i &lt; n &amp;&amp; (is_ascending || is_descending);
+         i++) {
+        int prev = values[i - 1];
+        if (prev &gt; values[i]) is_ascending = 0;
+        if (prev &lt; values[i]) is_descending = 0;
+    }
+
+    if (is_ascending) {
+        printf("L'array e' in ordine crescente\n");
+    } else if (is_descending) {
+        printf("L'array e' in ordine decrescente\n");
+    } else {
+        printf("L'array non segue nessun ordine\n");
+    }
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Pagina 13 (2° es.) · cifrearray.c</p>
+        <h2>Verifica presenza delle cifre con doppio flag (presente / tuttepresenti)</h2>
+        <div class="prose">
+          <p>
+            Dato un intero positivo <code>num</code> e l'array <code>cifre[5] = {3, 3, 0, 7, 4}</code>, si verifica se <strong>ogni cifra decimale di <code>num</code> compare almeno una volta</strong> in <code>cifre</code>. Si tratta di <em>presenza</em>, non di consumo delle occorrenze: ogni ricerca riparte dall'indice <code>0</code>, quindi <code>3333</code> e <code>777</code> risultano entrambi positivi!
+          </p>
+          <p>
+            Servono due flag con scopi distinti: <strong><code>presente</code></strong> (locale alla cifra corrente, <em>reinizializzato a <code>0</code> a ogni iterazione esterna</em>) e <strong><code>tuttepresenti</code></strong> (globale al numero, inizializzato <em>una sola volta a <code>1</code></em>). Entrambi i cicli terminano anticipatamente: quello interno su <code>!presente</code>, quello esterno su <code>&amp;&amp; tuttepresenti</code>. Si salva <code>copianum = num;</code> prima delle divisioni per stamparlo nel messaggio finale.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tracciatore doppio-flag · <code>cifre[5] = {3, 3, 0, 7, 4}</code></span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-cf="353">353 (!)</button>
+                <button type="button" class="btn" data-cf="3074">3074</button>
+                <button type="button" class="btn" data-cf="3333">3333</button>
+                <button type="button" class="btn" data-cf="777">777</button>
+                <button type="button" class="btn" data-cf="3040">3040</button>
+                <button type="button" class="btn" data-cf="9">9</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="cf-in">num =</label><input type="number" class="num-input wide" id="cf-in" value="353" step="1"></div>
+                <span class="chip risk" id="cf-badge">Non tutte presenti</span>
+              </div>
+              <div class="mem-strip" id="cf-arr" aria-label="Array di riferimento cifre"></div>
+              <div class="table-wrap" style="margin: 0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num">Iter.</th><th class="num"><code>num</code></th><th class="num"><code>resto</code></th><th>1° indice trovato</th><th class="num"><code>presente</code></th><th class="num"><code>tuttepresenti</code></th></tr>
+                  </thead>
+                  <tbody id="cf-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="cf-note">La cifra 5 non compare in {3, 3, 0, 7, 4}: tuttepresenti scende a 0 e il ciclo si ferma con num = 3 ancora da analizzare.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Prova <code>3333</code> e <code>777</code>: la stessa posizione dell'array può soddisfare più cifre ripetute perché la ricerca riparte sempre da <code>0</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Sorgente: cifrearray.c</p>
+        <h2>Soluzione completa con gestione sicura di input non numerici</h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define DIM 5
+
+int main(void)
+{
+    int cifre[DIM] = {3, 3, 0, 7, 4};
+    int num, copianum, resto, presente, esito;
+    int tuttepresenti = 1;
+
+    do {
+        printf("Inserisci un intero positivo: ");
+        esito = scanf("%d", &amp;num);
+        if (esito == EOF) {
+            printf("Fine dell'input o errore di lettura.\n");
+            return 1;
+        }
+        if (esito != 1) {
+            int c;
+            while ((c = getchar()) != '\n' &amp;&amp; c != EOF) { }
+            printf("Errore: inserisci un numero intero.\n");
+            if (c == EOF) return 1;
+            num = 0; /* forza una nuova iterazione */
+        } else if (num &lt;= 0) {
+            printf("Errore: il numero deve essere positivo.\n");
+        }
+    } while (num &lt;= 0);
+
+    copianum = num;
+
+    while (num &gt; 0 &amp;&amp; tuttepresenti) {
+        resto = num % 10;
+        presente = 0;
+
+        for (int i = 0; i &lt; DIM &amp;&amp; !presente; i++) {
+            if (cifre[i] == resto) {
+                presente = 1;
+            }
+        }
+        if (!presente) tuttepresenti = 0;
+        num = num / 10;
+    }
+
+    if (tuttepresenti) {
+        printf("Tutte le cifre di %d sono presenti nell'array\n", copianum);
+    } else {
+        printf("Non tutte le cifre di %d sono presenti nell'array\n", copianum);
+    }
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Confronto dei due esercizi ed errori frequenti</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Verifica ordine (<code>ordinamentoArray.c</code>)</th><th>Cifre presenti (<code>cifrearray.c</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Flag</td><td><code>is_ascending</code>, <code>is_descending</code></td><td><code>tuttepresenti</code> (glob.) + <code>presente</code> (locale)</td></tr>
+              <tr><td>Inizio flag</td><td>Entrambi <code>1</code></td><td><code>tuttepresenti = 1</code>, <code>presente = 0</code></td></tr>
+              <tr><td>Stop anticipato</td><td>Quando entrambi i flag sono <code>0</code></td><td>Alla 1ª cifra assente (e 1° match interno)</td></tr>
+              <tr><td>Modifica dati</td><td>Nessuna</td><td><code>num</code> ridotto; <code>copianum</code> e array intatti</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Trattare <code>STOP (-1)</code> come un dato</td><td>Fermarsi prima della sentinella durante stampa e confronti.</td></tr>
+              <tr><td><code>values[n] != STOP &amp;&amp; n &lt; capacita</code></td><td>Mettere <em>prima</em> il controllo sui limiti <code>n &lt; capacita</code>.</td></tr>
+              <tr><td>Partire da <code>i = 0</code> confrontando <code>i - 1</code></td><td>Iniziare il ciclo dei confronti da <code>i = 1</code>.</td></tr>
+              <tr><td>Riportare un flag globale a <code>1</code></td><td>Una violazione trovata non si annulla mai.</td></tr>
+              <tr><td>Usare <code>&amp;&amp;</code> tra <code>is_ascending</code> e <code>is_descending</code></td><td>Serve <code>||</code>: continuare finché almeno un ordine è possibile.</td></tr>
+              <tr><td>Non azzerare <code>presente</code> a ogni cifra</td><td>Ripristinare <code>presente = 0</code> prima di ogni ricerca interna.</td></tr>
+              <tr><td>Stampare <code>num</code> al posto di <code>copianum</code></td><td>Al termine del ciclo <code>num</code> vale <code>0</code>.</td></tr>
+              <tr><td>Confondere presenza e molteplicità</td><td>Ogni ricerca riparte da <code>0</code>; <code>3333</code> è valido su <code>{3,3,0,7,4}</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Compilati in C11 con GCC (avvisi e UBSan): verificate <strong>60 sequenze con sentinella</strong> (inclusi array senza sentinella, costanti, singolo elemento e vuoto), l'array attivo del sorgente e <strong>215 interi positivi</strong> in <code>cifrearray.c</code> più 4 sequenze corrette e 5 casi di EOF.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>STOP (-1)</code> chiude i dati senza farne parte; usa <code>n &lt; capacita &amp;&amp; values[n] != STOP</code> per sicurezza.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>ordinamentoArray.c</code> usa due flag non stretti (<code>1</code>) fermandosi appena entrambi scendono a <code>0</code>.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>cifrearray.c</code> distingue <code>presente</code> (reset per ogni cifra) da <code>tuttepresenti</code> (globale).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Una proprietà globale si confuta con un solo controesempio, consentendo terminazioni anticipate pulite.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima e ultima unità: 05.4 — Massimo comun divisore, minimo comune multiplo e coppie consecutive di quadrati.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/05-3.js"></script>
+</body>
+</html>

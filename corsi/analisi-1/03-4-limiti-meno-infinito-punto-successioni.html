@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03.4 Limiti a meno infinito, limiti in un punto e successioni — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: limiti per x a meno infinito, razionalizzazione, limiti in un punto (epsilon-delta e M-delta), limiti unilaterali, successioni e classificazione di k^n.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.94rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3) var(--s-4);
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .ctrl-row label {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .ctrl-row input[type="range"] {
+      width: 140px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 3.1em;
+    }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+
+    .tight-table th, .tight-table td { padding: 8px 10px; }
+    .tight-table td.prop-name, .tight-table td.wrap-cell { white-space: normal; }
+
+    .svg-flow text { font-family: var(--font-sans); }
+    .svg-flow .flow-mono { font-family: var(--font-mono); }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/03.4" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Limiti per $x \to -\infty$</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Esempi ed esercizi a $-\infty$</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Dominio e $x \to x_0$</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Definizione $\varepsilon$–$\delta$</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Limiti infiniti in $x_0$</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Limiti unilaterali</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Esempi in un punto</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Successioni e $k^n$</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 03</span><span class="dot-sep">·</span><span>Unità 03.4</span><span class="dot-sep">·</span><span>03. Limiti.pdf, pp. 34–45</span></p>
+        <h1>Limiti a meno infinito, limiti in un punto e successioni</h1>
+        <p class="lead">
+          Completiamo lo studio dei limiti analizzando la direzione <strong>$x \to -\infty$</strong> tramite il cambio di variabile $x = -t$, i limiti per <strong>$x \to x_0$</strong> (definizioni $\varepsilon$–$\delta$, $M$–$\delta$ e limiti unilaterali) e le <strong>successioni</strong> con la classificazione completa di $a_n = k^n$.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Comportamento per $x \to -\infty$</span>
+              <div class="ex-chips" id="minf-chips" role="group" aria-label="Scegli funzione">
+                <button type="button" class="ex-chip is-active" data-mf="exp">Esponenziali aˣ</button>
+                <button type="button" class="ex-chip" data-mf="pow">Potenze x² vs x³</button>
+                <button type="button" class="ex-chip" data-mf="rad">√(x²+1) − √(x²−1)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="minf-svg" viewBox="0 0 880 232" role="img" aria-label="Grafici del comportamento delle funzioni per x che tende a meno infinito"></svg>
+            </div>
+            <div class="verdict-bar" id="minf-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Con $x = -t$ ($t \to +\infty$) i risultati a $-\infty$ si deducono da quelli a $+\infty$: per $a &gt; 1$ l'esponenziale tende a $0$, mentre per $0 &lt; a &lt; 1$ diverge a $+\infty$. Per $x^m$ conta la parità di $m$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Limiti per $x \to -\infty$ e condizione sul dominio</h2>
+        <div class="prose">
+          <p>Per definire il limite per $x \to -\infty$ di $f : A \to \mathbb{R}$, il dominio $A$ deve essere <strong>non limitato inferiormente</strong> ($\forall K \in \mathbb{R}\ \exists x \in A : x &lt; K$). Ciò avviene per $\mathbb{R}$, $(-\infty, 0)$, $(-\infty, 5]$, ma non per $(0, +\infty)$ né per $[-10, 10]$.</p>
+        </div>
+        <div class="formula-box">$$\begin{gathered} \lim_{x \to -\infty} f(x) = L \iff \lim_{t \to +\infty} f(-t) = L \\ \bigl(x = -t,\quad L \in \mathbb{R} \cup \{-\infty, +\infty\}\bigr) \end{gathered}$$</div>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Limite $L$</th><th>Condizione per ogni $x \in A$ verso sinistra</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">$L \in \mathbb{R}$</td><td class="wrap-cell">$\forall\varepsilon &gt; 0\ \exists K &gt; 0 : x \le -K \implies L - \varepsilon \le f(x) \le L + \varepsilon$</td></tr>
+              <tr><td class="prop-name">$+\infty$</td><td class="wrap-cell">$\forall M &gt; 0\ \exists K &gt; 0 : x \le -K \implies f(x) \ge M$</td></tr>
+              <tr><td class="prop-name">$-\infty$</td><td class="wrap-cell">$\forall M &gt; 0\ \exists K &gt; 0 : x \le -K \implies f(x) \le -M$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Esempi elementari ed esercizi svolti a $-\infty$</h2>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Funzione / Base</th><th class="num">$x \to -\infty$</th><th class="num">$x \to +\infty$</th><th>Nota</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">$x^m$ ($m \ge 1$ pari)</td><td class="num">$+\infty$</td><td class="num">$+\infty$</td><td class="wrap-cell">$(-t)^m = t^m$; es. $x^2 \to +\infty$</td></tr>
+              <tr><td class="prop-name">$x^m$ ($m \ge 1$ dispari)</td><td class="num">$-\infty$</td><td class="num">$+\infty$</td><td class="wrap-cell">$(-t)^m = -t^m$; es. $x \to -\infty$</td></tr>
+              <tr><td class="prop-name">$a^x$ ($a &gt; 1$)</td><td class="num">$0$</td><td class="num">$+\infty$</td><td class="wrap-cell">Es. $e^x = 1/e^t \to 0$</td></tr>
+              <tr><td class="prop-name">$a^x$ ($a = 1$)</td><td class="num">$1$</td><td class="num">$1$</td><td class="wrap-cell">Funzione costante</td></tr>
+              <tr><td class="prop-name">$a^x$ ($0 &lt; a &lt; 1$)</td><td class="num">$+\infty$</td><td class="num">$0$</td><td class="wrap-cell">Es. $(1/2)^x = 2^t \to +\infty$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. 1 — Esponenziale $e^{-x}$</span><span class="chip ok">$\to +\infty$</span></h3>
+            <div class="formula-box">$$\lim_{x \to -\infty} e^{-x} = \lim_{t \to +\infty} e^{-(-t)} = \lim_{t \to +\infty} e^t = +\infty$$</div>
+            <p>Attenzione a non confondere $e^x \to 0$ con $e^{-x} \to +\infty$ per $x \to -\infty$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. 2 — Funzione razionale</span><span class="chip risk">$\to -\infty$</span></h3>
+            <div class="formula-box">$$\frac{x^5 - 4x^3}{x^4 + x^2} = x \cdot \frac{1 - 4/x^2}{1 + 1/x^2} \xrightarrow{x \to -\infty} -\infty$$</div>
+            <p>Il segno di $x^{p-q} (a_p / b_q)$ per $p &gt; q$ dipende sia da $a_p / b_q$ sia dalla parità di $p - q$.</p>
+          </div>
+        </div>
+
+        <div class="def-card">
+          <h3><span>Es. 3 — Differenza di radicali (razionalizzazione)</span><span class="chip ok">$\to 0$</span></h3>
+          <div class="formula-box">$$\begin{gathered} \sqrt{x^2+1} - \sqrt{x^2-1} = \frac{(x^2+1) - (x^2-1)}{\sqrt{x^2+1} + \sqrt{x^2-1}} \\ = \frac{2}{|x|\left(\sqrt{1 + 1/x^2} + \sqrt{1 - 1/x^2}\right)} \xrightarrow{x \to -\infty} 0 \end{gathered}$$</div>
+          <p>Dominio: $(-\infty, -1] \cup [1, +\infty)$. È una forma $+\infty - \infty$: moltiplicando per il coniugato, il denominatore diverge a $+\infty$ perché $|x| = -x \to +\infty$.</p>
+        </div>
+
+        <div class="callout-box">
+          <strong class="co-title">Identità essenziale</strong>
+          Ricorda sempre $\sqrt{x^2} = |x|$ ($x$ se $x \ge 0$, $-x$ se $x &lt; 0$). Non scrivere mai $\sqrt{x^2} = x$ quando $x \to -\infty$.
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Limiti in un punto $x_0$ e dominio</h2>
+        <div class="prose">
+          <p>Per studiare $\lim_{x \to x_0} f(x)$ occorre che $x_0$ sia un <strong>punto di accumulazione</strong> di $A$ (almeno un intervallo $(x_0 - \delta, x_0)$ o $(x_0, x_0 + \delta)$ contenuto in $A$). Non serve che $x_0$ appartenga ad $A$.</p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Dominio d'esempio $A = (-\infty, 1) \cup (1, 2)$</span>
+              <div class="ex-chips" id="dom-chips" role="group" aria-label="Scegli punto">
+                <button type="button" class="ex-chip" data-pt="-inf">−∞</button>
+                <button type="button" class="ex-chip is-active" data-pt="0">x₀ = 0</button>
+                <button type="button" class="ex-chip" data-pt="1">x₀ = 1</button>
+                <button type="button" class="ex-chip" data-pt="2">x₀ = 2</button>
+                <button type="button" class="ex-chip" data-pt="27">x₀ = 27</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="dom-svg" viewBox="0 0 880 156" role="img" aria-label="Asse reale del dominio (-infinito, 1) unito (1, 2) con punti di accumulazione"></svg>
+            </div>
+            <div class="verdict-bar" id="dom-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Anche se $1 \notin A$ e $2 \notin A$, entrambi sono punti di accumulazione (avvicinabili da entrambi i lati in $1$, solo da sinistra in $2$). Il punto $27$ è invece fuori portata.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Limite finito in un punto: definizione $\varepsilon$–$\delta$</h2>
+        <div class="formula-box">$$\forall\varepsilon &gt; 0\ \exists\delta &gt; 0\ \forall x \in A,\quad 0 &lt; |x - x_0| \le \delta \implies |f(x) - L| \le \varepsilon$$</div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Fascia $\varepsilon$–$\delta$ per $f(x) = x$ ($x \ne 2$, $f(2) = 31$)</span>
+              <div class="ex-chips" id="ed-chips" role="group" aria-label="Opzione punto isolato">
+                <button type="button" class="ex-chip is-active" data-hole="hole">Foro in (2, 2)</button>
+                <button type="button" class="ex-chip" data-hole="iso">Con f(2) = 31</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="epsdel-svg" viewBox="0 0 880 248" role="img" aria-label="Diagramma interattivo epsilon-delta intorno a x0 = 2"></svg>
+            </div>
+            <div class="ctrl-row">
+              <label for="ed-eps">Tolleranza $\varepsilon$:
+                <input type="range" id="ed-eps" min="0.20" max="0.90" step="0.05" value="0.50">
+                <span class="ctrl-val" id="ed-eps-val">0,50</span>
+              </label>
+              <span id="ed-verdict" style="margin-left:auto;"></span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>La condizione $0 &lt; |x - x_0| \le \delta$ esclude il punto esatto $x_0 = 2$: anche se $f(2) = 31$, il limite vale $2$. L'ordine dei quantificatori è fisso: prima $\forall\varepsilon$, poi $\exists\delta$, infine $\forall x$.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Situazione</th><th>Variabile</th><th class="num">Condizione sull'argomento</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">$x \to +\infty$</td><td>Soglia $K &gt; 0$</td><td class="num">$x \ge K$</td></tr>
+              <tr><td class="prop-name">$x \to -\infty$</td><td>Soglia $K &gt; 0$</td><td class="num">$x \le -K$</td></tr>
+              <tr><td class="prop-name">$x \to x_0$</td><td>Raggio $\delta &gt; 0$</td><td class="num">$0 &lt; |x - x_0| \le \delta$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Limiti infiniti in un punto ($M$–$\delta$)</h2>
+        <div class="formula-box">$$\begin{gathered} \lim_{x \to x_0} f(x) = +\infty \iff \forall M &gt; 0\ \exists\delta &gt; 0\ \forall x \in A: \\ 0 &lt; |x - x_0| \le \delta \implies f(x) \ge M \\[6pt] \lim_{x \to x_0} f(x) = -\infty \iff \forall M &gt; 0\ \exists\delta &gt; 0\ \forall x \in A: \\ 0 &lt; |x - x_0| \le \delta \implies f(x) \le -M \end{gathered}$$</div>
+
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Asintoto verticale in $x_0 = 2$ ($\delta = 1/\sqrt{M}$)</span>
+              <div class="ex-chips" id="pi-chips" role="group" aria-label="Scegli segno">
+                <button type="button" class="ex-chip is-active" data-sg="pos">+1 / (x−2)² → +∞</button>
+                <button type="button" class="ex-chip" data-sg="neg">−1 / (x−2)² → −∞</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="pinf-svg" viewBox="0 0 880 232" role="img" aria-label="Grafico di più o meno 1/(x-2)^2 con soglia M e raggio delta = 1/radice(M)"></svg>
+            </div>
+            <div class="ctrl-row">
+              <label for="pi-m">Soglia $M$:
+                <input type="range" id="pi-m" min="2" max="8" step="0.5" value="4">
+                <span class="ctrl-val" id="pi-m-val">4,0</span>
+              </label>
+              <span id="pi-verdict" style="margin-left:auto;"></span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Per $M = 4$ basta scegliere $\delta = 1/2$: ogni $x$ con $0 &lt; |x - 2| \le 1/2$ produce $|f(x)| \ge 4$. In generale $\delta = 1/\sqrt{M}$ dimostra la divergenza.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Limiti unilaterali e criterio bilaterale</h2>
+        <div class="formula-box">$$\lim_{x \to x_0} f(x) = L \iff \lim_{x \to x_0^-} f(x) = \lim_{x \to x_0^+} f(x) = L$$</div>
+        <div class="prose">
+          <p>Il limite destro usa $0 &lt; x - x_0 \le \delta$ ($x &gt; x_0$); il sinistro usa $0 &lt; x_0 - x \le \delta$ ($x &lt; x_0$). I segni $+$ e $-$ indicano la <strong>direzione di avvicinamento</strong> dell'argomento, non il segno di $f(x)$ o del limite.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th class="num">Limite sinistro $x_0^-$</th><th class="num">Limite destro $x_0^+$</th><th class="num">Limite bilaterale $x_0$</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">$2$</td><td class="num">$2$</td><td class="num">$2$</td></tr>
+              <tr><td class="num">$2$</td><td class="num">$5$</td><td class="num">Non esiste</td></tr>
+              <tr><td class="num">$+\infty$</td><td class="num">$+\infty$</td><td class="num">$+\infty$</td></tr>
+              <tr><td class="num">$-\infty$</td><td class="num">$-\infty$</td><td class="num">$-\infty$</td></tr>
+              <tr><td class="num">$-\infty$</td><td class="num">$+\infty$</td><td class="num">Non esiste</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Esempi di limiti in un punto</h2>
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esempi classici in $x_0 = 0$</span>
+              <div class="ex-chips" id="ptex-chips" role="group" aria-label="Scegli esempio">
+                <button type="button" class="ex-chip is-active" data-pe="inv">f(x) = 1/x (bilaterale non esiste)</button>
+                <button type="button" class="ex-chip" data-pe="log">f(x) = log x (x → 0⁺)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ptex-svg" viewBox="0 0 880 232" role="img" aria-label="Grafici di 1/x vicino a zero e log(x) per x che tende a zero da destra"></svg>
+            </div>
+            <div class="verdict-bar" id="ptex-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Per $1/x$ i limiti laterali sono diversi ($-\infty$ vs $+\infty$), quindi il limite bilaterale non esiste (anche se $|1/x| \to +\infty$). Per $\log x$ il dominio è $(0, +\infty)$, quindi si avvicina solo da destra ($\delta = e^{-M}$).</figcaption>
+        </figure>
+
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Identità e funzione a tratti</span><span class="chip ok">$\to 2$</span></h3>
+            <p>Per $f(x) = x$ si sceglie $\delta = \varepsilon$, dunque $\lim_{x \to x_0} x = x_0$. Se $f(x) = x$ per $x \ne 2$ e $f(2) = 31$, il limite per $x \to 2$ resta $2 \ne f(2)$: il valore isolato non influisce sul limite.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Tabella $\log x$ vicino a $0^+$</span><span class="chip risk">$\to -\infty$</span></h3>
+            <div class="table-wrap">
+              <table class="data-table tight-table">
+                <thead>
+                  <tr><th class="num">$x$</th><th class="num">$1$</th><th class="num">$0{,}1$</th><th class="num">$0{,}01$</th><th class="num">$0{,}001$</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="num">$\log x \approx$</td><td class="num">$0$</td><td class="num">$-2{,}303$</td><td class="num">$-4{,}605$</td><td class="num">$-6{,}908$</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Successioni e classificazione geometrica $a_n = k^n$</h2>
+        <div class="prose">
+          <p>Una <strong>successione</strong> è una funzione $a : \mathbb{N} \to \mathbb{R}$, scritta $(a_n)_{n \in \mathbb{N}}$. Poiché $\mathbb{N}$ non è limitato superiormente, i teoremi per $x \to +\infty$ (algebra, monotonia, confronto) valgono con indice $n \ge N$.</p>
+        </div>
+
+        <div class="fig-frame" style="margin-bottom: var(--s-4);">
+          <div class="fig-toolbar"><span class="fig-toolbar-title">Classificazione delle successioni (pp. 44)</span></div>
+          <div class="fig-stage">
+            <svg class="diagram svg-flow" viewBox="0 0 880 186" role="img" aria-label="Schema di classificazione delle successioni: convergente, infinitesima, divergente, oscillante">
+              <rect x="24" y="64" width="160" height="50" rx="7" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="104" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">Successione (aₙ)</text>
+              <text class="flow-mono" x="104" y="103" text-anchor="middle" font-size="10" fill="var(--text-dim)">lim n→+∞ esiste?</text>
+
+              <!-- No -> Oscillante -->
+              <path d="M 184 102 L 244 102 L 244 148 L 288 148" fill="none" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#ah-main)"/>
+              <text class="flow-mono" x="218" y="142" font-size="9.5" fill="var(--warn)">no</text>
+              <rect x="292" y="124" width="212" height="46" rx="7" fill="var(--surface)" stroke="var(--warn)" stroke-width="1.4"/>
+              <text x="398" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warn)">Oscillante</text>
+              <text class="flow-mono" x="398" y="160" text-anchor="middle" font-size="9.8" fill="var(--text-dim)">es. (−1)ⁿ, (−2)ⁿ</text>
+
+              <!-- Yes -> three types -->
+              <path d="M 184 78 L 244 78 L 244 38 L 288 38" fill="none" stroke="var(--ok)" stroke-width="1.5" marker-end="url(#ah-ok)"/>
+              <path d="M 184 86 L 288 86" fill="none" stroke="var(--risk)" stroke-width="1.5" marker-end="url(#ah-risk)"/>
+              <text class="flow-mono" x="218" y="32" font-size="9.5" fill="var(--ok)">L ∈ ℝ</text>
+              <text class="flow-mono" x="234" y="80" text-anchor="middle" font-size="9.5" fill="var(--risk)">±∞</text>
+
+              <rect x="292" y="14" width="212" height="46" rx="7" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.4"/>
+              <text x="398" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ok)">Convergente</text>
+              <text class="flow-mono" x="398" y="50" text-anchor="middle" font-size="9.8" fill="var(--text-dim)">es. 2 + 1/n → 2</text>
+
+              <line x1="504" y1="37" x2="574" y2="37" stroke="var(--ok)" stroke-width="1.4" marker-end="url(#ah-ok)"/>
+              <text class="flow-mono" x="539" y="30" text-anchor="middle" font-size="9.5" fill="var(--ok)">L = 0</text>
+              <rect x="578" y="14" width="278" height="46" rx="7" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="717" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ok)">Infinitesima</text>
+              <text class="flow-mono" x="717" y="50" text-anchor="middle" font-size="9.8" fill="var(--text-dim)">caso particolare: es. 1/n → 0</text>
+
+              <rect x="292" y="68" width="212" height="44" rx="7" fill="var(--surface)" stroke="var(--risk)" stroke-width="1.4"/>
+              <text x="398" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="var(--risk)">Posit. / Negat. divergente</text>
+              <text class="flow-mono" x="398" y="103" text-anchor="middle" font-size="9.8" fill="var(--text-dim)">es. n² + 1 → +∞, −n → −∞</text>
+
+              <rect x="578" y="86" width="278" height="72" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
+              <text x="717" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text)">Formula compatta per kⁿ (n ≥ 1)</text>
+              <text class="flow-mono" x="717" y="124" text-anchor="middle" font-size="10" fill="var(--ok)">−1 &lt; k &lt; 1 → 0  |  k = 1 → 1</text>
+              <text class="flow-mono" x="717" y="142" text-anchor="middle" font-size="10" fill="var(--risk)">k &gt; 1 → +∞  |  k ≤ −1 → non esiste</text>
+            </svg>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-6">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Successione geometrica $a_n = k^n$ ($n \ge 1$) — 7 casi</span>
+              <div class="ex-chips" id="geom-chips" role="group" aria-label="Scegli base k">
+                <button type="button" class="ex-chip" data-k="0">0</button>
+                <button type="button" class="ex-chip" data-k="1">1</button>
+                <button type="button" class="ex-chip" data-k="-1">−1</button>
+                <button type="button" class="ex-chip" data-k="1.45">1,45</button>
+                <button type="button" class="ex-chip" data-k="0.5">0,5</button>
+                <button type="button" class="ex-chip is-active" data-k="-0.5">−0,5</button>
+                <button type="button" class="ex-chip" data-k="-1.4">−1,4</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="geom-svg" viewBox="0 0 880 220" role="img" aria-label="Valori discreti della successione geometrica k^n per n da 1 a 10"></svg>
+            </div>
+            <div class="verdict-bar" id="geom-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Se $-1 &lt; k &lt; 0$ il segno alterna ma il modulo $|k|^n \to 0$, quindi la successione è comunque <strong>infinitesima</strong>. Per $k \le -1$ il limite non esiste (oscillante).</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Valore di $k$</th><th>Esempio termini</th><th class="num">$\lim k^n$</th><th>Classificazione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">$k = 0$</td><td>$0, 0, 0, \ldots$</td><td class="num">$0$</td><td>Infinitesima</td></tr>
+              <tr><td class="prop-name">$k = 1$</td><td>$1, 1, 1, \ldots$</td><td class="num">$1$</td><td>Convergente</td></tr>
+              <tr><td class="prop-name">$k = -1$</td><td>$-1, 1, -1, 1, \ldots$</td><td class="num">Non esiste</td><td>Oscillante (limitata)</td></tr>
+              <tr><td class="prop-name">$k &gt; 1$</td><td>$2, 4, 8, 16, \ldots$</td><td class="num">$+\infty$</td><td>Posit. divergente</td></tr>
+              <tr><td class="prop-name">$0 &lt; k &lt; 1$</td><td>$1/2, 1/4, 1/8, \ldots$</td><td class="num">$0$</td><td>Infinitesima</td></tr>
+              <tr><td class="prop-name">$-1 &lt; k &lt; 0$</td><td>$-1/2, 1/4, -1/8, \ldots$</td><td class="num">$0$</td><td>Infinitesima</td></tr>
+              <tr><td class="prop-name">$k &lt; -1$</td><td>$-2, 4, -8, 16, \ldots$</td><td class="num">Non esiste</td><td>Oscillante (non limit.)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Verso $-\infty$:</strong> usa $x = -t$ ($t \to +\infty$); per $x^m$ conta la parità di $m$, per $a^x$ si scambiano $0$ e $+\infty$, e ricorda $\sqrt{x^2} = |x|$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>In un punto $x_0$:</strong> serve $0 &lt; |x - x_0| \le \delta$ (non importa $f(x_0)$). Il limite bilaterale esiste solo se $x_0^-$ e $x_0^+$ coincidono.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Successioni $k^n$:</strong> infinitesime per $|k| &lt; 1$, convergenti a $1$ per $k = 1$, positivamente divergenti per $k &gt; 1$, oscillanti per $k \le -1$.</span></div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-4);">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Percorso Modulo 03 — <code>03. Limiti.pdf</code></th><th>Contenuti principali</th><th class="num">Pagine</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">03.1</td><td class="wrap-cell">Limiti a $+\infty$, unicità, algebra dei limiti, polinomi e razionali</td><td class="num">1–12</td></tr>
+              <tr><td class="prop-name">03.2</td><td class="wrap-cell">Teorema di monotonia, estremi, $\log$/$\exp$, gerarchia degli infiniti</td><td class="num">13–21</td></tr>
+              <tr><td class="prop-name">03.3</td><td class="wrap-cell">Teorema dei carabinieri, potenze con esponente variabile, numero $e$</td><td class="num">22–33</td></tr>
+              <tr><td class="prop-name"><strong>03.4</strong></td><td class="wrap-cell">Limiti a $-\infty$, in un punto $x_0$, unilaterali e successioni</td><td class="num">34–45</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/03-4.js"></script>
+</body>
+</html>

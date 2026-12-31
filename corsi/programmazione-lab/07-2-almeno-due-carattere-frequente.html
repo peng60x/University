@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07.2 Matrici: almeno due occorrenze e carattere più frequente — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Conteggio in avanti con condizione cont == 2 per evitare il doppio conteggio (almeno2.c) e ricerca del carattere più frequente su matrice 3×3 di char con sostituzione in stampa (occorrenze.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3, .out-grid-2 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+    .split-2 > * { min-width: 0; }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.04rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .txt-input.wide { flex: 1; min-width: 180px; font-family: var(--font-mono); }
+
+    .a2-wrap { overflow-x: auto; }
+    .a2-grid {
+      border-collapse: separate;
+      border-spacing: 5px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .a2-grid th {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      padding: 2px 6px;
+      text-align: center;
+    }
+    .a2-btn {
+      min-width: 44px;
+      height: 40px;
+      padding: 0 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .a2-btn.is-before { opacity: 0.35; border-style: dashed; }
+    .a2-btn.is-after { border-color: var(--warn); background: var(--bg); }
+    .a2-btn.is-match { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .a2-btn.is-cur { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .a2-btn.is-penult { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+
+    .oc-cell {
+      min-width: 44px;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .oc-cell.is-max { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .oc-cell.is-star { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .oc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      gap: 6px;
+    }
+    .oc-freqs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .svg-wrap {
+      padding: var(--s-3);
+      background: var(--surface);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/07.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Parte A: almeno due occ.</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Perché cont == 2 funziona</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Codice almeno2.c e schema</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Alternativa lineare p / q</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Parte B: carattere più freq.</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Codice occorrenze.c</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Confronto, errori e sintesi</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 07</span><span class="dot-sep">·</span><span>Unità 07.2</span></p>
+        <h1>Matrici: valori con almeno due occorrenze e carattere più frequente</h1>
+        <p class="lead">
+          Conteggio senza array ausiliario dei valori distinti che compaiono almeno due volte grazie alla ricerca <strong>in avanti</strong> e alla condizione <code>cont == 2</code> (<code>almeno2.c</code>), più il sorgente aggiuntivo <code>occorrenze.c</code> per individuare il carattere più frequente in una matrice <code>3 × 3</code> e visualizzarlo come <code>*</code> senza modificare i dati originali.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(4).zip / Testo.pdf (pag. 7, Es. 4)</span>
+          <span class="meta-item">Sorgenti: almeno2.c, occorrenze.c (aggiuntivo non numerato)</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Parte A · Pagina 7 · almeno2.c</p>
+        <h2>Contare i valori distinti ripetuti senza doppio conteggio</h2>
+        <div class="prose">
+          <p>
+            L'<strong>Esercizio 4</strong> conta quanti <strong>valori distinti</strong> compaiono almeno due volte nella matrice (non quante posizioni totali sono occupate da ripetuti!). Per esempio, in <code>4 2 4 / 7 2 4</code> il <code>4</code> compare 3 volte e il <code>2</code> compare 2 volte: i valori distinti ripetuti sono <strong>2</strong> (non 5 posizioni, non 3 copie in eccesso).
+          </p>
+          <p>
+            Invece di usare un array ausiliario dei valori già contati, <code>almeno2.c</code> parte da ogni cella <code>m[i][j]</code> con <code>cont = 1</code> e conta <strong>in avanti</strong> in due blocchi distinti:
+          </p>
+          <ul>
+            <li>resto della riga corrente: <code>for (k = j + 1; k &lt; C; k++)</code>;</li>
+            <li>tutte le righe successive (partendo da colonna <code>0</code>!): <code>for (y = i + 1; y &lt; R; y++) for (k = 0; k &lt; C; k++)</code>.</li>
+          </ul>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore conteggio "in avanti" di almeno2.c</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-a2="src">almeno2.c (4×5)</button>
+                <button type="button" class="btn" data-a2="ex23">4 2 4 / 7 2 4</button>
+                <button type="button" class="btn" data-a2="all7">7 7 / 7 7</button>
+                <button type="button" class="btn" id="a2-pen-btn" aria-pressed="false">Mostra tutte le penultime</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Cella corrente</span>
+                  <span class="out-big accent-t" id="a2-cur">m[1][2] = 4</span>
+                  <span class="out-sub" id="a2-cur-sub">Prima: tratteggiato · Dopo: bordo ambra</span>
+                </div>
+                <div class="out-card is-ok" id="a2-cnt-card">
+                  <span class="label case-keep"><code>cont</code> in avanti</span>
+                  <span class="out-big ok-t" id="a2-cnt">2 (PENULTIMA → +1!)</span>
+                  <span class="out-sub" id="a2-seq">Valore 4: conteggi 4, 3, 2, 1</span>
+                </div>
+                <div class="out-card">
+                  <span class="label case-keep">Totale <code>globalcont</code></span>
+                  <span class="out-big" id="a2-glob">5 valori</span>
+                  <span class="out-sub" id="a2-order">Ordine stampa: 5, 3, 4, 1, 2</span>
+                </div>
+              </div>
+              <div class="a2-wrap" id="a2-grid" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="a2-note">Clicca qualsiasi cella per vedere la zona scansionata in avanti (cont parte da 1). La penultima occorrenza ha esattamente cont == 2.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Verde = occorrenze future uguali al valore corrente; blu = cella selezionata. Attiva <em>Mostra tutte le penultime</em> per evidenziare le esattamente <code>5</code> celle in cui <code>cont == 2</code> scatta in <code>almeno2.c</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Intuizione matematica</p>
+        <h2>Perché <code>cont == 2</code> conta ogni valore con frequenza ≥ 2 una sola volta</h2>
+        <div class="prose">
+          <p>
+            Se un valore compare \(f\) volte nell'intera matrice, scorrendo per righe i suoi conteggi <em>in avanti</em> formano la sequenza decrescente:
+          </p>
+          <p>
+            $$f,\; f - 1,\; f - 2,\; \ldots,\; 2,\; 1$$
+          </p>
+          <p>
+            Se \(f \ge 2\), il numero <code>2</code> compare <strong>esattamente una volta</strong> — in corrispondenza della <strong>penultima</strong> occorrenza! Se invece \(f = 1\), l'unico conteggio è <code>1</code>. Ecco perché <code>if (cont == 2)</code> è intenzionale e corretto: scrivere <code>cont &gt;= 2</code> conterebbe il valore <code>4</code> tre volte (su <code>4, 3, 2</code>), e fermarsi appena <code>cont == 2</code> fallirebbe perché la posizione potrebbe non essere la penultima!
+          </p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-2);">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Valore in <code>almeno2.c</code></th><th class="num">Freq. totale \(f\)</th><th>Conteggi in avanti</th><th>Cella in cui <code>cont == 2</code></th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>5</code></td><td class="num">2</td><td><code>2, 1</code></td><td><code>[0][2]</code> (1° stampato)</td></tr>
+              <tr><td><code>3</code></td><td class="num">2</td><td><code>2, 1</code></td><td><code>[0][4]</code> (2° stampato)</td></tr>
+              <tr><td><code>4</code></td><td class="num">4</td><td><code>4, 3, 2, 1</code></td><td><code>[1][2]</code> (3° stampato)</td></tr>
+              <tr><td><code>1</code></td><td class="num">3</td><td><code>3, 2, 1</code></td><td><code>[2][4]</code> (4° stampato)</td></tr>
+              <tr><td><code>2</code></td><td class="num">7</td><td><code>7, 6, 5, 4, 3, 2, 1</code></td><td><code>[3][0]</code> (5° stampato)</td></tr>
+              <tr><td><code>6</code>, <code>8</code></td><td class="num">1</td><td><code>1</code></td><td>Mai (esclusi)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Sorgente: almeno2.c</p>
+        <h2>Programma completo di <code>almeno2.c</code> e diagramma</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+#define R 4
+#define C 5
+
+int main(void)
+{
+    int m[R][C] = {
+        {1, 4, 5, 4, 3},
+        {2, 2, 4, 2, 2},
+        {6, 4, 2, 3, 1},
+        {2, 5, 1, 2, 8}
+    };
+    int cont, globalcont = 0;
+
+    for (int i = 0; i &lt; R; i++) {
+        for (int j = 0; j &lt; C; j++) {
+            cont = 1; // include se stessa
+
+            // Resto della riga corrente
+            for (int k = j + 1; k &lt; C; k++) {
+                if (m[i][k] == m[i][j]) cont++;
+            }
+            // Tutte le righe successive
+            for (int y = i + 1; y &lt; R; y++) {
+                for (int k = 0; k &lt; C; k++) {
+                    if (m[y][k] == m[i][j]) cont++;
+                }
+            }
+            if (cont == 2) {
+                printf("L'elemento e' %d\n", m[i][j]);
+                globalcont++;
+            }
+        }
+    }
+    printf("Valori con almeno 2 occorrenze: %d\n",
+           globalcont);
+    return 0;
+}</code></pre>
+          <div class="fig-frame">
+            <div class="svg-wrap">
+              <svg class="diagram" viewBox="0 0 360 302" width="360" height="302" role="img" aria-label="Diagramma di flusso per almeno2.c">
+                <rect x="58" y="8" width="244" height="28" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="26" text-anchor="middle" font-size="10.2" class="mono-t">Inizializza m; globalcont = 0</text>
+                <line x1="180" y1="36" x2="180" y2="54" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <rect x="52" y="56" width="256" height="30" rx="5" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="75" text-anchor="middle" font-size="10" class="mono-t">Per ogni [i][j]: cont = 1</text>
+                <line x1="180" y1="86" x2="180" y2="104" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <rect x="44" y="106" width="272" height="32" rx="5" fill="var(--surface-2)" stroke="var(--warn)" stroke-width="1.3"/>
+                <text x="180" y="126" text-anchor="middle" font-size="9.6" class="mono-t">Conta in riga i da k = j + 1</text>
+                <line x1="180" y1="138" x2="180" y2="156" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <rect x="44" y="158" width="272" height="32" rx="5" fill="var(--surface-2)" stroke="var(--warn)" stroke-width="1.3"/>
+                <text x="180" y="178" text-anchor="middle" font-size="9.6" class="mono-t">Conta righe y &gt; i da k = 0</text>
+                <line x1="180" y1="190" x2="180" y2="210" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,212 246,236 180,260 114,236" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="240" text-anchor="middle" font-size="10.2" class="mono-t">cont == 2 ?</text>
+                <line x1="246" y1="236" x2="278" y2="236" stroke="var(--ok)" stroke-width="1.2" marker-end="url(#ah-ok)"/>
+                <text x="255" y="230" font-size="9" class="ok-t">Sì</text>
+                <rect x="280" y="220" width="72" height="32" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.2"/>
+                <text x="316" y="234" text-anchor="middle" font-size="8.4" class="mono-t">Stampa e</text>
+                <text x="316" y="246" text-anchor="middle" font-size="8.4" class="mono-t">globalcont++</text>
+                <line x1="180" y1="260" x2="180" y2="272" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#ah-accent)"/>
+                <rect x="82" y="274" width="196" height="24" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="180" y="290" text-anchor="middle" font-size="9.5" class="mono-t">Fine → stampa globalcont</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Complessità e collegamento con 07.1</p>
+        <h2>Confronti quadratici e variante con indici lineari</h2>
+        <div class="prose">
+          <p>
+            Con \(P = R \cdot C\) elementi, <code>almeno2.c</code> esegue \(\frac{P(P - 1)}{2}\) confronti (<strong>190</strong> per <code>4 × 5</code>). Usando la corrispondenza row-major vista in 07.1 (\(i = \lfloor p / C \rfloor\), \(j = p \bmod C\)), lo stesso conteggio in avanti si può scrivere con due soli cicli lineari senza creare un array aggiuntivo:
+          </p>
+        </div>
+        <pre><code class="language-c">for (int p = 0; p &lt; R * C; p++) {
+    int cont = 1;
+    for (int q = p + 1; q &lt; R * C; q++) {
+        if (m[p / C][p % C] == m[q / C][q % C]) cont++;
+    }
+    if (cont == 2) globalcont++;
+}</code></pre>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Parte B · Sorgente aggiuntivo: occorrenze.c</p>
+        <h2>Carattere più frequente in una matrice <code>3 × 3</code> di <code>char</code></h2>
+        <div class="prose">
+          <p>
+            Il sorgente <code>occorrenze.c</code> (non numerato nel PDF) legge <code>9</code> caratteri non bianchi con <code>scanf(" %c", &amp;matr[i][j])</code>, poi usa <strong>quattro cicli annidati</strong>: i due esterni <code>(i, j)</code> scelgono un candidato, i due interni <code>(h, k)</code> ne contano la frequenza <strong>su tutta la matrice</strong> partendo da <code>conto = 0</code> (inclusa la cella del candidato stesso!). Costo totale: \(P^2 = 9^2 = 81\) confronti.
+          </p>
+          <p>
+            Se <code>conto &gt; maxconto</code> (strettamente maggiore!), aggiorna <em>insieme</em> <code>maxconto</code> e <code>maxc</code>: in caso di parità resta quindi il <strong>primo carattere in ordine per righe</strong>. Infine stampa <code>*</code> al posto di <code>maxc</code> <strong>senza modificare <code>matr[][]</code> in memoria</strong>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore occorrenze.c (matrice 3 × 3)</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-oc="abacabdba|aba cab dba">aba/cab/dba</button>
+                <button type="button" class="btn" data-oc="bacabccba">Parità (b,a,c)</button>
+                <button type="button" class="btn" data-oc="abcdefghi">Tutti diversi</button>
+                <button type="button" class="btn" data-oc="AaabaAaBc">Maiusc./min.</button>
+                <button type="button" class="btn" data-oc="121313411">Cifre</button>
+                <button type="button" class="btn" data-oc="xxxxxxxxx">Tutti x</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="oc-in">9 caratteri:</label>
+                <input type="text" class="txt-input wide" id="oc-in" value="aba cab dba" aria-label="Nove caratteri per matrice 3x3">
+                <button type="button" class="btn" id="oc-tie-btn" aria-pressed="false">Parità: &gt; (primo)</button>
+              </div>
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Originale <code>matr[3][3]</code> (invariata)</span>
+                  <div class="oc-grid" id="oc-src" style="margin-top:6px;"></div>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Stampa mascherata (<code>*</code> per <code>maxc</code>)</span>
+                  <div class="oc-grid" id="oc-dst" style="margin-top:6px;"></div>
+                </div>
+              </div>
+              <div class="oc-freqs" id="oc-freqs" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="oc-note">MAX: 'a' con frequenza 4. Prova "Parità (b,a,c)" e alterna "&gt; (primo)" con "&gt;= (ultimo)"!</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Lo spazio prima di <code>%c</code> ignora gli spazi usati come separatori. Nota che con <code>&gt;</code> i pareggi mantengono il primo carattere incontrato in ordine row-major.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Sorgente: occorrenze.c</p>
+        <h2>Programma completo di <code>occorrenze.c</code></h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#define MAXD 3
+
+int main(void)
+{
+    char matr[MAXD][MAXD];
+    int conto, maxconto;
+    char maxc;
+
+    printf("Inserisci %d caratteri non bianchi:\n", MAXD * MAXD);
+    for (int i = 0; i &lt; MAXD; i++) {
+        for (int j = 0; j &lt; MAXD; j++) {
+            if (scanf(" %c", &amp;matr[i][j]) != 1) return 1;
+        }
+    }
+
+    maxconto = 0;
+    maxc = matr[0][0];
+
+    for (int i = 0; i &lt; MAXD; i++) {
+        for (int j = 0; j &lt; MAXD; j++) {
+            conto = 0;
+            for (int h = 0; h &lt; MAXD; h++) {
+                for (int k = 0; k &lt; MAXD; k++) {
+                    if (matr[i][j] == matr[h][k]) conto++;
+                }
+            }
+            if (conto &gt; maxconto) {
+                maxconto = conto;
+                maxc = matr[i][j];
+            }
+        }
+    }
+
+    printf("MAX: %c\nFrequenza: %d\n", maxc, maxconto);
+    for (int i = 0; i &lt; MAXD; i++) {
+        for (int j = 0; j &lt; MAXD; j++) {
+            printf("%c", (matr[i][j] == maxc) ? '*' : matr[i][j]);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Confronto, errori frequenti, verifica GCC e riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th><code>almeno2.c</code> (Es. 4)</th><th><code>occorrenze.c</code> (aggiuntivo)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Tipo / dimensione</td><td><code>int m[4][5]</code></td><td><code>char matr[3][3]</code></td></tr>
+              <tr><td>Zona esaminata</td><td>In avanti (da <code>[i][j]</code> in poi)</td><td>Intera matrice</td></tr>
+              <tr><td>Init. contatore locale</td><td><code>cont = 1</code></td><td><code>conto = 0</code></td></tr>
+              <tr><td>Condizione chiave</td><td><code>cont == 2</code> (penultima!)</td><td><code>conto &gt; maxconto</code> (primo in parità)</td></tr>
+              <tr><td>Modifica matrice?</td><td>No</td><td>No (solo <code>*</code> in stampa)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Compilati in C11 con GCC (warning e UBSan): verificate la matrice originale e <strong>44 matrici</strong> alternative per <code>almeno2.c</code> (+ <strong>10</strong> sulla variante lineare), <strong>158 matrici 3×3</strong> e <strong>3 dimensioni alternative</strong> per <code>occorrenze.c</code>, più <strong>4 input incompleti</strong>. Ripulite le variabili inutilizzate <code>i, j</code> dell'originale <code>almeno2.c</code> e aggiunto il controllo <code>scanf</code> a <code>occorrenze.c</code>.</p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><code>almeno2.c</code> conta ogni valore distinto ripetuto una sola volta grazie alla ricerca in avanti con <code>cont = 1</code> e <code>cont == 2</code>.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Riga corrente parte da <code>k = j + 1</code>; righe successive (<code>y &gt; i</code>) ripartono sempre da <code>k = 0</code>.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>occorrenze.c</code> usa 4 cicli annidati (<code>conto = 0</code>) su tutta la matrice e aggiorna <code>maxconto</code> e <code>maxc</code> insieme.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Con <code>&gt;</code> la parità tiene il primo carattere in ordine row-major; l'asterisco compare solo nella stampa.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/07-2.js"></script>
+</body>
+</html>

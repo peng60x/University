@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05.4 MCD, mcm e coppie consecutive di quadrati — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Ricerca decrescente del massimo comun divisore (MCD), calcolo sicuro del mcm evitando overflow (mcdmcm.c) e finestra scorrevole per coppie consecutive di quadrati con sentinella 99 (coppie.c.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 100px; }
+    .txt-input.wide { flex: 1; min-width: 220px; font-family: var(--font-mono); }
+
+    .mem-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mem-cell {
+      min-width: 44px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .mem-cell.is-stop { border-color: var(--warn); background: var(--warn-dim); color: var(--warn); }
+    .mem-cell.is-after { opacity: 0.4; border-style: dashed; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/05.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Parte A: MCD e mcm</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Codice mcdmcm.c e overflow</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Parte B: coppie di quadrati</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Codice coppie.c.c corretto</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto dei due esercizi</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riepilogo del modulo</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 05</span><span class="dot-sep">·</span><span>Unità 05.4</span></p>
+        <h1>Massimo comun divisore, minimo comune multiplo e coppie consecutive di quadrati</h1>
+        <p class="lead">
+          Unità conclusiva del Modulo 05: ricerca decrescente di \(\operatorname{MCD}(a, b)\) e calcolo sicuro del mcm evitando overflow (<code>mcdmcm.c</code>), più la finestra scorrevole di due elementi senza array per contare le coppie consecutive di quadrati fino alla sentinella <code>99</code> (<code>coppie.c.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Testo.zip / Testo.pdf (pag. 14 · 1° es. e pag. 15) · mcdmcm.c, coppie.c.c</span>
+          <span class="meta-item">Stato: unità finale del Modulo 05 (4 / 4 unità · 8 / 8 esercizi)</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Parte A · mcdmcm.c</p>
+        <h2>MCD (ricerca decrescente) e mcm dalla relazione prodotto</h2>
+        <div class="prose">
+          <p>
+            Dati due interi positivi \(a\) e \(b\), il candidato iniziale per il MCD è \(\min(a, b)\): il ciclo <code>while (!(a % mcd == 0 &amp;&amp; b % mcd == 0))</code> — equivalente per De Morgan a <code>a % mcd != 0 || b % mcd != 0</code> (<strong>OR</strong>, non AND!) — decrementa finché trova il <em>primo</em> divisore comune, che è necessariamente il massimo. Poiché \(a, b &gt; 0\), il ciclo termina sempre almeno a <code>1</code> (numeri coprimi) senza dividere mai per zero.
+          </p>
+          <p>
+            Ricavato il MCD, vale \(\operatorname{mcm}(a, b) = \frac{a \cdot b}{\operatorname{MCD}(a, b)}\). In C conviene però scrivere <strong>prima la divisione e poi il prodotto in <code>long long</code></strong>: <code>(long long)(a / mcd) * b</code>, altrimenti coppie come <code>(50000, 50000)</code> mandano in overflow il prodotto intermedio <code>a * b</code> in <code>int</code> a 32 bit pur avendo mcm = <code>50000</code>!
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore ricerca decrescente MCD e calcolo mcm</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-gc="12,18">12, 18</button>
+                <button type="button" class="btn" data-gc="8,15">8, 15 (coprimi)</button>
+                <button type="button" class="btn" data-gc="5,20">5, 20</button>
+                <button type="button" class="btn" data-gc="8,8">8, 8</button>
+                <button type="button" class="btn" data-gc="36,48">36, 48</button>
+                <button type="button" class="btn" data-gc="50000,50000">50000, 50000 (!)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="gc-a">a =</label><input type="number" class="num-input sm" id="gc-a" value="12" min="1" step="1"></div>
+                <div class="ctrl-field"><label for="gc-b">b =</label><input type="number" class="num-input sm" id="gc-b" value="18" min="1" step="1"></div>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-ok">
+                  <span class="label case-keep"><code>MCD(a, b)</code></span>
+                  <span class="out-big ok-t" id="gc-mcd">6</span>
+                  <span class="out-sub" id="gc-steps">7 candidati testati (da 12)</span>
+                </div>
+                <div class="out-card is-accent">
+                  <span class="label case-keep"><code>mcm(a, b) = (a/MCD)·b</code></span>
+                  <span class="out-big accent-t" id="gc-mcm">36</span>
+                  <span class="out-sub" id="gc-expr">(12 / 6) × 18 = 36</span>
+                </div>
+                <div class="out-card is-ok" id="gc-ovf-card">
+                  <span class="label case-keep">Rischio <code>a * b</code> in <code>int</code> 32 bit</span>
+                  <span class="out-big ok-t" id="gc-ovf">Sicuro (216)</span>
+                  <span class="out-sub" id="gc-ovf-sub">≤ INT_MAX (2147483647)</span>
+                </div>
+              </div>
+              <div class="table-wrap" style="margin: 0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num">Candidato</th><th class="num"><code>a % mcd</code></th><th class="num"><code>b % mcd</code></th><th>Esito</th></tr>
+                  </thead>
+                  <tbody id="gc-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="gc-note">Partendo da min(12, 18) = 12, il primo divisore comune trovato è 6, che è necessariamente il massimo.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Prova <code>50000, 50000</code>: <code>a * b</code> supera <code>INT_MAX</code> (2.500.000.000), mentre <code>(a / mcd) * b</code> dà subito <code>50000</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Sorgente: mcdmcm.c</p>
+        <h2>Soluzione completa di mcdmcm.c e casi di prova</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    int a, b, mcd;
+    long long mcm, q;
+
+    do {
+        printf("Inserisci a: ");
+        if (scanf("%d", &amp;a) != 1) return 1;
+        if (a &lt;= 0) printf("Deve essere positivo.\n");
+    } while (a &lt;= 0);
+
+    do {
+        printf("Inserisci b: ");
+        if (scanf("%d", &amp;b) != 1) return 1;
+        if (b &lt;= 0) printf("Deve essere positivo.\n");
+    } while (b &lt;= 0);
+
+    mcd = (a &gt; b) ? b : a;
+
+    while (!(a % mcd == 0 &amp;&amp; b % mcd == 0)) {
+        mcd--;
+    }
+
+    q = a / mcd;
+    if (q &gt; LLONG_MAX / b) {
+        printf("Risultato troppo grande.\n");
+        return 1;
+    }
+    mcm = q * b;
+
+    printf("MCD: %d\n", mcd);
+    printf("mcm: %lld\n", mcm);
+    return 0;
+}</code></pre>
+          <div class="table-wrap" style="margin: 0;">
+            <table class="data-table compact-tbl">
+              <thead>
+                <tr><th class="num"><code>a</code></th><th class="num"><code>b</code></th><th class="num">MCD</th><th class="num">mcm</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="num">12</td><td class="num">18</td><td class="num">6</td><td class="num">36</td></tr>
+                <tr><td class="num">8</td><td class="num">15</td><td class="num">1</td><td class="num">120</td></tr>
+                <tr><td class="num">5</td><td class="num">20</td><td class="num">5</td><td class="num">20</td></tr>
+                <tr><td class="num">8</td><td class="num">8</td><td class="num">8</td><td class="num">8</td></tr>
+                <tr><td class="num">1</td><td class="num">7</td><td class="num">1</td><td class="num">7</td></tr>
+                <tr><td class="num">36</td><td class="num">48</td><td class="num">12</td><td class="num">144</td></tr>
+                <tr><td class="num">50000</td><td class="num">50000</td><td class="num">50000</td><td class="num">50000</td></tr>
+                <tr><td class="num">2</td><td class="num">2147483647</td><td class="num">1</td><td class="num">4294967294</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Parte B · Pagina 15 · coppie.c.c</p>
+        <h2>Coppie consecutive di quadrati (CQ) con sentinella 99</h2>
+        <div class="prose">
+          <p>
+            Due interi \(a\) e \(b\) (ammessi positivi, negativi e zero; unico valore riservato: <code>SENTINELLA = 99</code>) formano una <strong>coppia di quadrati (CQ)</strong> se \(a^2 = b \lor b^2 = a\). In C il quadrato si calcola con <code>primo * primo</code> (mai <code>^ 2</code>!), promuovendo a <code>long long</code> per evitare overflow su <code>int</code> a 32 bit (<code>50000² = 2.500.000.000 &gt; INT_MAX</code>).
+          </p>
+          <p>
+            Le coppie consecutive possono <strong>sovrapporsi</strong> (in <code>2 4 16</code> le coppie sono <code>(2, 4)</code> e <code>(4, 16)</code>!): basta aggiornare <code>primo = secondo;</code> a ogni iterazione senza usare un array. Un singolo <code>if</code> con <code>||</code> evita di contare due volte coppie simmetriche come <code>(0, 0)</code> o <code>(1, 1)</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Finestra scorrevole CQ · sentinella 99</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-cq="2 4 16 0 3 9 99">PDF (3)</button>
+                <button type="button" class="btn" data-cq="9 3 9 99">9 3 9 (2)</button>
+                <button type="button" class="btn" data-cq="-3 9 -3 99">−3 9 −3 (2)</button>
+                <button type="button" class="btn" data-cq="1 1 1 99">1 1 1 (2)</button>
+                <button type="button" class="btn" data-cq="0 0 0 99">0 0 0 (2)</button>
+                <button type="button" class="btn" data-cq="2 4 99 16 0">dopo 99</button>
+                <button type="button" class="btn" data-cq="99">vuota</button>
+                <button type="button" class="btn" data-cq="7 99">1 dato</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="cq-in">Input:</label>
+                <input type="text" class="txt-input wide" id="cq-in" value="2 4 16 0 3 9 99" aria-label="Sequenza terminata da 99">
+                <span class="chip ok" id="cq-badge">tot = 3 CQ</span>
+              </div>
+              <div class="mem-strip" id="cq-strip" aria-live="polite"></div>
+              <div class="table-wrap" style="margin: 0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num">Iter.</th><th class="num"><code>primo</code></th><th class="num"><code>secondo</code></th><th>CQ?</th><th>Motivo</th><th class="num"><code>tot</code></th></tr>
+                  </thead>
+                  <tbody id="cq-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="cq-note">Le coppie (2, 4) e (4, 16) si sovrappongono sul 4 grazie a primo = secondo. La sentinella 99 chiude la sequenza.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Prova <code>2 4 99 16 0</code> (i numeri dopo 99 restano esclusi) e <code>1 1 1 99</code> (due coppie valide, contate una sola volta ciascuna).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Sorgente: coppie.c.c (doppia estensione nell'archivio)</p>
+        <h2>Correzioni all'originale e soluzione completa</h2>
+        <div class="callout warn">
+          <span class="chip warn">Problemi di coppie.c.c originale</span>
+          <p>Il sorgente originale usa <code>system("PAUSE")</code> senza includere <code>&lt;stdlib.h&gt;</code> (non compila in C11 con <code>-Werror</code> e non è portabile fuori Windows), stampa il messaggio fuorviante <code>"Vuoi uscire? "</code>, non controlla <code>scanf</code> e calcola <code>primo * primo</code> in <code>int</code> (rischio overflow). Tutti questi problemi sono risolti nella versione seguente con <code>_Static_assert</code> per documentare il requisito <code>int ≤ 32 bit</code>.</p>
+        </div>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+#define SENTINELLA 99
+
+int main(void)
+{
+    int primo, secondo;
+    long long tot = 0;
+
+    _Static_assert(INT_MAX &lt;= 2147483647 &amp;&amp;
+                   INT_MIN &gt;= (-2147483647 - 1),
+                   "Richiede int fino a 32 bit.");
+
+    printf("Inserisci interi (%d per terminare):\n", SENTINELLA);
+    if (scanf("%d", &amp;primo) != 1) return 1;
+
+    while (primo != SENTINELLA) {
+        if (scanf("%d", &amp;secondo) != 1) {
+            printf("Errore: sequenza non completata.\n");
+            return 1;
+        }
+        if (secondo == SENTINELLA) break;
+
+        if ((long long)primo * primo == secondo ||
+            (long long)secondo * secondo == primo) {
+            if (tot == LLONG_MAX) return 1;
+            tot++;
+            printf("Trovata coppia %d %d\n", primo, secondo);
+        }
+        primo = secondo;
+    }
+
+    printf("Hai inserito %lld coppie di quadrati consecutive\n", tot);
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto tra i due esercizi</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>MCD e mcm (<code>mcdmcm.c</code>)</th><th>Coppie di quadrati (<code>coppie.c.c</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dati iniziali</td><td>Due interi positivi</td><td>Sequenza di interi (negativi e 0 ammessi)</td></tr>
+              <tr><td>Arresto del ciclo</td><td>1° divisore comune trovato</td><td>Sentinella <code>99</code></td></tr>
+              <tr><td>Condizione principale</td><td><code>a % mcd == 0 &amp;&amp; b % mcd == 0</code></td><td><code>a² == b || b² == a</code></td></tr>
+              <tr><td>Rischio overflow</td><td>Prodotto <code>a * b</code></td><td>Quadrato <code>primo * primo</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Partire da <code>max(a, b)</code> per il MCD</td><td>Il candidato iniziale è <code>min(a, b)</code>.</td></tr>
+              <tr><td>Usare <code>&amp;&amp;</code> in <code>a % mcd != 0 || b % mcd != 0</code></td><td>Serve <code>||</code>: continuare finché almeno uno non è divisibile.</td></tr>
+              <tr><td>Calcolare <code>a * b / mcd</code> in <code>int</code></td><td>Dividere prima: <code>(long long)(a / mcd) * b</code>.</td></tr>
+              <tr><td>Usare <code>^ 2</code> per il quadrato</td><td>In C <code>^</code> è XOR; usare <code>(long long)x * x</code>.</td></tr>
+              <tr><td>Controllare una sola direzione della CQ</td><td>Verificare sia <code>a² == b</code> sia <code>b² == a</code> con <code>||</code>.</td></tr>
+              <tr><td>Leggere coppie disgiunte</td><td>Aggiornare <code>primo = secondo;</code> per le coppie sovrapposte.</td></tr>
+              <tr><td>Confrontare <code>99</code> come dato normale</td><td>Fermarsi appena si incontra <code>SENTINELLA</code>.</td></tr>
+              <tr><td>Lasciare <code>system("PAUSE")</code></td><td>Non portabile e priva di <code>&lt;stdlib.h&gt;</code>; rimuoverla.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIEPILOGO MODULO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale · Chiusura Modulo 05</p>
+        <h2>Riepilogo del percorso e riassunto dell'unità</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Unità</th><th>Argomenti</th><th>Materiale</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>05.1</td><td>Array, inizializzazione, 10 voti e occorrenze</td><td>pp. 1–10, 12 · Es. 1, 3</td></tr>
+              <tr><td>05.2</td><td>Array di caratteri, inversione, vocali e Mastermind</td><td>pp. 11, 14 · Es. 2, mastermind</td></tr>
+              <tr><td>05.3</td><td>Array ordinati con sentinella e cifre presenti</td><td>p. 13 · 2 temi d'esame</td></tr>
+              <tr><td>05.4</td><td>MCD, mcm e coppie consecutive di quadrati</td><td>pp. 14–15 · mcdmcm, coppie</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni (Modulo 05 completato)</span>
+          <p>Compilati in C11 con GCC (avvisi e UBSan): verificate <strong>134 coppie</strong> per MCD/mcm (128 sull'originale) e <strong>138 sequenze CQ</strong> (130 sulla copia senza <code>system("PAUSE")</code>), oltre a input non validi e incompleti. Il file originale <code>coppie.c.c</code> non compila in C11 con <code>-Werror</code> per la chiamata non dichiarata a <code>system</code>. Completati tutti gli <strong>8 esercizi</strong> e le <strong>15 pagine</strong> di <code>Testo.zip</code>.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Il MCD decresce da <code>min(a, b)</code> fino a quando divide entrambi (sempre terminante almeno a <code>1</code>).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>mcm = (long long)(a / mcd) * b</code> divide prima di moltiplicare evitando overflow di <code>a * b</code>.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>Una CQ soddisfa <code>(long long)a * a == b || (long long)b * b == a</code> (ammessi negativi e zero; <code>99</code> sentinella).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>primo = secondo;</code> fa scorrere la finestra di 2 elementi catturando anche le coppie sovrapposte senza array.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/05-4.js"></script>
+</body>
+</html>

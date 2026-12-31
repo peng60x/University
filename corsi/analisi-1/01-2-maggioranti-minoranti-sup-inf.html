@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01.2 Maggioranti, minoranti, massimo, minimo, estremo superiore e inferiore — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: maggioranti, minoranti, insiemi limitati e illimitati, massimo, minimo, supremum, infimum e teorema di completezza dei numeri reali.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.95rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p {
+      font-size: 0.92rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .live-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+    }
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+
+    /* Small multiples: 4 intervals comparing min/max vs inf/sup */
+    .cmp-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) { .cmp-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .cmp-4 { grid-template-columns: 1fr; } }
+    .cmp-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .cmp-card svg { width: 100%; height: auto; display: block; }
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 8px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      border-top: 1px solid var(--border);
+      padding-top: var(--s-2);
+    }
+    .cmp-grid span { color: var(--text-dim); }
+    .cmp-grid strong.ok { color: var(--ok); }
+    .cmp-grid strong.no { color: var(--risk); }
+    .cmp-grid strong.acc { color: var(--accent); }
+
+    /* Boundedness mini cards */
+    .bnd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1020px) { .bnd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .bnd-grid { grid-template-columns: 1fr; } }
+    .bnd-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bnd-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bnd-card svg { width: 100%; height: auto; display: block; }
+    .bnd-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    /* 5-step procedure checklist */
+    .proc-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--s-2);
+      margin-top: var(--s-3);
+    }
+    @media (max-width: 1040px) { .proc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .proc-list { grid-template-columns: 1fr; } }
+    .proc-step {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: var(--s-2) var(--s-3);
+      font-size: 0.8rem;
+      line-height: 1.38;
+    }
+    .proc-step strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .proc-step.is-yes { border-color: var(--ok); background: var(--ok-dim); }
+    .proc-step.is-yes strong { color: var(--ok); }
+    .proc-step.is-inf { border-color: var(--warn); background: var(--warn-dim); }
+    .proc-step.is-inf strong { color: var(--warn); }
+    .proc-step.is-no { border-color: var(--border-bright); background: var(--surface-2); }
+
+    .ex-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+    .row-active { background: var(--accent-dim); }
+    .row-active td { font-weight: 600; color: var(--text); }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/01.2" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: le simulazioni interattive e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 9</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Maggioranti e minoranti</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Limitati e illimitati</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Massimo e minimo</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Sup e Inf</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto min/max/sup/inf</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Completezza di ℝ</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Procedura in 5 passi</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 01</span><span class="dot-sep">·</span><span>Unità 01.2</span><span class="dot-sep">·</span><span>01. Numeri reali.pdf, pp. 6–11</span></p>
+        <h1>Maggioranti, minoranti, massimo, minimo, estremo superiore e inferiore</h1>
+        <p class="lead">
+          Per un sottoinsieme $S \subseteq \mathbb{R}$, i <strong>minoranti</strong> stanno tutti a sinistra e i <strong>maggioranti</strong> tutti a destra: il più grande dei minoranti è $\inf S$, il più piccolo dei maggioranti è $\sup S$, e diventano <strong>minimo</strong> o <strong>massimo</strong> solo quando appartengono effettivamente a $S$.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 218" role="img" aria-label="Anatomia sulla retta reale di S=(0,1): minoranti a sinistra fino a 0 incluso, insieme S aperto tra 0 e 1, maggioranti a destra da 1 incluso">
+                <!-- Minoranti band -->
+                <g class="node-group" data-ref="z-min" tabindex="0">
+                  <rect x="44" y="42" width="246" height="90" rx="8" fill="var(--warn-dim)" stroke="var(--warn)" stroke-opacity="0.45" stroke-dasharray="5 3"/>
+                  <text class="mono-t warn-t" x="167" y="64" text-anchor="middle" font-size="11.5" font-weight="600">MINORANTI: (−∞, 0]</text>
+                  <text class="dim-t" x="167" y="81" text-anchor="middle" font-size="10.5">∀x ∈ S, b ≤ x</text>
+                  <line x1="56" y1="112" x2="290" y2="112" stroke="var(--warn)" stroke-width="4.2"/>
+                  <path d="M 64 104 L 52 112 L 64 120" fill="none" stroke="var(--warn)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+
+                <!-- S band -->
+                <g class="node-group" data-ref="z-set" tabindex="0">
+                  <rect x="290" y="42" width="300" height="90" rx="8" fill="var(--accent-dim)" stroke="var(--accent)" stroke-opacity="0.55"/>
+                  <text class="mono-t accent-t" x="440" y="64" text-anchor="middle" font-size="12" font-weight="600">INSIEME S = (0, 1)</text>
+                  <text class="dim-t" x="440" y="81" text-anchor="middle" font-size="10.5">0 e 1 esclusi → ∄ min S, ∄ max S</text>
+                  <line x1="296" y1="112" x2="584" y2="112" stroke="var(--accent)" stroke-width="5.5"/>
+                </g>
+
+                <!-- Maggioranti band -->
+                <g class="node-group" data-ref="z-maj" tabindex="0">
+                  <rect x="590" y="42" width="246" height="90" rx="8" fill="var(--ok-dim)" stroke="var(--ok)" stroke-opacity="0.45" stroke-dasharray="5 3"/>
+                  <text class="mono-t ok-t" x="713" y="64" text-anchor="middle" font-size="11.5" font-weight="600">MAGGIORANTI: [1, +∞)</text>
+                  <text class="dim-t" x="713" y="81" text-anchor="middle" font-size="10.5">∀x ∈ S, x ≤ b</text>
+                  <line x1="590" y1="112" x2="824" y2="112" stroke="var(--ok)" stroke-width="4.2"/>
+                  <path d="M 816 104 L 828 112 L 816 120" fill="none" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+
+                <!-- Shared baseline -->
+                <line x1="36" y1="112" x2="844" y2="112" stroke="var(--border-bright)" stroke-width="1" opacity="0.5"/>
+
+                <!-- Inf point (hollow w.r.t. S, marked by callout) -->
+                <g class="node-group" data-ref="z-inf" tabindex="0">
+                  <line x1="290" y1="112" x2="290" y2="162" stroke="var(--warn)" stroke-width="1.6" stroke-dasharray="3 2"/>
+                  <circle cx="290" cy="112" r="7.5" fill="var(--surface)" stroke="var(--warn)" stroke-width="2.6"/>
+                  <text class="mono-t warn-t" x="290" y="180" text-anchor="middle" font-size="12" font-weight="600">inf S = 0</text>
+                  <text class="muted-t" x="290" y="196" text-anchor="middle" font-size="10.5">max dei minoranti · 0 ∉ S</text>
+                </g>
+
+                <!-- Sup point -->
+                <g class="node-group" data-ref="z-sup" tabindex="0">
+                  <line x1="590" y1="112" x2="590" y2="162" stroke="var(--ok)" stroke-width="1.6" stroke-dasharray="3 2"/>
+                  <circle cx="590" cy="112" r="7.5" fill="var(--surface)" stroke="var(--ok)" stroke-width="2.6"/>
+                  <text class="mono-t ok-t" x="590" y="180" text-anchor="middle" font-size="12" font-weight="600">sup S = 1</text>
+                  <text class="muted-t" x="590" y="196" text-anchor="middle" font-size="10.5">min dei maggioranti · 1 ∉ S</text>
+                </g>
+
+                <text class="mono-t muted-t" x="440" y="24" text-anchor="middle" font-size="10.5">passa il mouse su ciascuna fascia per collegarla al testo</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Su $S=(0,1)$ tutti i numeri in $(-\infty,0]$ sono <span class="ref" data-ref="z-min" tabindex="0">minoranti</span> e tutti quelli in $[1,+\infty)$ sono <span class="ref" data-ref="z-maj" tabindex="0">maggioranti</span>. Le due frontiere danno <span class="ref" data-ref="z-inf" tabindex="0">$\inf S = 0$</span> e <span class="ref" data-ref="z-sup" tabindex="0">$\sup S = 1$</span>, che non appartengono a <span class="ref" data-ref="z-set" tabindex="0">$S$</span>.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Maggioranti e minoranti: confini esterni o di frontiera</h2>
+        <div class="pair-2">
+          <div class="def-card" data-ref="z-maj">
+            <h3><span>Maggiorante</span><span class="chip ok">destra</span></h3>
+            <div class="formula-box">$$\forall x \in S, \quad x \le b$$</div>
+            <p>Un numero reale $b$ è <strong>maggiorante</strong> di $S$ se nessun elemento di $S$ lo supera. Non deve necessariamente appartenere a $S$.</p>
+          </div>
+          <div class="def-card" data-ref="z-min">
+            <h3><span>Minorante</span><span class="chip warn">sinistra</span></h3>
+            <div class="formula-box">$$\forall x \in S, \quad b \le x$$</div>
+            <p>Un numero reale $b$ è <strong>minorante</strong> di $S$ se nessun elemento di $S$ scende al di sotto di $b$. Non deve necessariamente appartenere a $S$.</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verifica di un candidato $b$ su $S = [0, 1]$ oppure $\mathbb{Z}$</span>
+              <div class="ctrl-row">
+                <div class="seg-group" id="bm-set" role="group" aria-label="Scegli insieme S">
+                  <button type="button" class="seg-btn is-active" data-set="01">S = [0, 1]</button>
+                  <button type="button" class="seg-btn" data-set="Z">S = ℤ</button>
+                </div>
+                <div class="ctrl-field">
+                  <label for="bm-slider">b</label>
+                  <input type="range" class="ve-range" id="bm-slider" min="-3" max="3.5" step="0.1" value="0.5">
+                  <span class="live-val" id="bm-val">0,5</span>
+                </div>
+                <div class="ex-chips" id="bm-presets">
+                  <button type="button" class="ex-chip" data-b="-2">−2</button>
+                  <button type="button" class="ex-chip" data-b="0">0</button>
+                  <button type="button" class="ex-chip is-active" data-b="0.5">0,5</button>
+                  <button type="button" class="ex-chip" data-b="1">1</button>
+                  <button type="button" class="ex-chip" data-b="3">3</button>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="bm-svg" viewBox="0 0 880 164" role="img" aria-label="Test visivo se il candidato b è maggiorante o minorante di S"></svg>
+            </div>
+            <div class="verdict-bar" id="bm-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Su $S=[0,1]$ i maggioranti sono $[1,+\infty)$ e i minoranti $(-\infty,0]$. Quando $b=0{,}5$, l'elemento $0{,}8 \in S$ smentisce sia la proprietà di maggiorante sia quella di minorante. Passando a $S=\mathbb{Z}$, per Eudosso-Archimede non esistono confini da alcun lato.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">Numero $b$</th>
+                <th style="text-align:center;">Maggiorante di $[0,1]$</th>
+                <th style="text-align:center;">Minorante di $[0,1]$</th>
+                <th>Motivazione</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">$-2$</td><td style="text-align:center;"><span class="chip">No</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td>$-2 \le x$ per ogni $x \in [0,1]$</td></tr>
+              <tr><td class="num">$0$</td><td style="text-align:center;"><span class="chip">No</span></td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td>$0 \le x$ per ogni $x \in [0,1]$ (e $0 \in S$)</td></tr>
+              <tr><td class="num">$0{,}5$</td><td style="text-align:center;"><span class="chip risk">No</span></td><td style="text-align:center;"><span class="chip risk">No</span></td><td>$0{,}8 &gt; 0{,}5$ e $0{,}2 &lt; 0{,}5$ stanno entrambi in $S$</td></tr>
+              <tr><td class="num">$1$</td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip">No</span></td><td>$x \le 1$ per ogni $x \in [0,1]$ (e $1 \in S$)</td></tr>
+              <tr><td class="num">$3$</td><td style="text-align:center;"><span class="chip ok">Sì</span></td><td style="text-align:center;"><span class="chip">No</span></td><td>$x \le 3$ per ogni $x \in [0,1]$ (anche se $3 \notin S$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Insiemi limitati e illimitati</h2>
+        <div class="prose">
+          <p>Un insieme $S \subseteq \mathbb{R}$ si dice <strong>limitato superiormente</strong> se ha almeno un maggiorante, <strong>limitato inferiormente</strong> se ha almeno un minorante e <strong>limitato</strong> se possiede entrambi:</p>
+        </div>
+        <div class="formula-box">$$\forall x \in S, \quad m \le x \le M \qquad (\text{esistono } m, M \in \mathbb{R})$$</div>
+        <div class="bnd-grid" id="bnd-cards"></div>
+        <div class="callout">
+          <span class="chip accent" style="align-self:flex-start;">Esempio del PDF</span>
+          <p>$S := \{x \in \mathbb{Z} : x \ge 0\} = \{0, 1, 2, 3, 4, \ldots\}$ è <strong>limitato inferiormente</strong> (ad esempio $0$ è un minorante), ma <strong>non limitato superiormente</strong> perché contiene interi arbitrariamente grandi.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Massimo e minimo: il confine deve appartenere a $S$</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Massimo</span><span class="chip ok">$\max S$</span></h3>
+            <div class="formula-box">$$\begin{gathered} M = \max S \iff \\ M \in S \ \land \ \forall x \in S,\ x \le M \end{gathered}$$</div>
+            <p>È il più grande elemento che <strong>appartiene effettivamente</strong> all'insieme. Se esiste, è unico.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Minimo</span><span class="chip warn">$\min S$</span></h3>
+            <div class="formula-box">$$\begin{gathered} m = \min S \iff \\ m \in S \ \land \ \forall x \in S,\ m \le x \end{gathered}$$</div>
+            <p>È il più piccolo elemento che <strong>appartiene effettivamente</strong> all'insieme. Se esiste, è unico.</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">I tre esempi del PDF: quando esistono $\min S$ e $\max S$</span>
+              <div class="seg-group" id="mm-tabs" role="group" aria-label="Scegli esempio">
+                <button type="button" class="seg-btn is-active" data-mm="closed">Es. 1 · [0, 1]</button>
+                <button type="button" class="seg-btn" data-mm="posint">Es. 2 · {x∈ℤ : x&gt;0}</button>
+                <button type="button" class="seg-btn" data-mm="open">Es. 3 · (0, 1)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <div class="ctrl-row" id="mm-controls" style="margin-bottom: var(--s-3);"></div>
+              <svg class="diagram" id="mm-svg" viewBox="0 0 880 156" role="img" aria-label="Visualizzazione interattiva dell'esistenza o assenza di minimo e massimo"></svg>
+            </div>
+            <div class="verdict-bar" id="mm-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Nell'esempio aperto $(0,1)$, per qualsiasi $x \in (0,1)$ trovi sempre $\frac{x}{2}$ più piccolo e $\frac{x+1}{2}$ più grande ancora dentro $(0,1)$: ecco perché $\min$ e $\max$ non esistono pur essendo l'insieme limitato.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Estremo superiore ($\sup S$) ed estremo inferiore ($\inf S$)</h2>
+        <div class="pair-2">
+          <div class="def-card" data-ref="z-sup">
+            <h3><span>Estremo superiore (Supremum)</span><span class="chip ok">$\sup S$</span></h3>
+            <p>Dato $S \subseteq \mathbb{R}$ <strong>non vuoto</strong> e limitato superiormente, $\sup S$ è il <strong>minimo fra tutti i maggioranti</strong>.</p>
+            <div class="formula-box">$$\begin{gathered} S=(0,1): \text{ magg. } [1,+\infty) \\ \implies \sup S = 1 \end{gathered}$$</div>
+            <p>Il numero $1$ non appartiene a $(0,1)$: quindi <strong>$\sup S = 1$ esiste</strong>, mentre $\max S$ non esiste.</p>
+          </div>
+          <div class="def-card" data-ref="z-inf">
+            <h3><span>Estremo inferiore (Infimum)</span><span class="chip warn">$\inf S$</span></h3>
+            <p>Dato $S \subseteq \mathbb{R}$ <strong>non vuoto</strong> e limitato inferiormente, $\inf S$ è il <strong>massimo fra tutti i minoranti</strong>.</p>
+            <div class="formula-box">$$\begin{gathered} S=(0,1): \text{ min. } (-\infty,0] \\ \implies \inf S = 0 \end{gathered}$$</div>
+            <p>Il numero $0$ non appartiene a $(0,1)$: quindi <strong>$\inf S = 0$ esiste</strong>, mentre $\min S$ non esiste.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto tra $\min/\max$ e $\inf/\sup$: decide l'appartenenza</h2>
+        <div class="prose">
+          <p>Per ogni intervallo limitato non vuoto con estremi $a &lt; b$, vale sempre $\inf S = a$ e $\sup S = b$. L'inclusione degli estremi decide se esistono $\min S$ e $\max S$: se esiste $\max S$ allora $\max S = \sup S$ (e viceversa se $\sup S \in S$), e analogamente per $\min S$ e $\inf S$.</p>
+        </div>
+
+        <figure class="fig" id="fig-4">
+          <div class="cmp-4" id="cmp-intervals"></div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Stessa scala per tutti e quattro i tipi di intervallo tra $0$ e $1$: $\inf S = 0$ e $\sup S = 1$ non cambiano mai; il pallino pieno ($\bullet$) promuove l'estremo a minimo o massimo, il pallino vuoto ($\circ$) lo lascia solo estremo.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Teorema di completezza dei numeri reali e casi illimitati</h2>
+        <div class="pair-2">
+          <div class="def-card" style="background: var(--accent-dim); border-color: var(--accent-line);">
+            <h3><span>Teorema di completezza</span><span class="chip accent">fondamentale</span></h3>
+            <p>Ogni sottoinsieme <strong>non vuoto</strong> di $\mathbb{R}$ limitato superiormente possiede un <strong>estremo superiore reale</strong>; ogni sottoinsieme <strong>non vuoto</strong> limitato inferiormente possiede un <strong>estremo inferiore reale</strong>.</p>
+            <p style="font-size: 0.84rem;">Nota: l'ipotesi di <strong>non vuotezza</strong> è essenziale. Il teorema garantisce $\sup S$ e $\inf S$, non $\max S$ e $\min S$ (come mostra $(0,1)$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Convenzione per insiemi illimitati</span><span class="chip warn">$\pm\infty \notin \mathbb{R}$</span></h3>
+            <div class="formula-box">$$\begin{gathered} \sup \mathbb{N} = +\infty \\ \inf \mathbb{Z} = -\infty \end{gathered}$$</div>
+            <p>Se $S$ non è limitato superiormente si scrive $\sup S = +\infty$; se non è limitato inferiormente $\inf S = -\infty$. Gli infiniti sono simboli e <strong>non possono mai</strong> essere massimo o minimo di un insieme reale.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Come determinare $\min, \max, \inf, \sup$ in 5 passi</h2>
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Risolutore guidato sui 7 esempi riepilogativi del PDF</span>
+              <div class="ex-chips" id="ex7-chips" role="group" aria-label="Seleziona insieme"></div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ex7-svg" viewBox="0 0 880 144" role="img" aria-label="Rappresentazione dell'insieme selezionato con inf, sup, min e max"></svg>
+              <div class="proc-list" id="ex7-steps"></div>
+            </div>
+            <div class="verdict-bar" id="ex7-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Seleziona uno qualsiasi dei 7 esempi della tabella finale per vedere eseguiti in ordine i 5 passi: ricerca dei limiti, calcolo di $\sup S$ e $\inf S$, verifica di appartenenza per $\max S$ e $\min S$.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table" id="ex7-table">
+            <thead>
+              <tr>
+                <th>Insieme $S$</th>
+                <th class="num">Minimo</th>
+                <th class="num">Massimo</th>
+                <th class="num">$\inf S$</th>
+                <th class="num">$\sup S$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-erow="0"><td>$\{1, 2, 3\}$</td><td class="num">$1$</td><td class="num">$3$</td><td class="num">$1$</td><td class="num">$3$</td></tr>
+              <tr data-erow="1"><td>$[1, 3)$</td><td class="num">$1$</td><td class="num">Non esiste</td><td class="num">$1$</td><td class="num">$3$</td></tr>
+              <tr data-erow="2"><td>$(1, 3]$</td><td class="num">Non esiste</td><td class="num">$3$</td><td class="num">$1$</td><td class="num">$3$</td></tr>
+              <tr data-erow="3"><td>$(1, 3)$</td><td class="num">Non esiste</td><td class="num">Non esiste</td><td class="num">$1$</td><td class="num">$3$</td></tr>
+              <tr data-erow="4"><td>$[1, +\infty)$</td><td class="num">$1$</td><td class="num">Non esiste</td><td class="num">$1$</td><td class="num">$+\infty$</td></tr>
+              <tr data-erow="5"><td>$(-\infty, 3)$</td><td class="num">Non esiste</td><td class="num">Non esiste</td><td class="num">$-\infty$</td><td class="num">$3$</td></tr>
+              <tr data-erow="6"><td>$\mathbb{Z}$</td><td class="num">Non esiste</td><td class="num">Non esiste</td><td class="num">$-\infty$</td><td class="num">$+\infty$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Concetto</th><th>Definizione sintetica</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Maggiorante</td><td>Numero maggiore o uguale a tutti gli elementi di $S$ ($\forall x \in S,\ x \le b$).</td></tr>
+              <tr><td class="prop-name">Minorante</td><td>Numero minore o uguale a tutti gli elementi di $S$ ($\forall x \in S,\ b \le x$).</td></tr>
+              <tr><td class="prop-name">Massimo</td><td>Maggiorante appartenente all'insieme ($\max S = \sup S$ se esiste).</td></tr>
+              <tr><td class="prop-name">Minimo</td><td>Minorante appartenente all'insieme ($\min S = \inf S$ se esiste).</td></tr>
+              <tr><td class="prop-name">Supremum</td><td>Minimo dei maggioranti ($\sup S$).</td></tr>
+              <tr><td class="prop-name">Infimum</td><td>Massimo dei minoranti ($\inf S$).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Un insieme limitato e non vuoto possiede sempre $\inf S$ e $\sup S$ reali (completezza), anche se $\min S$ e $\max S$ non esistono.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Regola pratica: per stabilire se un estremo è anche massimo o minimo, verifica sempre se appartiene all'insieme $S$.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/01-2.js"></script>
+</body>
+</html>

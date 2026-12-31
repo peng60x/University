@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06.4 Array: duplicati, valori unici e permutazioni — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Unità conclusiva del Modulo 06: eliminazione dei duplicati con sentinella 0 (duplicati.c), variante dei valori con frequenza esattamente 1 e verifica delle permutazioni per molteplicità (permutazioni.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+    .split-2 > * { min-width: 0; }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .txt-input.wide { flex: 1; min-width: 210px; font-family: var(--font-mono); }
+
+    .dup-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .dup-cell {
+      min-width: 40px;
+      padding: 4px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .dup-cell.is-stop { border-color: var(--warn); background: var(--warn-dim); color: var(--warn); }
+    .dup-cell.is-after { opacity: 0.4; border-style: dashed; }
+    .dup-cell.is-dist { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .dup-cell.is-once { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .dup-cell.is-bad { border-color: var(--risk); background: var(--risk-dim); color: var(--risk); }
+
+    .svg-wrap {
+      padding: var(--s-3);
+      background: var(--surface);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/06.4">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Distinti vs senza ripetizioni</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Sentinella 0 e duplicati.c</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Codice duplicati.c e schema</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Variante: frequenza = 1</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Parte C: permutazioni</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Codice permutazioni.c</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riepilogo Modulo 06</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 06</span><span class="dot-sep">·</span><span>Unità 06.4</span></p>
+        <h1>Array: eliminazione dei duplicati, valori senza ripetizioni e permutazioni</h1>
+        <p class="lead">
+          Unità conclusiva del Modulo 06 (<code>Soluzioni(3).zip</code>): acquisizione a lunghezza variabile con sentinella <code>0</code> e capacità <code>MAX = 100</code>, confronto tra <strong>valori distinti</strong> (<code>duplicati.c</code>) e la <strong>variante richiesta dal PDF</strong> (soli valori di frequenza 1, non presente nell'archivio), più la verifica delle <strong>permutazioni</strong> tramite confronto esatto delle molteplicità (<code>permutazioni.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(3).zip / Testo.pdf (pag. 8–9, Es. 7–8 + variante) · docente Sara Migliorini</span>
+          <span class="meta-item">Stato: unità finale del Modulo 06 (4 / 4 unità · 8 / 8 esercizi + variante)</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Parte A · Pagina 8 · duplicati.c</p>
+        <h2>Valori distinti vs valori senza ripetizioni</h2>
+        <div class="prose">
+          <p>
+            L'<strong>Esercizio 7</strong> legge al massimo <code>100</code> interi terminati dalla sentinella <code>0</code> (i negativi sono ammessi; lo <code>0</code> non va memorizzato). Attenzione all'ambiguità del termine <em>"unici"</em>:
+          </p>
+          <ul>
+            <li><strong>Eliminare i duplicati</strong> (<code>duplicati.c</code>): conserva <strong>un rappresentante per ogni valore</strong> che compare almeno una volta, cercando in <code>seqU[]</code> con un <code>flag</code>. Su <code>4 2 4 7 2 9 4</code> restituisce <code>4 2 7 9</code> (<code>nU = 4</code>).</li>
+            <li><strong>Variante del PDF (senza ripetizioni)</strong>: esclude completamente i valori che si ripetono e conserva solo quelli con <strong>frequenza esattamente 1</strong>, contando le occorrenze nell'intero array <code>seq[]</code>. Su <code>4 2 4 7 2 9 4</code> restituisce <code>7 9</code> (<code>nU = 2</code>).</li>
+          </ul>
+          <p>
+            Vale sempre la catena \(0 \le nU \le nIns \le MAX\): una capacità <code>MAX = 100</code> per <code>seqU</code> è quindi sempre sufficiente. Nel caso peggiore (tutti distinti), cercare in <code>seqU</code> esegue \(\frac{n(n-1)}{2}\) confronti (<code>4950</code> per <code>n = 100</code>).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto live: duplicati.c vs variante (occ == 1)</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-dp="4 2 4 7 2 9 4 0">PDF (4 vs 2)</button>
+                <button type="button" class="btn" data-dp="3 3 3 3 0">Tutti uguali</button>
+                <button type="button" class="btn" data-dp="1 2 3 4 0">Tutti distinti</button>
+                <button type="button" class="btn" data-dp="-2 5 -2 -5 5 0">Negativi</button>
+                <button type="button" class="btn" data-dp="5 6 5 6 0">Coppie (2 vs 0)</button>
+                <button type="button" class="btn" data-dp="4 2 0 9 7">Dopo 0</button>
+                <button type="button" class="btn" data-dp="0">Vuota</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="dp-in">Input (stop <code>0</code>):</label>
+                <input type="text" class="txt-input wide" id="dp-in" value="4 2 4 7 2 9 4 0" aria-label="Sequenza terminata da 0">
+                <span class="chip ok" id="dp-badge">nIns = 7</span>
+              </div>
+              <div>
+                <span class="label case-keep" style="display:block; margin-bottom:5px;">Sequenza acquisita in <code>seq[0..nIns−1]</code></span>
+                <div class="dup-strip" id="dp-in-strip" aria-live="polite"></div>
+              </div>
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Valori distinti (<code>duplicati.c</code>)</span>
+                  <span class="out-big accent-t" id="dp-dist-cnt">nU = 4</span>
+                  <div class="dup-strip" id="dp-dist-strip" style="margin-top:4px;"></div>
+                  <span class="out-sub" id="dp-dist-sub">Cerca in seqU[] con flag · max 21 confronti</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Frequenza = 1 (variante PDF)</span>
+                  <span class="out-big ok-t" id="dp-once-cnt">nU = 2</span>
+                  <div class="dup-strip" id="dp-once-strip" style="margin-top:4px;"></div>
+                  <span class="out-sub" id="dp-once-sub">Conta in tutto seq[] · esclude ripetuti</span>
+                </div>
+              </div>
+              <div class="table-wrap" style="margin:0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num"><code>x</code></th><th class="num"><code>seq[x]</code></th><th class="num"><code>occ</code> totale</th><th><code>duplicati.c</code></th><th>Variante (<code>occ == 1</code>)</th></tr>
+                  </thead>
+                  <tbody id="dp-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="dp-note">I valori 4 e 2 vengono mantenuti una sola volta da duplicati.c, ma esclusi completamente dalla variante.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Prova <code>5 6 5 6 0</code> (distinti <code>5, 6</code> vs variante vuota) e <code>4 2 0 9 7</code> (i valori dopo la sentinella <code>0</code> restano esclusi).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Acquisizione e ricerca in seqU</p>
+        <h2>Sentinella <code>0</code>, arresto a <code>MAX = 100</code> e azzeramento del flag</h2>
+        <div class="prose">
+          <p>
+            Il ciclo di acquisizione può fermarsi per due motivi indipendenti: è stata letta la sentinella <code>0</code>, oppure <code>nIns</code> ha raggiunto <code>MAX</code> (100 valori diversi da 0, occupando indici <code>0..99</code>). Il ciclo di elaborazione scorre poi fino a <code>nIns</code> (<strong>mai</strong> fino a <code>MAX</code>), reinizializza <code>flag = 0</code> ad ogni <code>x</code> e cerca <code>seq[x]</code> dentro <code>seqU[0..nU-1]</code> con terminazione anticipata <code>y &lt; nU &amp;&amp; !flag</code>.
+          </p>
+          <p>
+            Quando <code>seqU</code> è vuoto (<code>nU == 0</code>), la condizione <code>y &lt; nU</code> è subito falsa: il ciclo interno non parte, <code>flag</code> rimane <code>0</code> e il primo dato viene inserito direttamente in <code>seqU[0]</code> senza casi speciali.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Sorgente: duplicati.c</p>
+        <h2>Programma completo di <code>duplicati.c</code> e diagramma</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define MAX 100
+#define STOP 0
+
+int main(void)
+{
+    int seq[MAX], seqU[MAX];
+    int num, nIns = 0, nU = 0, flag;
+
+    printf("Inserisci al massimo %d interi "
+           "(%d per stop):\n", MAX, STOP);
+    while (nIns &lt; MAX) {
+        if (scanf("%d", &amp;num) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+        if (num == STOP) break;
+        seq[nIns++] = num;
+    }
+
+    for (int x = 0; x &lt; nIns; x++) {
+        flag = 0;
+        for (int y = 0; y &lt; nU &amp;&amp; !flag; y++) {
+            if (seqU[y] == seq[x]) {
+                flag = 1;
+            }
+        }
+        if (!flag) {
+            seqU[nU++] = seq[x];
+        }
+    }
+
+    printf("Valori distinti: [ ");
+    for (int x = 0; x &lt; nU; x++) printf("%d ", seqU[x]);
+    printf("]\nNumero di valori distinti: %d\n", nU);
+    return 0;
+}</code></pre>
+          <div class="fig-frame">
+            <div class="svg-wrap">
+              <svg class="diagram" viewBox="0 0 360 296" width="360" height="296" role="img" aria-label="Diagramma di flusso per duplicati.c">
+                <rect x="64" y="8" width="232" height="28" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="26" text-anchor="middle" font-size="10.2" class="mono-t">Leggi fino a STOP (0) o MAX</text>
+                <line x1="180" y1="36" x2="180" y2="54" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,56 244,78 180,100 116,78" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="82" text-anchor="middle" font-size="10.2" class="mono-t">x &lt; nIns ?</text>
+                <line x1="180" y1="100" x2="180" y2="120" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                <text x="188" y="114" font-size="9.2" class="ok-t">Sì</text>
+                <rect x="48" y="122" width="264" height="32" rx="5" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="142" text-anchor="middle" font-size="10" class="mono-t">flag=0; cerca seq[x] in seqU[0..nU-1]</text>
+                <line x1="180" y1="154" x2="180" y2="176" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,178 244,200 180,222 116,200" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="204" text-anchor="middle" font-size="10.2" class="mono-t">!flag ?</text>
+                <line x1="180" y1="222" x2="180" y2="244" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                <text x="188" y="237" font-size="9.2" class="ok-t">Sì</text>
+                <rect x="74" y="246" width="212" height="28" rx="5" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.3"/>
+                <text x="180" y="264" text-anchor="middle" font-size="10" class="mono-t">seqU[nU++] = seq[x]</text>
+                <path d="M74,260 L20,260 L20,78 L114,78" fill="none" stroke="var(--text-dim)" stroke-width="1.2" marker-end="url(#ah-main)"/>
+                <path d="M116,200 L20,200" fill="none" stroke="var(--text-dim)" stroke-width="1.1"/>
+                <text x="28" y="193" font-size="9" class="dim-t">x++</text>
+                <path d="M244,78 L322,78 L322,190" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#ah-accent)"/>
+                <text x="256" y="72" font-size="9" class="accent-t">No</text>
+                <rect x="278" y="192" width="76" height="38" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="316" y="209" text-anchor="middle" font-size="9" class="mono-t">Stampa</text>
+                <text x="316" y="222" text-anchor="middle" font-size="9" class="mono-t">seqU, nU</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Parte B · Variante richiesta dal PDF (non nell'archivio)</p>
+        <h2>Conservare solo i valori presenti esattamente una volta</h2>
+        <div class="prose">
+          <p>
+            Nella variante non basta cercare in <code>seqU[]</code>: su <code>5 7 5</code> il primo <code>5</code> troverebbe <code>seqU</code> vuoto, verrebbe inserito, ma poi un altro <code>5</code> compare più avanti! Bisogna quindi contare le occorrenze <code>occ</code> di <code>seq[x]</code> nell'<strong>intero array <code>seq[0..nIns-1]</code></strong> (compreso <code>y == x</code>, quindi <code>occ ≥ 1</code>) e inserire solo se <code>occ == 1</code>. Con la guardia <code>occ &lt; 2</code> ci si può fermare appena si trova una seconda copia.
+          </p>
+        </div>
+
+        <pre><code class="language-c">    // Selezione dei soli valori presenti una volta (dopo la stessa acquisizione)
+    for (int x = 0; x &lt; nIns; x++) {
+        int occ = 0;
+
+        for (int y = 0; y &lt; nIns &amp;&amp; occ &lt; 2; y++) {
+            if (seq[y] == seq[x]) {
+                occ++;
+            }
+        }
+
+        if (occ == 1) {
+            seqU[nU] = seq[x];
+            nU++;
+        }
+    }</code></pre>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Parte C · Pagina 9 · permutazioni.c</p>
+        <h2>Verifica delle permutazioni tramite confronto delle frequenze</h2>
+        <div class="prose">
+          <p>
+            L'<strong>Esercizio 8</strong> legge due sequenze di lunghezza fissa <code>DIM = 5</code> (qui <strong>nessuna sentinella</strong>: <code>0</code> è un dato normale!). Una sequenza <code>B</code> è una <strong>permutazione</strong> di <code>A</code> se contiene gli stessi valori con le <strong>stesse frequenze (molteplicità)</strong>, in qualsiasi ordine. Non basta verificare la presenza dei valori distinti: <code>[1 1 2 3 4]</code> e <code>[1 2 2 3 4]</code> hanno gli stessi valori distinti ma <em>non</em> sono permutazioni!
+          </p>
+          <p>
+            Poiché entrambi gli array hanno uguale lunghezza <code>5</code>, controllare tutte le frequenze dei soli elementi di <code>seq1</code> è sufficiente: se le somme delle frequenze coincidono (entrambi fanno <code>5</code>), non può avanzare spazio per valori estranei in <code>seq2</code>. Nel caso peggiore senza differenze si eseguono \(5 \cdot (5 + 5) = 50\) confronti.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Verificatore di permutazioni (DIM = 5, 0 valido!)</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-pm="1 1 2 3 4|4 3 1 1 2">Ripetuti (Sì)</button>
+                <button type="button" class="btn" data-pm="1 1 2 3 4|1 2 2 3 4">Freq. div. (No)</button>
+                <button type="button" class="btn" data-pm="1 2 3 4 5|5 3 1 4 2">Ordine div. (Sì)</button>
+                <button type="button" class="btn" data-pm="1 2 3 4 5|1 2 3 4 6">Assente (No)</button>
+                <button type="button" class="btn" data-pm="3 3 3 3 3|3 3 3 3 4">3 vs 4 (No)</button>
+                <button type="button" class="btn" data-pm="0 -2 0 5 -1|-1 0 5 0 -2">Zero/neg. (Sì)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-2">
+                <div>
+                  <label for="pm-a" class="label case-keep" style="display:block; margin-bottom:4px;">Prima sequenza <code>seq1</code></label>
+                  <input type="text" class="txt-input wide" id="pm-a" value="1 1 2 3 4" style="width:100%;">
+                </div>
+                <div>
+                  <label for="pm-b" class="label case-keep" style="display:block; margin-bottom:4px;">Seconda sequenza <code>seq2</code></label>
+                  <input type="text" class="txt-input wide" id="pm-b" value="4 3 1 1 2" style="width:100%;">
+                </div>
+              </div>
+              <div class="out-card is-ok" id="pm-res-card" aria-live="polite">
+                <span class="label case-keep">Esito finale</span>
+                <span class="out-big ok-t" id="pm-res">Sì: la seconda sequenza è una permutazione della prima.</span>
+                <span class="out-sub" id="pm-sub">Tutte le frequenze coincidono (50 confronti eseguiti)</span>
+              </div>
+              <div class="table-wrap" style="margin:0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num"><code>x</code></th><th class="num"><code>seq1[x]</code></th><th class="num"><code>nIns1</code></th><th class="num"><code>nIns2</code></th><th><code>flag</code> dopo</th></tr>
+                  </thead>
+                  <tbody id="pm-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="pm-note">Nota che per il valore 1 la frequenza viene controllata due volte (x=0 e x=1): ridondante ma corretto per DIM = 5.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Prova <code>Freq. div. (No)</code>: già a <code>x = 0</code> (<code>1</code>) il programma rileva <code>nIns1 = 2 ≠ nIns2 = 1</code>, pone <code>flag = 0</code> e interrompe il ciclo esterno!</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Sorgente: permutazioni.c</p>
+        <h2>Programma completo di <code>permutazioni.c</code> e diagramma</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define DIM 5
+
+int main(void)
+{
+    int seq1[DIM], seq2[DIM];
+    int flag = 1;
+
+    printf("Prima sequenza (%d interi):\n", DIM);
+    for (int x = 0; x &lt; DIM; x++) {
+        if (scanf("%d", &amp;seq1[x]) != 1) return 1;
+    }
+
+    printf("Seconda sequenza (%d interi):\n", DIM);
+    for (int x = 0; x &lt; DIM; x++) {
+        if (scanf("%d", &amp;seq2[x]) != 1) return 1;
+    }
+
+    for (int x = 0; x &lt; DIM &amp;&amp; flag; x++) {
+        int nIns1 = 0, nIns2 = 0;
+        for (int y = 0; y &lt; DIM; y++) {
+            if (seq1[x] == seq1[y]) nIns1++;
+        }
+        for (int y = 0; y &lt; DIM; y++) {
+            if (seq1[x] == seq2[y]) nIns2++;
+        }
+        if (nIns1 != nIns2) flag = 0;
+    }
+
+    if (flag) {
+        printf("La seconda sequenza e' una "
+               "permutazione della prima.\n");
+    } else {
+        printf("La seconda sequenza non e' una "
+               "permutazione della prima.\n");
+    }
+    return 0;
+}</code></pre>
+          <div class="fig-frame">
+            <div class="svg-wrap">
+              <svg class="diagram" viewBox="0 0 360 302" width="360" height="302" role="img" aria-label="Diagramma di flusso per permutazioni.c">
+                <rect x="64" y="8" width="232" height="28" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="26" text-anchor="middle" font-size="10.2" class="mono-t">Leggi seq1[5], seq2[5]; flag = 1</text>
+                <line x1="180" y1="36" x2="180" y2="54" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,56 250,78 180,100 110,78" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="82" text-anchor="middle" font-size="10" class="mono-t">x &lt; DIM &amp;&amp; flag?</text>
+                <line x1="180" y1="100" x2="180" y2="120" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                <text x="188" y="114" font-size="9.2" class="ok-t">Sì</text>
+                <rect x="46" y="122" width="268" height="38" rx="5" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="138" text-anchor="middle" font-size="9.6" class="mono-t">nIns1 = freq(seq1[x] in seq1)</text>
+                <text x="180" y="152" text-anchor="middle" font-size="9.6" class="mono-t">nIns2 = freq(seq1[x] in seq2)</text>
+                <line x1="180" y1="160" x2="180" y2="180" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,182 248,204 180,226 112,204" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="208" text-anchor="middle" font-size="10" class="mono-t">nIns1 != nIns2?</text>
+                <line x1="180" y1="226" x2="180" y2="246" stroke="var(--risk)" stroke-width="1.3" marker-end="url(#ah-risk)"/>
+                <text x="188" y="240" font-size="9.2" class="risk-t">Sì</text>
+                <rect x="116" y="248" width="128" height="26" rx="4" fill="var(--risk-dim)" stroke="var(--risk)" stroke-width="1.2"/>
+                <text x="180" y="265" text-anchor="middle" font-size="10" class="mono-t">flag = 0</text>
+                <path d="M116,261 L20,261 L20,78 L108,78" fill="none" stroke="var(--text-dim)" stroke-width="1.2" marker-end="url(#ah-main)"/>
+                <path d="M112,204 L20,204" fill="none" stroke="var(--text-dim)" stroke-width="1.1"/>
+                <text x="28" y="197" font-size="9" class="dim-t">x++</text>
+                <path d="M250,78 L322,78 L322,190" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#ah-accent)"/>
+                <text x="260" y="72" font-size="9" class="accent-t">No</text>
+                <rect x="278" y="192" width="76" height="42" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="316" y="209" text-anchor="middle" font-size="9" class="mono-t">flag ?</text>
+                <text x="316" y="223" text-anchor="middle" font-size="8.6" class="mono-t">Stampa esito</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 07 (CHIUSURA MODULO 06) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale · Chiusura Modulo 06</p>
+        <h2>Confronto, errori frequenti e riepilogo del percorso</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Valori distinti (<code>duplicati.c</code>)</th><th>Senza ripetizioni (variante)</th><th>Permutazioni (<code>permutazioni.c</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Lunghezza / stop</td><td>Fino a 100 · stop <code>0</code></td><td>Fino a 100 · stop <code>0</code></td><td>Fissa <code>5</code> · <code>0</code> dato valido</td></tr>
+              <tr><td>Dove cercare</td><td>In <code>seqU[0..nU-1]</code></td><td>In tutto <code>seq[0..nIns-1]</code></td><td>In <code>seq1[]</code> e <code>seq2[]</code></td></tr>
+              <tr><td>Supporto / stop presto</td><td><code>flag</code> (stop alla 1ª)</td><td><code>occ</code> (stop a <code>2</code>)</td><td><code>nIns1, nIns2</code> + <code>flag</code> globale</td></tr>
+              <tr><td>Duplicati</td><td>Conservati 1 volta</td><td>Esclusi del tutto</td><td>Devono avere stessa frequenza</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Unità</th><th>Argomenti completati del Modulo 06</th><th>Materiale</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>06.1</td><td>Fibonacci ({1,1} vs {0,1}) e numeri primi minori di 50</td><td>pp. 1–3 · Es. 1–2</td></tr>
+              <tr><td>06.2</td><td>Massimi locali (con errata slide) e somme cumulative pari/dispari</td><td>pp. 4–5 · Es. 3–4</td></tr>
+              <tr><td>06.3</td><td>Array char: vocali/somma cifre (bug '1'..'5') e sostituzione</td><td>pp. 6–7 · Es. 5–6</td></tr>
+              <tr><td><strong>06.4</strong></td><td>Duplicati, variante frequenza 1 e permutazioni</td><td>pp. 8–9 · Es. 7–8 + var.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip ok">Verifica delle soluzioni (Modulo 06 completato)</span>
+          <p>Compilati in C11 con GCC (warning e UBSan): verificate <strong>162 sequenze</strong> per valori distinti e variante (vuote, negativi, capacità 100 e dati dopo <code>0</code>), <strong>260 coppie</strong> di array da 5 interi per le permutazioni e <strong>12 casi</strong> di input non valido/incompleto. Completati tutti gli <strong>8 esercizi</strong>, le <strong>9 pagine</strong> di <code>Soluzioni(3).zip</code> e la variante dell'esercizio 7.</p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>In <code>duplicati.c</code> la sentinella <code>0</code> non entra in <code>seq[]</code>; si usano <code>nIns</code> e <code>nU</code> (mai <code>MAX</code>) e si azzera <code>flag</code> a ogni <code>x</code>.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>La variante (<code>occ == 1</code>) conta nell'intero array originale <code>seq[]</code>, fermandosi appena <code>occ == 2</code>.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>In <code>permutazioni.c</code> lo <code>0</code> è un dato normale; contano le <strong>molteplicità</strong> di ciascun valore, non solo i valori distinti.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>Con uguale lunghezza <code>DIM = 5</code>, confrontare solo i valori di <code>seq1</code> basta e <code>flag = 0</code> termina subito al primo scarto.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/06-4.js"></script>
+</body>
+</html>

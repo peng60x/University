@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05.2 Array di caratteri e combinazioni di colori — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Array di char vs stringhe C, gestione dell'Invio con scanf/getchar, inversione sul posto con variabile temporanea e sostituzione vocali (esercizio_02array.c), analisi di mastermind.c.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .out-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .out-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.04rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .txt-input.sm { width: 140px; font-family: var(--font-mono); }
+    .txt-input.mm { width: 92px; font-family: var(--font-mono); letter-spacing: 0.14em; text-align: center; font-weight: 700; }
+
+    .char-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .ch-cell {
+      min-width: 36px;
+      padding: 5px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      text-align: center;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .ch-cell .ci { font-size: 0.65rem; color: var(--text-dim); }
+    .ch-cell .cv { font-size: 0.96rem; font-weight: 700; }
+    .ch-cell.is-swap { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .ch-cell.is-vowel { border-color: var(--warn); background: var(--warn-dim); color: var(--warn); }
+    .ch-cell.is-ok { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .ch-cell.is-bad { border-color: var(--risk); background: var(--risk-dim); color: var(--risk); }
+
+    .mm-peg {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid var(--border-strong);
+      vertical-align: middle;
+    }
+    .mm-r { background: #dc2626; }
+    .mm-g { background: #eab308; }
+    .mm-v { background: #16a34a; }
+    .mm-b { background: #2563eb; }
+    .mm-n { background: #1f2937; border-color: rgba(255, 255, 255, 0.55); }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/05.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Array di caratteri e Invio</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 2: inversione e vocali</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Codice esercizio_02array.c</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Mastermind semplificato</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Limiti e confronto</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 05</span><span class="dot-sep">·</span><span>Unità 05.2</span></p>
+        <h1>Array di caratteri: inversione, sostituzione delle vocali e combinazioni di colori</h1>
+        <p class="lead">
+          Lavoriamo con array di <code>char</code> (non stringhe terminate da <code>'\0'</code>): gestione sicura dell'Invio con <code>scanf</code>/<code>getchar</code>, inversione sul posto in \(N/2\) scambi con variabile temporanea e sostituzione delle vocali minuscole (<code>esercizio_02array.c</code>), più l'analisi del confronto posizionale in <code>mastermind.c</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Testo.zip / Testo.pdf (pag. 11 e pag. 14 · 2° es.) · esercizio_02array.c, mastermind.c</span>
+          <span class="meta-item">Prossima unità: 05.3 — Array ordinati con sentinella e verifica delle cifre</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Array di char, differenza dalle stringhe e lettura dell'Invio</h2>
+        <div class="prose">
+          <p>
+            Un array <code>char A[N];</code> occupa <code>N</code> celle da <code>0</code> a <code>N - 1</code>: se non contiene il terminatore nullo <code>'\0'</code> <strong>non è una stringa C</strong>, quindi non va stampato con <code>printf("%s", A)</code> ma carattere per carattere con <code>%c</code>.
+          </p>
+          <p>
+            In <code>esercizio_02array.c</code> ogni carattere è inserito su una riga seguita da Invio: il sorgente usa un secondo <code>scanf("%c", &amp;trash)</code>, ma se si digita <code>abc</code> su una riga la lettera <code>b</code> viene scartata! Usare <code>" %c"</code> risolve il caso dei caratteri non bianchi, mentre <code>scanf("%c", &amp;A[i]) != 1 || A[i] == '\n'</code> seguito da <code>getchar() != '\n'</code> conserva anche gli spazi rifiutando righe vuote o troppo lunghe (per singoli byte ASCII).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Esercizio array 2 · esercizio_02array.c</p>
+        <h2>Invertire sul posto (N / 2 scambi) e sostituire le vocali minuscole</h2>
+        <div class="prose">
+          <p>
+            Per invertire l'array senza crearne un secondo, si scambia ciascun elemento <code>A[i]</code> con il suo simmetrico <code>A[N - 1 - i]</code> fermandosi a <strong><code>i &lt; N / 2</code></strong> (con <code>N</code> dispari il carattere centrale resta fermo; scorrere fino a <code>N</code> annullerebbe gli scambi!). Lo scambio richiede una variabile temporanea <code>char x;</code>.
+          </p>
+          <p>
+            Dopo l'inversione si scorre <em>tutto</em> l'array (<code>i &lt; N</code>) sostituendo solo le 5 vocali minuscole non accentate (<code>'a'</code>, <code>'e'</code>, <code>'i'</code>, <code>'o'</code>, <code>'u'</code>) con <code>'*'</code> (mai <code>A[i] == 'a' || 'e'</code>!) e stampando <code>A[i]</code> <em>fuori</em> dall'<code>if</code>. Nota: la consegna chiede <code>10</code> caratteri, mentre l'esempio <code>piccione</code> nella slide ne ha <code>8</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore inversione e sostituzione vocali</span>
+              <div class="seg-group" id="rv-loop-btns" role="group" aria-label="Limite ciclo inversione">
+                <button type="button" class="seg-btn is-active" data-lim="half" aria-pressed="true">Corretto: i &lt; N/2</button>
+                <button type="button" class="seg-btn" data-lim="full" aria-pressed="false">Bug: i &lt; N</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="ch-in">Caratteri:</label><input type="text" class="txt-input sm" id="ch-in" value="abcdefghij" maxlength="12"></div>
+                <div class="preset-row">
+                  <button type="button" class="btn" data-cs="abcdefghij">abcdefghij</button>
+                  <button type="button" class="btn" data-cs="piccione">piccione (8)</button>
+                  <button type="button" class="btn" data-cs="abcde">abcde (5)</button>
+                  <button type="button" class="btn" data-cs="AEIOUaeiou">AEIOUaeiou</button>
+                  <button type="button" class="btn" data-cs="a1e2i3o4u5">a1e2i3o4u5</button>
+                </div>
+              </div>
+              <div>
+                <span class="label case-keep" style="display: block; margin-bottom: 4px;">1. Originale (N = <span id="ch-n">10</span>)</span>
+                <div class="char-strip" id="ch-orig" aria-live="polite"></div>
+              </div>
+              <div>
+                <span class="label case-keep" style="display: block; margin-bottom: 4px;">2. Dopo inversione (<span id="ch-swaps">5 scambi</span>)</span>
+                <div class="char-strip" id="ch-rev" aria-live="polite"></div>
+              </div>
+              <div>
+                <span class="label case-keep" style="display: block; margin-bottom: 4px;">3. Dopo sostituzione vocali minuscole → <code>*</code></span>
+                <div class="char-strip" id="ch-fin" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="ch-note">Con i &lt; N/2 (5 scambi), 'abcdefghij' diventa 'jihgfedcba' e infine 'j*hgf*dcb*'. Le maiuscole non vengono sostituite.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Attiva <code>Bug: i &lt; N</code> per vedere come la seconda metà degli scambi riporti l'array all'ordine di partenza!</figcaption>
+        </figure>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Scambio di 2 elementi: con variabile temporanea <code>x</code> vs bug</span>
+            </div>
+            <div class="lab-wrap">
+              <div class="out-grid-2">
+                <div class="out-card is-risk">
+                  <span class="label case-keep">Bug: senza variabile temporanea</span>
+                  <code style="font-size: 0.82rem; background: none; padding: 0;">A[0] = A[9];  /* 'a' perso! → 'j', 'j' */<br>A[9] = A[0];  /* resta 'j', 'j'! */</code>
+                  <span class="out-big risk-t">A[0]='j' · A[9]='j'</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Corretto: 3 istruzioni con <code>char x</code></span>
+                  <code style="font-size: 0.82rem; background: none; padding: 0;">x = A[0];      /* salva 'a' */<br>A[0] = A[9]; A[9] = x;</code>
+                  <span class="out-big ok-t">A[0]='j' · A[9]='a'</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Senza salvare il primo valore in <code>x</code>, la prima assegnazione lo sovrascrive irreversibilmente.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Sorgente: esercizio_02array.c</p>
+        <h2>Soluzione completa dell'esercizio array 2</h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 10
+
+int main(void)
+{
+    char A[N], x;
+    int i;
+
+    printf("Inserisci %d caratteri, uno per riga:\n", N);
+    for (i = 0; i &lt; N; i++) {
+        if (scanf("%c", &amp;A[i]) != 1 || A[i] == '\n') {
+            printf("Errore: inserire un carattere per riga.\n");
+            return 1;
+        }
+        if (getchar() != '\n') {
+            printf("Errore: premere Invio dopo il carattere.\n");
+            return 1;
+        }
+    }
+
+    printf("Caratteri inseriti: ");
+    for (i = 0; i &lt; N; i++) printf("%c", A[i]);
+    printf("\n");
+
+    for (i = 0; i &lt; N / 2; i++) {
+        x = A[i];
+        A[i] = A[N - 1 - i];
+        A[N - 1 - i] = x;
+    }
+
+    printf("Array invertito: ");
+    for (i = 0; i &lt; N; i++) printf("%c", A[i]);
+    printf("\n");
+
+    printf("Array dopo la sostituzione: ");
+    for (i = 0; i &lt; N; i++) {
+        if (A[i] == 'a' || A[i] == 'e' || A[i] == 'i' ||
+            A[i] == 'o' || A[i] == 'u') {
+            A[i] = '*';
+        }
+        printf("%c", A[i]);
+    }
+    printf("\n");
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Pagina 14 (2° es.) · mastermind.c</p>
+        <h2>Analisi di Mastermind semplificato (combinazioni di colori)</h2>
+        <div class="prose">
+          <p>
+            Il sorgente <code>mastermind.c</code> usa 4 variabili scalari per il segreto (<code>c1..c4</code>) e 4 per il tentativo (<code>ct1..ct4</code>), con colori tra <code>r</code> (rosso), <code>g</code> (giallo), <code>v</code> (verde), <code>b</code> (blu), <code>n</code> (nero) — ripetizioni ammesse! Si contano <strong>solo</strong> i colori corretti nella stessa posizione.
+          </p>
+          <p>
+            Il ciclo prosegue con <code>while (tentativi &lt; N &amp;&amp; giuste &lt; G)</code> (<code>&amp;&amp;</code>, non <code>||</code>!). A ogni iterazione resetta <code>giuste = G</code> (4) e sottrae <code>1</code> per ciascuno dei 4 <code>if</code> indipendenti in cui <code>c != ct</code> (equivalente al conteggio diretto <code>uguali++</code> su due array). Nota sottile: poiché <code>tentativi</code> cresce solo se <code>giuste != G</code>, esso conta gli <strong>insuccessi</strong>, non necessariamente il totale dei tentativi (in caso di vittoria vale 1 in meno del numero di prove!).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore confronto posizionale (r, g, v, b, n)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-mm="rgvb|rvvn">rgvb / rvvn (2)</button>
+                <button type="button" class="btn" data-mm="rgvb|grbv">rgvb / grbv (0)</button>
+                <button type="button" class="btn" data-mm="rrgb|rgrb">rrgb / rgrb (2)</button>
+                <button type="button" class="btn" data-mm="rgvb|rgvb">rgvb / rgvb (4)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="mm-sec">Segreto:</label><input type="text" class="txt-input mm" id="mm-sec" value="rgvb" maxlength="4"></div>
+                <div class="ctrl-field"><label for="mm-try">Tentativo:</label><input type="text" class="txt-input mm" id="mm-try" value="rvvn" maxlength="4"></div>
+                <button type="button" class="btn" id="mm-submit">Registra tentativo</button>
+                <button type="button" class="btn" id="mm-reset">↺ Reset</button>
+              </div>
+              <div class="out-grid-4" id="mm-slots" aria-live="polite"></div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep"><code>giuste</code> (= 4 − errori)</span>
+                  <span class="out-big accent-t" id="mm-giuste">2 / 4</span>
+                </div>
+                <div class="out-card">
+                  <span class="label case-keep"><code>tentativi</code> (insuccessi)</span>
+                  <span class="out-big" id="mm-fails">0 / 10</span>
+                </div>
+                <div class="out-card is-ok" id="mm-stat-card">
+                  <span class="label case-keep">Stato partita</span>
+                  <span class="out-big ok-t" id="mm-stat">In corso</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="mm-note">Confronto live posizione per posizione. Premi "Registra tentativo" per simulare il ciclo while (tentativi &lt; 10 &amp;&amp; giuste &lt; 4).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Prova <code>rgvb</code> contro <code>grbv</code>: tutti i colori sono presenti ma fuori posto, quindi il risultato è <code>0</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Limiti di mastermind.c e confronto tra le due tecniche</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Es. array 2 (<code>esercizio_02array.c</code>)</th><th>Mastermind (<code>mastermind.c</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Lettura</td><td>1 char/riga (<code>getchar() != '\n'</code>)</td><td><code>" %c"</code> (non bianchi)</td></tr>
+              <tr><td>Rappresentazione</td><td>Array <code>char A[N]</code></td><td>4 variabili scalari per sequenza</td></tr>
+              <tr><td>Ciclo</td><td><code>for</code> (<code>N</code> e <code>N/2</code>)</td><td><code>while (tentativi &lt; N &amp;&amp; giuste &lt; G)</code></td></tr>
+              <tr><td>Modifica dati</td><td>Inverte e sostituisce in <code>A</code></td><td>Sequenza segreta invariata</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="chip">Limiti noti di mastermind.c</span>
+          <p>Non valida l'appartenenza dei caratteri a <code>{r,g,v,b,n}</code> né l'esito di <code>scanf</code>; conta gli insuccessi in <code>tentativi</code>; non nasconde il segreto inserito sullo stesso terminale; cambiare solo <code>#define G 4</code> non basta perché le 4 variabili e i 4 <code>if</code> sono scritti separatamente.</p>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Usare <code>%s</code> senza <code>'\0'</code></td><td>Stampare ogni cella con <code>%c</code> in un ciclo.</td></tr>
+              <tr><td>Scrivere <code>A[N - i]</code> come simmetrico</td><td>Usare <code>A[N - 1 - i]</code> (ultimo indice = <code>N - 1</code>).</td></tr>
+              <tr><td>Scambiare senza variabile temporanea</td><td>Salvare prima <code>A[i]</code> in <code>x</code>.</td></tr>
+              <tr><td>Invertire con <code>i &lt; N</code></td><td>Fermarsi a <code>i &lt; N / 2</code> per non annullare gli scambi.</td></tr>
+              <tr><td>Sostituire vocali con <code>i &lt; N / 2</code></td><td>La sostituzione deve scorrere tutto <code>0..N-1</code>.</td></tr>
+              <tr><td>Scrivere <code>A[i] == 'a' || 'e'</code></td><td>Ripetere il confronto completo per ciascuna vocale.</td></tr>
+              <tr><td>Stampare solo dentro l'<code>if</code> delle vocali</td><td>Mettere <code>printf("%c", A[i])</code> fuori dall'<code>if</code>.</td></tr>
+              <tr><td>Usare <code>||</code> in <code>while (tentativi &lt; N &amp;&amp; giuste &lt; G)</code></td><td>Serve <code>&amp;&amp;</code>: il ciclo si ferma appena una diventa falsa.</td></tr>
+              <tr><td>Non resettare <code>giuste = G</code> a ogni prova</td><td>Ricalcolare sempre da capo il punteggio corrente.</td></tr>
+              <tr><td>Confondere insuccessi e tentativi totali</td><td>In caso di vittoria <code>tentativi</code> resta indietro di 1.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Il programma completo di <code>esercizio_02array.c</code> (varianti <code>N = 10, 8, 5</code>) e i due sorgenti originali sono stati compilati con GCC C11 (avvisi e UBSan). Superati <strong>108 input validi</strong> di 10 caratteri, l'esempio <code>piccione</code>, 6 casi di input malformato, 8 test sull'inversione originale e <strong>106 sequenze</strong> su <code>mastermind.c</code>.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Un array di <code>char</code> senza <code>'\0'</code> si gestisce con <code>%c</code>, gestendo esplicitamente l'Invio (<code>getchar() != '\n'</code> o <code>" %c"</code>).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>L'inversione sul posto scambia <code>A[i]</code> e <code>A[N - 1 - i]</code> tramite <code>x</code> per soli <code>N / 2</code> giri.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>La sostituzione delle vocali minuscole scorre tutti gli <code>N</code> elementi con 5 confronti uniti da <code>||</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>mastermind.c</code> confronta 4 posizioni sottraendo errori da <code>G</code>; <code>tentativi</code> conta gli insuccessi.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 05.3 — Array ordinati con sentinella e verifica delle cifre presenti in un array.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/05-2.js"></script>
+</body>
+</html>

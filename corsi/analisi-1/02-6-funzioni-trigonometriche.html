@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02.6 Funzioni trigonometriche: seno, coseno e tangente — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: circonferenza goniometrica, radianti, valori notevoli, segni nei quadranti, seno, coseno, tangente, periodicità, parità e identità fondamentale.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.95rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+    .def-card p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.5; }
+
+    .live-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: var(--r-1);
+      font-variant-numeric: tabular-nums;
+      min-width: 52px;
+      text-align: center;
+    }
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 9px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .uc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: var(--s-4);
+      align-items: center;
+    }
+    @media (max-width: 1020px) { .uc-grid { grid-template-columns: 1fr; } }
+
+    .uc-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    .uc-stat {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .uc-stat small { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.03em; color: var(--text-muted); }
+    .uc-stat strong { font-family: var(--font-mono); font-size: 0.98rem; }
+
+    .tight-table th, .tight-table td { padding: 8px 10px; }
+    .tight-table td.prop-name { white-space: normal; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/02.6" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Circonferenza goniometrica</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Angoli in radianti</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Segni e angoli notevoli</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Seno, coseno e periodo</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Parità ($\alpha$ vs $-\alpha$)</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Identità fondamentale</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Funzione tangente</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Tabella valori notevoli</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 02</span><span class="dot-sep">·</span><span>Unità 02.6</span><span class="dot-sep">·</span><span>02. Funzioni.pdf, pp. 21–25</span></p>
+        <h1>Funzioni trigonometriche: seno, coseno e tangente</h1>
+        <p class="lead">
+          Sulla circonferenza goniometrica $x^2 + y^2 = 1$, ogni angolo $\alpha$ individua un punto $P_\alpha = (\cos\alpha, \sin\alpha)$: il <strong>coseno</strong> è l'ascissa, il <strong>seno</strong> l'ordinata, e la <strong>tangente</strong> il loro rapporto $\frac{\sin\alpha}{\cos\alpha}$ (escluso $\cos\alpha = 0$).
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Circonferenza goniometrica interattiva $P_\alpha = (\cos\alpha, \sin\alpha)$</span>
+              <div class="ctrl-row">
+                <div class="ctrl-field">
+                  <label for="uc-deg">α =</label>
+                  <input type="range" id="uc-deg" class="ve-range" min="-90" max="360" step="5" value="45">
+                  <span class="live-val" id="uc-deg-val">45°</span>
+                </div>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <div class="uc-grid">
+                <svg class="diagram" id="uc-svg" viewBox="0 0 360 320" role="img" aria-label="Circonferenza goniometrica unitaria con angolo alpha, proiezioni coseno e seno"></svg>
+                <div style="display:flex; flex-direction:column; gap: var(--s-3);">
+                  <div class="ex-chips" id="uc-presets" role="group" aria-label="Angoli notevoli">
+                    <button type="button" class="ex-chip" data-deg="0">0</button>
+                    <button type="button" class="ex-chip" data-deg="30">π/6</button>
+                    <button type="button" class="ex-chip is-active" data-deg="45">π/4</button>
+                    <button type="button" class="ex-chip" data-deg="60">π/3</button>
+                    <button type="button" class="ex-chip" data-deg="90">π/2</button>
+                    <button type="button" class="ex-chip" data-deg="180">π</button>
+                    <button type="button" class="ex-chip" data-deg="270">3π/2</button>
+                    <button type="button" class="ex-chip" data-deg="360">2π</button>
+                    <button type="button" class="ex-chip" data-deg="-90">−π/2</button>
+                  </div>
+                  <div class="uc-stats" id="uc-stats" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Partendo da $P_0 = (1, 0)$, un angolo $\alpha &gt; 0$ percorre l'arco in senso antiorario (orario se $\alpha &lt; 0$). Angoli come $-\frac{\pi}{2}$ e $\frac{3\pi}{2}$ coincidono sullo stesso punto $(0, -1)$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>La circonferenza goniometrica</h2>
+        <div class="formula-box">$$x^2 + y^2 = 1 \qquad P_\alpha = (\cos\alpha, \sin\alpha) \qquad O = (0,0),\ r = 1$$</div>
+        <div class="prose">
+          <p>Il <strong>coseno</strong> è la coordinata orizzontale (ascissa) di $P_\alpha$, il <strong>seno</strong> (negli appunti indicato anche con $\operatorname{sen}$) è la coordinata verticale (ordinata).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Gli angoli in radianti e conversione</h2>
+        <div class="pair-2">
+          <div class="formula-box">$$\text{radianti} = \text{gradi} \cdot \frac{\pi}{180}$$</div>
+          <div class="formula-box">$$\text{gradi} = \text{radianti} \cdot \frac{180}{\pi}$$</div>
+        </div>
+        <div class="prose">
+          <p>Poiché il raggio è $r = 1$, la misura in radianti coincide con la lunghezza orientata dell'arco (un giro completo misura $2\pi$ radianti). Ad esempio: $60^\circ \cdot \frac{\pi}{180} = \frac{\pi}{3}$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Segni nei quattro quadranti e angoli sulla circonferenza</h2>
+        <figure class="fig" id="fig-2">
+          <div class="pair-2">
+            <div class="fig-frame">
+              <div class="fig-toolbar"><span class="fig-toolbar-title">Angoli principali in radianti</span></div>
+              <div class="fig-stage">
+                <svg class="diagram" id="ang16-svg" viewBox="0 0 360 320" role="img" aria-label="Circonferenza goniometrica con i 16 angoli notevoli in radianti"></svg>
+              </div>
+            </div>
+            <div class="fig-frame">
+              <div class="fig-toolbar"><span class="fig-toolbar-title">Segni di $\sin\alpha$ e $\cos\alpha$ nei 4 quadranti</span></div>
+              <div class="fig-stage">
+                <svg class="diagram" viewBox="0 0 360 320" role="img" aria-label="Segni di seno e coseno nei quattro quadranti del piano cartesiano">
+                  <path d="M 180 160 L 290 160 A 110 110 0 0 0 180 50 Z" fill="var(--ok-dim)" opacity="0.8"/>
+                  <path d="M 180 160 L 180 50 A 110 110 0 0 0 70 160 Z" fill="var(--accent-dim)" opacity="0.8"/>
+                  <path d="M 180 160 L 70 160 A 110 110 0 0 0 180 270 Z" fill="var(--risk-dim)" opacity="0.8"/>
+                  <path d="M 180 160 L 180 270 A 110 110 0 0 0 290 160 Z" fill="var(--warn-dim)" opacity="0.8"/>
+                  <circle cx="180" cy="160" r="110" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
+                  <line x1="42" y1="160" x2="318" y2="160" stroke="var(--border-bright)" stroke-width="1.4"/>
+                  <line x1="180" y1="22" x2="180" y2="298" stroke="var(--border-bright)" stroke-width="1.4"/>
+                  <text class="mono-t muted-t" x="320" y="164" font-size="11">x</text>
+                  <text class="mono-t muted-t" x="180" y="16" text-anchor="middle" font-size="11">y</text>
+                  <text class="mono-t ok-t" x="230" y="96" text-anchor="middle" font-size="13" font-weight="600">I</text>
+                  <text class="mono-t ok-t" x="230" y="114" text-anchor="middle" font-size="11">sin +</text>
+                  <text class="mono-t ok-t" x="230" y="129" text-anchor="middle" font-size="11">cos +</text>
+                  <text class="mono-t accent-t" x="130" y="96" text-anchor="middle" font-size="13" font-weight="600">II</text>
+                  <text class="mono-t accent-t" x="130" y="114" text-anchor="middle" font-size="11">sin +</text>
+                  <text class="mono-t accent-t" x="130" y="129" text-anchor="middle" font-size="11">cos −</text>
+                  <text class="mono-t risk-t" x="130" y="196" text-anchor="middle" font-size="13" font-weight="600">III</text>
+                  <text class="mono-t risk-t" x="130" y="214" text-anchor="middle" font-size="11">sin −</text>
+                  <text class="mono-t risk-t" x="130" y="229" text-anchor="middle" font-size="11">cos −</text>
+                  <text class="mono-t warn-t" x="230" y="196" text-anchor="middle" font-size="13" font-weight="600">IV</text>
+                  <text class="mono-t warn-t" x="230" y="214" text-anchor="middle" font-size="11">sin −</text>
+                  <text class="mono-t warn-t" x="230" y="229" text-anchor="middle" font-size="11">cos +</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>I segni di $\sin\alpha$ e $\cos\alpha$ discendono direttamente dal segno delle coordinate $(x, y)$ nel quadrante.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Funzioni seno e coseno e periodicità ($T = 2\pi$)</h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Sinusoide e cosinusoide su $[-2\pi, 2\pi]$ (radianti)</span>
+              <div class="ex-chips" id="wave-chips" role="group" aria-label="Scegli curve da mostrare">
+                <button type="button" class="ex-chip" data-wv="sin">sin x</button>
+                <button type="button" class="ex-chip" data-wv="cos">cos x</button>
+                <button type="button" class="ex-chip is-active" data-wv="both">Entrambe (T = 2π)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="wave-svg" viewBox="0 0 880 232" role="img" aria-label="Grafici di sin(x) e cos(x) tra -2pi e 2pi con periodo T = 2pi evidenziato"></svg>
+            </div>
+            <div class="verdict-bar" id="wave-verdict" aria-live="polite"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Entrambe hanno dominio $\mathbb{R}$, immagine $[-1, 1]$ (limitate) e periodo fondamentale $T = 2\pi$: dopo un giro completo la circonferenza ritorna allo stesso punto.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Parità: seno dispari, coseno pari</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto geometrico tra $\alpha$ e $-\alpha$</span>
+              <div class="ctrl-field">
+                <label for="par-deg">α =</label>
+                <input type="range" id="par-deg" class="ve-range" min="15" max="150" step="5" value="50">
+                <span class="live-val" id="par-deg-val">50°</span>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <div class="uc-grid">
+                <svg class="diagram" id="par-uc-svg" viewBox="0 0 360 280" role="img" aria-label="Punti simmetrici rispetto all'asse x per angoli opposti alpha e meno alpha"></svg>
+                <div style="display:flex; flex-direction:column; gap: var(--s-3);">
+                  <div class="formula-box">$$\sin(-x) = -\sin x \quad (\text{dispari})$$</div>
+                  <div class="formula-box">$$\cos(-x) = \cos x \quad (\text{pari})$$</div>
+                  <p style="font-size:0.88rem; color:var(--text-dim);">Invertendo l'angolo ($\alpha \to -\alpha$), l'ascissa ($\cos$) resta invariata, mentre l'ordinata ($\sin$) cambia segno. Esempi: $\sin(-\frac{\pi}{6}) = -\frac{1}{2}$ e $\cos(-\frac{\pi}{3}) = \cos\frac{\pi}{3} = \frac{1}{2}$.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>I punti $P_\alpha$ e $P_{-\alpha}$ sono sempre simmetrici rispetto all'asse $x$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Identità fondamentale della trigonometria</h2>
+        <div class="formula-box">$$\sin^2\alpha + \cos^2\alpha = 1 \qquad \forall \alpha \in \mathbb{R}$$</div>
+        <div class="prose">
+          <p>Discende subito da $x^2 + y^2 = 1$ sostituendo $x = \cos\alpha$ e $y = \sin\alpha$. Attenzione alla notazione: $\sin^2 x = (\sin x)^2$ (non $\sin(x^2)$).</p>
+          <p><strong>Esempio del PDF:</strong> se $\sin\alpha = \frac{3}{5}$, allora $\cos^2\alpha = 1 - \frac{9}{25} = \frac{16}{25} \implies$ <span style="white-space:nowrap;">$\cos\alpha = \pm\frac{4}{5}$</span> (il segno si sceglie in base al quadrante di $\alpha$).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>La funzione tangente: $\tan x = \dfrac{\sin x}{\cos x}$</h2>
+        <figure class="fig" id="fig-5">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Rami di $y = \tan x$ tra gli asintoti $x = \frac{\pi}{2} + k\pi$</span>
+              <span class="chip accent">periodo T = π · dispari</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="tan-svg" viewBox="0 0 880 242" role="img" aria-label="Grafico di y = tan(x) con tre rami e asintoti verticali in -3pi/2, -pi/2, pi/2, 3pi/2"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>$D_{\tan} = \mathbb{R} \setminus \{\frac{\pi}{2} + k\pi : k \in \mathbb{Z}\}$, $\operatorname{Im}(\tan) = \mathbb{R}$ (non limitata), zeri in $x = k\pi$, periodo $\pi$ ($\tan(x+\pi) = \frac{-\sin x}{-\cos x} = \tan x$) e dispari ($\tan(-x) = -\tan x$). Strettamente crescente su ciascun ramo tra due asintoti consecutivi.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Tabella completa dei valori notevoli</h2>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr>
+                <th>Angolo $x$</th>
+                <th class="num">$\sin x$</th>
+                <th class="num">$\cos x$</th>
+                <th class="num">$\tan x$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>$0$ ($0^\circ$)</td><td class="num">$0$</td><td class="num">$1$</td><td class="num">$0$</td></tr>
+              <tr><td>$\frac{\pi}{6}$ ($30^\circ$)</td><td class="num">$\frac{1}{2}$</td><td class="num">$\frac{\sqrt{3}}{2}$</td><td class="num">$\frac{\sqrt{3}}{3}$</td></tr>
+              <tr><td>$\frac{\pi}{4}$ ($45^\circ$)</td><td class="num">$\frac{\sqrt{2}}{2}$</td><td class="num">$\frac{\sqrt{2}}{2}$</td><td class="num">$1$</td></tr>
+              <tr><td>$\frac{\pi}{3}$ ($60^\circ$)</td><td class="num">$\frac{\sqrt{3}}{2}$</td><td class="num">$\frac{1}{2}$</td><td class="num">$\sqrt{3}$</td></tr>
+              <tr><td>$\frac{\pi}{2}$ ($90^\circ$)</td><td class="num">$1$</td><td class="num">$0$</td><td class="num"><span class="chip risk">Non def.</span></td></tr>
+              <tr><td>$\pi$ ($180^\circ$)</td><td class="num">$0$</td><td class="num">$-1$</td><td class="num">$0$</td></tr>
+              <tr><td>$\frac{3\pi}{2}$ ($270^\circ$)</td><td class="num">$-1$</td><td class="num">$0$</td><td class="num"><span class="chip risk">Non def.</span></td></tr>
+              <tr><td>$2\pi$ ($360^\circ$)</td><td class="num">$0$</td><td class="num">$1$</td><td class="num">$0$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Proprietà</th><th>Seno</th><th>Coseno</th><th>Tangente</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="prop-name">Dominio</td><td>$\mathbb{R}$</td><td>$\mathbb{R}$</td><td>$\mathbb{R} \setminus \{\frac{\pi}{2} + k\pi\}$</td></tr>
+              <tr><td class="prop-name">Immagine</td><td>$[-1, 1]$</td><td>$[-1, 1]$</td><td>$\mathbb{R}$</td></tr>
+              <tr><td class="prop-name">Periodo</td><td>$2\pi$</td><td>$2\pi$</td><td>$\pi$</td></tr>
+              <tr><td class="prop-name">Parità</td><td>Dispari</td><td>Pari</td><td>Dispari</td></tr>
+              <tr><td class="prop-name">Limitata</td><td><span class="chip ok">Sì</span></td><td><span class="chip ok">Sì</span></td><td><span class="chip risk">No</span></td></tr>
+              <tr><td class="prop-name">Zeri ($k \in \mathbb{Z}$)</td><td>$k\pi$</td><td>$\frac{\pi}{2} + k\pi$</td><td>$k\pi$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/02-6.js"></script>
+</body>
+</html>

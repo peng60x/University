@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05.1 Array: voti e ricerca delle occorrenze — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Dichiarazione, inizializzazione, memoria contigua e indici degli array in C; statistiche su dieci voti validi 18..30 (esercizio_01array.c) e conteggio delle occorrenze (esercizio_03array.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .out-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 76px; }
+    .txt-input.wide { flex: 1; min-width: 220px; font-family: var(--font-mono); }
+
+    /* Celle array contigue */
+    .mem-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mem-cell {
+      min-width: 52px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      text-align: center;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mem-cell .mc-i { font-size: 0.68rem; color: var(--text-dim); }
+    .mem-cell .mc-v { font-size: 0.96rem; font-weight: 700; }
+    .mem-cell.is-hit { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); }
+    .mem-cell.is-zero { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .mem-cell.is-uninit { border-style: dashed; border-color: var(--warn); background: var(--warn-dim); color: var(--warn); }
+    .mem-cell.is-oob { border-style: dashed; border-color: var(--risk); background: var(--risk-dim); color: var(--risk); }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tk-pill {
+      padding: 3px 8px;
+      border-radius: var(--r-1);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    .tk-pill.is-ok { border-color: var(--ok); background: var(--ok-dim); color: var(--ok); font-weight: 700; }
+    .tk-pill.is-bad { border-color: var(--risk); background: var(--risk-dim); color: var(--risk); text-decoration: line-through; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/05.1">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Dichiarazione, indici e memoria</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Inizializzazione e scansione</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. array 1: dieci voti</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. array 3: occorrenze</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto dei due esercizi</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Errori frequenti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Riassunto finale</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 05</span><span class="dot-sep">·</span><span>Unità 05.1</span></p>
+        <h1>Array: dichiarazione, inizializzazione, voti e ricerca delle occorrenze</h1>
+        <p class="lead">
+          Passiamo dalle variabili scalari agli <strong>array</strong>: celle contigue dello stesso tipo indicizzate da <code>0</code> a <code>N - 1</code>. Vediamo dichiarazione, inizializzazione e accessi sicuri, applicandoli a dieci voti validi (<code>esercizio_01array.c</code>) e al conteggio delle occorrenze (<code>esercizio_03array.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Testo.zip / Testo.pdf (pag. 1–10, 12 · Es. array 1, 3) · esercizio_01array.c, esercizio_03array.c</span>
+          <span class="meta-item">Prossima unità: 05.2 — Array di caratteri e combinazioni di colori</span>
+        </div>
+      </header>
+
+      <div class="callout" style="margin-top: var(--s-5);">
+        <span class="chip">Struttura del Modulo 05 (4 unità · 8 esercizi)</span>
+        <p><strong>05.1</strong> Dichiarazione, inizializzazione, 10 voti e occorrenze (pp. 1–10, 12) · <strong>05.2</strong> Array di caratteri: inversione, vocali e combinazioni colori (p. 11, p. 14) · <strong>05.3</strong> Array ordinati con sentinella e cifre presenti (p. 13) · <strong>05.4</strong> MCD, mcm e coppie consecutive di quadrati (pp. 14–15).</p>
+      </div>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Che cos'è un array: dichiarazione, indici 0..N−1 e memoria contigua</h2>
+        <div class="prose">
+          <p>
+            Un <strong>array</strong> è una collezione ordinata di elementi dello <em>stesso tipo</em> memorizzati in celle di memoria <strong>contigue</strong>. A differenza di un insieme matematico, mantiene l'ordine delle posizioni e ammette valori ripetuti. Si dichiara con <code>tipo nome[dimensione];</code> (meglio usando <code>#define N 10</code> così dimensione e limiti dei cicli restano coerenti).
+          </p>
+          <p>
+            In C il primo elemento ha indice <strong>0</strong> e l'ultimo ha indice <strong><code>N - 1</code></strong> (\(0 \le i &lt; N\)). L'indice può essere un'espressione intera come <code>voti[(i + 5) / 2]</code>. Ogni elemento <code>voti[i]</code> si comporta come una normale variabile del proprio tipo (es. <code>voti[7] = (voti[0] + voti[3]) / 2;</code>).
+          </p>
+          <p>
+            Il C <strong>non controlla automaticamente i limiti</strong>: accedere a <code>voti[-1]</code> o <code>voti[10]</code> su un array di 10 elementi ha <strong>comportamento indefinito</strong> (anche se compila e sembra funzionare!).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Inizializzazione degli array e correzione della slide a pag. 8</h2>
+        <div class="prose">
+          <p>
+            Le parentesi quadre <code>[]</code> indicano capacità o indice; le parentesi graffe <code>{}</code> racchiudono gli inizializzatori. Un'inizializzazione parziale azzera automaticamente gli elementi restanti (<code>{0}</code> azzera tutto l'array). Una normale dichiarazione locale <code>int a[5];</code> lascia invece valori <strong>indeterminati</strong>! Se si forniscono tutti gli elementi si può omettere la dimensione: <code>char word[] = {'H','e','l','l','o'};</code> (5 caratteri, <em>non</em> una stringa terminata da <code>'\0'</code>, quindi non usare <code>%s</code>!).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esploratore inizializzazione e limiti (N = 5)</span>
+              <div class="seg-group" id="init-btns" role="group" aria-label="Tipo inizializzazione">
+                <button type="button" class="seg-btn is-active" data-im="full" aria-pressed="true">{1,2,3,4,5}</button>
+                <button type="button" class="seg-btn" data-im="part" aria-pressed="false">{1,2}</button>
+                <button type="button" class="seg-btn" data-im="zero" aria-pressed="false">{0}</button>
+                <button type="button" class="seg-btn" data-im="uninit" aria-pressed="false">non iniz.</button>
+                <button type="button" class="seg-btn" data-im="chars" aria-pressed="false">char word[]</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <code id="init-decl" style="font-size: 0.9rem; font-weight: 700;">int counters[5] = {1, 2, 3, 4, 5};</code>
+              <div class="mem-strip" id="init-strip" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="init-note">Indici validi da 0 a 4. Le celle tratteggiate rosse [-1] e [5] sono fuori dai limiti (comportamento indefinito!).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Confronta <code>int counters[5] = {0};</code> (tutti zeri garantiti) con <code>int counters[5];</code> (valori locali indeterminati). In <code>char word[]</code> manca <code>'\0'</code>.</figcaption>
+        </figure>
+
+        <div class="callout warn">
+          <span class="chip warn">Errore corretto (PDF pag. 8)</span>
+          <p>Nell'esempio originale di pagina 8 i due array sono dichiarati con dimensione <code>5</code>, ma i cicli usano <code>i &lt; 10</code> (accessi fuori dai limiti <code>5..9</code> = comportamento indefinito!). La versione corretta usa <code>#define N 5</code> e <code>i &lt; N</code> in entrambi i cicli.</p>
+        </div>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 5
+
+int main(void)
+{
+    int array_values1[N] = {0, 1, 4, 9, 16};
+    int array_values2[N];
+
+    for (int i = 0; i &lt; N; i++) {
+        array_values2[i] = i * i;
+    }
+
+    for (int i = 0; i &lt; N; i++) {
+        printf("array_values1[%d]: %d\n", i, array_values1[i]);
+        printf("array_values2[%d]: %d\n", i, array_values2[i]);
+    }
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio array 1 · esercizio_01array.c</p>
+        <h2>Dieci voti validi (18..30): massimo, minimo e media</h2>
+        <div class="prose">
+          <p>
+            Il ciclo di validazione <code>while (i &lt; N)</code> incrementa <code>i++</code> <strong>soltanto se</strong> il voto rientra in \([18, 30]\): se è fuori intervallo (<code>votes[i] &lt; 18 || votes[i] &gt; 30</code>), il tentativo successivo sovrascrive la stessa posizione <code>i</code>. In seguito un solo ciclo <code>for</code> calcola somma, massimo e minimo (con due <code>if</code> indipendenti).
+          </p>
+          <p>
+            Rispetto al sorgente originale <code>esercizio_01array.c</code>, si usa <code>%d</code> al posto di <code>%i</code> (che interpreta prefissi ottali/esadecimali), si controlla <code>scanf != 1</code>, si rinomina l'accumulatore <code>avg</code> in <code>somma</code> e si stampa anche l'intero array come richiesto dalla consegna. L'inizializzazione <code>max = 0, min = 30</code> funziona per voti in \([18, 30]\); in generale è più sicuro inizializzarli entrambi a <code>votes[0]</code>.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore validazione e statistiche (10 voti 18..30)</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-vt="24 27 18 30 25 28 22 26 29 20">Esempio</button>
+                <button type="button" class="btn" data-vt="27 15 24 31 30 18 28 22 26 29 20 19">Con scarti</button>
+                <button type="button" class="btn" data-vt="18 18 18 18 18 18 18 18 18 18">Tutti 18</button>
+                <button type="button" class="btn" data-vt="18 18 18 18 18 30 30 30 30 30">5×18, 5×30</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="vt-seq">Input:</label>
+                <input type="text" class="txt-input wide" id="vt-seq" value="27 15 24 31 30 18 28 22 26 29 20 19" aria-label="Sequenza di voti separati da spazi">
+              </div>
+              <div class="pill-grid" id="vt-pills" aria-live="polite"></div>
+              <div class="out-grid-4" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Acquisiti validi</span>
+                  <span class="out-big accent-t" id="vt-cnt">10 / 10</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep"><code>max</code></span>
+                  <span class="out-big ok-t" id="vt-max">30</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep"><code>min</code></span>
+                  <span class="out-big ok-t" id="vt-min">18</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep"><code>media</code> (%.2f)</span>
+                  <span class="out-big ok-t" id="vt-avg">24.30</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="vt-note">I voti 15 e 31 sono scartati senza incrementare i: la posizione viene sovrascritta dal voto valido successivo.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span><code>scanf("%d", &amp;votes[i])</code> richiede sempre <code>&amp;</code> davanti all'elemento dell'array.</figcaption>
+        </figure>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 10
+
+int main(void)
+{
+    int votes[N], i = 0, max = 0, min = 30, somma = 0;
+    double media;
+
+    while (i &lt; N) {
+        printf("Voto %d: ", i + 1);
+        if (scanf("%d", &amp;votes[i]) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+        if (votes[i] &lt; 18 || votes[i] &gt; 30) {
+            printf("Voto non valido: %d\n", votes[i]);
+        } else {
+            i++;
+        }
+    }
+
+    printf("Voti: ");
+    for (i = 0; i &lt; N; i++) {
+        printf("%d ", votes[i]);
+    }
+    printf("\n");
+
+    for (i = 0; i &lt; N; i++) {
+        somma += votes[i];
+        if (votes[i] &gt; max) max = votes[i];
+        if (votes[i] &lt; min) min = votes[i];
+    }
+
+    media = somma / (double)N;
+    printf("Voto massimo: %d\n", max);
+    printf("Voto minimo: %d\n", min);
+    printf("Voto medio: %.2f\n", media);
+
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Esercizio array 3 · esercizio_03array.c</p>
+        <h2>Contare le occorrenze di un valore in un array</h2>
+        <div class="prose">
+          <p>
+            A differenza della semplice ricerca di <em>presenza</em>, per <strong>contare</strong> quante volte compare <code>x</code> non ci si deve fermare al primo match: si scorrono tutti gli elementi da <code>0</code> a <code>N - 1</code> incrementando <code>count++</code> ogni volta che <code>x == A[i]</code>. Nota che la slide usa un array di 8 elementi con negativi, mentre il file <code>esercizio_03array.c</code> ne usa uno di 10 elementi.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Scanner occorrenze · confronta sorgente e slide</span>
+              <div class="seg-group" id="oc-arr-btns" role="group" aria-label="Scegli array">
+                <button type="button" class="seg-btn is-active" data-arr="src" aria-pressed="true">Sorgente A[10]</button>
+                <button type="button" class="seg-btn" data-arr="slide" aria-pressed="false">Slide PDF A[8]</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <div class="ctrl-field"><label for="oc-x">Cerca x =</label><input type="number" class="num-input sm" id="oc-x" value="2" step="1"></div>
+                <div class="preset-row" id="oc-presets"></div>
+                <span class="chip ok" id="oc-badge">2 occorre 3 volte</span>
+              </div>
+              <div class="mem-strip" id="oc-strip" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="oc-note">In verde le posizioni in cui A[i] == 2 (indici: 1, 3, 8). Il ciclo esamina comunque tutte le 10 celle.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Sulla slide (<code>A[8] = {1, -3, 1, 4, -3, -4, 2, -3}</code>) si ottengono 2 occorrenze per <code>1</code>, 3 per <code>-3</code> e 0 per <code>5</code>.</figcaption>
+        </figure>
+
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 10
+
+int main(void)
+{
+    int A[N] = {1, 2, 3, 2, 1, 5, 6, 7, 2, 1};
+    int count = 0, x;
+
+    printf("Inserisci il numero da cercare: ");
+    if (scanf("%d", &amp;x) != 1) {
+        printf("Errore di lettura.\n");
+        return 1;
+    }
+
+    for (int i = 0; i &lt; N; i++) {
+        if (x == A[i]) {
+            count++;
+        }
+    }
+
+    printf("%d occorre %d volte\n", x, count);
+    return 0;
+}</code></pre>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto tra i due esercizi</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Dieci voti (Es. 1)</th><th>Occorrenze (Es. 3)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dati iniziali</td><td>Acquisiti e validati (<code>18..30</code>)</td><td>Già inizializzati nel sorgente</td></tr>
+              <tr><td>Dimensione</td><td><code>10</code></td><td><code>10</code> (sorgente) / <code>8</code> (slide)</td></tr>
+              <tr><td>Scansione</td><td><code>0 .. N - 1</code></td><td><code>0 .. N - 1</code></td></tr>
+              <tr><td>Operazione principale</td><td>Somma, max e min (due <code>if</code> indipendenti)</td><td>Uguaglianza <code>x == A[i]</code> e <code>count++</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Errori frequenti da evitare</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore</th><th>Spiegazione e correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Primo elemento con indice 1</td><td>In C gli indici partono sempre da <code>0</code>.</td></tr>
+              <tr><td>Accedere a <code>A[N]</code> o usare <code>i &lt;= N</code></td><td>Ultimo indice valido: <code>N - 1</code> (comportamento indefinito!).</td></tr>
+              <tr><td>Pensare che <code>int A[5];</code> azzeri le celle</td><td>Per azzerare un array locale serve <code>= {0};</code>.</td></tr>
+              <tr><td>Confondere <code>A[i]</code> con <code>i</code></td><td><code>A[i]</code> è il valore; <code>i</code> è la posizione.</td></tr>
+              <tr><td><code>scanf("%d", A[i])</code> senza <code>&amp;</code></td><td>Serve sempre l'indirizzo: <code>scanf("%d", &amp;A[i])</code>.</td></tr>
+              <tr><td>Incrementare <code>i</code> su voto non valido</td><td>Lascerebbe meno di 10 voti validi nell'array.</td></tr>
+              <tr><td>Divisione intera per la media</td><td>Usare <code>somma / (double)N</code> per non troncare.</td></tr>
+              <tr><td>Inizializzare <code>max = 0</code> su interi negativi</td><td>Per domini arbitrari conviene partire da <code>A[0]</code>.</td></tr>
+              <tr><td>Uscire al primo match nelle occorrenze</td><td>Verificherebbe solo la presenza, non il conteggio totale.</td></tr>
+              <tr><td>Usare <code>%s</code> su <code>char word[] = {'H','e','l','l','o'};</code></td><td>Manca il terminatore nullo <code>'\0'</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 (RIASSUNTO) ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto finale</h2>
+        <div class="callout">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>I tre programmi completi (<code>array_values1/2</code> corretto, <code>esercizio_01array.c</code>, <code>esercizio_03array.c</code>) sono stati compilati in C11 con GCC (avvisi abilitati e UBSan). Verificate <strong>105 sequenze di voti</strong> (anche con valori fuori intervallo), letture non riuscite e conteggio delle occorrenze sia sull'array del sorgente sia su quello della slide.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Un array memorizza elementi omogenei contigui indicizzati da <code>0</code> a <code>N - 1</code>; usa <code>#define N</code> per coerenza.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>L'accesso fuori dai limiti è comportamento indefinito anche se il codice compila senza errori.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>In <code>esercizio_01array.c</code> avanza <code>i</code> solo su voti in <code>[18, 30]</code> e usa <code>somma / (double)N</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span>In <code>esercizio_03array.c</code> scorri tutto l'array incrementando <code>count++</code> per ogni <code>x == A[i]</code>.</span></div>
+        </div>
+        <div class="callout">
+          <span class="chip">Prossimi passi</span>
+          <p><strong>Prossima unità: 05.2 — Array di caratteri: inversione, sostituzione delle vocali e combinazioni di colori.</strong></p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/05-1.js"></script>
+</body>
+</html>

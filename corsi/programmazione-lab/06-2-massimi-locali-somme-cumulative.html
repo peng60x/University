@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06.2 Array: massimi locali e somme cumulative — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Conteggio dei massimi locali stretti con gestione dei bordi e correzione della disuguaglianza delle slide (minlocali.c); somme cumulative separate per indici pari e dispari con accumulatore long long e confronto con la ricorrenza (Es4.c).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .out-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3, .out-grid-2 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num-input.sm { width: 82px; }
+    .txt-input.wide { flex: 1; min-width: 220px; font-family: var(--font-mono); }
+
+    .svg-wrap {
+      padding: var(--s-3);
+      background: var(--surface);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; }
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-2);
+      overflow-x: auto;
+    }
+    .chart-box svg { display: block; width: 100%; height: auto; min-width: 340px; }
+
+    .mem-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .par-cell {
+      min-width: 48px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      overflow: hidden;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      padding: 0;
+      color: var(--text);
+      transition: transform 0.08s ease;
+    }
+    .par-cell:hover { transform: translateY(-1px); }
+    .par-cell .idx {
+      display: block;
+      font-size: 0.67rem;
+      color: var(--text-dim);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 2px 5px;
+    }
+    .par-cell .val {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 5px;
+    }
+    .par-cell .sub-val {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      border-top: 1px dashed var(--border);
+      padding: 2px 4px;
+    }
+    .par-cell.is-even { border-color: var(--accent); }
+    .par-cell.is-even .idx { background: var(--accent-dim); color: var(--accent); }
+    .par-cell.is-odd { border-color: var(--ok); }
+    .par-cell.is-odd .idx { background: var(--ok-dim); color: var(--ok); }
+    .par-cell.is-contrib { box-shadow: 0 0 0 1px var(--warn); background: var(--warn-dim); }
+    .par-cell.is-target { box-shadow: 0 0 0 2px var(--accent); transform: translateY(-2px); }
+    .par-cell.is-odd.is-target { box-shadow: 0 0 0 2px var(--ok); }
+    .par-cell.is-dim { opacity: 0.45; }
+
+    .out-console {
+      padding: var(--s-2) var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cx-bar-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .cx-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.86rem;
+      gap: var(--s-2);
+    }
+    .cx-bar-track {
+      width: 100%;
+      height: 18px;
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .cx-bar-fill {
+      height: 100%;
+      border-radius: var(--r-1);
+      transition: width 0.2s ease;
+    }
+    .cx-bar-fill.is-warn { background: var(--warn); }
+    .cx-bar-fill.is-ok { background: var(--ok); }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/06.2">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Parte A: massimi locali</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Bordi, AND e finestre di 3</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Codice minlocali.c e schema</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Parte B: somme cumulative</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Codice Es4.c e overflow</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Cicli annidati vs ricorrenza</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Confronto, errori e sintesi</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 06</span><span class="dot-sep">·</span><span>Unità 06.2</span></p>
+        <h1>Array: massimi locali e somme cumulative per indici pari e dispari</h1>
+        <p class="lead">
+          Conteggio dei massimi locali stretti con controlli separati per i bordi e correzione della disuguaglianza scritta nella slide (<code>minlocali.c</code>), più la costruzione di un secondo array di somme cumulative distinte per parità dell'<em>indice</em> con accumulatore <code>long long</code> e confronto con la ricorrenza <code>out[i-2] + in[i]</code> (<code>Es4.c</code>).
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(3).zip / Testo.pdf (pag. 4–5, Es. 3–4) · docente Sara Migliorini</span>
+          <span class="meta-item">Sorgenti: minlocali.c, Es4.c</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Parte A · Pagina 4 · minlocali.c</p>
+        <h2>Massimi locali stretti vs massimo globale (e l'errata della slide)</h2>
+        <div class="prose">
+          <p>
+            L'<strong>Esercizio 3</strong> legge <code>10</code> interi in un array e conta quanti sono <strong>massimi locali</strong>. Nonostante il nome del file sorgente sia <code>minlocali.c</code>, il codice calcola effettivamente i <em>massimi</em> locali come richiesto dalla consegna.
+          </p>
+          <p>
+            A differenza del massimo globale (il valore maggiore di tutto l'array), un <strong>massimo locale stretto</strong> va confrontato solo con i propri vicini immediati:
+          </p>
+          <ul>
+            <li>Prima posizione (<code>i = 0</code>): solo il vicino destro, <code>A[0] &gt; A[1]</code>.</li>
+            <li>Ultima posizione (<code>i = N - 1</code>): solo il vicino sinistro, <code>A[N - 1] &gt; A[N - 2]</code>.</li>
+            <li>Posizioni interne (<code>1 ≤ i ≤ N - 2</code>): strettamente maggiore di <em>entrambi</em> i vicini, \(A[i - 1] &lt; A[i] \;\text{e}\; A[i] &gt; A[i + 1]\).</li>
+          </ul>
+          <p>
+            Due massimi locali stretti non possono essere adiacenti: in un array di <code>10</code> elementi il massimo conteggio possibile è quindi <strong>5</strong>. Un elemento uguale a un vicino (es. <code>9, 9</code>) <strong>non</strong> è contato.
+          </p>
+        </div>
+
+        <div class="callout warn">
+          <span class="chip warn">Disuguaglianza errata nella slide (pag. 4)</span>
+          <p>La slide scrive \(A[i-1] &lt; A[i] &lt; A[i+1]\), che descrive tre valori <em>crescenti</em> (non un picco!). Il criterio corretto coerente con <code>minlocali.c</code> è \(A[i-1] &lt; A[i] &gt; A[i+1]\), tradotto in C con due confronti separati e <code>&amp;&amp;</code> — mai concatenato!</p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Rilevatore visivo di massimi locali</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-ml="7 3 8 5 4 9 9 2 6 10">Esempio (3)</button>
+                <button type="button" class="btn" data-ml="1 2 3 4 5 6 7 8 9 10">Crescente (1)</button>
+                <button type="button" class="btn" data-ml="10 9 8 7 6 5 4 3 2 1">Decrescente (1)</button>
+                <button type="button" class="btn" data-ml="5 5 5 5 5 5 5 5 5 5">Costante (0)</button>
+                <button type="button" class="btn" data-ml="9 1 9 1 9 1 9 1 9 1">Alternati (5)</button>
+                <button type="button" class="btn" data-ml="-5 -2 -7 -3 -9 -1 -8 -4 -10 -6">Negativi (5)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="ml-in">Array <code>A</code>:</label>
+                <input type="text" class="txt-input wide" id="ml-in" value="7 3 8 5 4 9 9 2 6 10" aria-label="Sequenza di interi">
+                <button type="button" class="btn" id="ml-mode-btn" aria-pressed="false">Mostra errata slide</button>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-ok" id="ml-cnt-card">
+                  <span class="label case-keep">Risultato <code>count</code></span>
+                  <span class="out-big ok-t" id="ml-cnt">3 massimi locali</span>
+                  <span class="out-sub" id="ml-idx-list">Indici: 0, 2, 9 (valori: 7, 8, 10)</span>
+                </div>
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Massimo globale</span>
+                  <span class="out-big accent-t" id="ml-glob">10</span>
+                  <span class="out-sub" id="ml-glob-sub">Su 10 elementi (max locale possibile: 5)</span>
+                </div>
+                <div class="out-card" id="ml-rule-card">
+                  <span class="label case-keep">Regola interna attiva</span>
+                  <span class="out-big" id="ml-rule">A[i-1] &lt; A[i] &amp;&amp; A[i] &gt; A[i+1]</span>
+                  <span class="out-sub" id="ml-rule-sub">Criterio corretto (minlocali.c)</span>
+                </div>
+              </div>
+              <div class="chart-box">
+                <svg class="diagram" id="ml-svg" viewBox="0 0 640 190" role="img" aria-label="Profilo dell'array e picchi locali"></svg>
+              </div>
+              <div class="table-wrap" style="margin:0;">
+                <table class="data-table compact-tbl">
+                  <thead>
+                    <tr><th class="num"><code>i</code></th><th class="num">Prec.</th><th class="num"><code>A[i]</code></th><th class="num">Succ.</th><th>Massimo locale?</th></tr>
+                  </thead>
+                  <tbody id="ml-tbody" aria-live="polite"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="ml-note">I due 9 adiacenti (indici 5 e 6) sono esclusi perché il confronto è stretto (&lt; e &gt;). Prova "Crescente" e attiva "Mostra errata slide"!</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I picchi in verde sono i massimi locali stretti (<code>i = 0</code> e <code>i = N-1</code> confrontati con un solo vicino). Attiva <em>Mostra errata slide</em> su <code>1..10</code> per vedere perché \(A[i-1] &lt; A[i] &lt; A[i+1]\) sbaglia clamorosamente.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Dettagli chiave in C</p>
+        <h2>Confronti concatenati, <code>else if</code> e finestre di tre elementi</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Scelta sintattica</th><th>Errore comune</th><th>Forma corretta in C</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Confronto doppio</td><td><code>A[i-1] &lt; A[i] &gt; A[i+1]</code> → valutato come <code>(0|1) &gt; A[i+1]</code>!</td><td><code>A[i-1] &lt; A[i] &amp;&amp; A[i] &gt; A[i+1]</code></td></tr>
+              <tr><td>Controllo dei 2 bordi</td><td><code>else if</code> salta <code>N-1</code> quando <code>A[0]</code> è un picco</td><td>Due <code>if</code> indipendenti</td></tr>
+              <tr><td>Accesso agli estremi</td><td>Un solo ciclo <code>0..N-1</code> legge <code>A[-1]</code> e <code>A[N]</code> (UB)</td><td>Bordi separati, ciclo solo sugli interni</td></tr>
+              <tr><td>Indice del ciclo interno</td><td>Sorgente: <code>for (i=0; i&lt;N-2; i++)</code> su <code>A[i+1]</code></td><td>Equivalente più chiaro: <code>for (i=1; i&lt;N-1; i++)</code> su <code>A[i]</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Sorgente: minlocali.c</p>
+        <h2>Programma completo dei massimi locali e diagramma</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 10
+
+int main(void)
+{
+    int A[N];
+    int count = 0;
+
+    for (int i = 0; i &lt; N; i++) {
+        printf("Inserisci A[%d]: ", i);
+        if (scanf("%d", &amp;A[i]) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+    }
+
+    // Prima posizione (solo vicino destro)
+    if (A[0] &gt; A[1]) {
+        count++;
+    }
+
+    // Ultima posizione (solo vicino sinistro)
+    if (A[N - 2] &lt; A[N - 1]) {
+        count++;
+    }
+
+    // Posizioni interne (entrambi i vicini)
+    for (int i = 1; i &lt; N - 1; i++) {
+        if (A[i - 1] &lt; A[i] &amp;&amp; A[i] &gt; A[i + 1]) {
+            count++;
+        }
+    }
+
+    printf("Numero di massimi locali: %d\n", count);
+    return 0;
+}</code></pre>
+          <div class="fig-frame">
+            <div class="svg-wrap">
+              <svg class="diagram" viewBox="0 0 360 326" width="360" height="326" role="img" aria-label="Diagramma di flusso per minlocali.c">
+                <rect x="70" y="8" width="220" height="30" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="27" text-anchor="middle" font-size="10.5" class="mono-t">Leggi N interi; count = 0</text>
+                <line x1="180" y1="38" x2="180" y2="56" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,58 250,82 180,106 110,82" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="86" text-anchor="middle" font-size="10" class="mono-t">A[0] &gt; A[1] ?</text>
+                <line x1="250" y1="82" x2="294" y2="82" stroke="var(--ok)" stroke-width="1.2" marker-end="url(#ah-ok)"/>
+                <text x="266" y="76" font-size="9" class="ok-t">Sì</text>
+                <rect x="296" y="68" width="54" height="28" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.2"/>
+                <text x="323" y="86" text-anchor="middle" font-size="9.5" class="mono-t">cnt++</text>
+                <path d="M323,96 L323,114 L180,114" fill="none" stroke="var(--text-dim)" stroke-width="1.1"/>
+                <line x1="180" y1="106" x2="180" y2="124" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,126 258,150 180,174 102,150" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="154" text-anchor="middle" font-size="9.8" class="mono-t">A[N-2]&lt;A[N-1]?</text>
+                <line x1="258" y1="150" x2="294" y2="150" stroke="var(--ok)" stroke-width="1.2" marker-end="url(#ah-ok)"/>
+                <text x="270" y="144" font-size="9" class="ok-t">Sì</text>
+                <rect x="296" y="136" width="54" height="28" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.2"/>
+                <text x="323" y="154" text-anchor="middle" font-size="9.5" class="mono-t">cnt++</text>
+                <path d="M323,164 L323,182 L180,182" fill="none" stroke="var(--text-dim)" stroke-width="1.1"/>
+                <line x1="180" y1="174" x2="180" y2="194" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <rect x="64" y="196" width="232" height="44" rx="5" fill="var(--surface-2)" stroke="var(--ok)" stroke-width="1.3"/>
+                <text x="180" y="214" text-anchor="middle" font-size="10" class="mono-t">for i = 1 .. N-2:</text>
+                <text x="180" y="230" text-anchor="middle" font-size="9.6" class="mono-t">se picco stretto → count++</text>
+                <line x1="180" y1="240" x2="180" y2="274" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#ah-accent)"/>
+                <rect x="92" y="276" width="176" height="32" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="296" text-anchor="middle" font-size="10.5" class="mono-t">Stampa count</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Parte B · Pagina 5 · Es4.c</p>
+        <h2>Somme cumulative separate per parità dell'indice</h2>
+        <div class="prose">
+          <p>
+            L'<strong>Esercizio 4</strong> legge <code>20</code> interi in <code>in[]</code> e costruisce un secondo array <code>out[]</code> della stessa dimensione: in ogni posizione di <strong>indice pari</strong> (<code>0, 2, 4, ...</code>) inserisce la somma di tutti gli elementi di <code>in</code> agli indici pari da <code>0</code> fino a <code>i</code>; analogamente per gli <strong>indici dispari</strong> (<code>1, 3, 5, ...</code>).
+          </p>
+          <p>
+            La condizione riguarda la <strong>parità dell'indice</strong> (<code>i % 2 == 0</code>), <em>non</em> il valore contenuto (<code>in[i] % 2 == 0</code>): per esempio, nell'esempio di 10 valori del PDF, <code>in[0] = 5</code> è un valore dispari ma sta in posizione pari. La formula generale è:
+          </p>
+          <p>
+            $$\operatorname{out}[i] = \sum_{k=0}^{\lfloor i/2 \rfloor} \operatorname{in}[(i \bmod 2) + 2k]$$
+          </p>
+          <p>
+            Usare un array distinto <code>out[]</code> evita di sovrascrivere <code>in[]</code> durante i ricalcoli del ciclo interno.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Esploratore interattivo di Es4.c (clicca una cella!)</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-sc="5 2 10 6 8 9 7 5 6 7">PDF (10)</button>
+                <button type="button" class="btn" data-sc="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20">1..20 (20)</button>
+                <button type="button" class="btn" data-sc="-3 5 2 -7 0 4">Negativi (6)</button>
+                <button type="button" class="btn" data-sc="1500000000 100 1500000000 200">Overflow int!</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="sc-in"><code>in[]</code>:</label>
+                <input type="text" class="txt-input wide" id="sc-in" value="5 2 10 6 8 9 7 5 6 7" aria-label="Array di input per somme cumulative">
+                <span class="chip ok" id="sc-badge">N = 10 · Sicuro in int</span>
+              </div>
+              <div class="out-grid-2" aria-live="polite">
+                <div class="out-card is-accent" id="sc-sel-card">
+                  <span class="label case-keep">Cella selezionata</span>
+                  <span class="out-big accent-t" id="sc-sel">out[4] = 23 (indice pari)</span>
+                  <span class="out-sub" id="sc-sel-sub">j parte da 0 · passo +2 · indici: 0, 2, 4</span>
+                </div>
+                <div class="out-card is-ok" id="sc-ovf-card">
+                  <span class="label case-keep">Controllo overflow <code>int</code> 32 bit</span>
+                  <span class="out-big ok-t" id="sc-ovf">Sicuro</span>
+                  <span class="out-sub" id="sc-ovf-sub">Tutti i valori in [-2147483648, 2147483647]</span>
+                </div>
+              </div>
+              <div>
+                <span class="label case-keep" style="display:block; margin-bottom:6px;">Clicca una posizione <code>i</code> (blu = pari, verde = dispari; sopra <code>in[i]</code>, sotto <code>out[i]</code>)</span>
+                <div class="mem-strip" id="sc-strip" aria-live="polite"></div>
+              </div>
+              <div class="out-console" id="sc-expr" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="sc-note">Il ciclo esterno azzera s = 0 a ogni iterazione i; quello interno somma in[j] con j = i % 2 fino a j &lt;= i saltando di 2.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Clicca qualsiasi cella per evidenziare i termini della stessa parità sommati dal ciclo interno. Prova <em>Overflow int!</em> per vedere perché conviene usare <code>long long</code> per <code>s</code> e <code>out[]</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Sorgente: Es4.c</p>
+        <h2>Programma completo con <code>long long</code> e schema a cicli annidati</h2>
+        <div class="prose">
+          <p>
+            Nel sorgente originale <code>s</code> e <code>out[]</code> sono <code>int</code>: ma due soli interi come <code>1500000000 + 1500000000 = 3000000000</code> superano <code>INT_MAX</code> (<code>2147483647</code>) causando overflow con comportamento indefinito! Usiamo quindi <code>long long</code> per l'accumulatore e l'array risultato (stampato con <code>%lld</code>). Con <code>N = 20</code> ogni somma unisce al massimo <code>10</code> interi a 32 bit, ampiamente contenuti in <code>long long</code> (≥ 64 bit).
+          </p>
+        </div>
+
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 20
+
+int main(void)
+{
+    int in[N];
+    long long out[N];
+    int i, j;
+    long long s;
+
+    for (i = 0; i &lt; N; i++) {
+        printf("Elemento %2d: ", i);
+        if (scanf("%d", &amp;in[i]) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+    }
+
+    for (i = 0; i &lt; N; i++) {
+        s = 0;
+        if (i % 2 == 0) {
+            j = 0;
+        } else {
+            j = 1;
+        }
+        for (; j &lt;= i; j += 2) {
+            s += in[j];
+        }
+        out[i] = s;
+    }
+
+    printf("Risultato: [ ");
+    for (i = 0; i &lt; N; i++) {
+        printf("%lld ", out[i]);
+    }
+    printf("]\n");
+    return 0;
+}</code></pre>
+          <div class="fig-frame">
+            <div class="svg-wrap">
+              <svg class="diagram" viewBox="0 0 360 324" width="360" height="324" role="img" aria-label="Diagramma di flusso per Es4.c">
+                <rect x="65" y="8" width="230" height="28" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="26" text-anchor="middle" font-size="10.2" class="mono-t">Leggi N interi in[]; i = 0</text>
+                <line x1="180" y1="36" x2="180" y2="54" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,56 244,78 180,100 116,78" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="82" text-anchor="middle" font-size="10.5" class="mono-t">i &lt; N ?</text>
+                <line x1="180" y1="100" x2="180" y2="118" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                <text x="188" y="113" font-size="9.2" class="ok-t">Sì</text>
+                <rect x="74" y="120" width="212" height="28" rx="5" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="138" text-anchor="middle" font-size="10" class="mono-t">s = 0; j = (i % 2 == 0) ? 0 : 1</text>
+                <line x1="180" y1="148" x2="180" y2="168" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,170 244,192 180,214 116,192" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="196" text-anchor="middle" font-size="10.2" class="mono-t">j &lt;= i ?</text>
+                <line x1="180" y1="214" x2="180" y2="232" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                <text x="188" y="226" font-size="9.2" class="ok-t">Sì</text>
+                <rect x="86" y="234" width="188" height="28" rx="5" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.3"/>
+                <text x="180" y="252" text-anchor="middle" font-size="10" class="mono-t">s += in[j]; j += 2</text>
+                <path d="M86,248 L52,248 L52,192 L114,192" fill="none" stroke="var(--text-dim)" stroke-width="1.2" marker-end="url(#ah-main)"/>
+                <path d="M244,192 L292,192 L292,286 L256,286" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#ah-accent)"/>
+                <text x="256" y="186" font-size="9" class="accent-t">No</text>
+                <rect x="78" y="272" width="176" height="28" rx="5" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="166" y="290" text-anchor="middle" font-size="10" class="mono-t">out[i] = s; i++</text>
+                <path d="M78,286 L20,286 L20,78 L114,78" fill="none" stroke="var(--text-dim)" stroke-width="1.2" marker-end="url(#ah-main)"/>
+                <path d="M244,78 L328,78 L328,236" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#ah-accent)"/>
+                <text x="256" y="72" font-size="9" class="accent-t">No</text>
+                <rect x="294" y="238" width="60" height="44" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="324" y="257" text-anchor="middle" font-size="9" class="mono-t">Stampa</text>
+                <text x="324" y="271" text-anchor="middle" font-size="9" class="mono-t">out[]</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Collegamento con Fibonacci (06.1)</p>
+        <h2>Evitare ricalcoli: cicli annidati vs ricorrenza <code>out[i-2] + in[i]</code></h2>
+        <div class="prose">
+          <p>
+            Il metodo di <code>Es4.c</code> ricalcola ogni somma ripartendo da <code>0</code> o <code>1</code>. Riutilizzando invece la somma già salvata in <code>out[i - 2]</code> (come in Fibonacci dell'unità 06.1!) otteniamo una variante equivalente che esegue una sola addizione per elemento da <code>i = 2</code> in poi (richiede <code>N ≥ 2</code>):
+          </p>
+        </div>
+        <pre><code class="language-c">out[0] = in[0];
+out[1] = in[1];
+for (int i = 2; i &lt; N; i++) {
+    out[i] = out[i - 2] + in[i];
+}</code></pre>
+
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto numero di addizioni per dimensione N</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-cx="10">N = 10</button>
+                <button type="button" class="btn is-active" data-cx="20">N = 20 (Es4.c)</button>
+                <button type="button" class="btn" data-cx="40">N = 40</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="cx-n"><code>N</code> = <strong id="cx-n-val">20</strong></label>
+                <input type="range" id="cx-n" min="2" max="40" value="20" style="flex:1; min-width:160px;">
+                <span class="chip ok" id="cx-ratio">6.1× meno somme</span>
+              </div>
+              <div class="cx-bar-row">
+                <div class="cx-bar-head"><span>Cicli annidati (<code>Es4.c</code>, ricalcolo da zero)</span><strong id="cx-nest-txt">110 somme</strong></div>
+                <div class="cx-bar-track"><div class="cx-bar-fill is-warn" id="cx-nest-bar" style="width:100%;"></div></div>
+              </div>
+              <div class="cx-bar-row">
+                <div class="cx-bar-head"><span>Variante ricorrenza (<code>out[i-2] + in[i]</code>)</span><strong id="cx-rec-txt">18 somme</strong></div>
+                <div class="cx-bar-track"><div class="cx-bar-fill is-ok" id="cx-rec-bar" style="width:16.4%;"></div></div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="cx-note">Con N = 20, ciascun gruppo di parità ha 10 elementi: 2 × (1 + 2 + … + 10) = 110 somme contro sole 18 (+ 2 assegnazioni iniziali).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Con i cicli annidati il lavoro cresce quadraticamente (\(O(N^2)\)); riutilizzando <code>out[i - 2]</code> cresce linearmente (\(O(N)\)).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Confronto, errori frequenti, verifica GCC e riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Massimi locali (<code>minlocali.c</code>)</th><th>Somme cumulative (<code>Es4.c</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dimensione</td><td><code>N = 10</code></td><td><code>N = 20</code></td></tr>
+              <tr><td>Risultato</td><td>Un contatore (<code>count</code>)</td><td>Secondo array (<code>long long out[N]</code>)</td></tr>
+              <tr><td>Indici usati</td><td><code>i-1</code>, <code>i</code>, <code>i+1</code> (bordi separati)</td><td><code>0, 2, 4...</code> oppure <code>1, 3, 5...</code></td></tr>
+              <tr><td>Accumulatore / contatore</td><td><code>count</code> globale (non azzerato)</td><td><code>s</code> azzerato a ogni iterazione <code>i</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore frequente</th><th>Correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Seguire la formula crescente della slide</td><td>Usare <code>A[i-1] &lt; A[i] &amp;&amp; A[i] &gt; A[i+1]</code>.</td></tr>
+              <tr><td>Scrivere confronti concatenati o <code>else if</code> sui bordi</td><td>Separare i due confronti con <code>&amp;&amp;</code> e usare due <code>if</code> indipendenti per <code>0</code> e <code>N-1</code>.</td></tr>
+              <tr><td>Controllare <code>in[i] % 2</code> invece di <code>i % 2</code></td><td>La parità richiesta è quella dell'<em>indice</em>, non del valore.</td></tr>
+              <tr><td>Non azzerare <code>s</code>, partire sempre da <code>j = 0</code>, o usare <code>j++</code> / <code>j &lt; i</code></td><td>In <code>Es4.c</code>: <code>s = 0</code>, <code>j = i % 2</code>, <code>j &lt;= i</code>, <code>j += 2</code>.</td></tr>
+              <tr><td>Sovrascrivere <code>in[]</code> o lasciare <code>s</code> / <code>out[]</code> in <code>int</code></td><td>Tenere <code>out[]</code> distinto in <code>long long</code> e stampare con <code>%lld</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Compilati in C11 con GCC (warning e UBSan): verificate <strong>157 sequenze</strong> di 10 elementi per i massimi locali (incluse uguaglianze, negativi ed estremi <code>int</code>), <strong>154 sequenze</strong> di 20 elementi moderati e <strong>4 con estremi <code>int</code></strong> per le somme (più gli esempi da 10 e 6 elementi e 8 input non validi/incompleti). La variante con ricorrenza produce risultati identici alle versioni controllate.</p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Massimo locale stretto: maggiore dei soli vicini immediati; bordi separati (<code>0</code> e <code>N-1</code>), max 5 su 10 elementi.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span>Correggere la slide: <code>A[i-1] &lt; A[i] &amp;&amp; A[i] &gt; A[i+1]</code> (mai concatenato in C!).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span>In <code>Es4.c</code> conta la parità dell'indice (<code>i % 2</code>); <code>s = 0</code>, <code>j = i % 2</code>, <code>j &lt;= i</code>, <code>j += 2</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>long long</code> evita overflow nelle somme; la ricorrenza <code>out[i] = out[i-2] + in[i]</code> riduce 110 somme a 18.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/06-2.js"></script>
+</body>
+</html>

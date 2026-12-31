@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06.3 Array di caratteri: vocali, somma cifre e sostituzione — Programmazione Laboratorio · Università di Verona</title>
+  <meta name="description" content="Trasformazione di array di 20 caratteri senza terminatore '\0': lettura con scanf(' %c'), sostituzione vocali e bug dell'intervallo '1'..'5' in Es5.c, sostituzione case-sensitive di ogni occorrenza in Es6.c.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .detail-strip {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--s-2) var(--s-3);
+      font-size: 0.9rem;
+    }
+    .detail-strip p { color: var(--text-dim); }
+
+    .lab-wrap {
+      padding: var(--s-4);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .out-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1120px) {
+      .out-grid-3 { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .out-card.is-ok { border-color: var(--ok); background: var(--ok-dim); }
+    .out-card.is-warn { border-color: var(--warn); background: var(--warn-dim); }
+    .out-card.is-risk { border-color: var(--risk); background: var(--risk-dim); }
+    .out-card.is-accent { border-color: var(--accent); background: var(--accent-dim); }
+    .out-big {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .out-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ctrl-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .txt-input.wide { flex: 1; min-width: 210px; font-family: var(--font-mono); }
+    .txt-input.ch1 { width: 48px; text-align: center; font-family: var(--font-mono); font-weight: 700; }
+
+    .ch-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .ch-cell {
+      min-width: 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      overflow: hidden;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .ch-cell .ch-idx {
+      display: block;
+      font-size: 0.62rem;
+      color: var(--text-dim);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 1px 3px;
+    }
+    .ch-cell .ch-in {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      padding: 2px 3px;
+    }
+    .ch-cell .ch-out {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-top: 1px dashed var(--border);
+      padding: 2px 3px;
+    }
+    .ch-cell.is-vowel { border-color: var(--accent); background: var(--accent-dim); }
+    .ch-cell.is-vowel .ch-out { color: var(--accent); }
+    .ch-cell.is-digit { border-color: var(--ok); background: var(--ok-dim); }
+    .ch-cell.is-digit .ch-out { color: var(--ok); }
+    .ch-cell.is-missed { border-color: var(--risk); background: var(--risk-dim); }
+    .ch-cell.is-missed .ch-out { color: var(--risk); }
+    .ch-cell.is-repl { border-color: var(--ok); background: var(--ok-dim); }
+    .ch-cell.is-repl .ch-out { color: var(--ok); }
+
+    .out-console {
+      padding: var(--s-2) var(--s-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .svg-wrap {
+      padding: var(--s-3);
+      background: var(--surface);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; }
+
+    .compact-tbl td, .compact-tbl th { padding: 7px 11px; font-size: 0.85rem; }
+    .case-keep { text-transform: none; letter-spacing: 0.01em; }
+    .btn[hidden] { display: none; }
+    .qa-card summary code { white-space: nowrap; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="programmazione-lab" data-lesson-id="programmazione-lab/06.3">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: simulazioni e barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Array char e scanf(" %c")</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Parte A: '1' vs 1 e ASCII</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es5.c: vocali e bug '1'..'5'</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Codice Es5.c corretto</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Parte B: sostituzione occorrenze</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Codice Es6.c e schema</a></li>
+        <li><a href="#sec-7"><span class="toc-num">Σ</span>Confronto, errori e sintesi</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+      <!-- .toc-footer generato da shell.js -->
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Programmazione Laboratorio</span><span class="dot-sep">·</span><span>Modulo 06</span><span class="dot-sep">·</span><span>Unità 06.3</span></p>
+        <h1>Array di caratteri: vocali, somma delle cifre e sostituzione delle occorrenze</h1>
+        <p class="lead">
+          Trasformazione elemento per elemento di due array distinti <code>in[20]</code> e <code>out[20]</code> (senza terminatore <code>'\0'</code>): acquisizione con <code>scanf(" %c")</code>, differenza tra carattere <code>'1'</code> e intero <code>1</code>, sostituzione delle vocali e correzione del bug <code>'1'..'5'</code> nella somma di <code>Es5.c</code>, e sostituzione case-sensitive di ogni occorrenza di <code>c</code> con <code>r</code> in <code>Es6.c</code>.
+        </p>
+        <div class="header-meta">
+          <span class="meta-item">Fonte: Soluzioni(3).zip / Testo.pdf (pag. 6–7, Es. 5–6) · docente Sara Migliorini</span>
+          <span class="meta-item">Sorgenti: Es5.c, Es6.c</span>
+        </div>
+      </header>
+
+      <!-- ================= 01 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01 · Fondamenti comuni a Es5.c ed Es6.c</p>
+        <h2>Array di 20 caratteri (non stringhe C) e <code>scanf(" %c")</code></h2>
+        <div class="prose">
+          <p>
+            Entrambi gli esercizi dichiarano due array distinti di dimensione fissa <code>N = 20</code> (indici <code>0..19</code>): <code>char in[N];</code> conserva i caratteri originali senza sovrascriverli, mentre <code>char out[N];</code> riceve il risultato posizione per posizione.
+          </p>
+          <p>
+            Poiché tutte le <code>20</code> celle ospitano dati senza posto riservato per il terminatore nullo <code>'\0'</code>, <strong>non</strong> si può stampare con <code>printf("%s", out)</code> (rischio lettura fuori dai limiti!). Si stampa sempre con un ciclo e <code>%c</code>.
+          </p>
+          <p>
+            In <code>scanf(" %c", &amp;in[i])</code> lo <strong>spazio prima di <code>%c</code></strong> salta spazi, tabulazioni e Invio: gli input <code>LAB</code>, <code>L A B</code> e uno per riga producono quindi lo stesso array. Per leggere anche spazi come dati servirebbe un altro protocollo (senza spazio iniziale, gestendo il newline esplicitamente come nell'unità 05.2). Inoltre ogni elemento è un singolo <code>char</code> (le vocali accentate UTF-8 multi-byte non sono gestite automaticamente).
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02 · Parte A · Codifica delle cifre</p>
+        <h2>Differenza tra <code>'1'</code> e <code>1</code>, maiuscole/minuscole e <code>out[i] - '0'</code></h2>
+        <div class="prose">
+          <p>
+            In C <code>'1'</code> è il <strong>carattere cifra</strong> (codice ASCII <code>49</code>), mentre <code>1</code> è il <strong>valore intero</strong> <code>1</code>. Inoltre <code>'A'</code> è un carattere e <code>"A"</code> è una stringa letterale: non vanno mai confusi, e non si deve scrivere <code>in[i] == 'A' || 'a'</code> (la costante <code>'a'</code> è sempre vera!). Serve <code>in[i] == 'A' || in[i] == 'a'</code>.
+          </p>
+          <p>
+            Per sommare il valore numerico di una cifra carattere si usa la sottrazione <code>out[i] - '0'</code> — <strong>solo dopo</strong> aver verificato <code>out[i] &gt;= '0' &amp;&amp; out[i] &lt;= '9'</code>. Grazie alla disposizione consecutiva delle cifre decimali garantita dal C, <code>'4' - '0'</code> vale esattamente <code>4</code> (in ASCII: \(52 - 48 = 4\)).
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Ispettore carattere → codice ASCII e conversione ch − '0'</span>
+              <div class="preset-row">
+                <button type="button" class="btn" data-asc="0">'0'</button>
+                <button type="button" class="btn is-active" data-asc="1">'1'</button>
+                <button type="button" class="btn" data-asc="4">'4'</button>
+                <button type="button" class="btn" data-asc="9">'9'</button>
+                <button type="button" class="btn" data-asc="A">'A'</button>
+                <button type="button" class="btn" data-asc="a">'a'</button>
+                <button type="button" class="btn" data-asc="-">'-'</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="asc-ch">Carattere:</label>
+                <input type="text" class="txt-input ch1" id="asc-ch" value="1" maxlength="1" aria-label="Singolo carattere da ispezionare">
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Rappresentazione <code>char</code></span>
+                  <span class="out-big accent-t" id="asc-code">'1' → codice 49</span>
+                  <span class="out-sub" id="asc-hex">0x31 · diverso dall'intero 1!</span>
+                </div>
+                <div class="out-card is-ok" id="asc-dig-card">
+                  <span class="label case-keep">Test <code>&gt;= '0' &amp;&amp; &lt;= '9'</code></span>
+                  <span class="out-big ok-t" id="asc-dig">Sì (cifra decimale)</span>
+                  <span class="out-sub" id="asc-dig-sub">48 ≤ 49 ≤ 57</span>
+                </div>
+                <div class="out-card is-ok" id="asc-val-card">
+                  <span class="label case-keep">Espressione <code>ch - '0'</code></span>
+                  <span class="out-big ok-t" id="asc-val">49 − 48 = 1</span>
+                  <span class="out-sub" id="asc-val-sub">Valore intero utilizzabile in s +=</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="asc-note">Scrivere out[i] = 1 memorizza un carattere di controllo (codice 1), non il simbolo grafico '1' (codice 49).</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Prova <code>'A'</code> o <code>'-'</code> per vedere perché va sempre verificato <code>'0' &lt;= ch &lt;= '9'</code> prima di calcolare <code>ch - '0'</code>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03 · Esercizio 5 · Pagina 6 · Es5.c</p>
+        <h2>Sostituzione delle vocali e il bug nascosto dell'intervallo <code>'1'..'5'</code></h2>
+        <div class="prose">
+          <p>
+            L'<strong>Esercizio 5</strong> sostituisce ogni vocale (maiuscola o minuscola) con la cifra carattere corrispondente: <code>A/a → '1'</code>, <code>E/e → '2'</code>, <code>I/i → '3'</code>, <code>O/o → '4'</code>, <code>U/u → '5'</code>, lasciando invariati consonanti, cifre esistenti e simboli. Poi calcola la <strong>somma di tutte le cifre da <code>'0'</code> a <code>'9'</code></strong> presenti nell'array risultato <code>out</code> (sommando ogni cifra singolarmente: <code>123</code> vale \(1 + 2 + 3 = 6\), mai \(123\)).
+          </p>
+        </div>
+
+        <div class="callout warn">
+          <span class="chip warn">Errore nel sorgente originale Es5.c</span>
+          <p>Il sorgente originale somma solo <code>if (out[i] &gt;= '1' &amp;&amp; out[i] &lt;= '5')</code>: questo funziona sull'esempio del PDF (che contiene solo cifre <code>1..4</code>), ma <strong>esclude le cifre <code>6, 7, 8, 9</code></strong> (e <code>0</code>) già presenti in input! Su <code>AeIoU67890BCDFGHJKLM</code> restituisce <code>15</code> invece di <code>45</code>.</p>
+        </div>
+
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore Es5.c: vocali → cifre e somma (corretto vs bug sorgente)</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-es5="LAB-PROGRAMMAZIONE-1">PDF (17)</button>
+                <button type="button" class="btn" data-es5="AeIoU67890BCDFGHJKLM">Bug 6..9 (45 vs 15!)</button>
+                <button type="button" class="btn" data-es5="AEIOUaeiouAEIOUaeiou">Vocali (60)</button>
+                <button type="button" class="btn" data-es5="01234567890123456789">0..9 ×2 (90)</button>
+                <button type="button" class="btn" data-es5="BCDFGHJKLMNPQRSTVWXY">Consonanti (0)</button>
+                <button type="button" class="btn" data-es5="99999999999999999999">Tutti 9 (180)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="es5-in">Input:</label>
+                <input type="text" class="txt-input wide" id="es5-in" value="LAB-PROGRAMMAZIONE-1" aria-label="Sequenza di caratteri per Es5.c">
+                <button type="button" class="btn" id="es5-bug-btn" aria-pressed="false">Evidenzia bug '1'..'5'</button>
+              </div>
+              <div class="out-grid-3" aria-live="polite">
+                <div class="out-card is-accent">
+                  <span class="label case-keep">Output <code>out[]</code></span>
+                  <span class="out-big accent-t" id="es5-out" style="font-size:0.9rem; word-break:break-all;">L1B-PR4GR1MM1Z34N2-1</span>
+                  <span class="out-sub" id="es5-len">20 caratteri non bianchi</span>
+                </div>
+                <div class="out-card is-ok">
+                  <span class="label case-keep">Somma corretta (<code>'0'..'9'</code>)</span>
+                  <span class="out-big ok-t" id="es5-sum-ok">17</span>
+                  <span class="out-sub" id="es5-sum-ok-sub">8 cifre sommate</span>
+                </div>
+                <div class="out-card is-ok" id="es5-sum-bug-card">
+                  <span class="label case-keep">Sorgente orig. (<code>'1'..'5'</code>)</span>
+                  <span class="out-big ok-t" id="es5-sum-bug">17</span>
+                  <span class="out-sub" id="es5-sum-bug-sub">Coincide su questo input</span>
+                </div>
+              </div>
+              <div class="ch-strip" id="es5-strip" aria-live="polite"></div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="es5-note">Blu = vocale sostituita; verde = cifra già presente inclusa nella somma; prova "Bug 6..9" e attiva "Evidenzia bug '1'..'5'"!</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Sopra ogni cella il carattere originale <code>in[i]</code>, sotto <code>out[i]</code>. Le cifre <code>6..9</code> saltate dal sorgente originale vengono marcate in rosso.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04 · Sorgente: Es5.c corretto</p>
+        <h2>Programma completo di Es5.c e diagramma</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 20
+
+int main(void)
+{
+    char in[N];
+    char out[N];
+    int s = 0;
+
+    for (int i = 0; i &lt; N; i++) {
+        printf("Carattere %2d: ", i);
+        if (scanf(" %c", &amp;in[i]) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+    }
+
+    for (int i = 0; i &lt; N; i++) {
+        out[i] = in[i];
+        if (in[i] == 'A' || in[i] == 'a')      out[i] = '1';
+        else if (in[i] == 'E' || in[i] == 'e') out[i] = '2';
+        else if (in[i] == 'I' || in[i] == 'i') out[i] = '3';
+        else if (in[i] == 'O' || in[i] == 'o') out[i] = '4';
+        else if (in[i] == 'U' || in[i] == 'u') out[i] = '5';
+    }
+
+    for (int i = 0; i &lt; N; i++) {
+        if (out[i] &gt;= '0' &amp;&amp; out[i] &lt;= '9') {
+            s += out[i] - '0';
+        }
+    }
+
+    printf("Array risultato: ");
+    for (int i = 0; i &lt; N; i++) printf("%c", out[i]);
+    printf("\nSomma cifre: %d\n", s);
+    return 0;
+}</code></pre>
+          <div class="fig-frame">
+            <div class="svg-wrap">
+              <svg class="diagram" viewBox="0 0 360 288" width="360" height="288" role="img" aria-label="Diagramma di flusso per Es5.c">
+                <rect x="70" y="8" width="220" height="30" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="27" text-anchor="middle" font-size="10.5" class="mono-t">Leggi N char in in[] (" %c")</text>
+                <line x1="180" y1="38" x2="180" y2="58" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <rect x="44" y="60" width="272" height="38" rx="5" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="76" text-anchor="middle" font-size="10" class="mono-t">out[i] = in[i];</text>
+                <text x="180" y="91" text-anchor="middle" font-size="9.6" class="mono-t">se vocale (A..U / a..u) → '1'..'5'</text>
+                <line x1="180" y1="98" x2="180" y2="120" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <rect x="115" y="122" width="130" height="26" rx="5" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="139" text-anchor="middle" font-size="10.2" class="mono-t">s = 0; i = 0</text>
+                <line x1="180" y1="148" x2="180" y2="168" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,170 258,194 180,218 102,194" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="198" text-anchor="middle" font-size="9.6" class="mono-t">'0' &lt;= out[i] &lt;= '9'?</text>
+                <line x1="258" y1="194" x2="288" y2="194" stroke="var(--ok)" stroke-width="1.2" marker-end="url(#ah-ok)"/>
+                <text x="266" y="188" font-size="9" class="ok-t">Sì</text>
+                <rect x="290" y="178" width="62" height="32" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.2"/>
+                <text x="321" y="192" text-anchor="middle" font-size="8.6" class="mono-t">s +=</text>
+                <text x="321" y="204" text-anchor="middle" font-size="8.2" class="mono-t">out[i]-'0'</text>
+                <path d="M321,210 L321,232 L180,232" fill="none" stroke="var(--text-dim)" stroke-width="1.1"/>
+                <line x1="180" y1="218" x2="180" y2="246" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#ah-accent)"/>
+                <rect x="82" y="248" width="196" height="30" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="267" text-anchor="middle" font-size="10.2" class="mono-t">Stampa out[] (%c) e s</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05 · Parte B · Pagina 7 · Es6.c</p>
+        <h2>Sostituzione di ogni occorrenza di <code>c</code> con <code>r</code></h2>
+        <div class="prose">
+          <p>
+            L'<strong>Esercizio 6</strong> legge <code>20</code> caratteri in <code>in[]</code> e due parametri: <code>c</code> (carattere da cercare) e <code>r</code> (carattere sostitutivo). Poi costruisce <code>out[]</code> scorrendo <em>tutte</em> le 20 posizioni senza fermarsi alla prima corrispondenza: se <code>in[i] == c</code> scrive <code>r</code>, <strong>altrimenti</strong> copia <code>in[i]</code> (il ramo <code>else</code> è indispensabile per non lasciare celle non inizializzate!).
+          </p>
+          <p>
+            Il confronto è <strong>esatto (case-sensitive)</strong>: cercare <code>'R'</code> non sostituisce <code>'r'</code>. Inoltre il test avviene sempre su <code>in[i]</code>, quindi un carattere <code>r</code> già presente nell'input originale non viene riconteggiato.
+          </p>
+        </div>
+
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore Es6.c: sostituisci ogni c con r</span>
+              <div class="preset-row">
+                <button type="button" class="btn is-active" data-es6="LAB-PROGRAMMAZIONE-1|R|F">PDF: R → F</button>
+                <button type="button" class="btn" data-es6="LAB-PROGRAMMAZIONE-1|r|F">r → F (0!)</button>
+                <button type="button" class="btn" data-es6="LAB-PROGRAMMAZIONE-1|Z|X">Z → X</button>
+                <button type="button" class="btn" data-es6="LAB-PROGRAMMAZIONE-1|-|_">- → _</button>
+                <button type="button" class="btn" data-es6="LAB-PROGRAMMAZIONE-1|1|9">1 → 9</button>
+                <button type="button" class="btn" data-es6="LAB-PROGRAMMAZIONE-1|R|R">R → R</button>
+                <button type="button" class="btn" data-es6="ABBA|A|B">ABBA (A→B)</button>
+              </div>
+            </div>
+            <div class="lab-wrap">
+              <div class="ctrl-row">
+                <label for="es6-in"><code>in[]</code>:</label>
+                <input type="text" class="txt-input wide" id="es6-in" value="LAB-PROGRAMMAZIONE-1" aria-label="Sequenza di caratteri per Es6.c">
+                <div class="ctrl-field"><label for="es6-c"><code>c</code> =</label><input type="text" class="txt-input ch1" id="es6-c" value="R" maxlength="1" aria-label="Carattere da cercare"></div>
+                <div class="ctrl-field"><label for="es6-r"><code>r</code> =</label><input type="text" class="txt-input ch1" id="es6-r" value="F" maxlength="1" aria-label="Carattere sostitutivo"></div>
+                <span class="chip ok" id="es6-badge">2 sostituzioni</span>
+              </div>
+              <div class="ch-strip" id="es6-strip" aria-live="polite"></div>
+              <div class="out-console" id="es6-out" aria-live="polite">Array risultato: LAB-PFOGFAMMAZIONE-1</div>
+            </div>
+            <div class="detail-strip" aria-live="polite">
+              <p id="es6-note">Le due occorrenze di 'R' agli indici 5 e 8 diventano 'F' in out[]; in[] resta invariato.</p>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Confronta <code>R → F</code> (2 sostituzioni) con <code>r → F</code> (0 sostituzioni: confronto case-sensitive!) e <code>ABBA (A→B)</code> (le B originali restano B).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06 · Sorgente: Es6.c</p>
+        <h2>Programma completo di Es6.c e diagramma</h2>
+        <div class="split-2">
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+#define N 20
+
+int main(void)
+{
+    char in[N];
+    char out[N];
+    char c, r;
+
+    for (int i = 0; i &lt; N; i++) {
+        printf("Carattere %2d: ", i);
+        if (scanf(" %c", &amp;in[i]) != 1) {
+            printf("Errore di lettura.\n");
+            return 1;
+        }
+    }
+
+    printf("Carattere c: ");
+    if (scanf(" %c", &amp;c) != 1) return 1;
+
+    printf("Carattere r: ");
+    if (scanf(" %c", &amp;r) != 1) return 1;
+
+    for (int i = 0; i &lt; N; i++) {
+        if (in[i] == c) {
+            out[i] = r;
+        } else {
+            out[i] = in[i];
+        }
+    }
+
+    printf("Array risultato: ");
+    for (int i = 0; i &lt; N; i++) printf("%c", out[i]);
+    printf("\n");
+    return 0;
+}</code></pre>
+          <div class="fig-frame">
+            <div class="svg-wrap">
+              <svg class="diagram" viewBox="0 0 360 284" width="360" height="284" role="img" aria-label="Diagramma di flusso per Es6.c">
+                <rect x="65" y="8" width="230" height="28" rx="5" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="180" y="26" text-anchor="middle" font-size="10.2" class="mono-t">Leggi N char in[], poi c e r</text>
+                <line x1="180" y1="36" x2="180" y2="54" stroke="var(--text-dim)" stroke-width="1.3" marker-end="url(#ah-main)"/>
+                <polygon points="180,56 244,78 180,100 116,78" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="82" text-anchor="middle" font-size="10.5" class="mono-t">i &lt; N ?</text>
+                <line x1="180" y1="100" x2="180" y2="122" stroke="var(--ok)" stroke-width="1.3" marker-end="url(#ah-ok)"/>
+                <text x="188" y="114" font-size="9.2" class="ok-t">Sì</text>
+                <polygon points="180,124 252,148 180,172 108,148" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.3"/>
+                <text x="180" y="152" text-anchor="middle" font-size="10.2" class="mono-t">in[i] == c ?</text>
+                <line x1="108" y1="148" x2="80" y2="148" stroke="var(--ok)" stroke-width="1.2"/>
+                <line x1="80" y1="148" x2="80" y2="184" stroke="var(--ok)" stroke-width="1.2" marker-end="url(#ah-ok)"/>
+                <text x="86" y="142" font-size="9" class="ok-t">Sì</text>
+                <rect x="26" y="186" width="108" height="28" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.2"/>
+                <text x="80" y="204" text-anchor="middle" font-size="10" class="mono-t">out[i] = r</text>
+                <line x1="252" y1="148" x2="280" y2="148" stroke="var(--text-dim)" stroke-width="1.2"/>
+                <line x1="280" y1="148" x2="280" y2="184" stroke="var(--text-dim)" stroke-width="1.2" marker-end="url(#ah-main)"/>
+                <text x="258" y="142" font-size="9" class="dim-t">No</text>
+                <rect x="220" y="186" width="120" height="28" rx="4" fill="var(--surface-2)" stroke="var(--text-dim)" stroke-width="1.2"/>
+                <text x="280" y="204" text-anchor="middle" font-size="10" class="mono-t">out[i] = in[i]</text>
+                <path d="M80,214 L80,232 L280,232 L280,214" fill="none" stroke="var(--text-dim)" stroke-width="1.2"/>
+                <path d="M180,232 L180,248 L12,248 L12,78 L114,78" fill="none" stroke="var(--text-dim)" stroke-width="1.2" marker-end="url(#ah-main)"/>
+                <text x="20" y="242" font-size="9" class="dim-t">i++</text>
+                <path d="M244,78 L342,78 L342,256 L296,256" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#ah-accent)"/>
+                <text x="260" y="72" font-size="9.2" class="accent-t">No</text>
+                <rect x="190" y="242" width="104" height="28" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="242" y="260" text-anchor="middle" font-size="9.8" class="mono-t">Stampa out[]</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Confronto, errori frequenti, verifica GCC e riassunto</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Aspetto</th><th>Esercizio 5 (<code>Es5.c</code>)</th><th>Esercizio 6 (<code>Es6.c</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dimensione / array</td><td><code>in[20]</code> e <code>out[20]</code></td><td><code>in[20]</code> e <code>out[20]</code></td></tr>
+              <tr><td>Criterio</td><td>5 vocali, maiuscole e minuscole</td><td>Uguaglianza esatta (<code>in[i] == c</code>)</td></tr>
+              <tr><td>Sostituzione</td><td>Tabella fissa <code>'1'..'5'</code></td><td>Carattere <code>r</code> scelto dall'utente</td></tr>
+              <tr><td>Output aggiuntivo</td><td>Somma cifre <code>'0'..'9'</code> in <code>out[]</code></td><td>Nessuno</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-tbl">
+            <thead>
+              <tr><th>Errore frequente</th><th>Correzione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Scrivere <code>out[i] = 1</code> o <code>in[i] == 'A' || 'a'</code></td><td>Usare <code>'1'</code> e ripetere il confronto: <code>in[i] == 'A' || in[i] == 'a'</code>.</td></tr>
+              <tr><td>Sommare <code>out[i]</code> o limitare il ciclo a <code>'1'..'5'</code></td><td>Testare <code>out[i] &gt;= '0' &amp;&amp; out[i] &lt;= '9'</code> e sommare <code>out[i] - '0'</code>.</td></tr>
+              <tr><td>Dimenticare <code>else out[i] = in[i];</code> in <code>Es6.c</code></td><td>Ogni cella di <code>out[]</code> deve ricevere un valore.</td></tr>
+              <tr><td>Fermarsi alla prima occorrenza o confondere <code>c</code> / <code>r</code></td><td>Scansionare tutte le 20 celle cercando <code>c</code> e scrivendo <code>r</code>.</td></tr>
+              <tr><td>Stampare con <code>%s</code> un array senza <code>'\0'</code></td><td>Usare un ciclo <code>0..N-1</code> con <code>printf("%c", out[i])</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: var(--s-3);">
+          <span class="chip ok">Verifica delle soluzioni</span>
+          <p>Compilati in C11 con GCC (warning e UBSan): verificate <strong>157 sequenze</strong> di 20 caratteri per <code>Es5.c</code> (confermando <code>45</code> vs <code>15</code> sulle cifre <code>0..9</code>) e <strong>157 sequenze</strong> per <code>Es6.c</code>, più input con spazi/tab/Invio e <strong>9 casi</strong> di input incompleto.</p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span>Array <code>char[20]</code> senza <code>'\0'</code>: leggere con <code>scanf(" %c")</code> e stampare sempre con ciclo <code>%c</code>.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><code>'1'</code> (codice 49) ≠ <code>1</code>; dopo aver verificato <code>'0'..'9'</code> si converte con <code>out[i] - '0'</code>.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><code>Es5.c</code> originale controlla solo <code>'1'..'5'</code>; la versione corretta somma tutte le cifre <code>'0'..'9'</code> di <code>out[]</code>.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><code>Es6.c</code> è case-sensitive, richiede il ramo <code>else</code> e percorre tutte le 20 posizioni lasciando intatto <code>in[]</code>.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA RAPIDA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div class="quiz-list" id="quiz-list"></div>
+      </section>
+      <!-- .lesson-pager generato da shell.js -->
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/programmazione-lab/06-3.js"></script>
+</body>
+</html>

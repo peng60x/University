@@ -773,6 +773,189 @@ window.LEZIONI_CATALOG = {
             }
           ],
           showPlaceholderSlot: false
+        },
+        {
+          id: "05",
+          code: "Modulo 05",
+          title: "Array e sequenze avanzate",
+          description: "Dichiarazione, inizializzazione e scansione degli array, caratteri, array ordinati con sentinella, MCD/mcm e coppie consecutive.",
+          lessons: [
+            {
+              id: "programmazione-lab/05.1",
+              code: "05.1",
+              title: "Array: dichiarazione, inizializzazione, voti e ricerca delle occorrenze",
+              href: "corsi/programmazione-lab/05-1-array-voti-occorrenze.html",
+              slides: "Testo.zip / Testo.pdf (pag. 1–10, 12 · Es. array 1, 3)",
+              summary: "Memoria contigua, indici 0..N-1, inizializzazione completa/parziale/{0}, char word[] senza '\\0', statistiche su 10 voti 18..30 (esercizio_01array.c) e conteggio occorrenze (esercizio_03array.c).",
+              sections: 7,
+              figures: 3,
+              readTime: "28 min",
+              status: "available",
+              topics: ["array", "indici", "inizializzazione", "esercizio_01array.c", "esercizio_03array.c", "voti", "occorrenze", "scansione", "overflow"]
+            },
+            {
+              id: "programmazione-lab/05.2",
+              code: "05.2",
+              title: "Array di caratteri: inversione, vocali e combinazioni di colori",
+              href: "corsi/programmazione-lab/05-2-array-caratteri-mastermind.html",
+              slides: "Testo.zip / Testo.pdf (pag. 11, 14 · esercizio_02array.c, mastermind.c)",
+              summary: "Array char senza '\\0', gestione Invio con getchar(), inversione sul posto in N/2 scambi, sostituzione vocali minuscole e confronto posizionale in mastermind.c.",
+              sections: 7,
+              figures: 3,
+              readTime: "28 min",
+              status: "available",
+              topics: ["char", "array caratteri", "esercizio_02array.c", "inversione", "swap", "vocali", "mastermind.c", "getchar"]
+            },
+            {
+              id: "programmazione-lab/05.3",
+              code: "05.3",
+              title: "Array ordinati con sentinella e verifica delle cifre presenti",
+              href: "corsi/programmazione-lab/05-3-array-ordinati-cifre-presenti.html",
+              slides: "Testo.zip / Testo.pdf (pag. 13 · ordinamentoArray.c, cifrearray.c)",
+              summary: "Sentinella STOP (-1) e controllo capacità sizeof, verifica ordine crescente/decrescente con due flag non stretti (ordinamentoArray.c) e doppio flag presenza cifre (cifrearray.c).",
+              sections: 7,
+              figures: 2,
+              readTime: "28 min",
+              status: "available",
+              topics: ["sentinella", "stop", "sizeof", "ordinamentoArray.c", "flag", "cifrearray.c", "presenza cifre", "terminazione anticipata"]
+            },
+            {
+              id: "programmazione-lab/05.4",
+              code: "05.4",
+              title: "Massimo comun divisore, minimo comune multiplo e coppie consecutive di quadrati",
+              href: "corsi/programmazione-lab/05-4-mcd-mcm-coppie-quadrati.html",
+              slides: "Testo.zip / Testo.pdf (pag. 14–15 · mcdmcm.c, coppie.c.c)",
+              summary: "Ricerca decrescente del MCD e calcolo sicuro di mcm = (a/MCD)*b in long long (mcdmcm.c); finestra scorrevole senza array per coppie consecutive di quadrati con sentinella 99 (coppie.c.c).",
+              sections: 7,
+              figures: 2,
+              readTime: "28 min",
+              status: "available",
+              topics: ["mcd", "mcm", "mcdmcm.c", "coppie.c.c", "quadrati", "finestra scorrevole", "sentinella", "overflow", "long long"]
+            }
+          ],
+          showPlaceholderSlot: false
+        },
+        {
+          id: "06",
+          code: "Modulo 06",
+          title: "Esercizi su array",
+          description: "Generazione di sequenze numeriche (Fibonacci e primi), massimi locali, somme cumulative, trasformazioni di caratteri, duplicati e permutazioni.",
+          lessons: [
+            {
+              id: "programmazione-lab/06.1",
+              code: "06.1",
+              title: "Array: numeri di Fibonacci e numeri primi",
+              href: "corsi/programmazione-lab/06-1-array-fibonacci-primi.html",
+              slides: "Soluzioni(3).zip / Testo.pdf (pag. 1–3 · Es. 1–2)",
+              summary: "Successione di Fibonacci per ricorrenza con confronto {1,1} PDF vs {0,1} sorgente (fibonacci.c) e numeri primi minori di 50 con flag isPrime, limite n/2 e indice primePos con guardia DIM (primi.c).",
+              sections: 7,
+              figures: 3,
+              readTime: "28 min",
+              status: "available",
+              topics: ["array", "fibonacci", "fibonacci.c", "ricorrenza", "numeri primi", "primi.c", "isPrime", "primePos", "cicli annidati", "capacità"]
+            },
+            {
+              id: "programmazione-lab/06.2",
+              code: "06.2",
+              title: "Array: massimi locali e somme cumulative per indici pari e dispari",
+              href: "corsi/programmazione-lab/06-2-massimi-locali-somme-cumulative.html",
+              slides: "Soluzioni(3).zip / Testo.pdf (pag. 4–5 · Es. 3–4)",
+              summary: "Conteggio dei massimi locali stretti con gestione separata dei bordi ed errata della slide corretta (minlocali.c); somme cumulative per parità dell'indice in long long e confronto con ricorrenza out[i-2]+in[i] (Es4.c).",
+              sections: 7,
+              figures: 3,
+              readTime: "28 min",
+              status: "available",
+              topics: ["massimi locali", "minlocali.c", "bordi", "confronti concatenati", "somme cumulative", "Es4.c", "indici pari", "indici dispari", "overflow", "long long", "ricorrenza"]
+            },
+            {
+              id: "programmazione-lab/06.3",
+              code: "06.3",
+              title: "Array di caratteri: vocali, somma delle cifre e sostituzione delle occorrenze",
+              href: "corsi/programmazione-lab/06-3-array-caratteri-vocali-sostituzione.html",
+              slides: "Soluzioni(3).zip / Testo.pdf (pag. 6–7 · Es. 5–6)",
+              summary: "Array char[20] senza '\\0', scanf(' %c'), '1' vs 1 e conversione ch-'0', sostituzione vocali e bug '1'..'5' corretto in Es5.c; sostituzione case-sensitive di ogni occorrenza di c con r in Es6.c.",
+              sections: 7,
+              figures: 3,
+              readTime: "28 min",
+              status: "available",
+              topics: ["char", "array caratteri", "scanf %c", "ascii", "Es5.c", "vocali", "somma cifre", "Es6.c", "sostituzione", "case-sensitive"]
+            },
+            {
+              id: "programmazione-lab/06.4",
+              code: "06.4",
+              title: "Array: eliminazione dei duplicati, valori senza ripetizioni e permutazioni",
+              href: "corsi/programmazione-lab/06-4-duplicati-unici-permutazioni.html",
+              slides: "Soluzioni(3).zip / Testo.pdf (pag. 8–9 · Es. 7–8 + variante)",
+              summary: "Eliminazione duplicati con sentinella 0 e MAX = 100 (duplicati.c), variante dei soli valori di frequenza 1 e verifica delle permutazioni per molteplicità esatte con DIM = 5 (permutazioni.c).",
+              sections: 7,
+              figures: 2,
+              readTime: "28 min",
+              status: "available",
+              topics: ["duplicati", "duplicati.c", "valori distinti", "frequenza", "sentinella", "permutazioni", "permutazioni.c", "molteplicità", "flag"]
+            }
+          ],
+          showPlaceholderSlot: false
+        },
+        {
+          id: "07",
+          code: "Modulo 07",
+          title: "Le matrici",
+          description: "Array bidimensionali in C, memoria row-major, occorrenze, trasposta, linearizzazione, frequenze, somme per righe/colonne, estremi direzionali e diagonali.",
+          lessons: [
+            {
+              id: "programmazione-lab/07.1",
+              code: "07.1",
+              title: "Matrici in C: inizializzazione, occorrenze, trasposta e conversione in vettore",
+              href: "corsi/programmazione-lab/07-1-matrici-occorrenze-trasposta-vettore.html",
+              slides: "Soluzioni(4).zip / Testo.pdf (pag. 1–6 · Es. 1–3)",
+              summary: "Array bidimensionali row-major, inizializzazione parziale/{0}, conteggio occorrenze (M1.c), trasposta quadrata T[j][i] = M[i][j] (M2.c) e linearizzazione 4×6 in vettore 24 (M3.c).",
+              sections: 7,
+              figures: 3,
+              readTime: "28 min",
+              status: "available",
+              topics: ["matrici", "array bidimensionali", "row-major", "M1.c", "occorrenze", "M2.c", "trasposta", "M3.c", "linearizzazione", "vettore"]
+            },
+            {
+              id: "programmazione-lab/07.2",
+              code: "07.2",
+              title: "Matrici: valori con almeno due occorrenze e carattere più frequente",
+              href: "corsi/programmazione-lab/07-2-almeno-due-carattere-frequente.html",
+              slides: "Soluzioni(4).zip / Testo.pdf (pag. 7 · Es. 4 + occorrenze.c)",
+              summary: "Conteggio in avanti con condizione cont == 2 sulla penultima occorrenza (almeno2.c) e ricerca del carattere più frequente su matrice 3×3 di char con stampa mascherata '*' (occorrenze.c).",
+              sections: 7,
+              figures: 2,
+              readTime: "28 min",
+              status: "available",
+              topics: ["matrici", "almeno2.c", "penultima", "duplicati", "occorrenze.c", "carattere frequente", "char", "parità", "quattro cicli"]
+            },
+            {
+              id: "programmazione-lab/07.3",
+              code: "07.3",
+              title: "Matrici: somme per righe e colonne e ricerca dei punteggi massimi",
+              href: "corsi/programmazione-lab/07-3-somme-righe-colonne-massimi.html",
+              slides: "Soluzioni(4).zip / Testo.pdf (pag. 8 · Es. 5)",
+              summary: "Concorso di bruttezza (concorso.c): somme simultanee di righe (Giud) e colonne (Cand) in un'unica passata, verifica totale incrociato (82), indici dei massimi e parità tra candidati 3 e 5.",
+              sections: 7,
+              figures: 2,
+              readTime: "26 min",
+              status: "available",
+              topics: ["matrici", "concorso.c", "somme righe", "somme colonne", "massimo", "indice", "parità", "accumulatori"]
+            },
+            {
+              id: "programmazione-lab/07.4",
+              code: "07.4",
+              title: "Matrici: estremi direzionali, gestione dei vicini e navigazione diagonale a zig-zag",
+              href: "corsi/programmazione-lab/07-4-estremi-direzionali-zigzag.html",
+              slides: "Soluzioni(4).zip / Testo.pdf (pag. 9–10 · Es. 6–7)",
+              summary: "Discrepanza minimi PDF vs massimi M4.c, doppio conteggio celle/direzioni (5 vs 6), cortocircuito && e linearizzazione diagonale a zig-zag con priorità sui bordi (navigazione.c).",
+              sections: 7,
+              figures: 2,
+              readTime: "28 min",
+              status: "available",
+              topics: ["matrici", "M4.c", "estremi direzionali", "vicini", "cortocircuito", "navigazione.c", "zig-zag", "diagonali"]
+            }
+          ],
+          showPlaceholderSlot: false
         }
       ]
     },
@@ -788,10 +971,211 @@ window.LEZIONI_CATALOG = {
         {
           id: "01",
           code: "Modulo 01",
-          title: "Contenuti del corso in preparazione",
-          description: "Spazio predisposto per le dispense interattive di Analisi I (definizioni, grafici dinamici, dimostrazioni guidate ed esercizi svolti).",
-          lessons: [],
-          showPlaceholderSlot: true
+          title: "Numeri reali e intervalli",
+          description: "Insiemi numerici, proprietà di campo ordinato di ℝ, postulato di Eudosso-Archimede, intervalli limitati/illimitati e proprietà degli intervalli inscatolati.",
+          lessons: [
+            {
+              id: "analisi-1/01.1",
+              code: "01.1",
+              title: "Insiemi numerici, proprietà dei numeri reali e intervalli",
+              href: "corsi/analisi-1/01-1-insiemi-numerici-proprieta-intervalli.html",
+              slides: "01. Numeri reali.pdf, pp. 3–5 e 13",
+              summary: "Inclusioni ℕ ⊊ ℤ ⊊ ℚ ⊊ ℝ, campo ordinato, postulato di Eudosso-Archimede, intervalli limitati/illimitati e approssimazione di √2 tramite intervalli inscatolati.",
+              sections: 5,
+              figures: 7,
+              readTime: "24 min",
+              status: "available",
+              topics: ["insiemi numerici", "naturali", "interi", "razionali", "reali", "irrazionali", "campo ordinato", "eudosso", "archimede", "intervalli", "inscatolati", "radice di 2"]
+            },
+            {
+              id: "analisi-1/01.2",
+              code: "01.2",
+              title: "Maggioranti, minoranti, massimo, minimo, estremo superiore e inferiore",
+              href: "corsi/analisi-1/01-2-maggioranti-minoranti-sup-inf.html",
+              slides: "01. Numeri reali.pdf, pp. 6–11",
+              summary: "Maggioranti e minoranti, insiemi limitati e illimitati, massimo e minimo, supremum e infimum, teorema di completezza dei numeri reali e procedura in 5 passi.",
+              sections: 7,
+              figures: 5,
+              readTime: "24 min",
+              status: "available",
+              topics: ["maggioranti", "minoranti", "limitato", "illimitato", "massimo", "minimo", "sup", "inf", "supremum", "infimum", "completezza"]
+            },
+            {
+              id: "analisi-1/01.3",
+              code: "01.3",
+              title: "Potenze, radici ed esponenti reali",
+              href: "corsi/analisi-1/01-3-potenze-radici-esponenti-reali.html",
+              slides: "01. Numeri reali.pdf, pp. 14–18",
+              summary: "Estensione graduale di aˣ da esponenti naturali a interi negativi, razionali e irrazionali (2^π via intervalli inscatolati), radice quadrata e valore assoluto √(t²) = |t|.",
+              sections: 7,
+              figures: 5,
+              readTime: "24 min",
+              status: "available",
+              topics: ["potenze", "radici", "ricorrenza", "esponente negativo", "esponente razionale", "esponente irrazionale", "valore assoluto", "intervalli inscatolati"]
+            },
+            {
+              id: "analisi-1/01.4",
+              code: "01.4",
+              title: "Quantificatori logici e negazioni",
+              href: "corsi/analisi-1/01-4-quantificatori-logici-negazioni.html",
+              slides: "01. Numeri reali.pdf, pp. 19–20",
+              summary: "Quantificatori universale (∀), esistenziale (∃), di esistenza e unicità (∃!), regole di negazione, disuguaglianze negate e importanza dell'ordine dei quantificatori.",
+              sections: 6,
+              figures: 4,
+              readTime: "20 min",
+              status: "available",
+              topics: ["quantificatori", "per ogni", "esiste", "esiste unico", "negazione", "controesempio", "disuguaglianze", "ordine quantificatori"]
+            }
+          ],
+          showPlaceholderSlot: false
+        },
+        {
+          id: "02",
+          code: "Modulo 02",
+          title: "Funzioni",
+          description: "Definizione di funzione, dominio, immagine, iniettività, suriettività, biettività e proprietà delle principali funzioni elementari.",
+          lessons: [
+            {
+              id: "analisi-1/02.1",
+              code: "02.1",
+              title: "Definizione di funzione, dominio, immagine, iniettività, suriettività e biettività",
+              href: "corsi/analisi-1/02-1-funzioni-dominio-immagine-biettivita.html",
+              slides: "02. Funzioni.pdf, pp. 1–4",
+              summary: "Funzioni reali di variabile reale, immagine f(A), definizioni e criteri grafici di iniettività, suriettività e biettività (rette orizzontali), esempi x², x³, 2ˣ e ruolo del dominio.",
+              sections: 8,
+              figures: 3,
+              readTime: "24 min",
+              status: "available",
+              topics: ["funzioni", "dominio", "codominio", "immagine", "iniettiva", "suriettiva", "biettiva", "rette orizzontali", "x^2", "x^3", "2^x"]
+            },
+            {
+              id: "analisi-1/02.2",
+              code: "02.2",
+              title: "Monotonia, limitatezza, funzioni pari e dispari",
+              href: "corsi/analisi-1/02-2-monotonia-limitatezza-pari-dispari.html",
+              slides: "02. Funzioni.pdf, pp. 5–7",
+              summary: "Quattro tipi di monotonia, funzioni non monotone e legame con l'iniettività, limitatezza dell'immagine (sin x vs 1/(1−x²)), funzioni pari/dispari e parità dei polinomi.",
+              sections: 7,
+              figures: 6,
+              readTime: "24 min",
+              status: "available",
+              topics: ["monotonia", "crescente", "decrescente", "limitatezza", "sin x", "pari", "dispari", "simmetria", "polinomi"]
+            },
+            {
+              id: "analisi-1/02.3",
+              code: "02.3",
+              title: "Funzioni polinomiali, razionali e valore assoluto",
+              href: "corsi/analisi-1/02-3-polinomi-razionali-valore-assoluto.html",
+              slides: "02. Funzioni.pdf, pp. 8–10",
+              summary: "Polinomi e grado, dominio delle razionali (asintoti e buco di semplificazione), valore assoluto, √(x²) = |x| e due disequazioni del PDF svolte e verificate graficamente.",
+              sections: 8,
+              figures: 4,
+              readTime: "26 min",
+              status: "available",
+              topics: ["polinomi", "grado", "funzioni razionali", "dominio", "valore assoluto", "disequazioni", "radice quadrata"]
+            },
+            {
+              id: "analisi-1/02.4",
+              code: "02.4",
+              title: "Funzione esponenziale e disequazioni esponenziali",
+              href: "corsi/analisi-1/02-4-funzione-esponenziale-disequazioni.html",
+              slides: "02. Funzioni.pdf, pp. 11–12",
+              summary: "Numero di Eulero e, funzione exp(x) = eˣ, proprietà algebriche e analitiche (positività, monotonia stretta, asintoto y = 0) e due disequazioni esponenziali complete.",
+              sections: 8,
+              figures: 5,
+              readTime: "22 min",
+              status: "available",
+              topics: ["esponenziale", "e", "eulero", "exp", "monotonia", "disequazioni esponenziali", "asintoto"]
+            },
+            {
+              id: "analisi-1/02.5",
+              code: "02.5",
+              title: "Funzione logaritmica, equazioni e disequazioni",
+              href: "corsi/analisi-1/02-5-funzione-logaritmica-equazioni-disequazioni.html",
+              slides: "02. Funzioni.pdf, pp. 13–19",
+              summary: "Logaritmo naturale come inversa di eˣ, proprietà analitiche e algebriche, segni, confronti e tutti e 5 gli esercizi del PDF (equazioni, disequazioni e sostituzioni).",
+              sections: 8,
+              figures: 6,
+              readTime: "30 min",
+              status: "available",
+              topics: ["logaritmo", "ln", "inversa", "proprietà logaritmi", "dominio", "disequazioni logaritmiche", "sostituzione"]
+            },
+            {
+              id: "analisi-1/02.6",
+              code: "02.6",
+              title: "Funzioni trigonometriche: seno, coseno e tangente",
+              href: "corsi/analisi-1/02-6-funzioni-trigonometriche.html",
+              slides: "02. Funzioni.pdf, pp. 21–25",
+              summary: "Circonferenza goniometrica, radianti, valori notevoli, segni nei quadranti, sinusoide e cosinusoide, periodicità, parità, identità fondamentale e tangente.",
+              sections: 8,
+              figures: 5,
+              readTime: "26 min",
+              status: "available",
+              topics: ["trigonometria", "seno", "coseno", "tangente", "radianti", "circonferenza goniometrica", "periodicità", "parità", "identità fondamentale"]
+            }
+          ],
+          showPlaceholderSlot: false
+        },
+        {
+          id: "03",
+          code: "Modulo 03",
+          title: "Limiti",
+          description: "Limiti per x → +∞, algebra dei limiti, forme indeterminate, monotonia, gerarchia degli infiniti, teorema del confronto, x → −∞, x → x₀ e successioni.",
+          lessons: [
+            {
+              id: "analisi-1/03.1",
+              code: "03.1",
+              title: "Limiti per x → +∞: definizioni, algebra dei limiti e funzioni razionali",
+              href: "corsi/analisi-1/03-1-limiti-infinito-algebra-razionali.html",
+              slides: "03. Limiti.pdf, pp. 1–12",
+              summary: "Definizioni ε–K e M–K, esistenza e unicità (oscillazione di sin x), algebra dei limiti finiti e con ∞, forme indeterminate, polinomi e confronto dei gradi nelle razionali.",
+              sections: 8,
+              figures: 5,
+              readTime: "30 min",
+              status: "available",
+              topics: ["limiti", "epsilon", "unicità", "algebra dei limiti", "forme indeterminate", "polinomi", "funzioni razionali"]
+            },
+            {
+              id: "analisi-1/03.2",
+              code: "03.2",
+              title: "Teorema di monotonia e gerarchia degli infiniti",
+              href: "corsi/analisi-1/03-2-teorema-monotonia-gerarchia-infiniti.html",
+              slides: "03. Limiti.pdf, pp. 13–21",
+              summary: "Estremi sup/inf, teorema di monotonia (enunciato e dimostrazione), limiti di log x, eˣ, aˣ (a > 0) e aⁿ (a ≤ 0), gerarchia log x ≪ xᵅ ≪ bˣ ed esempi svolti.",
+              sections: 8,
+              figures: 4,
+              readTime: "30 min",
+              status: "available",
+              topics: ["monotonia", "sup", "inf", "logaritmo", "esponenziale", "gerarchia degli infiniti", "asintotico"]
+            },
+            {
+              id: "analisi-1/03.3",
+              code: "03.3",
+              title: "Teorema del confronto, potenze con esponente variabile e numero di Eulero",
+              href: "corsi/analisi-1/03-3-teorema-confronto-numero-eulero.html",
+              slides: "03. Limiti.pdf, pp. 22–33",
+              summary: "Teorema dei carabinieri (enunciato, dimostrazione e varianti ±∞), funzioni limitate su divergenti, esempi A–E, esercizio con parametro α, metodo per B(x)^E(x) e numero di Eulero e.",
+              sections: 8,
+              figures: 5,
+              readTime: "35 min",
+              status: "available",
+              topics: ["confronto", "carabinieri", "sin x / x", "potenze variabili", "parametro", "numero di Eulero", "forma indeterminata 1^∞"]
+            },
+            {
+              id: "analisi-1/03.4",
+              code: "03.4",
+              title: "Limiti a meno infinito, limiti in un punto e successioni",
+              href: "corsi/analisi-1/03-4-limiti-meno-infinito-punto-successioni.html",
+              slides: "03. Limiti.pdf, pp. 34–45",
+              summary: "Limiti per x → −∞ (cambio x = −t, parità, razionalizzazione), limiti in x₀ (ε–δ e M–δ), limiti unilaterali, 1/x e log x vicino a 0, successioni e classificazione di kⁿ.",
+              sections: 8,
+              figures: 6,
+              readTime: "35 min",
+              status: "available",
+              topics: ["meno infinito", "razionalizzazione", "epsilon-delta", "asintoto verticale", "limiti unilaterali", "successioni", "successione geometrica"]
+            }
+          ],
+          showPlaceholderSlot: false
         }
       ]
     },
