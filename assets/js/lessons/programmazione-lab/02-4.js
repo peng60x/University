@@ -103,7 +103,7 @@
       ab: [
         { alt: 'scanf("%c", &tmp); + scanf("%c", &car2);', skip: "'b' (salvato in tmp!)", res: "'\\n' (SBAGLIATO)", cls: 'chip risk' },
         { alt: 'scanf(" %c", &car2);', skip: '(nessuna spaziatura)', res: "'b'", cls: 'chip ok' },
-        { alt: 'scanf("%*c %c", &car2);', skip: "'b' e '\\n' (soppresso!)", res: 'attende altro input!', cls: 'chip risk' },
+        { alt: 'scanf("%*c %c", &car2);', skip: "'b' (soppresso da %*c) e '\\n' (saltato da ' ')", res: 'attende altro input!', cls: 'chip risk' },
         { alt: 'scanf("\\n%c", &car2);', skip: '(nessuna spaziatura)', res: "'b'", cls: 'chip ok' }
       ],
       anb: [
@@ -192,9 +192,9 @@
       },
       {
         q: 'Quale specificatore stampa il codice numerico intero di un char?',
-        opts: ['%c', '%d (con cast esplicito (int)car)', '%f'],
+        opts: ['%c', '%d', '%f'],
         answer: 1,
-        why: '%c stampa il simbolo del carattere; %d stampa il suo valore numerico.'
+        why: '%c stampa il simbolo del carattere; %d stampa il suo valore numerico (in printf il char è promosso automaticamente a int; il cast (int)car è opzionale).'
       },
       {
         q: 'L\'espressione car - \'a\' + \'A\' è valida per qualsiasi codifica o lettera accentata?',

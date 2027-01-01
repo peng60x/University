@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06.2 Regole di derivazione: somma, prodotto, quoziente e composizione — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: linearità della derivata, regola di Leibniz (con dimostrazione via o(h)), regola del quoziente, regola della catena, esempi svolti con correzioni al PDF e derivata della tangente.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.91rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.03rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.89rem; color: var(--text-dim); line-height: 1.5; }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3) var(--s-4);
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .ctrl-row label {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .ctrl-row input[type="range"] {
+      width: 145px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 3em;
+    }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.89rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box.is-risk { border-left-color: var(--risk); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+
+    .compact-table th, .compact-table td { padding: 6px 7px; font-size: 0.81rem; }
+    .compact-table td.wrap-cell { white-space: normal; }
+
+    details.proof-fold {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      margin-top: var(--s-3);
+    }
+    details.proof-fold summary {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+    details.proof-fold[open] summary { margin-bottom: var(--s-3); }
+    details.proof-fold p { font-size: 0.89rem; line-height: 1.52; margin-top: var(--s-2); }
+
+    .svg-flow text { font-family: var(--font-sans); }
+    .svg-flow .flow-mono { font-family: var(--font-mono); }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/06.2" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Somma e costante</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Prodotto (Leibniz)</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Dimostrazione Leibniz</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Quoziente</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Regola della catena</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Esempi composti</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Scelta ed esercizi</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori e refusi PDF</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 06</span><span class="dot-sep">·</span><span>Unità 06.2</span><span class="dot-sep">·</span><span>06. Derivate .pdf, pp. 7–11</span></p>
+        <h1>Regole di derivazione: somma, prodotto, quoziente e composizione</h1>
+        <p class="lead">
+          Combiniamo le derivate elementari dell'Unità 06.1 per derivare funzioni articolate senza ripetere ogni volta il rapporto incrementale: <strong>linearità</strong>, <strong>regola di Leibniz</strong> (con dimostrazione via $o(h)$), <strong>quoziente</strong> e <strong>regola della catena</strong> ($\log = \ln$, angoli in radianti). Segnaliamo e correggiamo i 4 refusi degli appunti (pp. 8, 10, 11).
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Intuizione geometrica di Leibniz: area $f(x)\cdot g(x)$</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="leib-svg" viewBox="0 0 880 232" role="img" aria-label="Rettangolo di lati f e g con due strisce lineari gΔf e fΔg e un angolo trascurabile ΔfΔg"></svg>
+            </div>
+            <div class="ctrl-row">
+              <label for="dl-slider"><span>Incremento $h$:</span>
+                <input type="range" id="dl-slider" min="0.05" max="0.60" step="0.05" value="0.40">
+                <span class="ctrl-val" id="dl-val">0,40</span>
+              </label>
+              <span id="dl-info" style="margin-left:auto;font-family:var(--font-mono);font-size:0.82rem;"></span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Quando $h$ si riduce, le due strisce $g\Delta f$ e $f\Delta g$ forniscono la derivata $f'g + fg'$, mentre l'angolino $\Delta f\cdot\Delta g$ è $o(h)$ e sparisce dopo la divisione per $h$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Linearità: somma, differenza e costante (p. 7)</h2>
+        <div class="formula-box">$$(f \pm g)' = f' \pm g', \qquad (kf)' = kf', \qquad (af + bg)' = af' + bg' \quad (a, b, k \in \mathbb{R})$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>Dalla definizione e dall'algebra dei limiti finiti: $\frac{(f\pm g)(x_0+h)-(f\pm g)(x_0)}{h} = \frac{f(x_0+h)-f(x_0)}{h} \pm \frac{g(x_0+h)-g(x_0)}{h} \to f'(x_0) \pm g'(x_0)$, e il fattore costante $k$ esce dal limite (non va azzerato quando moltiplica una funzione variabile!).</p>
+          <p><strong>Esempi:</strong> $(x^5 + e^x - \cos x)' = 5x^4 + e^x + \sin x$; $(5x^{96} - 24x^5)' = 480x^{95} - 120x^4$ (su $\mathbb{R}$); $(\log x - 1/x)' = \frac{1}{x} + \frac{1}{x^2}$ (su $(0,+\infty)$, sottraendo $-x^{-2}$).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Regola del prodotto di Leibniz (p. 8)</h2>
+        <div class="formula-box">$$(fg)' = f'g + fg' \qquad (\text{attenzione: in generale } (fg)' \ne f'g'!)$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);">Controesempio: $(x \cdot x)' = (x^2)' = 2x \ne 1 \cdot 1 = 1$. Con $g(x) = k$ costante ($g' = 0$) si ritrova $(kf)' = kf'$.</p>
+        </div>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>$e^x\sin x$</span><span class="chip ok">Su $\mathbb{R}$</span></h3>
+            <p>$(e^x)'\sin x + e^x(\sin x)' = e^x\sin x + e^x\cos x = e^x(\sin x + \cos x)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$\sqrt{x}\bigl(\log x - \frac{4}{x}\bigr)$</span><span class="chip accent">$x &gt; 0$</span></h3>
+            <p>$\frac{1}{2\sqrt{x}}(\log x - \frac{4}{x}) + \sqrt{x}(\frac{1}{x} + \frac{4}{x^2}) = \frac{x\log x + 2x + 4}{2x^{3/2}}$.</p>
+          </div>
+        </div>
+
+        <div class="def-card" style="margin-top: var(--s-3);">
+          <h3><span>$(x^2 - \sqrt[3]{x})\cos x$</span><span class="chip warn">Refuso corretto p. 8</span></h3>
+          <p>Definita su $\mathbb{R}$ (radice dispari). Per $x \ne 0$: $\bigl(2x - \frac{1}{3\sqrt[3]{x^2}}\bigr)\cos x - (x^2 - \sqrt[3]{x})\sin x$.</p>
+          <p style="font-size:0.86rem;"><strong>Correzione p. 8:</strong> l'esponente di $(\sqrt[3]{x})' = \frac{1}{3}x^{-2/3}$ è <strong>$-2/3$</strong>, non $2/3$. In $x = 0$ Leibniz non si applica; dal rapporto incrementale $\bigl(h - \frac{1}{\sqrt[3]{h^2}}\bigr)\cos h \to -\infty$, quindi il dominio di derivabilità è $\mathbb{R}\setminus\{0\}$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Dimostrazione della regola di Leibniz via $o(h)$ (p. 9)</h2>
+        <div class="prose">
+          <p>Posto $a = f(x_0), b = f'(x_0), c = g(x_0), d = g'(x_0)$, per differenziabilità abbiamo $f(x_0+h) = a + bh + r_f(h)$ e $g(x_0+h) = c + dh + r_g(h)$ con $r_f, r_g = o(h)$. Moltiplicando:</p>
+        </div>
+        <div class="formula-box">$$\begin{gathered}
+          (fg)(x_0+h) = ac + (ad + bc)h + R(h) \\[4pt]
+          R(h) = bdh^2 + ar_g + bhr_g + cr_f + dhr_f + r_f r_g
+        \end{gathered}$$</div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Termine di $R(h)/h$</th><th>Perché tende a $0$ per $h \to 0$</th></tr></thead>
+            <tbody>
+              <tr><td>$bdh$</td><td class="wrap-cell">$h \to 0$ con $b, d$ costanti</td></tr>
+              <tr><td>$a\,r_g/h$ e $c\,r_f/h$</td><td class="wrap-cell">$r_g(h) = o(h)$ e $r_f(h) = o(h)$</td></tr>
+              <tr><td>$b\,r_g$ e $d\,r_f$</td><td class="wrap-cell">$r_g(h) \to 0$ e $r_f(h) \to 0$</td></tr>
+              <tr><td>$(r_f/h)\,r_g$</td><td class="wrap-cell">Prodotto di due fattori tendenti a $0$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.88rem;color:var(--text-dim);">Dunque $R(h) = o(h)$ e il coefficiente di $h$ è $(fg)'(x_0) = ad + bc = f'(x_0)g(x_0) + f(x_0)g'(x_0)$. Applicando due volte la regola a tre fattori: <strong>$(fgu)' = f'gu + fg'u + fgu'$</strong>.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Regola del quoziente (p. 10)</h2>
+        <div class="formula-box">$$\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2} \qquad (g(x) \ne 0)$$</div>
+
+        <details class="proof-fold">
+          <summary>Mostra la dimostrazione della regola del quoziente</summary>
+          <p>Per $g(x_0) \ne 0$ (dunque $g(x_0+h) \ne 0$ vicino a $0$), aggiungendo e sottraendo $f(x_0)g(x_0)$ al numeratore:</p>
+          <div class="formula-box">$$\frac{Q(x_0+h)-Q(x_0)}{h} = \frac{g(x_0)\frac{f(x_0+h)-f(x_0)}{h} - f(x_0)\frac{g(x_0+h)-g(x_0)}{h}}{g(x_0+h)g(x_0)} \longrightarrow \frac{f'(x_0)g(x_0) - f(x_0)g'(x_0)}{g(x_0)^2}$$</div>
+        </details>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>$F(x) = \frac{x^7 - 25x^5}{x^2 + x}$</span><span class="chip accent">$\mathbb{R}\setminus\{-1,0\}$</span></h3>
+            <p>$F'(x) = \frac{(7x^6-125x^4)(x^2+x) - (x^7-25x^5)(2x+1)}{(x^2+x)^2} = \frac{x^3(5x^3+6x^2-75x-100)}{(x+1)^2}$. La semplificazione non reinserisce $x = 0$!</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$H(x) = \bigl(\frac{\sqrt{x}+\sin x}{e^x\cos x}\bigr)^2 = Q^2$</span><span class="chip warn">Refuso p. 10</span></h3>
+            <p>Per $x &gt; 0, \cos x \ne 0$: $Q'(x) = \frac{\cos x(\frac{1}{2\sqrt{x}}+\cos x) - (\sqrt{x}+\sin x)(\cos x-\sin x)}{e^x\cos^2 x}$ e per Leibniz <strong>$H'(x) = 2Q(x)Q'(x)$</strong>. (Gli appunti calcolano solo $Q'$, omettendo $2Q$.) In $x=0$ la derivata destra di $H$ vale $1$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Regola della catena (p. 11)</h2>
+        <div class="formula-box">$$(g \circ f)'(x_0) = g'(f(x_0))\,f'(x_0) \qquad\text{cioè}\qquad \frac{d}{dx}g(f(x)) = g'(f(x))\,f'(x)$$</div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram svg-flow" viewBox="0 0 880 118" role="img" aria-label="Schema della regola della catena come prodotto dei fattori di scala f primo e g primo">
+                <rect x="44" y="22" width="186" height="74" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text class="flow-mono" x="137" y="51" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--accent)">x</text>
+                <text x="137" y="72" text-anchor="middle" font-size="11.5" style="fill:var(--text-dim)">variazione dx</text>
+
+                <line x1="230" y1="59" x2="342" y2="59" stroke="var(--accent)" stroke-width="2" marker-end="url(#ah-accent)"/>
+                <text class="flow-mono" x="286" y="48" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:var(--accent)">× f'(x₀)</text>
+
+                <rect x="347" y="22" width="186" height="74" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
+                <text class="flow-mono" x="440" y="51" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--text)">u = f(x)</text>
+                <text x="440" y="72" text-anchor="middle" font-size="11.5" style="fill:var(--text-dim)">funzione interna</text>
+
+                <line x1="533" y1="59" x2="645" y2="59" stroke="var(--ok)" stroke-width="2" marker-end="url(#ah-ok)"/>
+                <text class="flow-mono" x="589" y="48" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:var(--ok)">× g'(f(x₀))</text>
+
+                <rect x="650" y="22" width="186" height="74" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.8"/>
+                <text class="flow-mono" x="743" y="51" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--ok)">g(f(x))</text>
+                <text x="743" y="72" text-anchor="middle" font-size="11.5" style="fill:var(--text-dim)">prodotto delle pendenze</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Derivare la funzione esterna valutata in $f(x)$ e moltiplicare per la derivata interna $f'(x)$; con $\varepsilon(0) = 0$ la dimostrazione vale anche se $f'(x_0) = 0$.</figcaption>
+        </figure>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Composta</th><th>Derivata</th><th>Composta</th><th>Derivata</th></tr></thead>
+            <tbody>
+              <tr><td>$u^n$ ($n\ge 2$)</td><td>$nu^{n-1}u'$</td><td>$e^u$</td><td>$e^u u'$</td></tr>
+              <tr><td>$u^\alpha$ ($u&gt;0$)</td><td>$\alpha u^{\alpha-1}u'$</td><td>$\log u$ ($u&gt;0$)</td><td>$u'/u$</td></tr>
+              <tr><td>$\sqrt{u}$ ($u&gt;0$)</td><td>$u'/(2\sqrt{u})$</td><td>$\sin u$</td><td>$\cos(u)\,u'$</td></tr>
+              <tr><td>$1/u$ ($u\ne 0$)</td><td>$-u'/u^2$</td><td>$\cos u$</td><td>$-\sin(u)\,u'$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Esempi di composizione del PDF (p. 11)</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>$\exp(x^{15} - 19x^2)$</span><span class="chip ok">Su $\mathbb{R}$</span></h3>
+            <p>$\exp(x^{15} - 19x^2)(15x^{14} - 38x)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$\cos(\log x - \sqrt{x})$</span><span class="chip warn">Refuso p. 11</span></h3>
+            <p>$-\sin(\log x - \sqrt{x})\bigl(\frac{1}{x} - \frac{1}{2\sqrt{x}}\bigr)$ ($x &gt; 0$; nel PDF compare $1/(2x)$ invece di $1/(2\sqrt{x})$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$\sin^{57}x + \cos x\,\sin^{15}x$</span><span class="chip warn">Refuso p. 11</span></h3>
+            <p>$57\sin^{56}x\cos x - \sin^{16}x + 15\sin^{14}x\cos^2 x$ (su $\mathbb{R}$; ricordando $\sin^{57}x = (\sin x)^{57}$, servono sia catena sia Leibniz con il segno meno di $(\cos x)'$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$\log\sqrt{x^2 + 3}$</span><span class="chip ok">Doppio metodo</span></h3>
+            <p>Catena a 3 livelli: $\frac{1}{\sqrt{x^2+3}}\cdot\frac{2x}{2\sqrt{x^2+3}} = \frac{x}{x^2+3}$. Oppure $\frac{1}{2}\log(x^2+3) \implies \frac{x}{x^2+3}$ ($x \in \mathbb{R}$).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Scegliere la regola esterna e consolidamento</h2>
+        <div class="prose">
+          <p>Individua sempre l'operazione eseguita <em>per ultima</em> (distingui il prodotto $x^2\sin x \to 2x\sin x + x^2\cos x$ dalla composizione $\sin(x^2) \to 2x\cos(x^2)$). Esempio limite: $|x|\cdot|x| = x^2$ è derivabile in $0$ anche se $|x|$ non lo è.</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Tangente $(\tan x)'$</span><span class="chip ok">Usata in 06.5</span></h3>
+            <p>$\bigl(\frac{\sin x}{\cos x}\bigr)' = \frac{\cos^2 x + \sin^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} = 1 + \tan^2 x$ ($\cos x \ne 0$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Quoziente composto $\frac{e^{x^2}}{x+1}$</span><span class="chip accent">$x \ne -1$</span></h3>
+            <p>$\frac{2xe^{x^2}(x+1) - e^{x^2}}{(x+1)^2} = \frac{e^{x^2}(2x^2 + 2x - 1)}{(x+1)^2}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Tangente a $\log(x^2+1)$ in $1$</span><span class="chip accent">$x_0 = 1$</span></h3>
+            <p>$F'(x) = \frac{2x}{x^2+1}$, $F(1) = \log 2$, $F'(1) = 1 \implies y = x - 1 + \log 2$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$\frac{1}{(x^2+4)^3} = (x^2+4)^{-3}$</span><span class="chip ok">Su $\mathbb{R}$</span></h3>
+            <p>$-3(x^2+4)^{-4}\cdot 2x = -\frac{6x}{(x^2+4)^4}$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori frequenti e refusi corretti del PDF</h2>
+        <div class="callout-box is-risk">
+          <strong class="co-title">Quattro correzioni sugli appunti (pp. 8, 10, 11)</strong>
+          <strong>p. 8:</strong> in $(\sqrt[3]{x})'$, l'esponente è $-2/3$ (non $2/3$).<br>
+          <strong>p. 10:</strong> se $H = Q^2$, serve moltiplicare $Q'$ per $2Q$.<br>
+          <strong>p. 11 (a):</strong> $(\sqrt{x})' = 1/(2\sqrt{x})$ (non $1/(2x)$).<br>
+          <strong>p. 11 (b):</strong> in $\sin^{57}x + \cos x\sin^{15}x$, aggiungere $\cos x$ nel primo termine e il segno meno di $(\cos x)'$ nel secondo.
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Errore comune</th><th>Regola corretta</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap-cell">$(fg)' = f'g'$ oppure $(f/g)' = (f'g + fg')/g^2$</td><td class="wrap-cell">$f'g + fg'$ e $(f'g - fg')/g^2$</td></tr>
+              <tr><td class="wrap-cell">Dimenticare $u'$ in $e^u$, $\sin^n x$, $\log u$</td><td class="wrap-cell">Moltiplicare sempre per $u'(x)$</td></tr>
+              <tr><td class="wrap-cell">Confondere $\sin^2 x$ con $\sin(x^2)$</td><td class="wrap-cell">$(\sin x)^2$ vs seno di $x^2$</td></tr>
+              <tr><td class="wrap-cell">Dimenticare esclusioni del dominio dopo semplificazione</td><td class="wrap-cell">Mantenere tutte le esclusioni originali</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Linearità:</strong> $(af + bg)' = af' + bg'$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Leibniz:</strong> $(fg)' = f'g + fg'$ (dimostrato via $o(h)$).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Quoziente:</strong> $(f/g)' = (f'g - fg')/g^2$ dove $g \ne 0$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Catena:</strong> $(g \circ f)'(x) = g'(f(x))f'(x)$.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 06.3 — Differenziabilità e continuità, derivate laterali, punti non derivabili, estremi e teorema di Fermat (pp. 12–17).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/06-2.js"></script>
+</body>
+</html>

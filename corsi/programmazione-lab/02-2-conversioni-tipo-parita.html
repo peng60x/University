@@ -169,7 +169,7 @@
             <div class="lab-wrap" style="padding-top: var(--s-2);">
               <div class="ctrl-field">
                 <label for="trunc-range">n =</label>
-                <input type="range" class="ve-range" id="trunc-range" min="-5" max="5" step="0.01" value="4.99" style="width: 240px;">
+                <input type="range" class="ve-range" id="trunc-range" min="-5" max="5" step="0.01" value="4.99" style="width: 240px; max-width: 100%;">
                 <strong class="mono" id="trunc-val">4.99</strong>
               </div>
             </div>
@@ -186,7 +186,7 @@
       <!-- ================= 03 ================= -->
       <section class="unit" id="sec-3">
         <p class="sec-kicker">Sezione 03 · File originale: parteintdec.c</p>
-        <h2>Esercizio 6 — Separare parte intera e decimale (\(d = n - (int)n\))</h2>
+        <h2>Esercizio 6 — Separare parte intera e decimale (\(d = n - \text{(int)}n\))</h2>
         <div class="prose">
           <p>
             Da \(n = i + d\) si ricava \(d = n - i\). Il file originale <code>parteintdec.c</code> è numericamente corretto ma stampa <code>4.140000 = 4 + 0.140000</code> su <strong>una sola riga</strong>; la consegna richiede invece due righe separate (<code>4</code> e <code>0.14</code>), ottenibili con <code>%d\n</code> e <code>%g\n</code>. Per i negativi: \(-4.14 = -4 + (-0.14)\).

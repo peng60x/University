@@ -16,8 +16,15 @@
     var activeIdx = 0;
 
     function render() {
+      var typeName = elemSize === 1 ? 'char' : (elemSize === 8 ? 'double' : 'int');
+      var valsBySize = {
+        1: [65, 66, 0, 72, 97, -5, 0, 62, -3, 1, 120, 78],
+        4: [-45, 6, 0, 72, 1543, -89, 0, 62, -3, 1, 6453, 78],
+        8: [-4.5, 6.0, 0.0, 7.2, 15.4, -8.9, 0.0, 6.2, -3.0, 1.5, 64.5, 7.8]
+      };
+      var curVals = valsBySize[elemSize] || vals;
       var base = 1000;
-      strip.innerHTML = vals.map(function (v, i) {
+      strip.innerHTML = curVals.map(function (v, i) {
         var addr = base + i * elemSize;
         var cls = 'mem-cell' + (i === activeIdx ? ' is-active' : '');
         return (
@@ -36,10 +43,10 @@
         });
       });
 
-      var totalBytes = vals.length * elemSize;
+      var totalBytes = curVals.length * elemSize;
       var offset = activeIdx * elemSize;
       out.textContent =
-        'Elemento selezionato: v[' + activeIdx + '] = ' + vals[activeIdx] + '\n' +
+        'Tipo: ' + typeName + ' v[12] (' + elemSize + ' B/elemento) · Elemento selezionato: v[' + activeIdx + '] = ' + curVals[activeIdx] + '\n' +
         'Indirizzo ipotetico: 1000 + ' + activeIdx + ' × ' + elemSize + ' = ' + (base + offset) +
         '  (offset: +' + offset + ' byte)\n' +
         'Occupazione totale array (12 × ' + elemSize + '): ' + totalBytes + ' byte';

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06.4 Teoremi di Rolle e Lagrange, costanza e monotonia delle funzioni — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: teorema di Lagrange e di Rolle con dimostrazioni complete, funzione ausiliaria, criterio del segno della derivata, controesempio su dominio disconnesso, studio di x³−3x e conseguenze.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.91rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.03rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.89rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.89rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box.is-risk { border-left-color: var(--risk); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+
+    .compact-table th, .compact-table td { padding: 6px 7px; font-size: 0.80rem; }
+    .compact-table td.wrap-cell { white-space: normal; }
+
+    .svg-flow text { font-family: var(--font-sans); }
+    .svg-flow .flow-mono { font-family: var(--font-mono); }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/06.4" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Teorema di Lagrange</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Teorema di Rolle</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Dimostrazione Lagrange</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Ipotesi necessarie</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Costanza e monotonia</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Dominio intervallo</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Studio di $x^3 - 3x$</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Conseguenze e catena</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 06</span><span class="dot-sep">·</span><span>Unità 06.4</span><span class="dot-sep">·</span><span>06. Derivate .pdf, pp. 18–23</span></p>
+        <h1>Teoremi di Rolle e Lagrange, costanza e monotonia delle funzioni</h1>
+        <p class="lead">
+          I teoremi di <strong>Rolle</strong> e <strong>Lagrange</strong> collegano la pendenza istantanea $f'(c)$ alla variazione complessiva su un intervallo $[a, b]$. Da essi discende il criterio fondamentale che lega il <strong>segno della derivata</strong> alla costanza, crescita e decrescita di una funzione.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Secante e tangente parallela (Lagrange e Rolle)</span>
+              <div class="ex-chips" id="lag-chips" role="group" aria-label="Scegli esempio Lagrange o Rolle">
+                <button type="button" class="ex-chip is-active" data-l="x2">x² su [1,3]</button>
+                <button type="button" class="ex-chip" data-l="x3">x³ su [−1,1]</button>
+                <button type="button" class="ex-chip" data-l="sqrt">√x su [0,1]</button>
+                <button type="button" class="ex-chip" data-l="rolle">Rolle: x² [−1,1]</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="lag-svg" viewBox="0 0 880 242" role="img" aria-label="Grafico interattivo dei teoremi di Lagrange e Rolle con secante e tangenti parallele"></svg>
+            </div>
+            <div class="verdict-bar" id="lag-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Esiste almeno un punto interno $c \in (a, b)$ in cui la tangente è parallela alla secante per $(a, f(a))$ e $(b, f(b))$. Il punto $c$ può non essere unico (es. $x^3$) e non occorre derivabilità ai bordi (es. $\sqrt{x}$).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Teorema del valor medio di Lagrange (pp. 18, 20)</h2>
+        <div class="prose">
+          <p>Sia $f : [a, b] \to \mathbb{R}$ ($a &lt; b$) <strong>continua su $[a, b]$</strong> e <strong>derivabile su $(a, b)$</strong> (non serve che $f'$ sia continua né che $f$ sia derivabile agli estremi $a, b$). Allora esiste almeno un $c \in (a, b)$ tale che:</p>
+        </div>
+        <div class="formula-box">$$f'(c) = \frac{f(b) - f(a)}{b - a} \qquad\Longleftrightarrow\qquad f(b) - f(a) = f'(c)(b - a)$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.88rem;color:var(--text-dim);">Esempi: per $x^2$ su $[1,3]$ la pendenza media è $4$ e $2c = 4 \implies c = 2$ (secante $4x-3$, tangente $4x-4$). Per $x^3$ su $[-1,1]$ la pendenza media è $1$ e $3c^2 = 1$ dà <strong>due</strong> punti $c = \pm 1/\sqrt{3}$. Per una funzione lineare $2x+1$, ogni punto interno soddisfa la tesi.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Teorema di Rolle e dimostrazione (pp. 20–21)</h2>
+        <div class="prose">
+          <p>Sia $f : [a, b] \to \mathbb{R}$ ($a &lt; b$) continua su $[a, b]$, derivabile su $(a, b)$ e tale che <strong>$f(a) = f(b)$</strong>. Allora esiste almeno un $c \in (a, b)$ tale che <strong>$f'(c) = 0$</strong>. (È il caso particolare di Lagrange con secante orizzontale, ma si dimostra <em>prima</em> per evitare circolarità!)</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Caso 1 · $f$ costante</span><span class="chip accent">Banale</span></h3>
+            <p>Se $f(x) = K$ su $[a, b]$, allora $f'(x) = 0$ in ogni $c \in (a, b)$ (es. $c = (a+b)/2$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Caso 2 · $f$ non costante</span><span class="chip ok">Weierstrass + Fermat</span></h3>
+            <p>Per Weierstrass esistono $x_{\min}, x_{\max} \in [a, b]$. Poiché $f(a)=f(b)=K$ e $f$ non è costante, almeno uno tra $\min$ e $\max$ è $\ne K$, dunque è raggiunto in un punto <strong>interno</strong> $c \in (a, b)$. Per Fermat: $f'(c) = 0$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Dimostrazione di Lagrange tramite funzione ausiliaria (pp. 21–22)</h2>
+        <div class="prose">
+          <p>Sottraiamo a $f$ l'equazione della retta secante $g(x) = f(a) + \frac{f(b)-f(a)}{b-a}(x-a)$ (che ha derivata costante $g'(x) = \frac{f(b)-f(a)}{b-a}$ e verifica $g(a)=f(a)$, $g(b)=f(b)$):</p>
+        </div>
+        <div class="formula-box">$$\begin{gathered}
+          h(x) = f(x) - g(x) \implies h(a) = h(b) = 0 \\[4pt]
+          \text{Rolle su } h \implies \exists c \in (a,b) : h'(c) = 0 \implies f'(c) = g'(c) = \frac{f(b) - f(a)}{b - a}
+        \end{gathered}$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.87rem;color:var(--text-dim);">Esempio ($x^2$ su $[1,3]$): $g(x) = 4x-3$, $h(x) = x^2 - 4x + 3 = (x-1)(x-3)$, $h'(x) = 2x - 4 = 0 \implies c = 2$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Perché le ipotesi sono necessarie</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Funzione e intervallo</th><th>Ipotesi mancante</th><th>Esito</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap-cell">$f(0)=1$, $f(x)=x$ su $(0,1]$</td><td class="wrap-cell">Continuità in $0$</td><td class="wrap-cell">$f(0)=f(1)=1$ ma $f'(x)=1 \ne 0$ ovunque</td></tr>
+              <tr><td class="wrap-cell">$|x|$ su $[-1, 1]$</td><td class="wrap-cell">Derivabilità in $0$</td><td class="wrap-cell">$f(-1)=f(1)=1$ ma $f' \in \{-1, 1\}$ (o non es.)</td></tr>
+              <tr><td class="wrap-cell">$x$ su $[0, 1]$</td><td class="wrap-cell">$f(a) = f(b)$ (Rolle)</td><td class="wrap-cell">Rolle non vale; Lagrange vale ovunque ($f'=1$)</td></tr>
+              <tr><td class="wrap-cell">$\sqrt{x}$ su $[0, 1]$</td><td class="wrap-cell">Deriv. in $0$ (bordo)</td><td class="wrap-cell"><strong>Lagrange vale!</strong> $1/(2\sqrt{c})=1 \implies c = 1/4$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Corollario: segno della derivata e monotonia (pp. 18, 23)</h2>
+        <div class="prose">
+          <p>Sia $I$ un <strong>intervallo</strong>, $f : I \to \mathbb{R}$ continua su $I$ e derivabile nei punti interni. Per due punti qualsiasi $x_1 &lt; x_2$ in $I$, Lagrange dà <strong>$f(x_2) - f(x_1) = f'(c)(x_2 - x_1)$</strong> con $c \in (x_1, x_2)$ e $x_2 - x_1 &gt; 0$:</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Condizione su tutti i punti interni di $I$</th><th>Comportamento su $I$</th></tr></thead>
+            <tbody>
+              <tr><td>$f'(x) = 0$</td><td>Costante ($f(a) = f(b)$)</td></tr>
+              <tr><td>$f'(x) \ge 0$</td><td>Non decrescente ($f(x_1) \le f(x_2)$)</td></tr>
+              <tr><td>$f'(x) &gt; 0$</td><td>Strettamente crescente ($f(x_1) &lt; f(x_2)$, iniettiva)</td></tr>
+              <tr><td>$f'(x) \le 0$</td><td>Non crescente ($f(x_1) \ge f(x_2)$)</td></tr>
+              <tr><td>$f'(x) &lt; 0$</td><td>Strettamente decrescente ($f(x_1) &gt; f(x_2)$, iniettiva)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Attenzione al viceversa</strong>
+          Se $f$ è non decrescente e derivabile, allora $f'(x_0) \ge 0$. Tuttavia <strong>strettamente crescente $\nRightarrow f'(x) &gt; 0$ ovunque</strong>: $f(x) = x^3$ è strettamente crescente su $\mathbb{R}$ (per $a &lt; b$, $b^3 - a^3 = (b-a)\bigl((b+\frac{a}{2})^2 + \frac{3}{4}a^2\bigr) &gt; 0$), ma $f'(0) = 0$!
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Perché il dominio deve essere un intervallo (p. 19)</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Controesempi su domini disconnessi</span>
+              <div class="ex-chips" id="disc-chips" role="group" aria-label="Scegli dominio disconnesso">
+                <button type="button" class="ex-chip is-active" data-d="step">−1 / ½ su (0,1)∪(2,3)</button>
+                <button type="button" class="ex-chip" data-d="inv">1/x su ℝ\{0}</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="disc-svg" viewBox="0 0 880 218" role="img" aria-label="Funzioni con derivata nulla o negativa su un dominio disconnesso"></svg>
+            </div>
+            <div class="verdict-bar" id="disc-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Se il dominio è un'unione di intervalli separati, il criterio si applica separatamente a ogni intervallo, mai attraverso il «buco».</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Studio della monotonia: esempio $f(x) = x^3 - 3x$</h2>
+        <div class="prose">
+          <p>$f'(x) = 3x^2 - 3 = 3(x - 1)(x + 1)$ si annulla in $-1$ e $1$. Studiando il segno di $f'$ su $(-\infty, -1)$, $(-1, 1)$ e $(1, +\infty)$:</p>
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="mono-svg" viewBox="0 0 880 232" role="img" aria-label="Grafico di x al cubo meno 3x con strisce dei segni della derivata prima"></svg>
+            </div>
+            <div class="verdict-bar">
+              <span>Segno di $f'$: $+$ su $(-\infty, -1)$, $-$ su $(-1, 1)$, $+$ su $(1, +\infty)$.</span>
+              <span class="chip ok">max loc. (−1, 2) · min loc. (1, −2)</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Dove $f'$ passa da $+$ a $-$ c'è un massimo locale stretto; da $-$ a $+$ un minimo locale stretto; senza cambio di segno nessun estremo. (Non globali su $\mathbb{R}$ perché $f \to \pm\infty$.)</figcaption>
+        </figure>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.87rem;color:var(--text-dim);">Nota: per $f(x) = x^3 - 3x^2 + 1$ su $[-1, 1]$ (Unità 06.3), $f' &gt; 0$ su $(-1, 0)$ e $f' &lt; 0$ su $(0, 1)$, confermando il massimo globale $(0, 1)$ e il minimo globale $(-1, -3)$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Conseguenze di Lagrange e catena logica dei teoremi</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram svg-flow" viewBox="0 0 880 124" role="img" aria-label="Catena logica da Weierstrass e Fermat fino a Rolle, Lagrange e monotonia">
+                <rect x="16" y="22" width="166" height="80" rx="9" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
+                <text class="flow-mono" x="99" y="54" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:var(--text)">Weierstrass</text>
+                <text x="99" y="75" text-anchor="middle" font-size="11" style="fill:var(--text-dim)">+ Fermat</text>
+
+                <line x1="182" y1="62" x2="220" y2="62" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ah-accent)"/>
+
+                <rect x="223" y="22" width="180" height="80" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.7"/>
+                <text class="flow-mono" x="313" y="54" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent)">Rolle</text>
+                <text class="flow-mono" x="313" y="75" text-anchor="middle" font-size="10.5" style="fill:var(--text-dim)">f(a)=f(b) ⇒ f'(c)=0</text>
+
+                <line x1="403" y1="62" x2="441" y2="62" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ah-accent)"/>
+
+                <rect x="444" y="22" width="194" height="80" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text class="flow-mono" x="541" y="54" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent)">Lagrange</text>
+                <text class="flow-mono" x="541" y="75" text-anchor="middle" font-size="10.5" style="fill:var(--text-dim)">h = f − secante</text>
+
+                <line x1="638" y1="62" x2="676" y2="62" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#ah-ok)"/>
+
+                <rect x="679" y="22" width="185" height="80" rx="9" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.8"/>
+                <text class="flow-mono" x="771" y="54" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ok)">Monotonia</text>
+                <text class="flow-mono" x="771" y="75" text-anchor="middle" font-size="10.5" style="fill:var(--text-dim)">segno di f' su I</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Ordine dimostrativo senza circolarità: Rolle precede Lagrange nella dimostrazione, poi Lagrange genera il criterio di costanza e monotonia.</figcaption>
+        </figure>
+
+        <div class="pair-2" style="margin-top: var(--s-4);">
+          <div class="def-card">
+            <h3><span>Stessa derivata &amp; retta affine</span><span class="chip accent">Su intervallo $I$</span></h3>
+            <p>Se $f' = g'$ su $I$, allora $(f-g)' = 0 \implies f(x) = g(x) + C$. Se $f'(x) = m$ costante, allora $(f - mx)' = 0 \implies f(x) = mx + q$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Stima &amp; disuguaglianza $e^x \ge 1 + x$</span><span class="chip ok">Applicazioni</span></h3>
+            <p>Se $|f'| \le M$ su $(a,b)$, allora $|f(b)-f(a)| \le M(b-a)$ (es. $|\sin b - \sin a| \le |b - a|$). Per $F(x) = e^x - 1 - x$, $F'(x) = e^x - 1$ ha segno $-$ poi $+$, minimo globale $F(0) = 0 \implies e^x \ge 1 + x$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Rolle:</strong> continua su $[a,b]$, derivabile su $(a,b)$, $f(a)=f(b) \implies \exists c \in (a,b) : f'(c)=0$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Lagrange:</strong> $\exists c \in (a,b) : f'(c) = \frac{f(b)-f(a)}{b-a}$ (provato via $h = f - g$ e Rolle).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Monotonia:</strong> su un intervallo $I$, il segno di $f'$ determina costanza, crescita e decrescita.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Dominio disconnesso:</strong> applicare sempre il criterio separatamente su ogni intervallo.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 06.5 — Derivata della funzione inversa, $\tan, \arctan, \arcsin, \arccos$ (pp. 24–27).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/06-4.js"></script>
+</body>
+</html>

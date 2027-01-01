@@ -332,7 +332,7 @@ int x[n]; // facoltativo in C11/C17</code></pre>
         </div>
         <div class="callout" style="margin-top: var(--s-3);">
           <span class="chip risk">Regola del corso</span>
-          <p><strong>Non utilizzare VLA</strong> (Variable Length Array): sono facoltativi in C11/C17, non supportati ovunque e rischiosi se <code>n &lt;= 0</code>, non inizializzato o troppo grande. Dichiarare sempre la capacità con <code>#define DIM ...</code> (l'allocazione dinamica verrà trattata separatamente).</p>
+          <p><strong>Non utilizzare VLA</strong> (Variable Length Array): sono facoltativi in C11/C17, non supportati ovunque, mantengono comunque la dimensione fissa dopo la creazione e sono rischiosi se <code>n &lt;= 0</code>, non inizializzato o troppo grande. Dichiarare sempre la capacità con <code>#define DIM ...</code> (sostituzione testuale del preprocessore: basta cambiare una sola riga per ridimensionare).</p>
         </div>
       </section>
 

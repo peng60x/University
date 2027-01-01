@@ -356,6 +356,7 @@
     }
     .path-readout .pr-v.is-accent { color: var(--accent); }
     .path-readout .pr-v.is-ok { color: var(--ok); }
+    .path-readout .pr-v.is-risk { color: var(--risk); }
 
     /* Mappa directory principali (Fig. 7) */
     .fhs-groups {
@@ -710,18 +711,19 @@
 
                 <!-- Ramo Red Hat -->
                 <text class="mono-t dim-t" x="438" y="64" font-size="10">ECOSISTEMA RED HAT</text>
-                <path class="edge-path" d="M525 116 V134" marker-end="url(#ah-main)"/>
-                <path class="edge-path" d="M525 174 V192" marker-end="url(#ah-main)"/>
+                <rect class="bnd-rect" x="430" y="70" width="200" height="170" rx="7" fill="none" stroke-dasharray="4 3"/>
 
-                <g class="distro-node" data-distro="rhel" tabindex="0" role="button" aria-label="Red Hat Enterprise Linux">
-                  <rect class="node-box" x="438" y="76" width="184" height="40" rx="6"/>
-                  <text x="530" y="94" text-anchor="middle" font-size="12" font-weight="600">Red Hat Enterprise</text>
-                  <text class="dim-t" x="530" y="108" text-anchor="middle" font-size="11">Linux (RHEL)</text>
-                </g>
                 <g class="distro-node" data-distro="fedora" tabindex="0" role="button" aria-label="Fedora">
-                  <rect class="node-box" x="438" y="136" width="184" height="38" rx="6"/>
-                  <text x="530" y="159" text-anchor="middle" font-size="13" font-weight="600">Fedora</text>
+                  <rect class="node-box" x="438" y="78" width="184" height="38" rx="6"/>
+                  <text x="530" y="101" text-anchor="middle" font-size="13" font-weight="600">Fedora</text>
                 </g>
+                <path class="edge-path" d="M530 116 V134" marker-end="url(#ah-main)"/>
+                <g class="distro-node" data-distro="rhel" tabindex="0" role="button" aria-label="Red Hat Enterprise Linux">
+                  <rect class="node-box" x="438" y="136" width="184" height="40" rx="6"/>
+                  <text x="530" y="154" text-anchor="middle" font-size="12" font-weight="600">Red Hat Enterprise</text>
+                  <text class="dim-t" x="530" y="168" text-anchor="middle" font-size="11">Linux (RHEL)</text>
+                </g>
+                <path class="edge-path" d="M530 176 V192" marker-end="url(#ah-main)"/>
                 <g class="distro-node" data-distro="centos" tabindex="0" role="button" aria-label="CentOS">
                   <rect class="node-box" x="438" y="194" width="184" height="38" rx="6"/>
                   <text x="530" y="217" text-anchor="middle" font-size="13" font-weight="600">CentOS</text>
@@ -885,7 +887,7 @@
               <span class="chip">Principio: tutto è un file</span>
             </div>
             <div class="filetype-grid" id="filetype-grid">
-              <button type="button" class="ft-card is-selected" data-ft="regular">
+              <button type="button" class="ft-card is-selected" data-ft="regular" aria-pressed="true">
                 <svg class="ft-glyph" viewBox="0 0 44 36" aria-hidden="true">
                   <path d="M9 3h18l8 8v22H9V3z" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.6"/>
                   <path d="M27 3v8h8" fill="none" stroke="var(--accent)" stroke-width="1.4"/>
@@ -894,7 +896,7 @@
                 <h3>File regolare</h3>
                 <p>Contiene dati testuali, binari o istruzioni eseguibili (es. <code>main.c</code>, immagine, eseguibile).</p>
               </button>
-              <button type="button" class="ft-card" data-ft="dir">
+              <button type="button" class="ft-card" data-ft="dir" aria-pressed="false">
                 <svg class="ft-glyph" viewBox="0 0 44 36" aria-hidden="true">
                   <path d="M4 9h13l3 4h20v19H4V9z" fill="var(--surface-2)" stroke="var(--border-bright)" stroke-width="1.6"/>
                   <path d="M10 21h24M10 26h14" stroke="var(--text-muted)" stroke-width="1.3"/>
@@ -902,7 +904,7 @@
                 <h3>Directory</h3>
                 <p>Cartella (<em>folder</em>): associa nomi alle voci di altri file e sottodirectory (es. <code>Documenti</code>).</p>
               </button>
-              <button type="button" class="ft-card" data-ft="link">
+              <button type="button" class="ft-card" data-ft="link" aria-pressed="false">
                 <svg class="ft-glyph" viewBox="0 0 44 36" aria-hidden="true">
                   <rect x="4" y="12" width="14" height="12" rx="3" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.5"/>
                   <rect x="26" y="12" width="14" height="12" rx="3" fill="var(--surface-2)" stroke="var(--border-bright)" stroke-width="1.5"/>
@@ -911,7 +913,7 @@
                 <h3>Link (alias)</h3>
                 <p>Collega un nome a un altro file o percorso (collegamento simbolico o link fisico).</p>
               </button>
-              <button type="button" class="ft-card" data-ft="special">
+              <button type="button" class="ft-card" data-ft="special" aria-pressed="false">
                 <svg class="ft-glyph" viewBox="0 0 44 36" aria-hidden="true">
                   <rect x="7" y="8" width="30" height="20" rx="4" fill="var(--warn-dim)" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 2"/>
                   <circle cx="16" cy="18" r="3" fill="var(--warn)"/>

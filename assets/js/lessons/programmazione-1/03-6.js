@@ -60,18 +60,18 @@
         b.addEventListener('click', function () {
           var p = b.getAttribute('data-rc').split(',');
           var rr = parseInt(p[0], 10), cc = parseInt(p[1], 10);
-          data[rr][cc] = (data[rr][cc] + 1) % 3;
+          data[rr][cc] = data[rr][cc] >= 2 ? 0 : data[rr][cc] + 1;
           render();
         });
       });
 
       if (badI < 0) {
         out.className = 'sim-out is-ok';
-        out.textContent = 'Output: 1  (matrice identita\' ' + size + '×' + size + ' verificata su tutte le ' + (size * size) + ' celle)';
+        out.textContent = 'Output: 1  (matrice identità ' + size + '×' + size + ' verificata su tutte le ' + (size * size) + ' celle)';
       } else {
         out.className = 'sim-out is-risk';
         out.textContent =
-          'Output: 0  (non identita\'!)\n' +
+          'Output: 0  (non identità!)\n' +
           'Prima violazione: m[' + badI + '][' + badJ + '] = ' + data[badI][badJ] +
           ' (atteso: ' + (badI === badJ ? 1 : 0) + ') → break + stop ciclo esterno.';
       }

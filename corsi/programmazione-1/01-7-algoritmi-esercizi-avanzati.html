@@ -252,7 +252,7 @@
                 <button type="button" class="player-btn" data-st="24,18,30,20,0">24,18,30,20,0</button>
                 <button type="button" class="player-btn" data-st="28,0">Un voto (28,0)</button>
                 <button type="button" class="player-btn" data-st="0">Vuota (0)</button>
-                <button type="button" class="player-btn" data-st="3,-2,5,0">Solo somma (3,-2,5,0)</button>
+                <button type="button" class="player-btn" data-st="3,-2,5,0">Con negativi (3,-2,5,0)</button>
               </div>
             </div>
             <div class="fig-stage is-plain">
@@ -393,7 +393,7 @@
         <h2>Distributore automatico di bottigliette</h2>
         <div class="prose">
           <p>
-            Si acquista una bottiglietta finché <strong>S ≥ P AND D &gt; 0</strong> (valori espressi in <em>centesimi interi</em> per evitare arrotondamenti). Esiste anche la soluzione diretta senza ciclo: <code>Q = min(D, ⌊S / P⌋)</code>, <code>D_res = D − Q</code>, <code>R = S − Q·P</code>.
+            Si acquista una bottiglietta finché <strong>S ≥ P AND D &gt; 0</strong> (precondizioni: <code>P &gt; 0, D ≥ 0, S ≥ 0</code>, in <em>centesimi interi</em> per evitare arrotondamenti). Se le bottigliette si esauriscono, il resto <code>S</code> può rimanere maggiore del prezzo unitario <code>P</code>. Esiste anche la soluzione diretta senza ciclo: <code>Q = min(D, ⌊S / P⌋)</code>, <code>D_res = D − Q</code>, <code>R = S − Q·P</code>.
           </p>
         </div>
         <div class="callout">
@@ -425,7 +425,7 @@
         <h2>Calcolare una potenza con esponente intero (Nᴹ)</h2>
         <div class="prose">
           <p>
-            Gestiamo separatamente <code>0⁰</code> (indeterminato secondo la traccia) e <code>0</code> elevato a esponente negativo (divisione per zero). Negli altri casi: <code>RES ← 1</code>, <code>K ← |M|</code>, moltiplichiamo <code>RES</code> per <code>N</code> per <code>K</code> volte e, se <code>M &lt; 0</code>, eseguiamo <code>RES ← 1 / RES</code> (divisione reale).
+            Gestiamo separatamente <code>0⁰</code> (indeterminato secondo la traccia) e <code>0</code> elevato a esponente negativo (divisione per zero). Negli altri casi: <code>RES ← 1</code>, <code>K ← |M|</code> (così <code>M</code> resta invariato per il controllo finale), moltiplichiamo <code>RES</code> per <code>N</code> per <code>K</code> volte e, se <code>M &lt; 0</code>, eseguiamo <code>RES ← 1 / RES</code> (divisione reale).
           </p>
         </div>
         <div class="callout">

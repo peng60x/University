@@ -24,6 +24,10 @@
     return s.replace('-', '−').replace('.', ',');
   }
 
+  function fmtTex(num, digits) {
+    return fmtIt(num, digits).replace('−', '-').replace(',', '{,}');
+  }
+
   /* -------------------------------------------------------------
      Fig. 2 — Classificatore interattivo di appartenenza (N, Z, Q, R)
      ------------------------------------------------------------- */
@@ -266,8 +270,8 @@
         : (c < 0 ? '<span class="chip risk">c &lt; 0 · Verso invertito</span>' : '<span class="chip warn">c = 0 · Uguaglianza</span>');
       var sym = c > 0 ? '≤' : (c < 0 ? '≥' : '=');
       verdictEl.innerHTML =
-        '<span>Addizione: $' + fmtIt(a + c, 1).replace('−', '-') + ' \\le ' + fmtIt(b + c, 1).replace('−', '-') + '$ &nbsp;·&nbsp; ' +
-        'Prodotto: $' + fmtIt(ac, 1).replace('−', '-') + ' ' + (sym === '≤' ? '\\le' : (sym === '≥' ? '\\ge' : '=')) + ' ' + fmtIt(bc, 1).replace('−', '-') + '$</span>' + chip;
+        '<span>Addizione: $' + fmtTex(a + c, 1) + ' \\le ' + fmtTex(b + c, 1) + '$ &nbsp;·&nbsp; ' +
+        'Prodotto: $' + fmtTex(ac, 1) + ' ' + (sym === '≤' ? '\\le' : (sym === '≥' ? '\\ge' : '=')) + ' ' + fmtTex(bc, 1) + '$</span>' + chip;
       renderMath(verdictEl);
 
       if (presetWrap) {
@@ -364,11 +368,11 @@
 
       if (proofMode) {
         verdictEl.innerHTML =
-          '<span>Assurdo: ipotizzando un massimo $b = ' + fmtIt(raw, 2).replace('−', '-') + '$, con $a = b + 1 = ' + fmtIt(target, 2).replace('−', '-') + '$ troviamo $n = ' + n + ' \\in \\mathbb{N}$ tale che $' + n + ' \\ge a &gt; b$.</span>' +
+          '<span>Assurdo: ipotizzando un massimo $b = ' + fmtTex(raw, 2) + '$, con $a = b + 1 = ' + fmtTex(target, 2) + '$ troviamo $n = ' + n + ' \\in \\mathbb{N}$ tale che $' + n + ' \\ge a &gt; b$.</span>' +
           '<span class="chip risk">ℕ non limitato superiormente</span>';
       } else {
         verdictEl.innerHTML =
-          '<span>Per $a = ' + fmtIt(raw, 2).replace('−', '-') + '$, possiamo scegliere $n = ' + n + ' \\in \\mathbb{N}$ (infatti $' + n + ' \\ge ' + fmtIt(raw, 2).replace('−', '-') + '$).</span>' +
+          '<span>Per $a = ' + fmtTex(raw, 2) + '$, possiamo scegliere $n = ' + n + ' \\in \\mathbb{N}$ (infatti $' + n + ' \\ge ' + fmtTex(raw, 2) + '$).</span>' +
           '<span class="chip ok">Esiste n ∈ ℕ</span>';
       }
       renderMath(verdictEl);

@@ -135,11 +135,12 @@
       }
       return [
         { line: 0, i: '—', s: '—', cmd: '(gdb) break test.c:8\n(gdb) break test.c:11', note: 'Stessi breakpoint dopo la correzione i <= 4 e la ricompilazione con gcc -g.' },
-        { line: 8, i: '1', s: '0', cmd: '(gdb) run\nBreakpoint 1, line 8 -> i = 1, somma = 0', note: '1° arresto alla riga 8: i = 1, somma = 0.' },
-        { line: 8, i: '2', s: '1', cmd: '(gdb) continue\nBreakpoint 1, line 8 -> i = 2, somma = 1', note: '2° arresto alla riga 8: i = 2, somma = 1.' },
-        { line: 8, i: '3', s: '3', cmd: '(gdb) continue\nBreakpoint 1, line 8 -> i = 3, somma = 3', note: '3° arresto alla riga 8: i = 3, somma = 3.' },
-        { line: 8, i: '4', s: '6', cmd: '(gdb) continue\nBreakpoint 1, line 8 -> i = 4, somma = 6', note: '4° arresto raggiunto! Con i <= 4 anche il termine 4 viene aggiunto.' },
-        { line: 11, i: '5', s: '10', cmd: '(gdb) continue\nBreakpoint 2, line 11 -> i = 5, somma = 10\n(gdb) next\nSomma: 10', note: 'Corretto! La specifica è rispettata: Somma: 10.' }
+        { line: 8, i: '1', s: '0', cmd: '(gdb) run\nBreakpoint 1, main () at test.c:8', note: '1° arresto alla riga 8: i = 1, somma = 0.' },
+        { line: 8, i: '2', s: '1', cmd: '(gdb) continue\nBreakpoint 1, main () at test.c:8', note: '2° arresto alla riga 8: i = 2, somma = 1.' },
+        { line: 8, i: '3', s: '3', cmd: '(gdb) continue\nBreakpoint 1, main () at test.c:8', note: '3° arresto alla riga 8: i = 3, somma = 3.' },
+        { line: 8, i: '4', s: '6', cmd: '(gdb) continue\nBreakpoint 1, main () at test.c:8', note: '4° arresto raggiunto! Con i <= 4 anche il termine 4 viene aggiunto.' },
+        { line: 11, i: '5', s: '10', cmd: '(gdb) continue\nBreakpoint 2, main () at test.c:11', note: '5° arresto alla riga 11: il ciclo è terminato con somma = 10.' },
+        { line: 12, i: '5', s: '10', cmd: '(gdb) next\nSomma: 10\n(gdb) quit', note: 'Corretto! La specifica è rispettata: Somma: 10.' }
       ];
     }
 

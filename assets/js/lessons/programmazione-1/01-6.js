@@ -168,7 +168,8 @@
         '<div><span class="label">NS</span><h3 class="num" style="font-size:1.4rem;color:' + (cur.ns < 0 ? 'var(--risk)' : 'var(--text)') + ';">' + cur.ns + '</h3></div>';
 
       verdictEl.innerHTML =
-        '<span>Output 1ª sol.: <strong style="color:' + (match ? 'var(--ok)' : 'var(--risk)') + ';">' + last.sp + '</strong></span>' +
+        '<span>' + (step === steps.length - 1 ? 'Output 1ª sol.: ' : 'Output finale previsto: ') +
+        '<strong style="color:' + (match ? 'var(--ok)' : 'var(--risk)') + ';">' + last.sp + '</strong></span>' +
         '<span>Atteso (W·Y): <strong>' + expected + '</strong></span>' +
         '<span class="chip ' + (match ? 'ok' : 'risk') + '">' + (match ? '✓ Corretto' : '✕ Errato!') + '</span>';
 
@@ -188,8 +189,14 @@
         .join('');
 
       var activeRow = tbody.querySelector('.trace-row-active');
-      if (activeRow && activeRow.scrollIntoView) {
-        activeRow.scrollIntoView({ block: 'nearest' });
+      if (activeRow && tbody.parentElement && tbody.parentElement.parentElement) {
+        var wrap = tbody.parentElement.parentElement;
+        if (wrap.classList && wrap.classList.contains('table-wrap')) {
+          var rowTop = activeRow.offsetTop;
+          var rowBot = rowTop + activeRow.offsetHeight;
+          if (rowTop < wrap.scrollTop) wrap.scrollTop = rowTop;
+          else if (rowBot > wrap.scrollTop + wrap.clientHeight) wrap.scrollTop = rowBot - wrap.clientHeight;
+        }
       }
     }
 
@@ -262,7 +269,7 @@
 
       var r1 = runSol1(W, Y);
       var r2 = runSol2(W, Y);
-      var r3 = Y >= 0 ? String(r2) : 'Errore input';
+      var r3 = Y >= 0 ? String(r2) : 'Secondo fattore negativo';
 
       var yPos = Y >= 0;
       var ns = yPos ? Y : -Y;

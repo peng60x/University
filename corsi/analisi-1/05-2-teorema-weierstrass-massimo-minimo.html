@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05.2 Teorema di Weierstrass, massimo e minimo globali — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: massimo e minimo globali, teorema di Weierstrass, esempio del coseno su [0,4π] e controesempi sulle tre ipotesi (chiusura, limitatezza, continuità).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.92rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box.is-risk { border-left-color: var(--risk); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+
+    .compact-table th, .compact-table td { padding: 6px 8px; font-size: 0.82rem; }
+    .compact-table td.wrap-cell { white-space: normal; }
+
+    .err-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/05.2" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Massimo e minimo globali</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Teorema di Weierstrass</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Esempio: $\cos x$ su $[0,4\pi]$</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Controesempio: non chiuso</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Illimitato e discontinuo</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Logica e metodo</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 05</span><span class="dot-sep">·</span><span>Unità 05.2</span><span class="dot-sep">·</span><span>05. Continuità.pdf, pp. 7–9</span></p>
+        <h1>Teorema di Weierstrass, massimo e minimo globali</h1>
+        <p class="lead">
+          Una funzione continua su un intervallo <strong>chiuso e limitato</strong> $[a, b]$ non è soltanto limitata: raggiunge effettivamente un <strong>massimo globale</strong> e un <strong>minimo globale</strong>. Se manca anche una sola delle tre ipotesi, gli estremi possono sparire.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Weierstrass e i quattro controesempi (pp. 8–9)</span>
+              <div class="ex-chips" id="w-chips" role="group" aria-label="Scegli funzione">
+                <button type="button" class="ex-chip is-active" data-w="cos">cos x [0,4π] ✓</button>
+                <button type="button" class="ex-chip" data-w="id">x (0,1)</button>
+                <button type="button" class="ex-chip" data-w="inv">1/x (0,1)</button>
+                <button type="button" class="ex-chip" data-w="xsin">x sin x [0,+∞)</button>
+                <button type="button" class="ex-chip" data-w="f3">f₃ [−1,1]</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="w-svg" viewBox="0 0 880 248" role="img" aria-label="Grafico interattivo di cos x su [0,4π] e dei controesempi al teorema di Weierstrass"></svg>
+            </div>
+            <div class="verdict-bar" id="w-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Solo per $\cos x$ su $[0, 4\pi]$ valgono tutte e tre le ipotesi (pallini pieni su massimi e minimi). Rimuovendo chiusura, limitatezza o continuità, nessuno degli estremi è raggiunto.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Massimo e minimo globali vs limitatezza</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Punto di massimo globale</span><span class="chip ok">$M = f(x_{\max})$</span></h3>
+            <div class="formula-box">$$f(x) \le f(x_{\max}) \qquad \forall x \in A$$</div>
+            <p>$x_{\max} \in A$ è un punto del dominio; $M = \max_{x\in A} f(x)$ è il <strong>valore</strong> assunto dalla funzione. Si confronta con <em>tutti</em> i punti di $A$, non solo con quelli vicini.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Punto di minimo globale</span><span class="chip accent">$m = f(x_{\min})$</span></h3>
+            <div class="formula-box">$$f(x_{\min}) \le f(x) \qquad \forall x \in A$$</div>
+            <p>$x_{\min} \in A$ è il punto, $m = \min_{x\in A} f(x)$ il valore. Se entrambi esistono: $f(x_{\min}) \le f(x) \le f(x_{\max})$ per ogni $x \in A$.</p>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p><strong>Limitata ≠ massimo e minimo:</strong> dire che $m_0 \le f(x) \le M_0$ su $A$ garantisce solo che esistano $\inf f(A)$ e $\sup f(A)$ finiti, <em>non</em> che vengano raggiunti. Diventano minimo e massimo solo quando appartengono all'immagine $f(A)$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Teorema di Weierstrass (p. 7)</h2>
+        <div class="prose">
+          <p>Sia $[a, b] \subseteq \mathbb{R}$ un intervallo <strong>chiuso e limitato</strong> e sia $f : [a, b] \to \mathbb{R}$ una funzione <strong>continua</strong> su tutto $[a, b]$. Allora esistono due punti $x_{\min}, x_{\max} \in [a, b]$ tali che:</p>
+        </div>
+        <div class="formula-box">$$f(x_{\min}) \le f(x) \le f(x_{\max}) \qquad \forall x \in [a, b]$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);">Le note enunciano il teorema (senza dimostrazione generale) e si concentrano su ipotesi, conseguenze e controesempi. Geometricamente, tutto il grafico resta compreso tra le rette orizzontali $y = f(x_{\min})$ e $y = f(x_{\max})$, toccando entrambe almeno una volta.</p>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Le tre ipotesi</th><th>Significato</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap-cell">Intervallo chiuso $[a, b]$</td><td class="wrap-cell">Entrambi gli estremi $a$ e $b$ appartengono al dominio</td></tr>
+              <tr><td class="wrap-cell">Intervallo limitato</td><td class="wrap-cell">$a$ e $b$ sono numeri reali finiti</td></tr>
+              <tr><td class="wrap-cell">Continua su $[a, b]$</td><td class="wrap-cell">Continua in ogni punto, compresi $a^+$ e $b^-$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Il teorema garantisce (esistenza)</th><th>Non garantisce</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap-cell">Almeno un punto di massimo e uno di minimo globali</td><td class="wrap-cell">Che tali punti siano unici</td></tr>
+              <tr><td class="wrap-cell">Limitatezza ($|f(x)| \le K = \max(|m|,|M|)+1$)</td><td class="wrap-cell">Che gli estremi siano solo interni a $(a, b)$</td></tr>
+              <tr><td class="wrap-cell">Entrambi gli estremi effettivamente raggiunti</td><td class="wrap-cell">Una formula generale per calcolarli</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);">Esempio di estremi al bordo: per $f(x) = x$ su $[0, 1]$, il minimo è in $x = 0$ e il massimo in $x = 1$. È uno dei motivi per cui $[a, b]$ deve essere chiuso.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Esempio del PDF: $\cos x$ su $[0, 4\pi]$ (p. 8)</h2>
+        <div class="prose">
+          <p>$[0, 4\pi]$ è chiuso e limitato, e $\cos x$ è continua su $\mathbb{R}$: Weierstrass si applica. Poiché $-1 \le \cos x \le 1$, si ha $\max = 1$ nei punti <strong>$\{0, 2\pi, 4\pi\}$</strong> (non unico, e raggiunge anche gli estremi!) e $\min = -1$ in <strong>$\{\pi, 3\pi\}$</strong> (non unico).</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th class="num">$x$</th><th class="num">$\cos x$</th><th>Tipo di punto su $[0, 4\pi]$</th></tr></thead>
+            <tbody>
+              <tr><td class="num">$0$</td><td class="num">$1$</td><td class="wrap-cell"><strong>Massimo globale</strong> (estremo sinistro)</td></tr>
+              <tr><td class="num">$\pi/2$</td><td class="num">$0$</td><td>Nessuno dei due</td></tr>
+              <tr><td class="num">$\pi$</td><td class="num">$-1$</td><td class="wrap-cell"><strong>Minimo globale</strong> (interno)</td></tr>
+              <tr><td class="num">$3\pi/2$</td><td class="num">$0$</td><td>Nessuno dei due</td></tr>
+              <tr><td class="num">$2\pi$</td><td class="num">$1$</td><td class="wrap-cell"><strong>Massimo globale</strong> (interno)</td></tr>
+              <tr><td class="num">$5\pi/2$</td><td class="num">$0$</td><td>Nessuno dei due</td></tr>
+              <tr><td class="num">$3\pi$</td><td class="num">$-1$</td><td class="wrap-cell"><strong>Minimo globale</strong> (interno)</td></tr>
+              <tr><td class="num">$7\pi/2$</td><td class="num">$0$</td><td>Nessuno dei due</td></tr>
+              <tr><td class="num">$4\pi$</td><td class="num">$1$</td><td class="wrap-cell"><strong>Massimo globale</strong> (estremo destro)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Controesempio 1 — Intervallo non chiuso (p. 8)</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>$f_1(x) = x$ su $(0, 1)$</span><span class="chip warn">Limitata, no max/min</span></h3>
+            <p>Continua e limitata ($0 &lt; f_1(x) &lt; 1$), ma $0, 1 \notin (0, 1)$. Per ogni $x \in (0,1)$, $y = x/2 \in (0,1)$ dà $f_1(y) &lt; f_1(x)$ (niente minimo), e $z = (x+1)/2 \in (0,1)$ dà $f_1(z) &gt; f_1(x)$ (niente massimo). $\inf = 0$, $\sup = 1$, non raggiunti.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$g(x) = 1/x$ su $(0, 1)$</span><span class="chip risk">Illimitata, no max/min</span></h3>
+            <p>Continua su $(0, 1)$ ma dominio non chiuso: per $x \to 0^+$ si ha $1/x \to +\infty$ (non limitata superiormente, niente massimo); per $x \in (0,1)$ vale $1/x &gt; 1$ con $\lim_{1^-} 1/x = 1$ ($\inf = 1$ non raggiunto, niente minimo).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Controesempi 2 e 3 — Illimitato e discontinuo (p. 9)</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>$f_2(x) = x\sin x$ su $[0, +\infty)$</span><span class="chip risk">Non limitato</span></h3>
+            <p>Dominio chiuso e funzione continua, ma non limitato. Vale $-x \le x\sin x \le x$: lungo $x_n = \frac{\pi}{2} + 2n\pi$ si ha $f_2(x_n) = x_n \to +\infty$ (niente max); lungo $y_n = \frac{3\pi}{2} + 2n\pi$ si ha $f_2(y_n) = -y_n \to -\infty$ (niente min).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$f_3(x)$ a tratti su $[-1, 1]$</span><span class="chip risk">Discontinua in $0$</span></h3>
+            <p>$1-x$ per $0 &lt; x \le 1$; $0$ per $x = 0$; $-x-1$ per $-1 \le x &lt; 0$. Dominio chiuso e limitato, ma $\lim_{0^-} = -1 \ne \lim_{0^+} = 1$. Immagine $(-1, 1)$: $\inf = -1$ e $\sup = 1$ non appartengono a $f_3([-1,1])$, quindi niente max né min.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Confronto delle ipotesi, logica e metodo operativo</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Funzione</th><th>Dominio</th><th>Continua?</th><th>Ipotesi mancante</th><th>Max / Min?</th></tr></thead>
+            <tbody>
+              <tr><td>$\cos x$</td><td>$[0, 4\pi]$</td><td>Sì</td><td>Nessuna</td><td><strong>Entrambi</strong></td></tr>
+              <tr><td>$f_1(x) = x$</td><td>$(0, 1)$</td><td>Sì</td><td>Chiusura</td><td>Nessuno</td></tr>
+              <tr><td>$g(x) = 1/x$</td><td>$(0, 1)$</td><td>Sì</td><td>Chiusura</td><td>Nessuno</td></tr>
+              <tr><td>$f_2(x) = x\sin x$</td><td>$[0, +\infty)$</td><td>Sì</td><td>Limitatezza</td><td>Nessuno</td></tr>
+              <tr><td>$f_3(x)$ a tratti</td><td>$[-1, 1]$</td><td>No ($x=0$)</td><td>Continuità</td><td>Nessuno</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box" style="margin-top: var(--s-3);">
+          <strong class="co-title">Attenzione alla logica del teorema</strong>
+          Le tre ipotesi sono <strong>sufficienti</strong>, non necessarie: se manca un'ipotesi, gli estremi possono comunque esistere (es. una funzione costante su $(0, 1)$ ha sia massimo sia minimo). Per applicare Weierstrass in un esercizio: (1) individua il dominio assegnato; (2) controlla chiusura; (3) controlla limitatezza; (4) verifica la continuità (compresi i raccordi); (5) concludi correttamente.
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Weierstrass:</strong> $f:[a,b]\to\mathbb{R}$ continua su intervallo chiuso e limitato $\implies$ esistono $x_{\min}, x_{\max} \in [a,b]$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Esistenza:</strong> la funzione è limitata e raggiunge gli estremi; i punti possono non essere unici e possono stare ai bordi.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>$\cos x$ su $[0,4\pi]$:</strong> $\max = 1$ in $\{0,2\pi,4\pi\}$; $\min = -1$ in $\{\pi,3\pi\}$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Controesempi:</strong> $(0,1)$ per $x$ e $1/x$, $[0,+\infty)$ per $x\sin x$, $[-1,1]$ per $f_3$ discontinua in $0$.</span></div>
+        </div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-4);">
+          <strong class="co-title">Errori principali da evitare</strong>
+          <ul class="err-list">
+            <li>Confondere un punto di massimo $x_{\max}$ con il valore massimo $M = f(x_{\max})$.</li>
+            <li>Pensare che una funzione limitata debba avere necessariamente massimo e minimo.</li>
+            <li>Applicare Weierstrass a intervalli aperti o illimitati, o dimenticare i raccordi nelle funzioni a tratti.</li>
+            <li>Credere che i punti di massimo/minimo debbano essere unici o interni all'intervallo.</li>
+            <li>Concludere che gli estremi <em>non esistano</em> solo perché manca un'ipotesi del teorema.</li>
+          </ul>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 05.3 — Teorema degli zeri di Bolzano, controesempi, radici dei polinomi e suriettività del logaritmo (pp. 10–13).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/05-2.js"></script>
+</body>
+</html>

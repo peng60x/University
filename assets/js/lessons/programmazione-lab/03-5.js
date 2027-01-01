@@ -149,6 +149,7 @@
         return;
       }
       var clamped = Math.min(n, 25);
+      var capNote = n > 25 ? ' (anteprima limitata a 25)' : '';
       var count = cmpMode === 'lt' ? clamped : clamped + 1;
       var isOk = nlMode === 'inline' && cmpMode === 'lt';
 
@@ -157,7 +158,7 @@
       out.textContent = nlMode === 'inline' ? arr.join('') : arr.join('\n');
 
       badge.className = isOk ? 'chip ok' : 'chip risk';
-      badge.textContent = count + ' asterischi su ' + (nlMode === 'inline' ? '1 riga' : count + ' righe');
+      badge.textContent = count + ' asterischi su ' + (nlMode === 'inline' ? '1 riga' : count + ' righe') + capNote;
 
       if (isOk) {
         note.textContent = 'Corretto: ' + count + " '*' stampati sulla stessa linea e un solo \\n dopo il ciclo.";

@@ -119,12 +119,12 @@
     function render(mode) {
       if (mode === 'bug') {
         linesEl.innerHTML =
-          '<div class="ci-btn"><span class="ci-ln">1</span><code>#include &lt;stdio.h&gt;</code></div>' +
-          '<div class="ci-btn"><span class="ci-ln">2</span><code>#include &lt;stdlib.h&gt;</code></div>' +
-          '<div class="ci-btn"><span class="ci-ln">3</span><code>int main(int argc, char *argv[]) {</code></div>' +
-          '<div class="ci-btn is-warn-cause"><span class="ci-ln">4</span><code>    printf("hello, world!")   /* manca ; */</code></div>' +
-          '<div class="ci-btn is-err"><span class="ci-ln">5</span><code>    return 0;   /* riga segnalata */</code></div>' +
-          '<div class="ci-btn"><span class="ci-ln">6</span><code>}</code></div>';
+          '<div class="ci-btn ci-btn--static"><span class="ci-ln">1</span><code>#include &lt;stdio.h&gt;</code></div>' +
+          '<div class="ci-btn ci-btn--static"><span class="ci-ln">2</span><code>#include &lt;stdlib.h&gt;</code></div>' +
+          '<div class="ci-btn ci-btn--static"><span class="ci-ln">3</span><code>int main(int argc, char *argv[]) {</code></div>' +
+          '<div class="ci-btn ci-btn--static is-warn-cause"><span class="ci-ln">4</span><code>    printf("hello, world!")   /* manca ; */</code></div>' +
+          '<div class="ci-btn ci-btn--static is-err"><span class="ci-ln">5</span><code>    return 0;   /* riga segnalata */</code></div>' +
+          '<div class="ci-btn ci-btn--static"><span class="ci-ln">6</span><code>}</code></div>';
         chipEl.textContent = 'Errors: 1';
         chipEl.className = 'chip risk';
         titleEl.textContent = 'Riga 5 evidenziata, causa reale alla riga 4';
@@ -135,12 +135,12 @@
           '<span class="term-hi">→ Azione: aggiungi ; alla riga 4, salva e ricompila (F9).</span>';
       } else {
         linesEl.innerHTML =
-          '<div class="ci-btn"><span class="ci-ln">1</span><code>#include &lt;stdio.h&gt;</code></div>' +
-          '<div class="ci-btn"><span class="ci-ln">2</span><code>#include &lt;stdlib.h&gt;</code></div>' +
-          '<div class="ci-btn"><span class="ci-ln">3</span><code>int main(int argc, char *argv[]) {</code></div>' +
-          '<div class="ci-btn is-active"><span class="ci-ln">4</span><code>    printf("hello, world!");</code></div>' +
-          '<div class="ci-btn"><span class="ci-ln">5</span><code>    return 0;</code></div>' +
-          '<div class="ci-btn"><span class="ci-ln">6</span><code>}</code></div>';
+          '<div class="ci-btn ci-btn--static"><span class="ci-ln">1</span><code>#include &lt;stdio.h&gt;</code></div>' +
+          '<div class="ci-btn ci-btn--static"><span class="ci-ln">2</span><code>#include &lt;stdlib.h&gt;</code></div>' +
+          '<div class="ci-btn ci-btn--static"><span class="ci-ln">3</span><code>int main(int argc, char *argv[]) {</code></div>' +
+          '<div class="ci-btn ci-btn--static is-active"><span class="ci-ln">4</span><code>    printf("hello, world!");</code></div>' +
+          '<div class="ci-btn ci-btn--static"><span class="ci-ln">5</span><code>    return 0;</code></div>' +
+          '<div class="ci-btn ci-btn--static"><span class="ci-ln">6</span><code>}</code></div>';
         chipEl.textContent = 'Errors: 0 · Warnings: 0';
         chipEl.className = 'chip ok';
         titleEl.textContent = 'Compilazione riuscita';

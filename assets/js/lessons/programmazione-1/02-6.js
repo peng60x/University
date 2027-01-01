@@ -144,9 +144,9 @@
     function r4() {
       var n = parseInt(e4n.value, 10);
       if (isNaN(n)) n = 0;
-      if (n < -2147483647) {
+      if (n < -2147483647 || n > 2147483647) {
         e4out.className = 'sim-out is-risk';
-        e4out.textContent = 'Valore assoluto non rappresentabile in int (32 bit)';
+        e4out.textContent = 'Valore fuori intervallo int (32 bit: -2147483647 .. 2147483647)';
         return;
       }
       e4out.className = 'sim-out is-ok';

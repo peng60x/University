@@ -6,7 +6,7 @@ Portale modulare per trasformare le lezioni dei corsi universitari in pagine HTM
 
 1. **Programmazione I** (`corsi/programmazione-1/`) — M01 (`01.1`–`01.7`), M02 (`02.1`–`02.7`), M03 (`03.1`–`03.6`) e M04 (`04.1`–`04.6`) disponibili
 2. **Programmazione Laboratorio** (`corsi/programmazione-lab/`) — M00 (`00.1`–`00.2`), M01 (`01.1`–`01.7`), M02 (`02.1`–`02.4`), M03 (`03.1`–`03.6`), M04 (`04.1`–`04.6`), M05 (`05.1`–`05.4`), M06 (`06.1`–`06.4`) e M07 (`07.1`–`07.4`) disponibili
-3. **Analisi I** (`corsi/analisi-1/`) — M01 (`01.1`–`01.4`), M02 (`02.1`–`02.6`) e M03 (`03.1`–`03.4`) disponibili
+3. **Analisi I** (`corsi/analisi-1/`) — M01 (`01.1`–`01.4`), M02 (`02.1`–`02.6`), M03 (`03.1`–`03.4`), M04 (`04.1`–`04.4`), M05 (`05.1`–`05.4`), M06 (`06.1`–`06.4`), M07 (`07.1`–`07.5`), M08 (`08.1`–`08.5`) e M09 (`09.1`–`09.5`) disponibili
 4. **Algebra Lineare** (`corsi/algebra-lineare/`) — spazio pronto
 5. **Matematica di Base** (`corsi/matematica-di-base/`) — spazio pronto
 6. **Elementi di architettura e sistemi operativi (EASO)** (`corsi/easo/`) — spazio pronto
@@ -46,7 +46,7 @@ Lezioni/
 │   │   ├── core.js                               # Tema, sidebar, fullscreen, Ctrl+K search, KaTeX, TOC spy, quiz
 │   │   ├── ui-helpers.js                         # Helper condivisi per stepper, tab e primitivi SVG
 │   │   ├── index.js                              # Logica del portale e navigazione corsi
-│   │   ├── lessons/analisi-1/                    # 01-1..01-4, 02-1..02-6, 03-1..03-4.js
+│   │   ├── lessons/analisi-1/                    # 01-1..01-4, 02-1..02-6, 03-1..03-4, 04-1..04-4, 05-1..05-4, 06-1..06-4, 07-1..07-5, 08-1..08-5, 09-1..09-5.js
 │   │   ├── lessons/programmazione-1/             # 01-1..01-7, 02-1..02-7, 03-1..03-6, 04-1..04-6.js
 │   │   └── lessons/programmazione-lab/           # 00-1..00-2, 01-1..01-7, 02-1..02-4, 03-1..03-6, 04-1..04-6, 05-1..05-4, 06-1..06-4, 07-1..07-4.js
 │   └── vendor/
@@ -55,7 +55,7 @@ Lezioni/
 ├── corsi/
 │   ├── programmazione-1/                         # 01-1..01-7, 02-1..02-7, 03-1..03-6, 04-1..04-6
 │   ├── programmazione-lab/                       # 00-1..00-2, 01-1..01-7, 02-1..02-4, 03-1..03-6, 04-1..04-6, 05-1..05-4, 06-1..06-4, 07-1..07-4
-│   ├── analisi-1/                                # 01.1–01.4, 02.1–02.6, 03.1–03.4
+│   ├── analisi-1/                                # 01.1–01.4, 02.1–02.6, 03.1–03.4, 04.1–04.4, 05.1–05.4, 06.1–06.4, 07.1–07.5, 08.1–08.5, 09.1–09.5
 │   ├── algebra-lineare/
 │   ├── matematica-di-base/
 │   └── easo/

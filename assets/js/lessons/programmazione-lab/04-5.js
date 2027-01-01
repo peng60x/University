@@ -176,8 +176,10 @@
 
       if (ok) {
         note.textContent = 'Entrambe le condizioni sono vere: ' + a + ' != ' + b + ' e somma (' + somma + ') == prodotto cifre (' + prodotto + ').';
-      } else if (!diff) {
+      } else if (!diff && possibile && prodotto === somma) {
         note.textContent = 'Attenzione! Somma e prodotto coincidono (' + somma + '), ma num1 == num2: la definizione richiede due numeri diversi!';
+      } else if (!diff) {
+        note.textContent = 'num1 == num2 (la definizione richiede due numeri diversi) e inoltre somma/prodotto non coincidono.';
       } else if (!possibile) {
         note.textContent = 'Terminazione anticipata: possibile è sceso a 0 prima di calcolare il prodotto completo (nessun overflow!).';
       } else {

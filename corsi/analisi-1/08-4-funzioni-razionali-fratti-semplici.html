@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08.4 Integrazione delle funzioni razionali: divisione e fratti semplici — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: algoritmo generale per funzioni razionali, divisione tra polinomi, scomposizione con discriminante, fratti semplici (distinti, ripetuti, quadratici irriducibili), tutti i 6 esempi di pp. 14–26 svolti ed esercizi extra.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.86rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.48; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.76rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 5px 6px;
+      white-space: normal;
+      line-height: 1.36;
+    }
+    .compact-table th { font-size: 0.68rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.85rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/08.4" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Algoritmo e divisione</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Discriminante e schemi</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>I 4 mattoni base</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Esempi I e II</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Esempi III e IV</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Esempio V · doppie</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Esempio VI · cubo</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Sintesi ed extra</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 08</span><span class="dot-sep">·</span><span>Unità 08.4</span><span class="dot-sep">·</span><span>08. Integrali.pdf, pp. 14–26</span></p>
+        <h1>Integrazione delle funzioni razionali: divisione e fratti semplici</h1>
+        <p class="lead">Qualsiasi quoziente di polinomi $P(x)/Q(x)$ si integra scomponendolo in <strong>parte polinomiale + fratti semplici</strong>: i risultati combinano polinomi, logaritmi, potenze negative e arcotangenti ($\log = \ln$).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Mappa interattiva dei 6 esempi del PDF</span>
+              <div class="ex-chips" id="rat-chips" role="group" aria-label="Scegli esempio">
+                <button type="button" class="ex-chip is-active" data-r="I">I · Distinte</button>
+                <button type="button" class="ex-chip" data-r="II">II · Divisione</button>
+                <button type="button" class="ex-chip" data-r="III">III · Δ &lt; 0</button>
+                <button type="button" class="ex-chip" data-r="IV">IV · Div.+Q'/Q</button>
+                <button type="button" class="ex-chip" data-r="V">V · Doppie</button>
+                <button type="button" class="ex-chip" data-r="VI">VI · Cubo</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="rat-svg" viewBox="0 0 880 154" role="img" aria-label="Visualizzazione a schede del percorso di scomposizione e integrazione per ciascuno dei sei esempi del PDF"></svg>
+            </div>
+            <div class="verdict-bar" id="rat-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I primi due esempi sono svolti nelle pp. 15–18; i successivi quattro sono assegnati nelle pp. 19, 21, 23 e 25 (pp. 20, 22, 24, 26 vuote) e qui risolti integralmente.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Funzione razionale, algoritmo e divisione (p. 14)</h2>
+        <div class="prose">
+          <p>Una <strong>funzione razionale</strong> è $R(x) = P(x)/Q(x)$ ($Q\not\equiv 0$), definita dove $Q(x)\neq 0$ (la costante $C$ si sceglie indipendentemente su ogni intervallo connesso). Se $\deg P \ge \deg Q$ (frazione <em>impropria</em>), si divide ottenendo $P(x)=S(x)Q(x)+T(x)$ con $\deg T &lt; \deg Q$ (o $T=0$), quindi $\frac{P}{Q}=S+\frac{T}{Q}$.</p>
+        </div>
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="algo-svg" viewBox="0 0 880 116" role="img" aria-label="Algoritmo generale in 5 passi per integrare una funzione razionale"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Verifica sempre la divisione controllando $S(x)Q(x)+T(x)=P(x)$ (es. $\frac{x^3+1}{x^2+1}=x+\frac{1-x}{x^2+1} \implies \frac{x^2}{2}+\arctan x-\frac{1}{2}\log(1+x^2)+C$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Discriminante e schemi di fratti semplici</h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="disc-svg" viewBox="0 0 880 144" role="img" aria-label="Tre casi del discriminante delta per un polinomio di secondo grado: positivo, nullo e negativo"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Per $ax^2+bx+c$ non dimenticare il fattore $a$ davanti alle radici. Per i cubi ricorda $a^3+b^3=(a+b)(a^2-ab+b^2)$, es. $x^3+1=(x+1)(x^2-x+1)$.</figcaption>
+        </figure>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Fattore in $Q(x)$</th><th>Termini da inserire nella scomposizione</th></tr></thead>
+            <tbody>
+              <tr><td>$x - r$</td><td>$\frac{A}{x-r}$</td></tr>
+              <tr><td>$(x - r)^2$ (o $(x-r)^3$)</td><td>$\frac{A}{x-r} + \frac{B}{(x-r)^2}$ (più $\frac{C}{(x-r)^3}$)</td></tr>
+              <tr><td>Quadratico irriducibile $Q_0(x)$</td><td>$\frac{Ax+B}{Q_0(x)}$ (numeratore di 1° grado!)</td></tr>
+              <tr><td>Irriducibile ripetuto $Q_0(x)^2$</td><td>$\frac{Ax+B}{Q_0(x)} + \frac{Cx+D}{Q_0(x)^2}$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.85rem;color:var(--text-dim);"><em>Perché si possono sostituire gli zeri del denominatore?</em> Perché si sostituisce nell'<strong>identità polinomiale</strong> ottenuta dopo aver moltiplicato per il denominatore comune, valida su tutto $\mathbb{R}$ per continuità dei polinomi.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>I quattro mattoni fondamentali di integrazione</h2>
+        <div class="formula-box">
+          $$\begin{gathered}
+          \int\frac{A}{x-r}\,dx = A\log|x-r|+C \\
+          \int\frac{A}{(x-r)^m}\,dx = -\frac{A}{(m-1)(x-r)^{m-1}}+C \quad (m\ge 2) \\
+          \int\frac{Q'(x)}{Q(x)}\,dx = \log|Q(x)|+C \\
+          \int\frac{dx}{(x-h)^2+k^2} = \frac{1}{k}\arctan\!\left(\frac{x-h}{k}\right)+C \quad (k&gt;0)
+          \end{gathered}$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Completamento del quadrato</span><span class="chip accent">$\Delta &lt; 0$</span></h3>
+            <p>$x^2+bx+c = \bigl(x+\frac{b}{2}\bigr)^2 + \bigl(c-\frac{b^2}{4}\bigr)$. Se $a\neq 1$, raccogli prima $a$ e conserva $1/a$ fuori dall'integrale.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Numeratore lineare $mx+n$</span><span class="chip ok">$\lambda Q' + \mu$</span></h3>
+            <p>Scrivi $mx+n = \lambda(2ax+b) + \mu$ con $\lambda=\frac{m}{2a}$, $\mu=n-\frac{mb}{2a}$: dà un logaritmo più un'arcotangente! <em>(Per $Q_0^m$ ripetuti, non presenti nel PDF, la riduzione ricorsiva $J_m$ di $(1+u^2)^{-m}$ riconduce a $J_1=\arctan u$.)</em></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Esempi I e II (pp. 15–18) — Radici distinte e divisione</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. I · $\int\frac{dx}{x^2-3x+2}$</span><span class="chip ok">Propria</span></h3>
+            <p>$x^2-3x+2=(x-1)(x-2)$ ($D=\mathbb{R}\setminus\{1,2\}$).<br>
+            $1 = A(x-2)+B(x-1)$: per confronto ($A+B=0, -2A-B=1$) o sostituendo $x=1,2$ si ottiene <strong>$A=-1,\; B=1$</strong>.<br>
+            <strong>Risultato:</strong> $-\log|x-1|+\log|x-2|+C = \log\!\bigl|\frac{x-2}{x-1}\bigr|+C$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. II · $\int\frac{3x^2-2}{x^2-3x+2}\,dx$</span><span class="chip accent">Divisione</span></h3>
+            <p>Stesso grado: $3x^2-2 = 3(x^2-3x+2)+(9x-8) \implies 3+\frac{9x-8}{(x-1)(x-2)}$.<br>
+            $9x-8 = A(x-2)+B(x-1)$: $x=1\Rightarrow A=-1$, $x=2\Rightarrow B=10$.<br>
+            <strong>Risultato:</strong> $3x-\log|x-1|+10\log|x-2|+C$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Esempi III e IV (pp. 19–22) — Quadratici irriducibili</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. III · $\int\frac{dx}{x^2+4x+6}$</span><span class="chip accent">$\Delta = -8$</span></h3>
+            <p>$x^2+4x+6 = (x+2)^2+2$ (dominio $\mathbb{R}$). Con $u=\frac{x+2}{\sqrt{2}}$, $dx=\sqrt{2}\,du$:<br>
+            $\int\frac{\sqrt{2}\,du}{2(1+u^2)} = \frac{1}{\sqrt{2}}\arctan u + C$.<br>
+            <strong>Risultato:</strong> $\frac{1}{\sqrt{2}}\arctan\!\bigl(\frac{x+2}{\sqrt{2}}\bigr)+C$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. IV · $\int\frac{x^2}{x^2+4x+5}\,dx$</span><span class="chip ok">Div. + $Q'/Q$</span></h3>
+            <p>Divisione: $1+\frac{-4x-5}{x^2+4x+5}$. Poiché $Q'=2x+4$, separiamo $-4x-5=-2(2x+4)+3$, e $Q=(x+2)^2+1$ ($\Delta=-4&lt;0$, dominio $\mathbb{R}$).<br>
+            <strong>Risultato:</strong> $x - 2\log(x^2+4x+5) + 3\arctan(x+2) + C$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Esempio V (pp. 23–24) — Fattori lineari ripetuti</h2>
+        <div class="prose">
+          <p>$I_5 = \int\frac{x-3}{x^3+4x^2+4x}\,dx$: fattorizziamo $x(x+2)^2$ ($D=\mathbb{R}\setminus\{-2,0\}$). Includiamo <em>entrambe</em> le potenze di $(x+2)$:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          \frac{x-3}{x(x+2)^2} = \frac{A}{x} + \frac{B}{x+2} + \frac{C}{(x+2)^2} \implies x-3 = A(x+2)^2+Bx(x+2)+Cx \\
+          x=0 \Rightarrow A=-\tfrac{3}{4},\quad x=-2 \Rightarrow C=\tfrac{5}{2},\quad A+B=0 \Rightarrow B=\tfrac{3}{4} \\
+          I_5 = -\tfrac{3}{4}\log|x| + \tfrac{3}{4}\log|x+2| - \tfrac{5}{2(x+2)} + C
+          \end{gathered}$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.85rem;color:var(--text-dim);">Forma equivalente: $\frac{3}{4}\log\!\bigl|\frac{x+2}{x}\bigr| - \frac{5}{2(x+2)} + C$ (con costante indipendente su $(-\infty,-2)$, $(-2,0)$, $(0,+\infty)$). Nota: il termine al quadrato produce $-\frac{5}{2(x+2)}$, <em>mai</em> un logaritmo!</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Esempio VI (pp. 25–26) — Fattore lineare e quadratico irriducibile</h2>
+        <div class="prose">
+          <p>$I_6 = \int\frac{dx}{x^3+1}$: per somma di cubi $x^3+1=(x+1)(x^2-x+1)$ ($D=\mathbb{R}\setminus\{-1\}$, $\Delta=-3&lt;0$). Impostiamo $\frac{A}{x+1}+\frac{Bx+C}{x^2-x+1}$: $1=A(x^2-x+1)+(Bx+C)(x+1)$ dà $A=\frac{1}{3}$, $B=-\frac{1}{3}$, $C=\frac{2}{3}$.</p>
+          <p>Separiamo $-x+2 = -\frac{1}{2}(2x-1)+\frac{3}{2}$ (dove $Q'=2x-1$) e completiamo il quadrato $x^2-x+1=\bigl(x-\frac{1}{2}\bigr)^2+\frac{3}{4}$ con $u=\frac{2x-1}{\sqrt{3}}$:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          I_6 = \tfrac{1}{3}\int\frac{dx}{x+1} - \tfrac{1}{6}\int\frac{2x-1}{x^2-x+1}\,dx + \tfrac{1}{2}\int\frac{dx}{(x-\frac{1}{2})^2+\frac{3}{4}} \\
+          = \tfrac{1}{3}\log|x+1| - \tfrac{1}{6}\log(x^2-x+1) + \tfrac{1}{\sqrt{3}}\arctan\!\left(\frac{2x-1}{\sqrt{3}}\right) + C
+          \end{gathered}$$
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Ricetta d'esame, integrale definito, errori ed esercizi extra</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="map-svg" viewBox="0 0 880 148" role="img" aria-label="Riepilogo visivo dei sei esempi del PDF associati alle famiglie di primitive risultanti"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Esempio definito: $\int_3^4 \frac{dx}{x^2-3x+2} = \bigl[\log\bigl|\frac{x-2}{x-1}\bigr|\bigr]_3^4 = \log\frac{4}{3}$ (lecito perché $1,2\notin[3,4]$; non attraversare mai singolarità!).</figcaption>
+        </figure>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Esercizio extra (§16)</th><th>Primitiva ($+C$)</th></tr></thead>
+              <tbody>
+                <tr><td>$\int\frac{dx}{x(x+1)}$</td><td>$\log|x|-\log|x+1|+C$</td></tr>
+                <tr><td>$\int\frac{2x^2+1}{x^2+1}\,dx$</td><td>$2x-\arctan x+C$</td></tr>
+                <tr><td>$\int\frac{dx}{x^2+2x+5}$</td><td>$\frac{1}{2}\arctan\!\bigl(\frac{x+1}{2}\bigr)+C$</td></tr>
+                <tr><td>$\int\frac{2x+3}{x^2+1}\,dx$</td><td>$\log(x^2+1)+3\arctan x+C$</td></tr>
+                <tr><td>$\int\frac{dx}{x(x+1)^2}$</td><td>$\log|x|-\log|x+1|+\frac{1}{x+1}+C$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Errore frequente (§15)</th><th>Correzione</th></tr></thead>
+              <tbody>
+                <tr><td>Saltare divisione o dimenticare $S(x)$</td><td>Se $\deg P\ge\deg Q$: prima $S+T/Q$</td></tr>
+                <tr><td>Omettere $\frac{B}{x+2}$ per $(x+2)^2$</td><td>Includi tutte le potenze $1\dots m$</td></tr>
+                <tr><td>Costante sopra un irriducibile $Q_0$</td><td>Serve numeratore lineare $Bx+C$</td></tr>
+                <tr><td>Integrare $\frac{1}{(x-r)^2}$ come logaritmo</td><td>Dà $-\frac{1}{x-r}$, non $\log|x-r|$</td></tr>
+                <tr><td>Dimenticare $1/k$ o il valore assoluto</td><td>$\frac{1}{k}\arctan\frac{x-h}{k}$ e $\log|x-r|$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Algoritmo:</strong> divisione (se $\deg P\ge\deg Q$) → fattorizzazione → fratti semplici → coefficienti → integrazione → verifica derivando.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Schemi:</strong> $x-r \mapsto \frac{A}{x-r}$; $(x-r)^2 \mapsto \frac{A}{x-r}+\frac{B}{(x-r)^2}$; $Q_0$ irriducibile $\mapsto \frac{Bx+C}{Q_0}$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Primitive:</strong> logaritmi per $1/(x-r)$ e $Q'/Q$, potenze negative per $1/(x-r)^m$ ($m\ge 2$), arcotangente per $((x-h)^2+k^2)^{-1}$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Controllo:</strong> tieni i valori assoluti nei logaritmi, una costante per intervallo connesso, e deriva sempre la primitiva.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità (finale del Modulo 08):</strong> 08.5 — Integrazione per parti, identità trigonometriche ed esercizi conclusivi (pp. 27–31).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/08-4.js"></script>
+</body>
+</html>

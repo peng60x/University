@@ -81,7 +81,8 @@
       g += '<text class="mono-t warn-t halo" x="' + logLblX + '" y="' + logLblY + '" text-anchor="' + logAnchor + '" font-size="10.5" font-weight="600">(' + fmtIt(y0, 2) + ', ' + fmtIt(x0, 1) + ')</text>';
       svgEl.innerHTML = g;
 
-      verdictEl.innerHTML = '<span>$\\exp(' + fmtIt(x0, 1).replace('−', '-') + ') \\approx ' + fmtIt(y0, 3) + '$ &nbsp;⟺&nbsp; $\\log(' + fmtIt(y0, 3) + ') \\approx ' + fmtIt(x0, 1).replace('−', '-') + '$</span><span class="chip ok">Inverse simmetriche</span>';
+      var fmtTex = function (v, d) { return fmtIt(v, d).replace('−', '-').replace(',', '{,}'); };
+      verdictEl.innerHTML = '<span>$\\exp(' + fmtTex(x0, 1) + ') \\approx ' + fmtTex(y0, 3) + '$ &nbsp;⟺&nbsp; $\\log(' + fmtTex(y0, 3) + ') \\approx ' + fmtTex(x0, 1) + '$</span><span class="chip ok">Inverse simmetriche</span>';
       renderMath(verdictEl);
 
       if (presets) {
@@ -234,7 +235,7 @@
       g += '<rect x="64" y="22" width="' + (xM(4) - 64) + '" height="160" fill="var(--surface-sunk)" opacity="0.68"/>';
       g += '<line x1="48" y1="' + yM(0) + '" x2="832" y2="' + yM(0) + '" stroke="var(--border-bright)" stroke-width="1.3"/>';
       g += '<line x1="' + xM(4) + '" y1="18" x2="' + xM(4) + '" y2="188" stroke="var(--risk)" stroke-width="1.3" stroke-dasharray="4 3"/>';
-      g += '<text class="mono-t risk-t halo" x="' + (xM(4) - 6) + '" y="34" text-anchor="end" font-size="10">dominio x &gt; 4</text>';
+      g += '<text class="mono-t risk-t halo" x="' + (xM(4) + 8) + '" y="34" text-anchor="start" font-size="10">dominio x &gt; 4 →</text>';
 
       var pts = [];
       for (var i = 0; i <= 100; i++) {
@@ -307,7 +308,7 @@
         steps: [
           { k: 'Dominio', txt: '$x-4 &gt; 0,\\ x-1 &gt; 0,\\ x &gt; 0 \\implies x &gt; 4$' },
           { k: 'Proprietà', txt: '$\\log\\!\\left(\\frac{x(x-4)}{x-1}\\right) &gt; 0 \\implies \\frac{x(x-4)}{x-1} &gt; 1 \\implies \\frac{x^2-5x+1}{x-1} &gt; 0$' },
-          { k: 'Risoluzione', txt: 'Poiché $x &gt; 4 \u21d2 x-1 &gt; 0$: $x^2 - 5x + 1 &gt; 0$, radici $\\frac{5 \\pm \\sqrt{21}}{2}$' },
+          { k: 'Risoluzione', txt: 'Poiché $x &gt; 4 \\implies x-1 &gt; 0$: $x^2 - 5x + 1 &gt; 0$, radici $\\frac{5 \\pm \\sqrt{21}}{2}$' },
           { k: 'Soluzione', txt: 'Intersezione con $x &gt; 4$: $S = \\left(\\frac{5+\\sqrt{21}}{2}, +\\infty\\right)$', ok: true }
         ],
         verdict: '<span>$\\log(x-4)-\\log(x-1)+\\log x &gt; 0$</span><span class="chip ok">S = ((5+√21)/2, +∞)</span>',
@@ -392,7 +393,7 @@
         why: 'Il dominio richiede x² − 1 > 0, dunque x ≠ ±1.'
       },
       {
-        q: 'Nell\'equazione (log x)² − 4 log x + 3 < 0, (log x)² è uguale a 2 log x?',
+        q: 'Nella disequazione (log x)² − 4 log x + 3 < 0, (log x)² è uguale a 2 log x?',
         opts: ['Sì.', 'No: 2 log x = log(x²), mentre (log x)² è il quadrato dell\'intero logaritmo.', 'Solo per x > 1.'],
         answer: 1,
         why: 'Per questo occorre sostituire t = log x ottenendo t² − 4t + 3 < 0.'

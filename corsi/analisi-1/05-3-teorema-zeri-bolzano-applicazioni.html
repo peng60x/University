@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05.3 Teorema degli zeri di Bolzano e applicazioni — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: teorema degli zeri di Bolzano, controesempi su continuità e dominio, radici reali dei polinomi di grado dispari, suriettività del logaritmo e metodo in 5 passi.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.92rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3) var(--s-4);
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .ctrl-row label {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .ctrl-row input[type="range"] {
+      width: 140px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 3em;
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box.is-risk { border-left-color: var(--risk); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+
+    .compact-table th, .compact-table td { padding: 6px 8px; font-size: 0.82rem; }
+    .compact-table td.wrap-cell { white-space: normal; }
+
+    .err-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .svg-flow text { font-family: var(--font-sans); }
+    .svg-flow .flow-mono { font-family: var(--font-mono); }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/05.3" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 7</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Zeri e Bolzano</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Controesempi</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Polinomi dispari</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Suriettività di $\log$</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Metodo in 5 passi</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 05</span><span class="dot-sep">·</span><span>Unità 05.3</span><span class="dot-sep">·</span><span>05. Continuità.pdf, pp. 10–13</span></p>
+        <h1>Teorema degli zeri di Bolzano e applicazioni</h1>
+        <p class="lead">
+          Una funzione continua su un intervallo chiuso e limitato $[a, b]$ che assume <strong>segni strettamente opposti</strong> agli estremi ($f(a)f(b) &lt; 0$) si annulla almeno una volta in $(a, b)$. Applichiamo questo principio alle radici dei polinomi di grado dispari e alla suriettività del logaritmo naturale.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Bolzano e controesempi su $[a, b]$ (pp. 10–11)</span>
+              <div class="ex-chips" id="bz-chips" role="group" aria-label="Casi teorema degli zeri">
+                <button type="button" class="ex-chip is-active" data-b="ok">Bolzano ✓</button>
+                <button type="button" class="ex-chip" data-b="g1">g₁ salto (no)</button>
+                <button type="button" class="ex-chip" data-b="g2">g₂ = 1/x (no)</button>
+                <button type="button" class="ex-chip" data-b="sq">x² su [−1,1]</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="bz-svg" viewBox="0 0 880 242" role="img" aria-label="Visualizzazione interattiva del teorema di Bolzano, dei controesempi e del caso x al quadrato"></svg>
+            </div>
+            <div class="verdict-bar" id="bz-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La continuità su tutto $[a, b]$ e $f(a)f(b) &lt; 0$ garantiscono almeno uno zero interno. In $g_1$ e $g_2$ il segno cambia ma manca continuità sull'intero intervallo; $x^2$ mostra che la condizione è sufficiente ma non necessaria.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Zeri di una funzione e teorema di Bolzano (p. 10)</h2>
+        <div class="prose">
+          <p>Per $f : A \to \mathbb{R}$, un numero $c \in A$ è uno <strong>zero</strong> (o radice, per un polinomio) se $f(c) = 0$: geometricamente il punto $(c, 0)$ sta sull'asse delle ascisse. Sia $[a, b]$ chiuso e limitato ($a &lt; b$) e $f : [a, b] \to \mathbb{R}$ continua:</p>
+        </div>
+        <div class="formula-box">$$f \text{ continua su } [a, b] \;\text{ e }\; f(a)f(b) &lt; 0 \quad\Longrightarrow\quad \exists\, c \in (a, b) : f(c) = 0$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p><strong>Perché $f(a)f(b) &lt; 0$?</strong> Significa che $f(a)$ e $f(b)$ (non le ascisse $a, b$!) hanno segni strettamente opposti: dunque $f(a) \ne 0$ e $f(b) \ne 0$, motivo per cui lo zero garantito appartiene all'intervallo <strong>aperto</strong> $(a, b)$.</p>
+          <p><strong>Esistenza, non unicità:</strong> Bolzano non garantisce unicità dello zero, né monotonia, né che $c$ sia il punto medio o sia calcolabile esattamente. Se $f(a)f(b) \ge 0$, il teorema non si applica, ma gli zeri possono comunque esistere (es. $f(x) = x^2$ su $[-1,1]$ ha $f(-1)f(1) = 1 &gt; 0$ eppure $f(0) = 0$).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Controesempi: continuità e dominio (pp. 10–11)</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>$g_1(x)$ a tratti su $[-1, 1]$</span><span class="chip risk">Salto in $0$</span></h3>
+            <p>$g_1(x) = -1$ per $-1 \le x &lt; 0$ e $1$ per $0 \le x \le 1$. Si ha $g_1(-1)g_1(1) = -1 &lt; 0$, ma $g_1(x) \in \{-1, 1\}$: nessuno zero! Mancano la continuità in $0$ ($\lim_{0^-} = -1 \ne \lim_{0^+} = 1$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$g_2(x) = 1/x$ su $[-1,1]\setminus\{0\}$</span><span class="chip risk">Dominio bucato</span></h3>
+            <p>È continua sul proprio dominio $[-1,0)\cup(0,1]$ e $g_2(-1)g_2(1) = -1 &lt; 0$, ma $1/x \ne 0$ ovunque! Non è definita né continua su <em>tutto</em> l'intervallo chiuso $[-1, 1]$.</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Proprietà</th><th>$g_1$</th><th>$g_2 = 1/x$</th></tr></thead>
+            <tbody>
+              <tr><td>Dominio</td><td>$[-1, 1]$</td><td>$[-1, 1] \setminus \{0\}$</td></tr>
+              <tr><td>Estremi $f(-1)$ / $f(1)$</td><td>$-1$ / $+1$</td><td>$-1$ / $+1$</td></tr>
+              <tr><td>Continua sul proprio dominio?</td><td>No</td><td>Sì</td></tr>
+              <tr><td>Continua su tutto $[-1, 1]$?</td><td>No</td><td>No</td></tr>
+              <tr><td>Ha almeno uno zero?</td><td><strong>No</strong></td><td><strong>No</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Applicazione: radici dei polinomi di grado dispari (pp. 11–12)</h2>
+        <div class="prose">
+          <p>Sia $P(x) = a_0 + a_1 x + \cdots + a_d x^d$ con $a_d \ne 0$ e <strong>$d$ positivo dispari</strong>. $P$ è continuo su $\mathbb{R}$ e, raccogliendo $x^d$ ($x \ne 0$), vale $\lim_{x\to\pm\infty} \frac{P(x)}{x^d} = a_d$.</p>
+          <p><strong>Caso $a_d &gt; 0$:</strong> $\lim_{x\to-\infty} P(x) = -\infty$ e $\lim_{x\to+\infty} P(x) = +\infty$. Fissata una soglia positiva (nel PDF: $57$), esistono $K_- &lt; 0$ e $K_+ &gt; 0$ con $P(K_-) \le -57 &lt; 0$ e $P(K_+) \ge 57 &gt; 0$. Per Bolzano su $[K_-, K_+]$ esiste $c \in (K_-, K_+)$ tale che $P(c) = 0$.<br>
+             <strong>Caso $a_d &lt; 0$:</strong> i limiti si invertono ($+\infty$ a $-\infty$, $-\infty$ a $+\infty$), quindi esistono $K_- &lt; 0 &lt; K_+$ con $P(K_-) &gt; 0 &gt; P(K_+)$ e di nuovo $P(c) = 0$.</p>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Grado dispari vs grado pari</span>
+              <div class="ex-chips" id="poly-chips" role="group" aria-label="Scegli polinomio">
+                <button type="button" class="ex-chip is-active" data-p="oddP">x³ − 2x (a<sub>d</sub> &gt; 0)</button>
+                <button type="button" class="ex-chip" data-p="oddN">−x³ + 2x (a<sub>d</sub> &lt; 0)</button>
+                <button type="button" class="ex-chip" data-p="ev0">x² + 1 (0 radici)</button>
+                <button type="button" class="ex-chip" data-p="ev2">x² − 1 (2 radici)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="poly-svg" viewBox="0 0 880 232" role="img" aria-label="Grafici di polinomi di grado dispari e pari con radici reali evidenziate"></svg>
+            </div>
+            <div class="verdict-bar" id="poly-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>I polinomi di grado dispari hanno limiti opposti a $\pm\infty$ e attraversano sempre l'asse $x$; per il grado pari la garanzia manca ($x^2 + 1 &ge; 1 &gt; 0$), anche se alcuni hanno radici ($x^2 - 1$).</figcaption>
+        </figure>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Grado</th><th>Segno $a_d$</th><th class="num">$x \to -\infty$</th><th class="num">$x \to +\infty$</th><th>Radice garantita?</th></tr></thead>
+            <tbody>
+              <tr><td>Dispari</td><td>$a_d &gt; 0$</td><td class="num">$-\infty$</td><td class="num">$+\infty$</td><td><strong>Sì</strong> (≥ 1)</td></tr>
+              <tr><td>Dispari</td><td>$a_d &lt; 0$</td><td class="num">$+\infty$</td><td class="num">$-\infty$</td><td><strong>Sì</strong> (≥ 1)</td></tr>
+              <tr><td>Pari (&gt; 0)</td><td>$a_d &gt; 0$</td><td class="num">$+\infty$</td><td class="num">$+\infty$</td><td>Non necessariamente</td></tr>
+              <tr><td>Pari (&gt; 0)</td><td>$a_d &lt; 0$</td><td class="num">$-\infty$</td><td class="num">$-\infty$</td><td>Non necessariamente</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Applicazione: suriettività di $\log : (0, +\infty) \to \mathbb{R}$ (p. 13)</h2>
+        <div class="prose">
+          <p>Dobbiamo dimostrare che $\forall y \in \mathbb{R}\ \exists c &gt; 0 : \log c = y$. Definiamo la funzione ausiliaria continua su $(0, +\infty)$:</p>
+        </div>
+        <div class="formula-box">$$F_y(x) = \log x - y \implies \lim_{x\to 0^+} F_y(x) = -\infty, \qquad \lim_{x\to +\infty} F_y(x) = +\infty$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p>Per ogni $y$ fissato esistono quindi $0 &lt; a &lt; b$ tali che $F_y(a) &lt; 0$ ($\log a &lt; y$) e $F_y(b) &gt; 0$ ($\log b &gt; y$). Per Bolzano su $[a, b] \subseteq (0, +\infty)$, esiste $c \in (a, b)$ con $F_y(c) = 0$, cioè $\log c = y$ e $c &gt; 0$. (Essendo $\log$ strettamente crescente, $c$ è anche unico, ma per la sola suriettività non serve.)</p>
+        </div>
+
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Intersezione tra $v = \log x$ e la retta orizzontale $v = y$</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="log-svg" viewBox="0 0 880 232" role="img" aria-label="Grafico del logaritmo naturale intersecato da una retta orizzontale regolabile"></svg>
+            </div>
+            <div class="ctrl-row">
+              <label for="y-slider"><span>Quota $y$:</span>
+                <input type="range" id="y-slider" min="-2.0" max="1.8" step="0.2" value="0.4">
+                <span class="ctrl-val" id="y-val">0,4</span>
+              </label>
+              <span id="log-verdict" style="margin-left:auto;"></span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Per qualunque $y \in \mathbb{R}$, la curva $\log x$ sta sotto $y$ vicino a $0^+$ e sopra $y$ per $x$ grande: Bolzano garantisce $c &gt; 0$ con $\log c = y$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Metodo generale in 5 passi</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram svg-flow" viewBox="0 0 880 132" role="img" aria-label="Flusso operativo in cinque passi per applicare il teorema di Bolzano">
+                <rect x="14" y="20" width="154" height="92" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.7"/>
+                <text class="flow-mono" x="26" y="42" font-size="10.5" font-weight="700" style="fill:var(--accent)">PASSO 1</text>
+                <text x="26" y="63" font-size="12.5" font-weight="700" style="fill:var(--text)">Riscrivi</text>
+                <text class="flow-mono" x="26" y="83" font-size="10.5" style="fill:var(--text-dim)">F(x) = f(x)−k</text>
+                <text class="flow-mono" x="26" y="99" font-size="10.5" style="fill:var(--text-dim)">cerchi F = 0</text>
+
+                <line x1="168" y1="66" x2="186" y2="66" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#ah-accent)"/>
+
+                <rect x="189" y="20" width="154" height="92" rx="9" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.5"/>
+                <text class="flow-mono" x="201" y="42" font-size="10.5" font-weight="700" style="fill:var(--accent)">PASSO 2</text>
+                <text x="201" y="63" font-size="12.5" font-weight="700" style="fill:var(--text)">Intervallo</text>
+                <text x="201" y="83" font-size="10.5" style="fill:var(--text-dim)">Scegli [a, b]</text>
+                <text x="201" y="99" font-size="10.5" style="fill:var(--text-dim)">incluso in A</text>
+
+                <line x1="343" y1="66" x2="361" y2="66" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#ah-accent)"/>
+
+                <rect x="364" y="20" width="154" height="92" rx="9" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.5"/>
+                <text class="flow-mono" x="376" y="42" font-size="10.5" font-weight="700" style="fill:var(--accent)">PASSO 3</text>
+                <text x="376" y="63" font-size="12.5" font-weight="700" style="fill:var(--text)">Continuità</text>
+                <text x="376" y="83" font-size="10.5" style="fill:var(--text-dim)">Verifica su</text>
+                <text x="376" y="99" font-size="10.5" style="fill:var(--text-dim)">tutto [a, b]</text>
+
+                <line x1="518" y1="66" x2="536" y2="66" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#ah-accent)"/>
+
+                <rect x="539" y="20" width="154" height="92" rx="9" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.5"/>
+                <text class="flow-mono" x="551" y="42" font-size="10.5" font-weight="700" style="fill:var(--accent)">PASSO 4</text>
+                <text x="551" y="63" font-size="12.5" font-weight="700" style="fill:var(--text)">Segni opposti</text>
+                <text class="flow-mono" x="551" y="83" font-size="10.5" style="fill:var(--text-dim)">F(a)F(b) &lt; 0</text>
+                <text x="551" y="99" font-size="10.5" style="fill:var(--text-dim)">(valori o limiti)</text>
+
+                <line x1="693" y1="66" x2="711" y2="66" stroke="var(--ok)" stroke-width="1.7" marker-end="url(#ah-ok)"/>
+
+                <rect x="714" y="20" width="152" height="92" rx="9" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.7"/>
+                <text class="flow-mono" x="726" y="42" font-size="10.5" font-weight="700" style="fill:var(--ok)">PASSO 5</text>
+                <text x="726" y="63" font-size="12.5" font-weight="700" style="fill:var(--text)">Conclusione</text>
+                <text class="flow-mono" x="726" y="83" font-size="10.5" style="fill:var(--ok)">∃c ∈ (a, b):</text>
+                <text class="flow-mono" x="726" y="99" font-size="10.5" style="fill:var(--ok)">f(c) = k</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Schema operativo per dimostrare l'esistenza di una soluzione di $f(x) = k$ anche quando non possiamo calcolarla esplicitamente.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Bolzano:</strong> $f:[a,b]\to\mathbb{R}$ continua e $f(a)f(b) &lt; 0 \implies \exists c \in (a,b) : f(c) = 0$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Controesempi:</strong> $g_1$ (salto in $0$) e $g_2 = 1/x$ ($0 \notin A$) cambiano segno ma non hanno zeri.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Polinomi dispari:</strong> limiti opposti a $\pm\infty \implies$ almeno una radice reale (pari: $x^2 + 1$ non ne ha).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Suriettività di $\log$:</strong> $F_y(x) = \log x - y$ su $[a,b] \subseteq (0,+\infty) \implies \log((0,+\infty)) = \mathbb{R}$.</span></div>
+        </div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-4);">
+          <strong class="co-title">Errori principali da evitare</strong>
+          <ul class="err-list">
+            <li>Controllare il segno di $a, b$ anziché quello di $f(a), f(b)$.</li>
+            <li>Applicare Bolzano se la funzione è discontinua o non è definita su tutto $[a, b]$.</li>
+            <li>Concludere che lo zero sia unico, o che $f(a)f(b) \ge 0$ escluda l'esistenza di zeri.</li>
+            <li>Affermare che nessun polinomio di grado pari abbia radici reali (es. $x^2 - 1$ ha $\pm 1$).</li>
+            <li>Verificare la suriettività solo per alcuni valori di $y$ anziché per $y \in \mathbb{R}$ arbitrario.</li>
+          </ul>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 05.4 — Algoritmo di bisezione, dimostrazione del teorema degli zeri, intervalli inscatolati e stima della convergenza (pp. 13–17).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/05-3.js"></script>
+</body>
+</html>

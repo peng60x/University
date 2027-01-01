@@ -93,12 +93,12 @@
         '<text class="mono-t accent-t" x="472" y="36" font-size="11" font-weight="600" letter-spacing="0.06em">CONDIZIONE FINALE (DO...WHILE)</text>' +
         edge('M657 50 V66', 'is-hot', 'ah-accent') +
         edge('M657 104 V130', 'is-ok', 'ah-ok') +
-        edge('M571 154 H524 V85 H574', dCls, startsTrue ? 'ah-ok' : 'ah-main') +
+        edge('M571 154 H524 V85 H574', startsTrue ? 'is-ok' : 'is-dim', startsTrue ? 'ah-ok' : 'ah-main') +
         edge('M657 178 V192', !startsTrue ? 'is-hot' : '', !startsTrue ? 'ah-accent' : 'ah-main') +
         '<text class="mono-t halo ' + (startsTrue ? 'ok-t' : 'muted-t') + '" x="546" y="146" font-size="10.2" font-weight="600">V</text>' +
         '<text class="mono-t halo ' + (!startsTrue ? 'accent-t' : 'muted-t') + '" x="676" y="189" font-size="10.2" font-weight="600">F</text>' +
         opBox(657, 85, 166, 38, 'Operazione; x = x + 1', 'ok') +
-        hex(657, 154, 86, 24, startsTrue ? 'x < 3? (0<3)' : 'x < 3? (6<3)', null, true) +
+        hex(657, 154, 86, 24, startsTrue ? 'x < 3? (1<3)' : 'x < 3? (6<3)', null, true) +
         termBox(657, 206, 'Fine ciclo', true) +
         '<text class="mono-t ok-t" x="657" y="238" text-anchor="middle" font-size="11.5" font-weight="600">' + dRuns + '</text>';
     }
@@ -283,8 +283,9 @@
           edge('M130 124 H158', 'is-hot', 'ah-accent') +
           edge('M266 124 H312', 'is-ok', 'ah-ok') +
           edge('M478 124 H514', 'is-ok', 'ah-ok') +
-          edge('M646 124 H696 V206 H212 V150', 'is-hot flow-dash', 'ah-accent') +
-          edge('M395 148 V164 H580 V146', '', 'ah-main') +
+          edge('M646 124 H696 V206 H543', 'is-hot flow-dash', 'ah-accent') +
+          edge('M413 206 H212 V150', 'is-hot flow-dash', 'ah-accent') +
+          edge('M395 148 V166 H678 V206', '', 'ah-main') +
           edge('M212 98 V78 H794 V106', '', 'ah-main') +
           opBox(99, 124, 62, 36, 'i=1', '') +
           hex(212, 124, 54, 24, 'i<=5?', null, true) +

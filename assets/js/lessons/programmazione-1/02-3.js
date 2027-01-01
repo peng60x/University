@@ -34,7 +34,9 @@
 
       var intRes = Math.trunc(a / b);
       var realRes = a / b;
-      var realStr = Number.isInteger(realRes) ? realRes.toFixed(1) : realRes.toFixed(2).replace(/0$/, '');
+      var realStr = Number.isInteger(realRes)
+        ? realRes.toFixed(1)
+        : Number(realRes.toFixed(4)).toString();
 
       svg.innerHTML =
         // Top row: f1 = a / b
@@ -57,7 +59,7 @@
         '<rect class="node-box is-key" x="34" y="132" width="202" height="36" rx="6"/>' +
         '<text class="mono-t accent-t" x="135" y="155" text-anchor="middle" font-size="12" font-weight="600">(float)' + a + ' = ' + a + '.0f</text>' +
         '<rect class="node-box is-ok" x="294" y="132" width="224" height="36" rx="6"/>' +
-        '<text class="mono-t ok-t" x="406" y="155" text-anchor="middle" font-size="12" font-weight="600">' + a + '.0f / ' + b + '.0f</text>' +
+        '<text class="mono-t ok-t" x="406" y="155" text-anchor="middle" font-size="12" font-weight="600">' + a + '.0f / ' + b + ' (promosso float)</text>' +
         '<rect class="node-box is-ok" x="578" y="132" width="246" height="36" rx="6"/>' +
         '<text class="mono-t ok-t" x="701" y="155" text-anchor="middle" font-size="12.5" font-weight="600">f2 = ' + realStr + ' (float)</text>';
     }
@@ -80,11 +82,17 @@
     if (!inp || !steps) return;
 
     function render() {
-      var raw = (inp.value || 'g').charAt(0);
+      if (!inp.value) {
+        steps.innerHTML = '<div style="grid-column:1/-1;"><span class="chip">Digita un carattere minuscolo (a–z)</span></div>';
+        return;
+      }
+      var raw = inp.value.charAt(0);
       if (raw < 'a' || raw > 'z') {
+        var codeNum = raw.charCodeAt(0);
+        var codeLbl = codeNum <= 127 ? 'codice ASCII' : 'codice Unicode';
         steps.innerHTML =
           '<div style="grid-column:1/-1;"><span class="chip warn">Inserisci una lettera minuscola ASCII (a–z)</span>' +
-          '<p style="margin-top:6px;">Carattere inserito: <code>' + esc(raw) + '</code> (codice ASCII <code>' + raw.charCodeAt(0) + '</code>). Per il caso generale si usa <code>toupper</code> di <code>&lt;ctype.h&gt;</code>.</p></div>';
+          '<p style="margin-top:6px;">Carattere inserito: <code>' + esc(raw) + '</code> (' + codeLbl + ' <code>' + codeNum + '</code>). Per il caso generale si usa <code>toupper</code> di <code>&lt;ctype.h&gt;</code>.</p></div>';
         return;
       }
       var code = raw.charCodeAt(0);

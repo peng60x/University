@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09.3 Limiti con sviluppi di Taylor, o-piccolo e forme indeterminate — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I (Esercitazione 4 dicembre, pp. 2–4, esercizi 2–4): o-piccolo di Peano, composizioni di sviluppi di Maclaurin, differenza di logaritmi (con nota sul termine t³/3), arcotangente al cubo e forma 1^∞.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      overflow-x: auto;
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.83rem; color: var(--text-dim); line-height: 1.48; margin: 0; }
+    .def-card .math-line {
+      font-size: 0.82rem;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.75rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 5px 6px;
+      white-space: normal;
+      line-height: 1.36;
+      vertical-align: top;
+    }
+    .compact-table th { font-size: 0.68rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.84rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/09.3" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Taylor e o-piccolo</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Sviluppi e ordine</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 2 · Logaritmi</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 3 · Arcotangente</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 4 · Esponenziale</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Forma $1^\infty$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Confronto ed errori</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Esercizi extra</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 09 · Esercitazioni</span><span class="dot-sep">·</span><span>Unità 09.3 (3/5)</span><span class="dot-sep">·</span><span>A1d-2026-12-04.PDF, pp. 2–4</span></p>
+        <h1>Limiti con sviluppi di Taylor, o-piccolo e forme indeterminate</h1>
+        <p class="lead">Terza unità di esercitazione (esercizi 2–4 del 4 dicembre): gestiamo <strong>cancellazioni di ordine superiore</strong>, composizioni di sviluppi di Maclaurin ($\log = \ln$), potenze di funzioni trigonometriche inverse e forme $1^\infty$ interne.</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Propagazione dell'ordine nei 3 esercizi del PDF</span>
+              <div class="ex-chips" id="tay-chips" role="group" aria-label="Scegli esercizio">
+                <button type="button" class="ex-chip is-active" data-t="es2">Es. 2 · log − log</button>
+                <button type="button" class="ex-chip" data-t="es3">Es. 3 · arctan(x³) − (arctan x)³</button>
+                <button type="button" class="ex-chip" data-t="es4">Es. 4 · (1+x+x²)^(1/x) − e</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="tay-svg" viewBox="0 0 880 198" role="img" aria-label="Pipeline interattiva di propagazione degli sviluppi di Taylor per gli esercizi 2, 3 e 4"></svg>
+            </div>
+            <div class="verdict-bar" id="tay-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Quando i termini dominanti si cancellano, ogni sostituzione deve conservare precisione sufficiente rispetto al denominatore (e trasformare correttamente l'ordine dell'$o$-piccolo).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Perché Taylor e come funziona l'$o$-piccolo (§1–2)</h2>
+        <div class="prose">
+          <p>Una forma $\frac{0}{0}$ non è un risultato. In $\lim_{x\to 0}\frac{\sin x-x}{x^3}$, sapere che $\sin x\sim x$ non basta perché $x$ si cancella: con $\sin x = x - \frac{x^3}{6} + o(x^3)$ il rapporto diventa $-\frac{1}{6}+\frac{o(x^3)}{x^3}\to -\frac{1}{6}$. Se $f\in C^n$ in un intorno di $x_0$ vale la formula di Taylor con resto di Peano ($f^{(0)}=f$, $0!=1$); con $x_0=0$ si ha <strong>Maclaurin</strong>, valida anche per $x\to 0^+$:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-2);">
+          $$f(x) = \sum_{k=0}^{n}\frac{f^{(k)}(x_0)}{k!}(x-x_0)^k + o\bigl((x-x_0)^n\bigr), \qquad r(x)=o(x^n) \iff \lim_{x\to 0}\frac{r(x)}{x^n}=0$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Regola ($x\to 0$)</th><th>Esempio</th></tr></thead>
+              <tbody>
+                <tr><td>$c\,o(x^n)=o(x^n)$</td><td>$-3\,o(x^2)=o(x^2)$</td></tr>
+                <tr><td>$o(x^n)+o(x^n)=o(x^n)$</td><td>Due resti si uniscono in uno</td></tr>
+                <tr><td>$x^m o(x^n)=o(x^{m+n})$</td><td>$x^3 o(x^2)=o(x^5)$</td></tr>
+                <tr><td>$o(x^n)/x^m = o(x^{n-m})$</td><td>$o(x^2)/x = o(x)$ · $o(x^5)/x^5=o(1)$</td></tr>
+                <tr><td>$m&gt;n \implies x^m=o(x^n)$</td><td>$x^3=o(x^2)$ (ma $x^2\ne o(x^3)$!)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="def-card">
+            <h3><span>Composizioni e differenze</span><span class="chip accent">Attenzione</span></h3>
+            <p>Se $F(t)=a_0+a_1t+a_2t^2+o(t^2)$ e $t(x)\to 0$, sostituiamo $t(x)$ controllandone l'ordine: se $t(x)=x+x^2\sim x$, allora $o(t^2)=o(x^2)$; se $t(x)=x^3$, allora $o(t)=o(x^3)$ e $o(t^3)=o(x^9)$.</p>
+            <p><strong>No a $\sim$ nelle differenze:</strong> $\sin x\sim x$ non permette di sostituire $\sin x$ con $x$ in $\sin x - x$. E un resto $o(x^2)$ <em>non</em> è necessariamente $o(x^3)$: da $F(x)=x+x^2+o(x^2)$ non segue $\lim (F-x-x^2)/x^3$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Sviluppi essenziali e scelta dell'ordine (§3–4)</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Funzione ($t\to 0$)</th><th>Sviluppo utile</th></tr></thead>
+              <tbody>
+                <tr><td>$\log(1+t)$</td><td>$t-\frac{t^2}{2}+\frac{t^3}{3}+o(t^3)$</td></tr>
+                <tr><td>$\sin t$</td><td>$t-\frac{t^3}{6}+o(t^3)$</td></tr>
+                <tr><td>$\arctan t$</td><td>$t-\frac{t^3}{3}+o(t^3)$ (non $1/\tan t$!)</td></tr>
+                <tr><td>$e^t$</td><td>$1+t+o(t)$ (2°: $+\frac{t^2}{2}+o(t^2)$)</td></tr>
+                <tr><td>$(1+t)^\alpha$</td><td>$1+\alpha t+o(t)$ ($\alpha=3$: $1+3t+o(t)$)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="def-card">
+            <h3><span>Regola del denominatore $x^m$</span><span class="chip ok">Ordine giusto</span></h3>
+            <p>• $N(x)=cx^m+o(x^m) \implies \frac{N}{x^m}=c+o(1)\to c$.<br>
+            • $N(x)=o(x^m) \implies \frac{N}{x^m}\to 0$.<br>
+            • Primo termine $cx^n$ con $n&lt;m, c\ne 0$: $\frac{N}{x^m}\sim cx^{n-m}$ diverge (segno da $c$ e lato di $0$).</p>
+            <p><strong>Trucco per potenze:</strong> raccogli il termine dominante: $(\arctan x)^3 = x^3(1-\frac{x^2}{3}+o(x^2))^3$ → basta l'ordine $x^2$ nella parentesi per arrivare a $x^5$.</p>
+          </div>
+        </div>
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="flow-svg" viewBox="0 0 880 134" role="img" aria-label="Diagramma di flusso in 7 passi per calcolare un limite con gli sviluppi di Taylor"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Ciclo operativo (§4.4): se dopo semplificazioni e controllo degli $o$-piccolo resta un termine ignoto (es. $o(x^2)/x^3$), aumenta l'ordine dello sviluppo.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Es. 2 (pp. 2–3) — Differenza di logaritmi</h2>
+        <div class="prose">
+          <p>Calcoliamo $L_2 = \lim_{x\to 0^+}\frac{\log(1+x)-\log(1+\sin x)}{x^2}$. Vicino a $0$ entrambi gli argomenti tendono a $1&gt;0$ (forma $\frac{0}{0}$). Possiamo procedere in tre modi:</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-2);">
+          <div class="def-card">
+            <h3><span>Metodo 1 · Ordine 2 (sufficiente!)</span><span class="chip ok">$L_2 = 0$</span></h3>
+            <p>Con $t=\sin x = x+o(x^2)$ e $o(\sin^2 x)=o(x^2)$:</p>
+            <div class="math-line">
+              $$\begin{gathered}
+              \log(1+x) = x-\tfrac{x^2}{2}+o(x^2) \\
+              \log(1+\sin x) = \sin x-\tfrac{\sin^2 x}{2}+o(\sin^2 x) = x-\tfrac{x^2}{2}+o(x^2) \\
+              \text{Diff.} = o(x^2) \implies L_2 = \lim_{x\to 0^+}\tfrac{o(x^2)}{x^2} = 0
+              \end{gathered}$$
+            </div>
+          </div>
+          <div class="def-card">
+            <h3><span>Metodo 2 · Ordine 3 (termine dominante)</span><span class="chip accent">$\sim x^3/6$</span></h3>
+            <p>Con $t=\sin x = x-\frac{x^3}{6}+o(x^3)$, $t^2=x^2+o(x^3)$, $t^3=x^3+o(x^3)$:</p>
+            <div class="math-line">
+              $$\begin{gathered}
+              \log(1+\sin x) = \bigl(x-\tfrac{x^3}{6}\bigr)-\tfrac{x^2}{2}+\tfrac{x^3}{3}+o(x^3) \\
+              = x-\tfrac{x^2}{2}+\tfrac{x^3}{6}+o(x^3) \\
+              \log(1+x)-\log(1+\sin x) = \tfrac{x^3}{6}+o(x^3)
+              \end{gathered}$$
+            </div>
+            <p>Dividendo per $x^2$: $\frac{x}{6}+o(x)\to 0$.</p>
+          </div>
+        </div>
+        <div class="callout-box is-risk" style="margin-top: var(--s-3);">
+          <strong class="co-title">Precisazione su un passaggio del PDF (pp. 2–3)</strong>
+          Il risultato finale $L_2=0$ nel PDF è corretto. Tuttavia nello sviluppo cubico di $\log(1+\sin x)$ gli appunti omettono il termine $+\frac{t^3}{3}$ di $\log(1+t)$, scrivendo $x-\frac{x^2}{2}-\frac{x^3}{6}+o(x^3)$ (che darebbe numeratore $\frac{x^3}{2}$ anziché $\frac{x^3}{6}$). Includendo $+\frac{x^3}{3}$, si ha $-\frac{1}{6}+\frac{1}{3}=+\frac{1}{6}$, quindi $\log(1+x)-\log(1+\sin x)\sim \frac{x^3}{6}$.
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);"><strong>Metodo 3 (proprietà dei logaritmi):</strong> $\log(1+x)-\log(1+\sin x)=\log\bigl(1+\frac{x-\sin x}{1+\sin x}\bigr)$. Posto $v(x)=\frac{x-\sin x}{1+\sin x}=\frac{x^3}{6}+o(x^3)$, $\log(1+v)=v+o(v)=\frac{x^3}{6}+o(x^3)$, da cui ancora $L_2=0$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Es. 3 (p. 3) — $\arctan(x^3)$ contro $(\arctan x)^3$</h2>
+        <div class="prose">
+          <p>Calcoliamo $L_3 = \lim_{x\to 0^+}\frac{\arctan(x^3)-(\arctan x)^3}{x^5}$ (forma $\frac{0}{0}$). Le due espressioni sono diverse: la prima compone $t=x^3$ dentro $\arctan t$, la seconda eleva al cubo lo sviluppo di $\arctan x$.</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-2);">
+          $$\begin{gathered}
+          \arctan(x^3) = x^3 - \tfrac{(x^3)^3}{3} + o\bigl((x^3)^3\bigr) = x^3 - \tfrac{x^9}{3} + o(x^9) = x^3 + o(x^5) \\[4pt]
+          (\arctan x)^3 = x^3\!\left(1-\tfrac{x^2}{3}+o(x^2)\right)^3 = x^3\!\left(1-x^2+o(x^2)\right) = x^3 - x^5 + o(x^5) \\[4pt]
+          L_3 = \lim_{x\to 0^+}\frac{(x^3+o(x^5))-(x^3-x^5+o(x^5))}{x^5} = \lim_{x\to 0^+}(1+o(1)) = 1
+          \end{gathered}$$
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="order-svg" viewBox="0 0 880 144" role="img" aria-label="Spettro dei gradi da x^1 a x^9 nell'esercizio 3: x^3 si cancella, -x^5 sopravvive e -x^9/3 è o(x^5)"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Confronto grado per grado in Es. 3: la sottrazione elimina $x^3$ e isola $+x^5$. Il resto del PDF scritto come $o(x^3)$ va giustificato con lo sviluppo fino a $x^9$ per ottenere $o(x^5)$.</figcaption>
+        </figure>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);"><strong>Verifica col cubo algebrico:</strong> posto $b(x)=-\frac{x^3}{3}+o(x^3)=O(x^3)$, $(x+b)^3 = x^3 + 3x^2 b + 3xb^2 + b^3 = x^3 - x^5 + o(x^5)$ poiché $xb^2=O(x^7)=o(x^5)$ e $b^3=O(x^9)=o(x^5)$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Es. 4 (pp. 3–4) — Potenza $1^\infty$ meno la costante $e$</h2>
+        <div class="prose">
+          <p>Calcoliamo $L_4 = \lim_{x\to 0^+}\frac{(1+x+x^2)^{1/x}-e}{x}$. La base è sempre positiva ($1+x+x^2=(x+\frac{1}{2})^2+\frac{3}{4}&gt;0$). Riscriviamo la potenza come $e^{E(x)}$ con $E(x)=\frac{1}{x}\log(1+x+x^2)$. Posto $t=x+x^2\sim x$, al 1° ordine si vede $E(x)\to 1$ e quindi $(1+x+x^2)^{1/x}\to e$ (forma $\frac{0}{0}$), ma per la differenza serve il <strong>2° ordine nel logaritmo</strong>:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-2);">
+          $$\begin{gathered}
+          \log(1+x+x^2) = (x+x^2) - \tfrac{(x+x^2)^2}{2} + o(x^2) = x + \tfrac{x^2}{2} + o(x^2) \\[4pt]
+          E(x) = 1 + \tfrac{x}{2} + o(x) \implies e^{E(x)} = e\cdot e^{\frac{x}{2}+o(x)} = e\!\left(1+\tfrac{x}{2}+o(x)\right) = e + \tfrac{e}{2}x + o(x) \\[4pt]
+          L_4 = \lim_{x\to 0^+}\frac{\frac{e}{2}x+o(x)}{x} = \lim_{x\to 0^+}\!\left(\tfrac{e}{2}+o(1)\right) = \frac{e}{2}
+          \end{gathered}$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);"><strong>Alternativa col limite notevole:</strong> posto $v(x)=E(x)-1=\frac{x}{2}+o(x)&gt;0$ (definitivamente per $x&gt;0$), $L_4 = e\lim_{x\to 0^+}\frac{e^{v(x)}-1}{v(x)}\cdot\frac{v(x)}{x} = e\cdot 1\cdot\frac{1}{2} = \frac{e}{2}$.</p>
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="plot-svg" viewBox="0 0 880 198" role="img" aria-label="Grafico numerico dei tre quozienti degli esercizi 2, 3 e 4 per x che tende a zero da destra"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Verifica numerica dei 3 quozienti per $x\in(0, 0.8]$: $q_2(x)\to 0$ (asintotico a $x/6$), $q_3(x)\to 1$ e $q_4(x)\to e/2\approx 1.359$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>La forma indeterminata $1^\infty$ (§8)</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Procedimento generale</span><span class="chip ok">$e^L$</span></h3>
+            <p>Se $A(x)&gt;0$, $A(x)\to 1$ e $B(x)\to\pm\infty$, riscriviamo $A(x)^{B(x)} = e^{B(x)\log A(x)}$. Se $L=\lim B(x)\log A(x)$ è finito, il limite è $e^L$ (se $L=+\infty\to+\infty$; se $L=-\infty\to 0$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Ordine 1 vs Ordine 2</span><span class="chip accent">Contesto</span></h3>
+            <p>Per la sola potenza $(1+2x)^{1/x}$ basta il 1° ordine: $\frac{\log(1+2x)}{x}=2+o(1)\to 2$, quindi il limite è $e^2$. Se invece si sottrae il valore limite (come $-e$ in Es. 4), serve il 2° ordine nel logaritmo per isolare il termine lineare.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Confronto dei 3 esercizi ed errori frequenti (§9–10)</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Es.</th><th>Numeratore sviluppato</th><th>Difficoltà</th><th>Ris.</th></tr></thead>
+              <tbody>
+                <tr><td><strong>2</strong></td><td>$\frac{x^3}{6}+o(x^3)$ (o $o(x^2)$)</td><td>Cancellazione ord. 1 e 2</td><td><strong>$0$</strong></td></tr>
+                <tr><td><strong>3</strong></td><td>$x^5+o(x^5)$</td><td>Composizione e cubo</td><td><strong>$1$</strong></td></tr>
+                <tr><td><strong>4</strong></td><td>$\frac{e}{2}x+o(x)$</td><td>$1^\infty$ interna + $-e$</td><td><strong>$e/2$</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Errore tipico</th><th>Correzione</th></tr></thead>
+              <tbody>
+                <tr><td>Leggere $0/0$ come $0$ o non esistente</td><td>Confronta le velocità con Taylor</td></tr>
+                <tr><td>Trattare $o(x^2)$ come $o(x^3)$</td><td>Aumenta l'ordine di sviluppo</td></tr>
+                <tr><td>Omettere $t^3/3$ in $\log(1+t)$</td><td>Tieni tutti i termini fino all'ordine target</td></tr>
+                <tr><td>Confondere $\arctan(x^3)$ e $(\arctan x)^3$</td><td>Sostituisci $t=x^3$ vs eleva al cubo</td></tr>
+                <tr><td>Non aggiornare $o(x^2)/x$ o il fattore $x^3$</td><td>$o(x^2)/x=o(x)$; moltiplica tutto per $x^3$</td></tr>
+                <tr><td>Fermarsi a $A\to 1$ o a $(1+x+x^2)^{1/x}\to e$</td><td>Passa a $e^{B\log A}$ e isola il termine lineare</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Esercizi aggiuntivi di verifica (§11)</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Limite</th><th>Passaggio chiave</th><th>Ris.</th></tr></thead>
+            <tbody>
+              <tr><td>$\displaystyle\lim_{x\to 0}\frac{\log(1+x)-x}{x^2}$</td><td>$\log(1+x)=x-\frac{x^2}{2}+o(x^2) \implies -\frac{1}{2}+o(1)$</td><td><strong>$-\tfrac{1}{2}$</strong></td></tr>
+              <tr><td>$\displaystyle\lim_{x\to 0}\frac{\arctan(x^2)-x^2}{x^6}$</td><td>$t=x^2 \implies \arctan(x^2)=x^2-\frac{x^6}{3}+o(x^6)$</td><td><strong>$-\tfrac{1}{3}$</strong></td></tr>
+              <tr><td>$\displaystyle\lim_{x\to 0}\frac{x^2-\sin^2 x}{x^4}$</td><td>$\sin^2 x = x^2(1-\frac{x^2}{6}+o(x^2))^2 = x^2-\frac{x^4}{3}+o(x^4)$</td><td><strong>$\tfrac{1}{3}$</strong></td></tr>
+              <tr><td>$\displaystyle\lim_{x\to 0^+}(1+3x)^{1/x}$</td><td>$e^{\log(1+3x)/x}$, con $\frac{\log(1+3x)}{x}=3+o(1)$</td><td><strong>$e^3$</strong></td></tr>
+              <tr><td>$\displaystyle\lim_{x\to 0^+}\frac{(1+2x)^{1/x}-e^2}{x}$</td><td>$\frac{\log(1+2x)}{x}=2-2x+o(x) \implies e^2(1-2x+o(x))$</td><td><strong>$-2e^2$</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>o-piccolo:</strong> $r(x)=o(x^n)\iff r(x)/x^n\to 0$. Ricorda $o(x^n)/x^m=o(x^{n-m})$ e non usare $\sim$ nelle differenze.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Composizioni:</strong> controlla l'ordine di $t(x)$ dentro $o(t^k)$: $\arctan(x^3)=x^3-\frac{x^9}{3}+o(x^9)=x^3+o(x^5)$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Potenze:</strong> raccogli il termine dominante: $(\arctan x)^3 = x^3(1-\frac{x^2}{3}+o(x^2))^3 = x^3-x^5+o(x^5)$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Forma $1^\infty$:</strong> riscrivi $A^B=e^{B\log A}$; se sottrai il limite (come $-e$), sviluppa $\log A$ fino al 2° ordine.</span></div>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$L_2 = 0 \qquad\cdot\qquad L_3 = 1 \qquad\cdot\qquad L_4 = \frac{e}{2}$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.86rem;color:var(--text-dim);"><strong>Prossima unità (09.4):</strong> studio completo delle funzioni logaritmiche (13–20 novembre, pp. 6–12; 4 dicembre, pp. 1–2, esercizio 1).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/09-3.js"></script>
+</body>
+</html>

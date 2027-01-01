@@ -24,7 +24,7 @@
         { t: 'fabio', role: 'Proprietario', desc: "Nome dell'utente proprietario del file." },
         { t: 'fabio', role: 'Gruppo', desc: 'Nome del gruppo associato al file.' },
         { t: '120', role: 'Dimensione', desc: 'Dimensione in byte (con -lh diventa leggibile, es. 4K o 2M).' },
-        { t: 'Dec 23 10:30', role: 'Data modifica', desc: 'Data e ora dell\'ultima modifica.' },
+        { t: 'dic 23 10:30', role: 'Data modifica', desc: 'Data e ora dell\'ultima modifica.' },
         { t: 'main.c', role: 'Nome file', desc: 'Nome del file regolare nel file system.' }
       ],
       dir: [
@@ -33,7 +33,7 @@
         { t: 'fabio', role: 'Proprietario', desc: 'Utente proprietario della directory.' },
         { t: 'fabio', role: 'Gruppo', desc: 'Gruppo associato alla directory.' },
         { t: '4096', role: 'Dimensione', desc: 'Dimensione della voce directory in byte (con -lh appare come 4.0K).' },
-        { t: 'Dec 23 10:35', role: 'Data modifica', desc: 'Data e ora dell\'ultima modifica.' },
+        { t: 'dic 23 10:35', role: 'Data modifica', desc: 'Data e ora dell\'ultima modifica.' },
         { t: 'ProgLab', role: 'Nome directory', desc: 'Nome della sottodirectory.' }
       ]
     };
@@ -154,12 +154,11 @@
         render('Errore: "' + target + '" non esiste da ' + cwd + '. La directory corrente resta invariata.', true);
         return;
       }
-      if (target !== cwd) {
-        prev = cwd;
-        cwd = target;
-      }
+      prev = cwd;
+      cwd = target;
       var cmdLabel = arg === '' ? 'cd' : 'cd ' + arg;
-      render('Eseguito ' + cmdLabel + ' → ora in ' + cwd, false);
+      var extra = arg === '-' ? ' (stampa ' + cwd + ')' : '';
+      render('Eseguito ' + cmdLabel + ' → ora in ' + cwd + extra, false);
     });
 
     render('Pronto: scegli un comando cd.', false);
@@ -389,7 +388,8 @@
       { cmd: 'mv Lezione1/copia.c Lezione1/esercizio1.c', cap: 'Rinominiamo copia.c in esercizio1.c dentro Lezione1/.', out: '', cwd: '~/ProvaLab01', nodes: ['home', 'plab', 'lez', 'main', 'es1'] },
       { cmd: 'ls -R', cap: 'Verifichiamo ricorsivamente la struttura creata.', out: '.:\nLezione1  main.c\n\n./Lezione1:\nesercizio1.c', cwd: '~/ProvaLab01', nodes: ['home', 'plab', 'lez', 'main', 'es1'] },
       { cmd: 'rm -i Lezione1/esercizio1.c', cap: 'Eliminiamo la copia con conferma (-i); main.c resta presente.', out: "rm: remove regular empty file 'Lezione1/esercizio1.c'? y", cwd: '~/ProvaLab01', nodes: ['home', 'plab', 'lez', 'main'] },
-      { cmd: 'rmdir Lezione1 && ls -l', cap: 'Ora Lezione1 è vuota e la rimuoviamo con rmdir; rimane main.c.', out: 'totale 0\n-rw-r--r-- 1 fabio fabio 0 ... main.c', cwd: '~/ProvaLab01', nodes: ['home', 'plab', 'main'] }
+      { cmd: 'rmdir Lezione1', cap: 'Ora Lezione1 è vuota e la rimuoviamo con rmdir.', out: '', cwd: '~/ProvaLab01', nodes: ['home', 'plab', 'main'] },
+      { cmd: 'ls -l', cap: 'Verifichiamo che in ProvaLab01 rimanga soltanto main.c.', out: 'totale 0\n-rw-r--r-- 1 fabio fabio 0 ... main.c', cwd: '~/ProvaLab01', nodes: ['home', 'plab', 'main'] }
     ];
 
     var drawMap = {

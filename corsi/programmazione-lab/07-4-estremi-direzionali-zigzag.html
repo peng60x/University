@@ -97,7 +97,7 @@
       min-width: 50px;
       height: 46px;
       padding: 2px 4px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-bright);
       border-radius: var(--r-1);
       background: var(--bg);
       color: var(--text);
@@ -129,6 +129,7 @@
       background: var(--bg);
       padding: var(--s-2);
     }
+    .zz-svg-box svg { max-width: 100%; height: auto; display: block; }
     .zz-out {
       padding: var(--s-2) var(--s-3);
       border: 1px solid var(--border);
@@ -417,9 +418,9 @@ int main(void)
                 <text x="278" y="148" text-anchor="middle" font-size="9.6" class="accent-t">1. i == N-1 → j++</text>
                 <text x="278" y="172" text-anchor="middle" font-size="9.6" class="mono-t">2. j == 0 → i++</text>
                 <text x="278" y="196" text-anchor="middle" font-size="9.6" class="mono-t">3. else → i++, j--</text>
-                <path d="M82,220 L82,250 L178,250" fill="none" stroke="var(--text-dim)" stroke-width="1.2"/>
-                <path d="M278,220 L278,250 L182,250" fill="none" stroke="var(--text-dim)" stroke-width="1.2"/>
-                <rect x="120" y="236" width="120" height="28" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <path d="M82,220 L82,250 L118,250" fill="none" stroke="var(--text-dim)" stroke-width="1.2" marker-end="url(#ah-main)"/>
+                <path d="M278,220 L278,250 L242,250" fill="none" stroke="var(--text-dim)" stroke-width="1.2" marker-end="url(#ah-main)"/>
+                <rect x="120" y="236" width="120" height="28" rx="4" fill="var(--surface-2)" stroke="var(--border-bright)" stroke-width="1.2"/>
                 <text x="180" y="254" text-anchor="middle" font-size="9.5" class="mono-t">k++ · prossima cella</text>
               </svg>
             </div>

@@ -25,14 +25,27 @@
     var e1out = document.getElementById('e1-out');
     function absBig(n) { return n < BigInt(0) ? -n : n; }
     function r1() {
-      var a = BigInt(parseInt(e1a.value, 10) || 0);
-      var b = BigInt(parseInt(e1b.value, 10) || 0);
+      var rawA = parseInt(e1a.value, 10);
+      var rawB = parseInt(e1b.value, 10);
+      if (isNaN(rawA) || isNaN(rawB)) {
+        e1out.className = 'sim-out is-warn';
+        e1out.textContent = 'Inserire due numeri interi validi (int a 32 bit).';
+        return;
+      }
+      if (rawA < -2147483648 || rawA > 2147483647 || rawB < -2147483648 || rawB > 2147483647) {
+        e1out.className = 'sim-out is-risk';
+        e1out.textContent = 'Valore fuori dall\'intervallo int32 [-2147483648, 2147483647].';
+        return;
+      }
+      var a = BigInt(rawA);
+      var b = BigInt(rawB);
       var aa = absBig(a);
       var ab = absBig(b);
       var mx = aa > ab ? aa : ab;
       var note = (a === BigInt(-2147483648) || b === BigInt(-2147483648))
         ? '\n(Gestito senza overflow con (unsigned int)(-(n + 1)) + 1u)'
         : '';
+      e1out.className = 'sim-out is-ok';
       e1out.textContent =
         'Valore assoluto del primo: ' + aa.toString() + '\n' +
         'Valore assoluto del secondo: ' + ab.toString() + '\n' +
@@ -86,17 +99,36 @@
     var e3b2 = document.getElementById('e3-b2');
     var e3out = document.getElementById('e3-out');
     function r3() {
-      var a1 = Number(e3a1.value) || 0;
-      var b1 = Number(e3b1.value) || 0;
-      var a2 = Number(e3a2.value) || 0;
-      var b2 = Number(e3b2.value) || 0;
-      var m1 = (a1 + b1) / 2.0;
-      var m2 = (a2 + b2) / 2.0;
+      var a1 = Number(e3a1.value), b1 = Number(e3b1.value);
+      var a2 = Number(e3a2.value), b2 = Number(e3b2.value);
+      if (e3a1.value.trim() === '' || e3b1.value.trim() === '' || e3a2.value.trim() === '' || e3b2.value.trim() === '' ||
+          !Number.isInteger(a1) || !Number.isInteger(b1) || !Number.isInteger(a2) || !Number.isInteger(b2)) {
+        e3out.className = 'sim-out is-warn';
+        e3out.textContent = 'Inserire quattro numeri interi validi (int a 32 bit).';
+        return;
+      }
+      if (Math.abs(a1) > 2147483647 && a1 !== -2147483648 ||
+          Math.abs(b1) > 2147483647 && b1 !== -2147483648 ||
+          Math.abs(a2) > 2147483647 && a2 !== -2147483648 ||
+          Math.abs(b2) > 2147483647 && b2 !== -2147483648) {
+        e3out.className = 'sim-out is-risk';
+        e3out.textContent = 'Uno o più valori sono fuori dall\'intervallo int32 [-2147483648, 2147483647].';
+        return;
+      }
+      e3out.className = 'sim-out is-ok';
+      var d1 = (a1 + b1) / 2.0;
+      var d2 = (a2 + b2) / 2.0;
+      var m1 = Math.fround(d1);
+      var m2 = Math.fround(d2);
       var ov = Math.abs(a1 + b1) > 2147483647 || Math.abs(a2 + b2) > 2147483647;
+      var roundNote = (m1 !== d1 || m2 !== d2)
+        ? '\n(Conversione double → float: oltre 2^24 il valore float viene arrotondato al rappresentabile più vicino.)'
+        : '';
       e3out.textContent =
         'Media della prima coppia: ' + m1.toFixed(2) + '\n' +
         'Media della seconda coppia: ' + m2.toFixed(2) +
-        (ov ? '\n(La somma int32 andrebbe in overflow: il cast a double lo evita!)' : '');
+        (ov ? '\n(La somma int32 andrebbe in overflow: il cast a double lo evita!)' : '') +
+        roundNote;
     }
     [e3a1, e3b1, e3a2, e3b2].forEach(function (el) { el.addEventListener('input', r3); });
     document.querySelectorAll('[data-e3]').forEach(function (b) {

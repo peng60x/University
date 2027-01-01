@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07.5 Teorema di de l'Hôpital e dimostrazione della formula di Taylor — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: teorema di de l'Hôpital, condizioni di applicabilità, gerarchia degli infiniti, controesempi (x+sin x)/(x+1) e 1/x, forma 0·∞ con arctan x, dimostrazione di Taylor con resto di Peano ed esercizi. Chiusura Modulo 07.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.88rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.48; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.77rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 5px 6px;
+      white-space: normal;
+      line-height: 1.36;
+    }
+    .compact-table th { font-size: 0.69rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.85rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/07.5" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Teorema e checklist</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Intuizione via Cauchy</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. i–iii e gerarchia</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Controesempi iv e v</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. vi · $\arctan x$</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Dimostrazione Taylor</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Taylor vs Hôpital</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Esercizi e Modulo 07</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 07</span><span class="dot-sep">·</span><span>Unità 07.5</span><span class="dot-sep">·</span><span>07. Derivate successive.pdf, pp. 21–26</span></p>
+        <h1>Teorema di de l'Hôpital e dimostrazione della formula di Taylor</h1>
+        <p class="lead">Concludiamo il Modulo 07 confrontando i limiti tramite le derivate con il <strong>teorema di de l'Hôpital</strong>, analizzando gerarchia degli infiniti e controesempi, e dimostrando la <strong>formula di Taylor con resto di Peano</strong> ($\log = \ln$).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Gerarchia degli infiniti per $x \to +\infty$ (p. 23)</span>
+              <div class="ex-chips" id="hier-chips" role="group" aria-label="Scegli scala">
+                <button type="button" class="ex-chip is-active" data-h="lin">Scala lineare</button>
+                <button type="button" class="ex-chip" data-h="log">Scala log (y)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="hier-svg" viewBox="0 0 880 236" role="img" aria-label="Confronto grafico tra log x, radice di x, x, x al quadrato ed e alla x"></svg>
+            </div>
+            <div class="verdict-bar" id="hier-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Andando abbastanza a destra: $\log x \ll x^{1/2} \ll x \ll x^2 \ll e^x$ (l'ordine riguarda il comportamento asintotico, non ogni singolo punto).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Enunciato, ipotesi e regole operative (p. 21)</h2>
+        <div class="prose">
+          <p>Sia $x_0 \in \mathbb{R}\cup\{-\infty,+\infty\}$ e siano $f, g$ derivabili in un intorno (o lato) bucato di $x_0$. Se $\frac{f}{g}$ è una forma indeterminata <strong>$0/0$</strong> oppure <strong>$\infty/\infty$</strong> (segni anche diversi), <strong>$g(x)\neq 0$</strong> e <strong>$g'(x)\neq 0$</strong> nell'intorno bucato (non serve $f'(x)\neq 0$!), ed <strong>esiste</strong> $\lim_{x\to x_0}\frac{f'(x)}{g'(x)} = L \in \mathbb{R}\cup\{-\infty,+\infty\}$, allora:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\lim_{x\to x_0}\frac{f(x)}{g(x)} \overset{\mathrm{H}}{=} \lim_{x\to x_0}\frac{f'(x)}{g'(x)} = L$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="callout-box is-risk">
+            <strong class="co-title">Attenzione: $f'/g' \neq (f/g)'$</strong>
+            Si derivano numeratore e denominatore <em>separatamente</em>, e si ottiene un'uguaglianza tra <strong>limiti</strong>, non tra funzioni. Per $f=x^2, g=x$: $f/g = x$, $f'/g' = 2x$, $(f/g)' = 1$ (tre espressioni diverse, anche se le prime due tendono entrambe a $0$).
+          </div>
+          <div class="callout-box is-info">
+            <strong class="co-title">Implicazione in un solo verso &amp; ripetizione</strong>
+            Se $\lim f'/g'$ non esiste, Hôpital <strong>non conclude nulla</strong>. Si può riapplicare più volte ricontrollando sempre le ipotesi (es. $\frac{e^x-1-x}{x^2} \overset{\mathrm{H}}{=} \frac{e^x-1}{2x} \overset{\mathrm{H}}{=} \frac{e^x}{2} \to \frac{1}{2}$), e bisogna fermarsi appena la forma non è più indeterminata.
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Forma iniziale</th><th>Trasformazione prima di applicare de l'Hôpital</th></tr></thead>
+            <tbody>
+              <tr><td>$0 \cdot \infty$</td><td>Riscrivere $fg = f/(1/g)$ oppure $g/(1/f)$ (dove definito)</td></tr>
+              <tr><td>$\infty - \infty$</td><td>Raccogliere, denominatore comune o razionalizzare</td></tr>
+              <tr><td>$1^\infty,\; 0^0,\; \infty^0$</td><td>Con base $A &gt; 0$: $A^B = \exp(B\log A)$ e studiare $B\log A$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Intuizione del perché funziona: teorema di Cauchy</h2>
+        <div class="prose">
+          <p>Per il caso $0/0$ a un punto finito $x_0$, consideriamo la generalizzazione di Lagrange (<strong>valor medio di Cauchy</strong>): se $f, g$ sono continue su $[a,b]$, derivabili su $(a,b)$ con $g'(x)\neq 0$, esiste $c\in(a,b)$ tale che $\frac{f(b)-f(a)}{g(b)-g(a)}=\frac{f'(c)}{g'(c)}$ (dimostrato con Rolle su $H(t)=[f(b)-f(a)][g(t)-g(a)]-[g(b)-g(a)][f(t)-f(a)]$). Estendendo in modo continuo $f(x_0)=g(x_0)=0$, per $x&gt;x_0$ esiste $c_x\in(x_0,x)$ tale che:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\frac{f(x)}{g(x)} = \frac{f(x)-f(x_0)}{g(x)-g(x_0)} = \frac{f'(c_x)}{g'(c_x)} \xrightarrow{\;x\to x_0^+\;} L \quad (\text{poiché } c_x\to x_0^+)$$
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Esempi i, ii, iii e gerarchia degli infiniti (pp. 22–23)</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. i &amp; ii · $e^x/x$ ed $e^x/x^2$</span><span class="chip ok">$+\infty$</span></h3>
+            <p>Forma $\infty/\infty$, per $x&gt;0$ si ha $g, g' &gt; 0$.<br>• $\frac{e^x}{x} \overset{\mathrm{H}}{=} \frac{e^x}{1} = e^x \to +\infty$ (quindi $x/e^x \to 0$).<br>• $\frac{e^x}{x^2} \overset{\mathrm{H}}{=} \frac{e^x}{2x} = \frac{1}{2}\frac{e^x}{x} \to +\infty$ (o una 2ª H: $\frac{e^x}{2}\to+\infty$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. iii · $\log x / x^\alpha$ ($\alpha &gt; 0$)</span><span class="chip ok">$0$</span></h3>
+            <p>Forma $\infty/\infty$, per $x&gt;0$ si ha $g'(x)=\alpha x^{\alpha-1}&gt;0$.<br>$\frac{\log x}{x^\alpha} \overset{\mathrm{H}}{=} \frac{1/x}{\alpha x^{\alpha-1}} = \frac{1}{\alpha x^\alpha} \to 0$ (anche per $\alpha=0{,}01$!).<br><em>Nota:</em> per $\alpha \le 0$ il limite vale invece $+\infty$.</p>
+          </div>
+        </div>
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Estensione a ogni esponente reale $\alpha &gt; 0$: $e^x / x^\alpha \to +\infty$</strong>
+          Per ogni intero $m \ge 1$, $m$ applicazioni di de l'Hôpital danno $\frac{e^x}{x^m} \overset{\mathrm{H}}{=} \cdots \overset{\mathrm{H}}{=} \frac{e^x}{m!} \to +\infty$. Per un reale $\alpha &gt; 0$, scegli un intero $m \ge \alpha$: per $x \ge 1$ vale $x^\alpha \le x^m \implies \frac{e^x}{x^\alpha} \ge \frac{e^x}{x^m} \to +\infty$ (quindi $x^\alpha/e^x \to 0$). Inoltre per $0&lt;\alpha&lt;\beta$, $x^\alpha/x^\beta = x^{\alpha-\beta}\to 0$.
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Esempi iv e v: controesempi e limiti del teorema (p. 24)</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="ce-svg" viewBox="0 0 880 202" role="img" aria-label="Due controesempi a de l'Hôpital: (x + sin x)/(x + 1) che tende a 1 mentre 1 + cos x oscilla, e 1/x che diverge a più infinito per x a zero da destra"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>A sinistra (Es. iv): $f'/g' = 1+\cos x$ non ha limite, ma il rapporto tende a $1$. A destra (Es. v): $1/0^+$ non è indeterminata — applicare Hôpital darebbe falsamente $0$.</figcaption>
+        </figure>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="callout-box is-ok">
+            <strong class="co-title">Es. iv · $\lim_{x\to+\infty}\frac{x+\sin x}{x+1} = 1$</strong>
+            Forma $\infty/\infty$, ma $\frac{f'}{g'}=1+\cos x$ oscilla tra $0$ e $2$ ($a_n=2n\pi \mapsto 2$, $b_n=(2n+1)\pi \mapsto 0$): Hôpital è inapplicabile! Si risolve raccogliendo $x$: $\frac{1+(\sin x)/x}{1+1/x} \to \frac{1+0}{1+0}=1$ (oppure $1+\frac{\sin x-1}{x+1}\to 1$).
+          </div>
+          <div class="callout-box is-risk">
+            <strong class="co-title">Es. v · $\lim_{x\to 0^+}\frac{1}{x} = +\infty$</strong>
+            Non è $0/0$ né $\infty/\infty$, è $1/0^+$. Derivare darebbe $\frac{0}{1}=0$ (<strong>falso!</strong>). Da sinistra vale $-\infty$, quindi il limite bilaterale in $0$ non esiste.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Esempio vi (p. 25) — Forma $0\cdot\infty$ con $\arctan x$</h2>
+        <div class="formula-box">
+          $$\begin{gathered}
+          \lim_{x\to+\infty} x\Bigl(\arctan x - \tfrac{\pi}{2}\Bigr) = \lim_{x\to+\infty}\frac{\arctan x - \frac{\pi}{2}}{1/x} \\
+          \overset{\mathrm{H}}{=} \lim_{x\to+\infty}\frac{\frac{1}{1+x^2}}{-\frac{1}{x^2}} = \lim_{x\to+\infty}-\frac{1}{1+\frac{1}{x^2}} = -1
+          \end{gathered}$$
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="atan-svg" viewBox="0 0 880 182" role="img" aria-label="Arcotangente che si avvicina dal basso a pi mezzi con asintotico pi mezzi meno uno su x"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Significato asintotico: $\arctan x = \frac{\pi}{2} - \frac{1}{x} + o\bigl(\frac{1}{x}\bigr)$ per $x\to+\infty$ (si avvicina dal basso). Con Taylor e $\arctan x + \arctan(1/x)=\pi/2$ si ottiene $-x\arctan(1/x)\to -1$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Dimostrazione di Taylor con resto di Peano (p. 26)</h2>
+        <div class="prose">
+          <p>Posto $R(x) = f(x) - P_n(x)$, per costruzione del polinomio di Taylor vale $R^{(k)}(x_0) = 0$ per ogni $k = 0, 1, \dots, n$. Dobbiamo provare che $\lim_{x\to x_0} \frac{R(x)}{(x-x_0)^n} = 0$.</p>
+          <p><strong>Sottigliezza decisiva:</strong> poiché <em>non</em> si assume che $f^{(n)}$ sia continua in $x_0$, ci <strong>fermiamo a $n-1$ derivazioni</strong> e chiudiamo l'ultimo passo con la definizione di derivata!</p>
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="proof-svg" viewBox="0 0 880 132" role="img" aria-label="Catena a ritroso della dimostrazione di Taylor con resto di Peano usando n meno 1 passi di de l'Hôpital"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Definendo $Q_k(x)=\frac{R^{(k)}(x)}{\frac{n!}{(n-k)!}(x-x_0)^{n-k}}$: si dimostra prima $Q_{n-1}(x)=\frac{1}{n!}\frac{R^{(n-1)}(x)-R^{(n-1)}(x_0)}{x-x_0}\to \frac{R^{(n)}(x_0)}{n!}=0$, poi si risale fino a $Q_0 = \frac{R(x)}{(x-x_0)^n}\to 0$. (Per $n=1$ basta il solo rapporto incrementale.)</figcaption>
+        </figure>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Caso concreto $n = 2$</span><span class="chip ok">1 sola H</span></h3>
+            <p>$R(x_0)=R'(x_0)=R''(x_0)=0$. Prima: $\lim_{x\to x_0}\frac{R'(x)}{2(x-x_0)} = \frac{1}{2}R''(x_0)=0$. Poi per Hôpital su $\frac{R(x)}{(x-x_0)^2}$ (forma $0/0$, $2(x-x_0)\neq 0$): limite $= 0$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Controesempio: $F(x)=x^4\sin(1/x)$</span><span class="chip risk">$F''$ disc.</span></h3>
+            <p>Con $F(0)=0$: $F'(0)=0$ e $F''(0)=\lim(4x^2\sin(1/x)-x\cos(1/x))=0$, ma $F''(x)$ contiene $-\sin(1/x)$ e <strong>non ha limite in $0$</strong>. Eppure $F(x)/x^2 = x^2\sin(1/x)\to 0$ resta vero!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Taylor o de l'Hôpital? Confronto ed errori frequenti</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Stesso limite: $\lim_{x\to 0}\frac{x-\sin x}{x^3}$</span><span class="chip accent">1/6</span></h3>
+            <p><strong>Taylor (1 riga):</strong> $\frac{x-(x-x^3/6+o(x^3))}{x^3}=\frac{1}{6}+o(1)\to \frac{1}{6}$.<br>
+            <strong>Hôpital (3 passi):</strong> $\frac{1-\cos x}{3x^2} \overset{\mathrm{H}}{=} \frac{\sin x}{6x} \overset{\mathrm{H}}{=} \frac{\cos x}{6}\to \frac{1}{6}$.<br>
+            <em>Regola pratica:</em> Hôpital per log/potenze/exp semplici; Taylor per cancellazioni e funzioni composte.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Errore frequente</th><th>Correzione</th></tr></thead>
+              <tbody>
+                <tr><td>Derivare senza controllare $0/0$ o $\infty/\infty$</td><td>Es. $1/x$ ($x\to 0^+$) dà $+\infty$, non $0$</td></tr>
+                <tr><td>Usare $(f/g)'$ invece di $f'/g'$</td><td>Derivare numeratore e denominatore separatamente</td></tr>
+                <tr><td>Concludere che il limite non esiste se $\nexists \lim f'/g'$</td><td>Implicazione in un solo verso (Es. iv vale $1$!)</td></tr>
+                <tr><td>Dimenticare $g'(x)\neq 0$ o continuare a derivare</td><td>Fermarsi appena sparisce l'indeterminazione</td></tr>
+                <tr><td>Applicare H a $0\cdot\infty$ o assumere $f^{(n)}$ continua</td><td>Trasforma in frazione; in Taylor fermati a $n-1$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Esercizi aggiuntivi e riepilogo del Modulo 07</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Esercizi extra (1–5)</span><span class="chip ok">Verifiche rapide</span></h3>
+            <p>• <strong>1:</strong> $\frac{\log(1+x)}{x}\overset{\mathrm{H}}{=}\frac{1/(1+x)}{1}\to 1$.<br>
+            • <strong>2:</strong> $\frac{1-\cos x}{x^2}\overset{\mathrm{H}}{=}\frac{\sin x}{2x}\overset{\mathrm{H}}{=}\frac{\cos x}{2}\to \frac{1}{2}$.<br>
+            • <strong>3:</strong> $x\log x = \frac{\log x}{1/x}\overset{\mathrm{H}}{=}-x\to 0$ ($x\to 0^+$).<br>
+            • <strong>4:</strong> $\lim_{x\to 0}\frac{1+x}{2+x}=\frac{1}{2}$ (non indeterminata! Niente H).<br>
+            • <strong>5:</strong> $(1+x)^{1/x}=\exp\bigl(\frac{\log(1+x)}{x}\bigr)\to e^1=e$.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Unità</th><th>Contenuto (PDF)</th><th>pp.</th></tr></thead>
+              <tbody>
+                <tr><td><strong>07.1</strong></td><td>Derivate succ., convessità, flessi</td><td>1–5</td></tr>
+                <tr><td><strong>07.2</strong></td><td>Criteri $f''$, estremi, gaussiana</td><td>6–9</td></tr>
+                <tr><td><strong>07.3</strong></td><td>Taylor, Maclaurin, Peano</td><td>10–12</td></tr>
+                <tr><td><strong>07.4</strong></td><td>Limiti con Taylor e ordine</td><td>13–20</td></tr>
+                <tr><td><strong>07.5</strong></td><td>De l'Hôpital e dim. Taylor</td><td>21–26</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità e chiusura del Modulo 07</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>De l'Hôpital:</strong> solo per $0/0$ o $\infty/\infty$, con $g, g'\neq 0$ nell'intorno bucato ed esistenza di $\lim f'/g'=L$. Mai derivare il quoziente!</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Gerarchia ($\alpha&gt;0$):</strong> $\frac{\log x}{x^\alpha}\to 0$ e $\frac{e^x}{x^\alpha}\to+\infty$ per $x\to+\infty$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Controesempi:</strong> $(x+\sin x)/(x+1)\to 1$ anche se $1+\cos x$ oscilla; $1/x\to+\infty$ ($x\to 0^+$); $x(\arctan x-\pi/2)\to -1$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Dimostrazione Taylor:</strong> con $R=f-P_n$ e $R^{(k)}(x_0)=0$, fermati a $n-1$ derivazioni, usa la definizione di $R^{(n)}(x_0)=0$ e risali con Hôpital.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/07-5.js"></script>
+</body>
+</html>

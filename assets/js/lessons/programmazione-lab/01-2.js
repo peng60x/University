@@ -243,7 +243,7 @@
       'PWD': {
         badge: 'command not found',
         cls: 'chip risk',
-        note: 'Bash distingue maiuscole e minuscole: PWD non è riconosciuto come il comando pwd.',
+        note: 'Bash distingue maiuscole e minuscole: PWD non è riconosciuto come il comando pwd (esiste però la variabile d\'ambiente $PWD).',
         slots: [
           { role: 'Non valido', val: 'PWD', hint: 'maiuscole ≠ minuscole', cls: 'is-err' }
         ]
@@ -302,12 +302,12 @@
         if (presses === 0) {
           term.innerHTML = promptPrefix() + '<span class="term-cmd">cd S</span><span class="term-dim">▮</span>\n<span class="term-dim">Contenuto home: Documenti/  Scaricati/  Scrivania/  Immagini/</span>';
         } else if (presses === 1) {
-          term.innerHTML = promptPrefix() + '<span class="term-cmd">cd S</span><span class="term-dim">▮</span>\n<span class="term-warn">Più nomi iniziano con "S": premi TAB una seconda volta per elencare le alternative.</span>';
+          term.innerHTML = promptPrefix() + '<span class="term-cmd">cd Sc</span><span class="term-dim">▮</span>\n<span class="term-warn">Primo TAB: Bash completa il prefisso comune "Sc". Premi TAB una seconda volta per elencare le alternative.</span>';
         } else {
           term.innerHTML =
-            promptPrefix() + '<span class="term-cmd">cd S</span>\n' +
+            promptPrefix() + '<span class="term-cmd">cd Sc</span>\n' +
             'Scaricati/  Scrivania/\n' +
-            promptPrefix() + '<span class="term-cmd">cd S</span><span class="term-dim">▮</span>';
+            promptPrefix() + '<span class="term-cmd">cd Sc</span><span class="term-dim">▮</span>';
         }
       }
     }
@@ -418,10 +418,11 @@
           lines.push('/home/fabio');
         } else if (cmd === 'ls') {
           lines.push(promptLine(cmd));
-          lines.push('Documenti  Scaricati  Immagini');
+          lines.push('Documenti  Immagini  Scaricati');
         } else if (cmd === 'ls -l') {
           lines.push(promptLine(cmd));
           lines.push(
+            'totale 12\n' +
             'drwxr-xr-x 2 fabio fabio 4096 ott 10 09:15 Documenti\n' +
             'drwxr-xr-x 2 fabio fabio 4096 ott 10 09:15 Immagini\n' +
             'drwxr-xr-x 2 fabio fabio 4096 ott 10 09:15 Scaricati'

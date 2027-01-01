@@ -149,6 +149,11 @@
     function isVowel(c) {
       return 'aeiouAEIOU'.indexOf(c) !== -1;
     }
+    function escHtml(c) {
+      return window.LezioniCore && window.LezioniCore.escapeHtml
+        ? window.LezioniCore.escapeHtml(c)
+        : String(c).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
     function r5() {
       var s1 = (e5txt.value || '').slice(0, 10);
       var s2 = [];
@@ -157,12 +162,13 @@
       for (var i = 0; i < s1.length; i++) {
         var ch = s1.charAt(i);
         var v = isVowel(ch);
+        var safeCh = ch === ' ' ? '␣' : escHtml(ch);
         s2.push(ch);
-        chipsHtml += '<span class="arr-tok' + (v ? ' is-vowel' : '') + '">' + (ch === ' ' ? '␣' : ch) + '</span>';
+        chipsHtml += '<span class="arr-tok' + (v ? ' is-vowel' : '') + '">' + safeCh + '</span>';
         if (v) {
           vows++;
           s2.push(ch);
-          chipsHtml += '<span class="arr-tok is-vowel">' + ch + '</span>';
+          chipsHtml += '<span class="arr-tok is-vowel">' + safeCh + '</span>';
         }
       }
       e5chips.innerHTML = chipsHtml;

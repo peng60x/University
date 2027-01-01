@@ -153,12 +153,14 @@ def main():
             errors.append(f"[SVG MARKER] {f}: undefined marker(s) {miss_mk}")
 
     # 4. Lesson JS checks
+    referenced_js = set()
     for f in lesson_htmls:
         htxt = read(f)
         hids = set(re.findall(r'\sid="([^"]+)"', htxt))
         local_mk = set(re.findall(r'<marker[^>]*id="([^"]+)"', htxt)) | global_mk
         for jr in re.findall(r'src="([^"]*assets/js/lessons/[^"]+)"', htxt):
             jp = os.path.normpath(os.path.join(os.path.dirname(f), jr))
+            referenced_js.add(jp.replace("\\", "/"))
             if not os.path.exists(jp):
                 errors.append(f"[JS] {f}: missing script {jp}")
                 continue
@@ -166,13 +168,30 @@ def main():
             for gid in sorted(set(re.findall(r"getElementById\(['\"]([^'\"]+)['\"]\)", jtxt))):
                 if gid not in hids and f'id="{gid}"' not in jtxt and f"id='{gid}'" not in jtxt:
                     errors.append(f"[JS DOM] {jp}: getElementById('{gid}') missing in {os.path.basename(f)}")
+            for qid in sorted(set(re.findall(r"querySelector(?:All)?\(['\"][^)'\"]*#([a-zA-Z0-9_-]+)", jtxt))):
+                if qid not in hids and f'id="{qid}"' not in jtxt and f"id='{qid}'" not in jtxt:
+                    errors.append(f"[JS DOM] {jp}: querySelector('#{qid}') missing in {os.path.basename(f)}")
             js_mk = set(re.findall(r'marker-(?:end|start)="url\(#([a-zA-Z0-9_-]+)\)"', jtxt))
             js_def = set(re.findall(r'<marker[^>]*id="([^"]+)"', jtxt))
             miss_mk = sorted(js_mk - local_mk - js_def)
             if miss_mk:
                 errors.append(f"[JS SVG] {jp}: undefined marker(s) {miss_mk}")
 
-    # 5. CSS braces & local url() assets
+    disk_lesson_js = sorted(p.replace("\\", "/") for p in glob.glob("assets/js/lessons/**/*.js", recursive=True))
+    for orphan in disk_lesson_js:
+        if orphan not in referenced_js:
+            errors.append(f"[JS ORPHAN] Unreferenced lesson script: {orphan}")
+
+    # 5. CSS braces, local url() assets, and undefined custom properties
+    js_all = sorted(glob.glob("assets/js/**/*.js", recursive=True))
+    defined_vars = set()
+    for f in css_files + html_files:
+        defined_vars.update(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:", read(f)))
+    for f in js_all:
+        if "vendor" in f:
+            continue
+        defined_vars.update(re.findall(r"setProperty\(\s*['\"](--[a-zA-Z0-9_-]+)['\"]", read(f)))
+
     for f in css_files + [fonts_css_path]:
         if not os.path.exists(f):
             continue
@@ -186,6 +205,14 @@ def main():
             target = os.path.normpath(os.path.join(base, u.split("#")[0].split("?")[0]))
             if not os.path.exists(target):
                 errors.append(f"[CSS ASSET] {f}: missing {u} -> {target}")
+
+    for f in css_files + html_files + js_all:
+        if "vendor" in f or not os.path.exists(f):
+            continue
+        txt = read(f)
+        for v in sorted(set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,[^)]+)?\)", txt))):
+            if v not in defined_vars:
+                errors.append(f"[CSS VAR] {f}: undefined var({v})")
 
     print(f"Checked {len(html_files)} HTML, {len(lesson_htmls)} lessons, {len(css_files)} CSS.")
     print(f"Errors: {len(errors)} | Warnings: {len(warnings)}")

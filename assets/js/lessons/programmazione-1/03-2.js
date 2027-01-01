@@ -124,8 +124,15 @@
     var e5grid = document.getElementById('e5-grid');
     function r5() {
       var n = parseInt(e5n.value, 10);
-      if (isNaN(n) || n < 1) n = 1;
-      if (n > 10) n = 10;
+      if (isNaN(n) || n < 1) {
+        e5grid.innerHTML = '<div class="sim-out is-warn">n &lt;= 0 rifiutato dal do-while: inserisci un intero &gt;= 1 (max 10 per la vista).</div>';
+        return;
+      }
+      var clampedNote = '';
+      if (n > 10) {
+        clampedNote = '<p style="font-size:0.82rem;color:var(--warn);margin-top:6px;">Mostrata una vista ridotta 10×10 (valore inserito: ' + n + ').</p>';
+        n = 10;
+      }
       var html = '<table class="mul-table"><tbody>';
       for (var i = 1; i <= n; i++) {
         html += '<tr>';
@@ -134,7 +141,7 @@
         }
         html += '</tr>';
       }
-      html += '</tbody></table>';
+      html += '</tbody></table>' + clampedNote;
       e5grid.innerHTML = html;
     }
     e5n.addEventListener('input', r5);
@@ -185,15 +192,16 @@
     var e7out = document.getElementById('e7-out');
     function r7() {
       var parts = (e7seq.value || '').trim().split(/\s+/).filter(Boolean);
-      var sum = 0, count = 0;
+      var sum = 0, count = 0, foundZero = false;
       for (var i = 0; i < parts.length; i++) {
-        var x = parseFloat(parts[i]);
-        if (isNaN(x)) {
+        var tok = parts[i];
+        var x = Number(tok);
+        if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(tok) || !isFinite(x)) {
           e7out.className = 'sim-out is-risk';
-          e7out.textContent = 'Input non valido: "' + parts[i] + '"';
+          e7out.textContent = 'Input non valido: "' + tok + '"';
           return;
         }
-        if (x === 0) break;
+        if (x === 0) { foundZero = true; break; }
         sum += x;
         count++;
       }
@@ -202,8 +210,11 @@
         e7out.textContent = 'Errore: sequenza vuota (nessun dato prima di 0).';
         return;
       }
-      e7out.className = 'sim-out is-ok';
-      e7out.textContent = 'Valori validi: ' + count + ', somma = ' + Number(sum.toPrecision(10)) + '\nMedia: ' + (sum / count).toFixed(2);
+      e7out.className = foundZero ? 'sim-out is-ok' : 'sim-out is-warn';
+      e7out.textContent =
+        'Valori validi: ' + count + ', somma = ' + Number(sum.toPrecision(10)) +
+        '\nMedia: ' + (sum / count).toFixed(2) +
+        (foundZero ? '' : '\nAttenzione: sentinella 0 non inserita.');
     }
     e7seq.addEventListener('input', r7);
     document.querySelectorAll('[data-e7]').forEach(function (b) {
@@ -218,8 +229,12 @@
       var parts = (e8seq.value || '').trim().split(/\s+/).filter(Boolean);
       var valid = [], skipped = [], pari = 0, dispari = 0;
       for (var i = 0; i < parts.length && valid.length < 10; i++) {
+        if (!/^-?\d+$/.test(parts[i])) {
+          e8out.className = 'sim-out is-risk';
+          e8out.textContent = 'Input non intero rifiutato da scanf("%d"): "' + parts[i] + '"';
+          return;
+        }
         var n = parseInt(parts[i], 10);
-        if (isNaN(n)) continue;
         if (n <= 0) { skipped.push(n); continue; }
         valid.push(n);
         if (n % 2 === 0) pari++; else dispari++;
@@ -237,18 +252,23 @@
     var e9out = document.getElementById('e9-out');
     function r9() {
       var parts = (e9seq.value || '').trim().split(/\s+/).filter(Boolean);
-      var pari = 0, dispari = 0, skipped = [];
+      var pari = 0, dispari = 0, skipped = [], foundStop = false;
       for (var i = 0; i < parts.length; i++) {
+        if (!/^-?\d+$/.test(parts[i])) {
+          e9out.className = 'sim-out is-risk';
+          e9out.textContent = 'Input non intero rifiutato da scanf("%d"): "' + parts[i] + '"';
+          return;
+        }
         var n = parseInt(parts[i], 10);
-        if (isNaN(n)) continue;
-        if (n === -1) break;
+        if (n === -1) { foundStop = true; break; }
         if (n <= 0) { skipped.push(n); continue; }
         if (n % 2 === 0) pari++; else dispari++;
       }
-      e9out.className = 'sim-out is-ok';
+      e9out.className = foundStop ? 'sim-out is-ok' : 'sim-out is-warn';
       e9out.textContent =
         'Pari: ' + pari + ', Dispari: ' + dispari +
-        (skipped.length ? '\nRifiutati con continue: ' + skipped.join(', ') : '');
+        (skipped.length ? '\nRifiutati con continue: ' + skipped.join(', ') : '') +
+        (foundStop ? '' : '\nAttenzione: sentinella -1 non inserita.');
     }
     e9seq.addEventListener('input', r9);
     document.querySelectorAll('[data-e9]').forEach(function (b) {

@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07.1 Derivate successive, funzioni convesse, concave e punti di flesso — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: derivate di ordine superiore, notazioni, esempi (x|x|, potenze, esponenziale, seno/coseno modulo 4, logaritmo), convessità e concavità geometrica e algebrica, pendenze delle corde, punti di flesso e funzioni affini.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    .quad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1180px) {
+      .pair-2, .quad-grid { grid-template-columns: 1fr; }
+    }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.87rem; color: var(--text-dim); line-height: 1.48; }
+
+    .quad-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .quad-card .qc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .quad-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.42; margin: 0; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: 8px var(--s-4);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.87rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.80rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 6px 7px;
+      white-space: normal;
+      line-height: 1.38;
+    }
+    .compact-table th { font-size: 0.72rem; }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.86rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/07.1" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Derivate successive</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Esempi e ciclo mod 4</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Significato geometrico</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Convessità e concavità</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Pendenze delle corde</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Sei funzioni chiave</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Punti di flesso</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Funzioni affini ed errori</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 07</span><span class="dot-sep">·</span><span>Unità 07.1</span><span class="dot-sep">·</span><span>07. Derivate successive.pdf, pp. 1–5</span></p>
+        <h1>Derivate successive, funzioni convesse, concave e punti di flesso</h1>
+        <p class="lead">Derivando la derivata prima $f'$ si ottiene la <strong>derivata seconda</strong> $f''$, che misura come cambia la pendenza del grafico e guida lo studio di <strong>convessità, concavità e flessi</strong> ($\log = \ln$).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Posizione della corda rispetto al grafico</span>
+              <div class="ex-chips" id="conv-chips" role="group" aria-label="Scegli funzione">
+                <button type="button" class="ex-chip is-active" data-c="quad">x² (convessa)</button>
+                <button type="button" class="ex-chip" data-c="neg">−x² (concava)</button>
+                <button type="button" class="ex-chip" data-c="abs">|x| (non stretta)</button>
+                <button type="button" class="ex-chip" data-c="cubic">x³ (flesso)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="conv-svg" viewBox="0 0 880 242" role="img" aria-label="Confronto interattivo tra corda e grafico al variare di t"></svg>
+            </div>
+            <div class="slider-row">
+              <label for="conv-t">Peso $t \in [0,1]$:</label>
+              <input type="range" id="conv-t" min="0" max="1" step="0.02" value="0.5">
+              <span id="conv-t-val">t = 0.50</span>
+            </div>
+            <div class="verdict-bar" id="conv-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La funzione è convessa quando ogni corda sta sopra o sul grafico ($f(z) \le \text{corda}$), concava nel caso opposto. Muovi $t$ per ispezionare ogni punto $z = tx_1 + (1-t)x_2$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Derivate successive e notazioni (p. 1)</h2>
+        <div class="prose">
+          <p>Il capitolo 07 (26 pagine in 5 unità) apre con le derivate di ordine superiore e la forma del grafico, poi prosegue con criteri tramite $f''$ e gaussiana (07.2), Taylor/Maclaurin con resto di Peano (07.3), limiti con Taylor (07.4) e de l'Hôpital con dimostrazione di Taylor (07.5).</p>
+          <p>Se $f : A \to \mathbb{R}$ ($A$ aperto o unione di aperti) è derivabile e anche la sua funzione derivata $f'$ è derivabile in un intorno di $x_0$ con limite finito, $f$ è <strong>due volte derivabile</strong> (o differenziabile):</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$f'' = (f')', \qquad f''(x_0) = \lim_{h \to 0}\frac{f'(x_0+h) - f'(x_0)}{h}, \qquad f^{(0)} = f, \quad f^{(n)} = \bigl(f^{(n-1)}\bigr)'.$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Ordine</th><th>Apici</th><th>Indice</th><th>Leibniz</th></tr></thead>
+              <tbody>
+                <tr><td>$1$</td><td>$f'$</td><td>$f^{(1)}$</td><td>$\frac{df}{dx}$</td></tr>
+                <tr><td>$2$</td><td>$f''$</td><td>$f^{(2)}$</td><td>$\frac{d^2 f}{dx^2}$</td></tr>
+                <tr><td>$3$</td><td>$f'''$</td><td>$f^{(3)}$</td><td>$\frac{d^3 f}{dx^3}$</td></tr>
+                <tr><td>$4$</td><td>—</td><td>$f^{(4)}$</td><td>$\frac{d^4 f}{dx^4}$</td></tr>
+                <tr><td>$n$</td><td>—</td><td>$f^{(n)}$</td><td>$\frac{d^n f}{dx^n}$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Ordine</th><th>Esempio $x^3+2x^2-5x+4$</th></tr></thead>
+              <tbody>
+                <tr><td>$0$</td><td>$x^3 + 2x^2 - 5x + 4$</td></tr>
+                <tr><td>$1$</td><td>$3x^2 + 4x - 5$</td></tr>
+                <tr><td>$2$</td><td>$6x + 4$</td></tr>
+                <tr><td>$3$</td><td>$6$</td></tr>
+                <tr><td>$\ge 4$</td><td>$0$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="callout-box is-risk" style="margin-top: var(--s-3);">
+          <strong class="co-title">Attenzione: $f'' \neq (f')^2$ e notazione $C^n / C^\infty$</strong>
+          La scrittura $\frac{d^2 f}{dx^2} = \left(\frac{d}{dx}\right)^2 f$ indica l'operatore di derivazione applicato due volte, <strong>non</strong> il quadrato di $\frac{df}{dx}$. Essere derivabile $n$ volte non impone la continuità di $f^{(n)}$ (quando tutte le derivate fino all'ordine $n$ sono continue si scrive $C^n$). Polinomi, $e^x$, $\sin x$, $\cos x$ sono $C^\infty$ su $\mathbb{R}$, e $\log x$ lo è su $(0,+\infty)$.
+        </div>
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Controesempio: derivabile una volta ma non due</strong>
+          Per $f(x) = x|x|$ ($-x^2$ per $x&lt;0$, $x^2$ per $x\ge 0$), si ha $f'(x) = \pm 2x$ per $x \gtrless 0$ e $\frac{f(h)-f(0)}{h} = |h| \to 0$, quindi $f'(x) = 2|x|$ ovunque su $\mathbb{R}$. Però $\frac{f'(h)-f'(0)}{h} = \frac{2|h|}{h} \to +2$ da destra e $-2$ da sinistra: <strong>$f''(0)$ non esiste</strong>.
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Calcolo delle derivate successive ed esempi fondamentali</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Ciclo di periodo 4 per $\sin x$ e $\cos x$</span>
+              <div class="ex-chips" id="cyc-chips" role="group" aria-label="Scegli resto modulo 4">
+                <button type="button" class="ex-chip is-active" data-r="0">n ≡ 0</button>
+                <button type="button" class="ex-chip" data-r="1">n ≡ 1</button>
+                <button type="button" class="ex-chip" data-r="2">n ≡ 2</button>
+                <button type="button" class="ex-chip" data-r="3">n ≡ 3</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="cyc-svg" viewBox="0 0 880 148" role="img" aria-label="Ciclo delle quattro derivate successive di seno e coseno"></svg>
+            </div>
+            <div class="verdict-bar" id="cyc-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Ogni derivazione avanza di un passo modulo 4: per esempio $27 = 4\cdot 6 + 3 \implies \frac{d^{27}}{dx^{27}}\sin x = -\cos x$.</figcaption>
+        </figure>
+
+        <div class="quad-grid" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Potenza intera $x^5$</span><span class="chip accent">Polinomi</span></h3>
+            <p>$5x^4 \to 20x^3 \to 60x^2 \to 120x \to 120 \to 0$. In generale, per $0 \le k &lt; m$: $\frac{d^k}{dx^k}x^m = m(m-1)\cdots(m-k+1)x^{m-k}$ (prodotto vuoto $=1$ per $k=0$); per $k=m$ dà $m(m-1)\cdots 1$ (il <em>fattoriale</em>, unità 07.3); per $k&gt;m$ è $0$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Esponenziale $e^x$ ed $e^{-x}$</span><span class="chip ok">Segno alterno</span></h3>
+            <p>Per $f(x)=e^x$ si ha $f^{(n)}(x) = e^x$ per ogni $n \ge 0$. Per $g(x)=e^{-x}$ la regola della catena alterna il segno: $g'(x)=-e^{-x}$, $g''(x)=e^{-x}$, quindi $g^{(n)}(x) = (-1)^n e^{-x}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Logaritmo $\log x$ ($x &gt; 0$)</span><span class="chip accent">Dominio $(0,+\infty)$</span></h3>
+            <p>$f'(x) = \frac{1}{x} = x^{-1}$, $f''(x) = -\frac{1}{x^2}$, $f'''(x) = \frac{2}{x^3}$, $f^{(4)}(x) = -\frac{6}{x^4}$. I segni si alternano e i coefficienti moltiplicano gli interi consecutivi.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Composizione: $F(x) = xe^{x^2}$</span><span class="chip risk">Derivare $F'$</span></h3>
+            <p>Prodotto + catena: $F'(x) = e^{x^2} + 2x^2 e^{x^2} = (1+2x^2)e^{x^2}$. Derivando <em>tutta</em> $F'$: $F''(x) = 4xe^{x^2} + (1+2x^2)2xe^{x^2} = (6x+4x^3)e^{x^2}$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Interpretazione geometrica e cinematica di $f''$</h2>
+        <div class="prose">
+          <p>Mentre $f'(x)$ misura la pendenza della retta tangente (e il suo segno determina la monotonia di $f$), la derivata seconda $f'' = (f')'$ descrive <strong>come varia la pendenza</strong> della tangente su un intervallo:</p>
+          <p>• se $f'' &gt; 0$, $f'$ è strettamente crescente (le tangenti ruotano in senso antiorario, verso l'alto);<br>• se $f'' &lt; 0$, $f'$ è strettamente decrescente (le tangenti diventano sempre più inclinate verso il basso).</p>
+          <p>In cinematica, se $s(t)=t^2$ è la posizione nel tempo, allora la velocità è $v(t)=s'(t)=2t$ e l'accelerazione è $a(t)=v'(t)=s''(t)=2$. Attenzione: crescita ($f'$) e convessità ($f''$) sono <strong>indipendenti</strong>, come mostrano i quattro casi qui sotto.</p>
+        </div>
+        <div class="quad-grid" style="margin-top: var(--s-3);">
+          <div class="quad-card">
+            <div class="qc-head"><span>Crescente + Convessa</span><span class="chip ok">eˣ</span></div>
+            <p>$f' &gt; 0$ e $f'$ crescente: valori in aumento sempre più rapido.</p>
+          </div>
+          <div class="quad-card">
+            <div class="qc-head"><span>Decrescente + Convessa</span><span class="chip ok">e⁻ˣ</span></div>
+            <p>$f' &lt; 0$ ma $f'$ cresce verso $0$: scende appiattendosi.</p>
+          </div>
+          <div class="quad-card">
+            <div class="qc-head"><span>Crescente + Concava</span><span class="chip accent">log x</span></div>
+            <p>$f' &gt; 0$ e $f'$ decresce: la crescita rallenta progressivamente.</p>
+          </div>
+          <div class="quad-card">
+            <div class="qc-head"><span>Decrescente + Concava</span><span class="chip risk">−eˣ</span></div>
+            <p>$f' &lt; 0$ e $f'$ decresce: pendenza sempre più negativa.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Convessità e concavità: definizione e casi stretti (pp. 2–3)</h2>
+        <div class="prose">
+          <p>Sia $f : I \to \mathbb{R}$ definita su un <strong>intervallo</strong> $I$ (così ogni <em>combinazione convessa</em> $z = tx_1 + (1-t)x_2$, con $x_1, x_2 \in I$ e $t \in [0,1]$, appartiene ancora a $I$). Il punto sulla corda che unisce $P_1=(x_1,f(x_1))$ e $P_2=(x_2,f(x_2))$ è $P_t = \bigl(z,\; tf(x_1)+(1-t)f(x_2)\bigr)$: confrontiamo la sua ordinata con $f(z)$.</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered} \text{Convessa: } f\bigl(tx_1+(1-t)x_2\bigr) \le tf(x_1)+(1-t)f(x_2) \quad (\text{corda sopra o sul grafico}) \\ \text{Concava: } f\bigl(tx_1+(1-t)x_2\bigr) \ge tf(x_1)+(1-t)f(x_2) \quad (\text{corda sotto o sul grafico}) \end{gathered}$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Punto medio ($t = \frac{1}{2}$)</span><span class="chip accent">Test rapido</span></h3>
+            <p>Convessa $\implies f\bigl(\frac{x_1+x_2}{2}\bigr) \le \frac{f(x_1)+f(x_2)}{2}$. Su $[0,4]$: per $x^2$, $f(2)=4 &lt; \frac{0+16}{2}=8$ (scarto $4$); per $-x^2$, $g(2)=-4 &gt; \frac{0-16}{2}=-8$.<br><em>Nota:</em> una sola coppia non dimostra la convessità, ma una singola violazione basta a escluderla.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Convessità stretta &amp; $|x|$</span><span class="chip risk">Non stretta</span></h3>
+            <p><strong>Stretta:</strong> per $x_1 \neq x_2$ e $t \in (0,1)$ la disuguaglianza è stretta ($&lt;$ o $&gt;$). Una spezzata convessa non lo è sui tratti rettilinei. Anche $f(x)=|x|$ è convessa su $\mathbb{R}$ (disuguaglianza triangolare: $|tx_1+(1-t)x_2| \le t|x_1|+(1-t)|x_2|$), ma <strong>non strettamente</strong> ($x_1=1, x_2=3 \implies 2=2$) e <strong>non derivabile</strong> in $0$.</p>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);"><strong>Simmetria:</strong> moltiplicando per $-1$ la disuguaglianza si inverte, quindi $f$ (strettamente) convessa $\iff -f$ (strettamente) concava (riflessione rispetto all'asse $x$).</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Pendenze delle corde e legame con $f'$</h2>
+        <div class="prose">
+          <p>Dati tre punti ordinati $a &lt; b &lt; c$ in $I$, scriviamo $b = \frac{c-b}{c-a}a + \frac{b-a}{c-a}c$. Applicando la convessità, moltiplicando per $c-a &gt; 0$, riordinando in $(c-b)(f(b)-f(a)) \le (b-a)(f(c)-f(b))$ e dividendo per $(b-a)(c-b) &gt; 0$ si ottiene (e analogamente il viceversa):</p>
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="slope-svg" viewBox="0 0 880 218" role="img" aria-label="Tre punti ordinati a, b, c su una curva convessa con pendenze crescenti delle corde e punti di Lagrange u e v"></svg>
+            </div>
+            <div class="verdict-bar">
+              <span>Convessa $\iff m_{ab} \le m_{bc}$ per ogni $a &lt; b &lt; c$ (concava: $m_{ab} \ge m_{bc}$).</span>
+              <span class="chip ok">Lagrange: $f'(u) \le f'(v)$</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Se $f$ è derivabile su un intervallo aperto $I$, per Lagrange esistono $u \in (a,b)$ e $v \in (b,c)$ con $m_{ab} = f'(u)$ e $m_{bc} = f'(v)$. Quindi $f'$ (strettamente) crescente $\implies f$ (strettamente) convessa; $f'$ (strettamente) decrescente $\implies f$ (strettamente) concava.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Sei esempi fondamentali di convessità e concavità (p. 4)</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Funzione</th><th>Dominio</th><th>Derivata $f'$</th><th>Comportamento</th></tr></thead>
+            <tbody>
+              <tr><td>$x^2 + 1$</td><td>$\mathbb{R}$</td><td>$2x$ (↗)</td><td>Strettamente convessa</td></tr>
+              <tr><td>$e^x$</td><td>$\mathbb{R}$</td><td>$e^x$ (&gt; 0, ↗)</td><td>Crescente e strett. convessa</td></tr>
+              <tr><td>$e^{-x}$</td><td>$\mathbb{R}$</td><td>$-e^{-x}$ (&lt; 0, ↗)</td><td>Decrescente e strett. convessa</td></tr>
+              <tr><td>$-e^x$</td><td>$\mathbb{R}$</td><td>$-e^x$ (&lt; 0, ↘)</td><td>Decrescente e strett. concava</td></tr>
+              <tr><td>$\log x$</td><td>$(0,+\infty)$</td><td>$1/x$ (&gt; 0, ↘)</td><td>Crescente e strett. concava</td></tr>
+              <tr><td>$x^3$</td><td>$\mathbb{R}$</td><td>$3x^2$ (↘ poi ↗)</td><td>Concava ($x&lt;0$), convessa ($x&gt;0$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="callout-box is-ok">
+            <strong class="co-title">Dimostrazione diretta per $f_1(x)=x^2+1$</strong>
+            La differenza $\text{corda} - f_1(z)$ vale $tx_1^2 + (1-t)x_2^2 - (tx_1+(1-t)x_2)^2 = t(1-t)(x_1-x_2)^2 \ge 0$, ed è strettamente positiva per $x_1 \neq x_2$ e $t \in (0,1)$.
+          </div>
+          <div class="callout-box is-risk">
+            <strong class="co-title">Perché $x^3$ non è né convessa né concava su $\mathbb{R}$</strong>
+            • Con $x_1=-2, x_2=0$: $f(-1)=-1 &gt; \frac{-8+0}{2}=-4$ (non convessa).<br>
+            • Con $x_1=0, x_2=2$: $f(1)=1 &lt; \frac{0+8}{2}=4$ (non concava).
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Punti di flesso e trappole su $f''(x_0) = 0$ (pp. 4–5)</h2>
+        <div class="prose">
+          <p>Seguendo il PDF, una funzione continua ha un <strong>punto di flesso</strong> in $(x_0, f(x_0))$ quando esiste $\delta &gt; 0$ tale che la funzione passa effettivamente da concava su $(x_0-\delta, x_0)$ a convessa su $(x_0, x_0+\delta)$, o viceversa. (Una retta non ha flessi perché non cambia forma; alcuni testi richiedono anche l'esistenza della tangente.)</p>
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="flex-svg" viewBox="0 0 880 202" role="img" aria-label="Confronto visivo tra x cubo, x cubo più x, x alla quarta e x al quadrato in zero"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Un flesso non è un estremo (può attraversare la tangente con pendenza $f'(0) \neq 0$, come $x^3+x$) e $f''(0)=0$ non basta: $x^4$ resta strettamente convessa su tutto $\mathbb{R}$.</figcaption>
+        </figure>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Funzione</th><th>$f'(0)$</th><th>$f''(0)$</th><th>Comportamento in $(0,0)$</th></tr></thead>
+            <tbody>
+              <tr><td>$x^3$</td><td>$0$</td><td>$0$</td><td>Flesso a tangente orizzontale ($f''$ cambia segno)</td></tr>
+              <tr><td>$x^3 + x$</td><td>$1$</td><td>$0$</td><td>Flesso a tangente obliqua ($y = x$)</td></tr>
+              <tr><td>$x^4$</td><td>$0$</td><td>$0$</td><td>Minimo globale; <strong>nessun flesso</strong> ($f'=4x^3$ ↗)</td></tr>
+              <tr><td>$x^2$</td><td>$0$</td><td>$2$</td><td>Minimo globale; nessun flesso</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Esercizio: funzioni sia convesse sia concave (p. 5)</h2>
+        <div class="prose">
+          <p><strong>Domanda:</strong> quali funzioni $f : \mathbb{R} \to \mathbb{R}$ sono contemporaneamente convesse e concave? Le due disuguaglianze obbligano all'uguaglianza $f(tx_1+(1-t)x_2) = tf(x_1)+(1-t)f(x_2)$ per ogni $x_1, x_2 \in \mathbb{R}$ e $t \in [0,1]$: ogni corda coincide con il grafico.</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>($\Leftarrow$) Affini $\implies$ entrambe</span><span class="chip ok">Verifica</span></h3>
+            <p>Per $f(x)=mx+q$ (incluse le costanti, $m=0$): $f(tx_1+(1-t)x_2) = tmx_1+(1-t)mx_2+q = t(mx_1+q)+(1-t)(mx_2+q) = tf(x_1)+(1-t)f(x_2)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>($\Rightarrow$) Entrambe $\implies$ affini</span><span class="chip accent">Dimostrazione</span></h3>
+            <p>Posti $q=f(0)$ e $m=f(1)-f(0)$: per $x \in [0,1]$, $x = x\cdot 1 + (1-x)\cdot 0 \implies f(x) = mx+q$. Inoltre la pendenza delle corde è costante: per $x&gt;1$ ($0&lt;1&lt;x$) $\frac{f(x)-f(1)}{x-1}=m$; per $x&lt;0$ ($x&lt;0&lt;1$) $\frac{q-f(x)}{-x}=m$. Quindi $f(x)=mx+q\;\forall x \in \mathbb{R}$ (mai stretta).</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-4);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Errore frequente</th><th>Correzione</th></tr></thead>
+            <tbody>
+              <tr><td>Confondere $f''$ con $(f')^2$ o riderivare $f$</td><td>$f''$ si ottiene derivando la funzione $f'$</td></tr>
+              <tr><td>Derivabile una volta $\implies$ due volte</td><td>Es. $x|x|$: $f'(0)=0$, ma $f''(0)$ non esiste</td></tr>
+              <tr><td>Confondere convessità e crescita (o concavità e decrescita)</td><td>$e^{-x}$ decresce ed è convessa; $\log x$ cresce ed è concava</td></tr>
+              <tr><td>Provare la convessità su una sola corda</td><td>Serve per <em>tutte</em> le coppie $x_1, x_2 \in I$ e $t \in [0,1]$</td></tr>
+              <tr><td>Confondere convessa e strettamente convessa / derivabile</td><td>$|x|$ è convessa, non stretta e non derivabile in $0$</td></tr>
+              <tr><td>$f''(x_0)=0 \implies$ flesso, oppure flesso $\implies$ estremo</td><td>$x^4$ non ha flesso; $x^3$ non ha estremi in $0$</td></tr>
+              <tr><td>Credere impossibile essere convessa e concava insieme</td><td>Le funzioni affini $mx+q$ soddisfano entrambe</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Derivate successive:</strong> $f''=(f')'$, $f^{(n)}=(f^{(n-1)})'$. $f''$ descrive come cambia la pendenza $f'$ (es. $\sin x, \cos x$ periodiche mod $4$).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Convessa / Concava:</strong> $f(tx_1+(1-t)x_2) \le$ (o $\ge$) $tf(x_1)+(1-t)f(x_2)$ su un intervallo $I$. Stretta: $&lt;$ (o $&gt;$) per $x_1 \neq x_2, t \in (0,1)$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Pendenze e $f'$:</strong> convessa $\iff m_{ab} \le m_{bc}$ per $a&lt;b&lt;c$. Se $f$ è derivabile su $I$ aperto, $f'$ crescente $\implies$ convessa.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Flessi e affini:</strong> il flesso è cambio effettivo di concavità ($x^3$, $x^3+x$; non $x^4$). Convessa e concava insieme su $\mathbb{R} \iff f(x)=mx+q$.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 07.2 — Criteri mediante $f''$, tangenti, classificazione degli estremi e studio della gaussiana standard (pp. 6–9).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/07-1.js"></script>
+</body>
+</html>

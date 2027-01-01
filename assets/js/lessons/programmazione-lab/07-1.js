@@ -274,7 +274,7 @@
         why: 'Una matrice D1 × D2 contiene D1 * D2 elementi complessivi.'
       },
       {
-        q: 'In M3.c, che valore assume M[2][3] nel vettore V[]?',
+        q: 'In M3.c, in quale posizione del vettore V[] finisce M[2][3]?',
         opts: ['V[5]', 'V[15] (2 * 6 + 3)', 'V[14] (3 * 4 + 2)'],
         answer: 1,
         why: 'Prima della riga 2 ci sono 2 × 6 = 12 elementi, più l’indice di colonna 3 = 15.'

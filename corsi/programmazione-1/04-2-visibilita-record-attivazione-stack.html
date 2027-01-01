@@ -12,7 +12,13 @@
   <link rel="stylesheet" href="../../assets/css/app.css">
   <script src="../../assets/js/boot.js"></script>
   <style>
-    @media (max-width: 1120px) { .split-2 { grid-template-columns: 1fr; } }
+    .strip-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 680px) { .strip-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 1120px) { .split-2 { grid-template-columns: minmax(0, 1fr); } }
     .sim-out {
       font-family: var(--font-mono);
       font-size: 0.86rem;
@@ -160,7 +166,7 @@
       <section class="unit" id="sec-1">
         <p class="sec-kicker">Sezione 01</p>
         <h2>Come vengono eseguiti i sottoprogrammi?</h2>
-        <div class="strip-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);">
+        <div class="strip-2">
           <div style="border:1px solid var(--border);border-radius:var(--r-2);background:var(--surface);padding:var(--s-4);">
             <span class="label">Visibilità (scope)</span>
             <h3 style="margin:6px 0;">Dove vale un nome?</h3>

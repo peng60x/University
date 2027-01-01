@@ -100,15 +100,26 @@
 
     function render() {
       var raw = input.value.trim();
-      var tokens = raw ? raw.split(/[\s,;]+/) : [];
+      var tokens = raw ? raw.split(/[\s,;]+/).filter(Boolean) : [];
       var vals = [];
       var pills = [];
       var stopped = false;
+      var invalidTok = null;
+      var escHtml = function (s) {
+        return (window.LezioniUI && window.LezioniUI.esc)
+          ? window.LezioniUI.esc(s)
+          : String(s).replace(/[&<>"']/g, function (c) {
+              return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+      };
 
       for (var k = 0; k < tokens.length; k++) {
-        var v = Number(tokens[k]);
-        if (!isFinite(v) || Math.floor(v) !== v) {
-          pills.push('<div class="mem-cell" style="border-color: var(--risk); color: var(--risk);">' + tokens[k] + '?</div>');
+        var tk = tokens[k];
+        var isInt = /^[+-]?\d+$/.test(tk);
+        var v = isInt ? Number(tk) : NaN;
+        if (!isInt || !isFinite(v) || !Number.isSafeInteger(v)) {
+          invalidTok = tk;
+          pills.push('<div class="mem-cell" style="border-color: var(--risk); color: var(--risk);">' + escHtml(tk) + '?</div>');
           break;
         }
         if (stopped) {
@@ -145,10 +156,17 @@
         ? rows.join('')
         : '<tr><td colspan="6" style="color: var(--text-dim);">Meno di 2 dati prima di 99: nessuna coppia consecutiva da esaminare (tot = 0).</td></tr>';
 
-      badge.className = stopped ? 'chip ok' : 'chip warn';
-      badge.textContent = stopped ? ('tot = ' + tot + ' CQ') : ('tot = ' + tot + ' (manca 99!)');
+      if (invalidTok !== null) {
+        badge.className = 'chip risk';
+        badge.textContent = 'Token non intero: ' + invalidTok;
+      } else {
+        badge.className = stopped ? 'chip ok' : 'chip warn';
+        badge.textContent = stopped ? ('tot = ' + tot + ' CQ') : ('tot = ' + tot + ' (manca 99!)');
+      }
 
-      if (!stopped) {
+      if (invalidTok !== null) {
+        note.textContent = 'Token non intero "' + invalidTok + '": la sequenza si interrompe perché scanf("%d") fallirebbe.';
+      } else if (!stopped) {
         note.textContent = 'Attenzione: la sentinella 99 non compare nella sequenza; nel programma C verrebbe segnalata sequenza incompleta.';
       } else if (vals.length < 2) {
         note.textContent = 'Sequenza con ' + vals.length + ' dato/i prima di 99: impossibile formare coppie consecutive → tot = 0.';

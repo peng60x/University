@@ -260,7 +260,7 @@
         <h2>Pendenza con (float) vs confronto intero dy == ±dx</h2>
         <div class="prose">
           <p>
-            Il sorgente originale riconosce le diagonali calcolando la pendenza \(m = (float)(y_2 - y_1) / (x_2 - x_1)\) e verificando <code>m == 1</code> oppure <code>m == -1</code> (senza rischio di divisione per zero perché <code>dx == 0</code> è già stato gestito). Il cast <code>(float)</code> è indispensabile: senza di esso la divisione intera <code>3 / 2</code> troncherebbe a <code>1</code>, scambiando un movimento non diagonale per diagonale!
+            Il sorgente originale riconosce le diagonali calcolando la pendenza \(m = \text{(float)}(y_2 - y_1) / (x_2 - x_1)\) e verificando <code>m == 1</code> oppure <code>m == -1</code> (senza rischio di divisione per zero perché <code>dx == 0</code> è già stato gestito). Il cast <code>(float)</code> è indispensabile: senza di esso la divisione intera <code>3 / 2</code> troncherebbe a <code>1</code>, scambiando un movimento non diagonale per diagonale!
           </p>
           <p>
             Per \(d_x \neq 0\), vale però l'equivalenza esatta \(d_y / d_x = \pm 1 \iff d_y = \pm d_x\): confrontare direttamente gli interi evita divisioni e conversioni di tipo.

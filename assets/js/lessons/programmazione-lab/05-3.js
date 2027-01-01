@@ -24,7 +24,7 @@
 
     function render() {
       var raw = input.value.trim();
-      var vals = raw ? raw.split(/[\s,;]+/).map(Number).filter(function (v) { return isFinite(v) && Math.floor(v) === v; }) : [];
+      var vals = raw ? raw.split(/[\s,;]+/).filter(Boolean).map(Number).filter(function (v) { return isFinite(v) && Math.floor(v) === v; }) : [];
       var stopIdx = vals.indexOf(-1);
       if (stopIdx !== -1) vals = vals.slice(0, stopIdx);
 
@@ -122,18 +122,18 @@
 
     function render() {
       var n0 = Number(inN.value);
-      if (inN.value.trim() === '' || !isFinite(n0) || Math.floor(n0) !== n0 || n0 <= 0) {
+      if (inN.value.trim() === '' || !isFinite(n0) || Math.floor(n0) !== n0 || n0 <= 0 || !Number.isSafeInteger(n0)) {
         badge.className = 'chip risk';
         badge.textContent = 'Richiesto intero > 0';
-        tbody.innerHTML = '<tr><td colspan="6" style="color: var(--risk);">Il ciclo do-while richiede un numero strettamente positivo.</td></tr>';
-        note.textContent = 'Valori <= 0 vengono rifiutati dal ciclo di validazione iniziale.';
+        tbody.innerHTML = '<tr><td colspan="6" style="color: var(--risk);">Il ciclo do-while richiede un intero strettamente positivo e sicuro.</td></tr>';
+        note.textContent = 'Valori <= 0 o oltre la precisione sicura vengono rifiutati.';
         drawArr(-1);
         return;
       }
 
       var num = n0, iter = 0, tutte = 1, lastHit = -1;
       var rows = [];
-      while (num > 0 && tutte && iter < 15) {
+      while (num > 0 && tutte) {
         iter++;
         var rem = num % 10;
         var found = -1;

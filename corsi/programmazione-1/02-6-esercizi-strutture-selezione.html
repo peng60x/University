@@ -558,10 +558,14 @@ int main(void)
                     <p style="margin: 4px 0; font-size: 0.9rem;">Tre casi mutuamente esclusivi: <code>positivo</code>, <code>negativo</code> o <code>nullo</code> (l'ultimo <code>else</code> non richiede <code>n == 0</code>).</p>
                     <svg class="diagram" viewBox="0 0 380 120" role="img" aria-label="Flusso per determinare il segno di un intero">
                       <defs><marker id="ah-e8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--border-bright)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-                      <path class="edge-path is-ok" d="M88 38 V76" marker-end="url(#ah-e8)"/>
+                      <path class="edge-path is-ok" d="M88 64 V76" marker-end="url(#ah-e8)"/>
                       <path class="edge-path" d="M142 38 H164" marker-end="url(#ah-e8)"/>
-                      <path class="edge-path is-risk" d="M218 62 V76" marker-end="url(#ah-e8)"/>
+                      <path class="edge-path is-risk" d="M218 64 V76" marker-end="url(#ah-e8)"/>
                       <path class="edge-path" d="M272 38 H292" marker-end="url(#ah-e8)"/>
+                      <text class="mono-t ok-t" x="98" y="72" font-size="8.5" font-weight="600">V</text>
+                      <text class="mono-t muted-t" x="152" y="32" text-anchor="middle" font-size="8.5" font-weight="600">F</text>
+                      <text class="mono-t risk-t" x="228" y="72" font-size="8.5" font-weight="600">V</text>
+                      <text class="mono-t muted-t" x="282" y="32" text-anchor="middle" font-size="8.5" font-weight="600">F</text>
                       <polygon class="node-box is-key" points="88,12 142,38 88,64 34,38"/>
                       <text class="mono-t accent-t" x="88" y="42" text-anchor="middle" font-size="11" font-weight="600">n &gt; 0?</text>
                       <rect class="node-box is-ok" x="44" y="78" width="88" height="30" rx="5"/>

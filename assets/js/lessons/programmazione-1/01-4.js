@@ -397,7 +397,7 @@
           edge('M308 244 H268 V276', pass, 'ok') +
           edge('M476 244 H448 V276', valid && !pass, 'risk') +
           edge('M66 240 V332 H196', !valid, 'risk') +
-          edge('M268 312 V332 H268', pass, 'ok') +
+          edge('M268 312 V318', pass, 'ok') +
           edge('M448 312 V332 H292', valid && !pass, 'risk') +
           '<text class="mono-t halo ' + (!valid ? 'risk-t' : 'muted-t') + '" x="72" y="122" text-anchor="middle" font-size="10.2" font-weight="600">Falso</text>' +
           '<text class="mono-t halo ' + (valid ? 'ok-t' : 'muted-t') + '" x="386" y="122" text-anchor="middle" font-size="10.2" font-weight="600">Vero</text>' +
@@ -491,14 +491,14 @@
         var a8 = numVal(state.e8a, 3), b8 = numVal(state.e8b, 4), c8 = numVal(state.e8c, 5);
         var pos8 = a8 > 0 && b8 > 0 && c8 > 0;
         var pit = pos8 && ((a8 * a8 + b8 * b8 === c8 * c8) || (a8 * a8 + c8 * c8 === b8 * b8) || (b8 * b8 + c8 * c8 === a8 * a8));
-        flow = '<svg class="diagram" viewBox="0 0 500 350">' +
+        flow = '<svg class="diagram" viewBox="0 0 518 350">' +
           edge('M230 36 V54', true, 'hot') + edge('M230 88 V104', true, 'hot') +
           edge('M124 132 H78 V214', !pos8, 'risk') +
-          edge('M336 132 H360 V172', pos8, 'ok') +
-          edge('M238 202 H234 V246', pit, 'ok') +
-          edge('M450 202 H434 V246', pos8 && !pit, 'risk') +
+          edge('M336 132 H344 V172', pos8, 'ok') +
+          edge('M230 202 H214 V246', pit, 'ok') +
+          edge('M458 202 H466 V228 H434 V246', pos8 && !pit, 'risk') +
           edge('M78 250 V320 H196', !pos8, 'risk') +
-          edge('M234 282 V304', pit, 'ok') +
+          edge('M214 282 V304', pit, 'ok') +
           edge('M434 282 V320 H292', pos8 && !pit, 'risk') +
           '<text class="mono-t halo ' + (!pos8 ? 'risk-t' : 'muted-t') + '" x="96" y="124" font-size="10">Falso</text>' +
           '<text class="mono-t halo ' + (pos8 ? 'ok-t' : 'muted-t') + '" x="352" y="124" font-size="10">Vero</text>' +
@@ -507,7 +507,7 @@
           hex(230, 132, 108, 28, ['a>0 and b>0', 'and c>0?'], true, true) +
           ioBox(78, 232, 134, 36, 'dati non validi', !pos8, 'risk') +
           hex(344, 202, 114, 30, ['a²+b²==c² or', 'a²+c²==b² or b²+c²==a²'], pos8, pos8) +
-          ioBox(234, 264, 148, 36, 'Terna pitagorica', pit, 'ok') +
+          ioBox(214, 264, 148, 36, 'Terna pitagorica', pit, 'ok') +
           ioBox(434, 264, 136, 36, 'Non pitagorica', pos8 && !pit, 'risk') +
           termBox(244, 320, 'Fine', true) + '</svg>';
         right =
@@ -553,27 +553,33 @@
           triSvg = '<div class="callout" style="padding:var(--s-3);text-align:center;"><span class="chip risk" style="align-self:center;">Non chiude / lato ≤ 0</span><p style="font-size:0.84rem;">I lati (' + ta + ', ' + tb + ', ' + tc + ') non rispettano la disuguaglianza triangolare.</p></div>';
         }
 
-        flow = '<svg class="diagram" viewBox="0 0 510 382">' +
+        flow = '<svg class="diagram" viewBox="0 0 520 382">' +
           edge('M220 34 V50', true, 'hot') + edge('M220 84 V98', true, 'hot') +
           edge('M102 128 H72 V240', !validT, 'risk') +
           edge('M338 128 H344 V154', validT, 'ok') +
           edge('M254 178 H210 V240', eq, 'ok') +
           edge('M434 178 H420 V206', validT && !eq, 'hot') +
-          edge('M336 230 H322 V284', iso, 'ok') +
-          edge('M466 230 H452 V284', sca, 'ok') +
+          edge('M316 230 H308 V284', iso, 'ok') +
+          edge('M488 230 H456 V284', sca, 'ok') +
           edge('M72 276 V354 H196', !validT, 'risk') +
           edge('M210 276 V354 H244', eq, 'ok') +
-          edge('M322 320 V354 H270', iso, 'ok') +
-          edge('M452 320 V354 H292', sca, 'ok') +
+          edge('M308 320 V354 H270', iso, 'ok') +
+          edge('M456 320 V354 H292', sca, 'ok') +
+          '<text class="mono-t halo ' + (!validT ? 'risk-t' : 'muted-t') + '" x="84" y="120" text-anchor="middle" font-size="9.5">F</text>' +
+          '<text class="mono-t halo ' + (validT ? 'ok-t' : 'muted-t') + '" x="358" y="120" text-anchor="middle" font-size="9.5">V</text>' +
+          '<text class="mono-t halo ' + (eq ? 'ok-t' : 'muted-t') + '" x="228" y="170" text-anchor="middle" font-size="9.5">V</text>' +
+          '<text class="mono-t halo ' + (validT && !eq ? 'accent-t' : 'muted-t') + '" x="442" y="170" text-anchor="middle" font-size="9.5">F</text>' +
+          '<text class="mono-t halo ' + (iso ? 'ok-t' : 'muted-t') + '" x="304" y="222" text-anchor="middle" font-size="9.5">V</text>' +
+          '<text class="mono-t halo ' + (sca ? 'ok-t' : 'muted-t') + '" x="488" y="222" text-anchor="middle" font-size="9.5">F</text>' +
           termBox(220, 18, 'Inizio', false) +
           ioBox(220, 67, 166, 34, 'Leggi(' + ta + ',' + tb + ',' + tc + ')', true, 'ok') +
           hex(220, 128, 120, 30, ['a,b,c>0 e', 'a+b>c, a+c>b, b+c>a?'], true, true) +
           ioBox(72, 258, 122, 36, 'Non valido', !validT, 'risk') +
           hex(344, 178, 92, 24, ['a==b and b==c?'], validT, validT) +
           ioBox(210, 258, 122, 36, 'Equilatero', eq, 'ok') +
-          hex(402, 230, 86, 24, ['a==b|a==c|b==c?'], validT && !eq, validT && !eq) +
-          ioBox(322, 302, 118, 36, 'Isoscele', iso, 'ok') +
-          ioBox(452, 302, 108, 36, 'Scaleno', sca, 'ok') +
+          hex(402, 230, 86, 24, ['a==b or a==c or b==c?'], validT && !eq, validT && !eq) +
+          ioBox(308, 302, 118, 36, 'Isoscele', iso, 'ok') +
+          ioBox(456, 302, 108, 36, 'Scaleno', sca, 'ok') +
           termBox(244, 354, 'Fine', true) + '</svg>';
         right =
           '<div><p class="label">Esercizio 9</p><h3>Validità e classificazione di un triangolo</h3><p style="font-size:0.89rem;color:var(--text-dim);margin-top:4px;">Ordine obbligatorio: <strong>validità → equilatero → isoscele → scaleno</strong> (altrimenti l\'equilatero verrebbe classificato come isoscele!).</p></div>' +
@@ -585,7 +591,7 @@
           '<div class="ex-output-box"><span>Classificazione: <strong style="color:' + (validT ? 'var(--ok)' : 'var(--risk)') + ';">' + tName + '</strong></span></div>';
       } else {
         // Es 10: Minore tra Pq e Pc
-        var l = numVal(state.e10l, 4), r = numVal(state.e10r, 3);
+        var l = Math.max(0, numVal(state.e10l, 4)), r = Math.max(0, numVal(state.e10r, 3));
         var pq = r2(4 * l), pc = r2(2 * 3.14 * r);
         var qMin = pq < pc;
         var minV = qMin ? pq : pc;

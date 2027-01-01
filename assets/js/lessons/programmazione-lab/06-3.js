@@ -36,7 +36,19 @@
     if (!input || !codeEl || !hexEl || !digCard || !digEl || !digSub || !valCard || !valEl || !valSub || !note) return;
 
     function render() {
-      var ch = input.value.length > 0 ? input.value.charAt(0) : '1';
+      if (input.value.length === 0) {
+        codeEl.textContent = '—';
+        hexEl.textContent = 'Inserisci un carattere';
+        digCard.className = 'out-card';
+        digEl.textContent = '—';
+        digSub.textContent = 'nessun input';
+        valCard.className = 'out-card';
+        valEl.textContent = '—';
+        valSub.textContent = 'nessun input';
+        note.textContent = 'Digita un carattere ASCII o usa uno dei pulsanti rapidi.';
+        return;
+      }
+      var ch = input.value.charAt(0);
       var code = ch.charCodeAt(0);
       var isDig = code >= 48 && code <= 57;
 
@@ -45,7 +57,8 @@
       });
 
       codeEl.textContent = "'" + ch + "' → codice " + code;
-      hexEl.textContent = '0x' + code.toString(16).toUpperCase() + (isDig ? (' · diverso dall\'intero ' + (code - 48) + '!') : '');
+      hexEl.textContent = '0x' + code.toString(16).toUpperCase() +
+        (code > 127 ? ' · non ASCII (multi-byte in UTF-8)' : (isDig ? (' · diverso dall\'intero ' + (code - 48) + '!') : ''));
 
       digCard.className = isDig ? 'out-card is-ok' : 'out-card is-risk';
       digEl.className = isDig ? 'out-big ok-t' : 'out-big risk-t';

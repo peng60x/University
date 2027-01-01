@@ -112,7 +112,7 @@
 
     function updateDeg() {
       var g = parseFloat(degIn.value);
-      if (isNaN(g)) g = 0;
+      if (!Number.isFinite(g)) g = 0;
       var rad = (g * 3.14) / 180;
       degOut.innerHTML =
         'radianti = ' + g + ' * 3.14 / 180 = <strong>' + rad.toFixed(6) + '</strong><br>' +
@@ -121,11 +121,15 @@
 
     function updateRad() {
       var r = parseFloat(radIn.value);
-      if (isNaN(r) || r < 0) r = 0;
+      if (!Number.isFinite(r)) {
+        radOut.textContent = 'Inserisci un raggio numerico finito.';
+        return;
+      }
+      var note = r < 0 ? '<br><span style="color:var(--warn);">Nota: in C non c\'è validazione, quindi (-r)*(-r) dà comunque un\'area positiva.</span>' : '';
       var area = r * r * 3.14;
       radOut.innerHTML =
         'area = ' + r + ' * ' + r + ' * 3.14 = <strong>' + area.toFixed(3) + '</strong><br>' +
-        'Output: L\'area del cerchio di raggio ' + r.toFixed(2) + " e' " + area.toFixed(3);
+        'Output: L\'area del cerchio di raggio ' + r.toFixed(2) + " e' " + area.toFixed(3) + note;
     }
 
     degIn.addEventListener('input', updateDeg);
@@ -156,7 +160,7 @@
 
     function render() {
       var s = parseFloat(spdIn.value);
-      if (isNaN(s) || s < 0) s = 0;
+      if (!Number.isFinite(s) || s < 0) s = 0;
       var ms = s / 3.6;
       var mphPdf = s * 0.64;
       var mphReal = s / 1.609344;

@@ -103,10 +103,10 @@
       var dot = e.target.closest('.bp-dot[data-bp]');
       if (!dot || dot.disabled) return;
       bpLine = parseInt(dot.getAttribute('data-bp'), 10);
+      render();
       if (curIdx >= 0) {
         noteEl.textContent = 'Breakpoint spostato alla riga ' + bpLine + '.';
       }
-      render();
     });
 
     startBtn.addEventListener('click', function () {

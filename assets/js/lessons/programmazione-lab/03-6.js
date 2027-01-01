@@ -140,11 +140,12 @@
 
     function render() {
       var num0 = Number(inN.value);
-      if (inN.value.trim() === '' || !isFinite(num0) || Math.floor(num0) !== num0) {
+      if (inN.value.trim() === '' || !isFinite(num0) || Math.floor(num0) !== num0 || !Number.isSafeInteger(num0)) {
         badge.className = 'chip warn';
-        badge.textContent = 'Inserisci un intero positivo';
+        badge.textContent = 'Inserisci un intero positivo sicuro';
         chain.innerHTML = '';
         tbody.innerHTML = '';
+        note.textContent = 'Inserisci un numero intero positivo (entro il limite di precisione esatta JS).';
         return;
       }
       if (num0 <= 0) {
@@ -196,7 +197,7 @@
         var fromRight = len - 1 - i; // 0 is rightmost
         var cls = 'd-box';
         if (fromRight === 0) {
-          cls += len === 1 ? ' is-ok' : ' is-ok';
+          cls += ' is-ok';
         } else if (fromRight <= checkedCount) {
           cls += (fromRight === badPairIdx) ? ' is-bad' : ' is-ok';
         } else {

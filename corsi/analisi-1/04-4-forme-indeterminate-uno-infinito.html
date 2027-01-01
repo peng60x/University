@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.4 Forme indeterminate del tipo 1^∞: potenze, logaritmo ed esponenziale — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: risoluzione delle forme indeterminate 1^+∞ tramite exp(b log a) e log(1+t) = t(1+o(1)). Esercizi svolti 3(c) (e^-5) e (cos x)^(1/x²) (1/√e), con chiusura del Modulo 04.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.92rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box.is-ok { border-left-color: var(--ok); }
+    .callout-box.is-risk { border-left-color: var(--risk); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+
+    .compact-table th, .compact-table td { padding: 6px 8px; font-size: 0.82rem; }
+    .compact-table td.wrap-cell { white-space: normal; }
+
+    details.proof-fold {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      margin-top: var(--s-3);
+    }
+    details.proof-fold summary {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+    details.proof-fold[open] summary { margin-bottom: var(--s-3); }
+    details.proof-fold p { font-size: 0.9rem; line-height: 1.52; margin-top: var(--s-2); }
+
+    .step-card {
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+    }
+    .step-head h3 { font-family: var(--font-serif); font-size: 1.05rem; }
+
+    .err-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .svg-flow text { font-family: var(--font-sans); }
+    .svg-flow .flow-mono { font-family: var(--font-mono); }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/04.4" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>La forma $1^{+\infty}$</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Metodo $\exp(b\log a)$</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Esercizio 3(c) · p. 14</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>$(\cos x)^{1/x^2}$ · p. 17</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Confronto diretto</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Procedura in 7 passi</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto Modulo 04</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.4</span><span class="dot-sep">·</span><span>04. Calcolo dei limiti.pdf, pp. 14, 17</span></p>
+        <h1>Forme indeterminate del tipo $1^\infty$: potenze, logaritmo ed esponenziale</h1>
+        <p class="lead">
+          Concludiamo il Modulo 04 affrontando potenze con <strong>base ed esponente variabili</strong> nella forma indeterminata <strong>$[1^{+\infty}]$</strong>. La chiave è riscrivere $a(x)^{b(x)} = \exp\bigl(b(x)\log a(x)\bigr)$ e sviluppare $\log(1+t) = t(1+o(1))$, dove $\log = \ln$ e gli angoli sono in radianti.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Tre limiti $[1^{+\infty}]$ con risultati diversi</span>
+              <div class="ex-chips" id="u-hero-chips" role="group" aria-label="Scegli esempio 1^infinito">
+                <button type="button" class="ex-chip is-active" data-ex="euler">(1 + 1/x)^x → e</button>
+                <button type="button" class="ex-chip" data-ex="3c">3(c) → e⁻⁵</button>
+                <button type="button" class="ex-chip" data-ex="cos">(cos x)^(1/x²) → 1/√e</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="u-hero-svg" viewBox="0 0 880 236" role="img" aria-label="Confronto grafico di tre forme indeterminate uno alla infinito"></svg>
+            </div>
+            <div class="verdict-bar" id="u-hero-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La forma $[1^{+\infty}]$ non vale automaticamente $1$: il risultato $e^L$ dipende dal limite $L$ di $H(x) = b(x)\log a(x)$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Perché $1^{+\infty}$ è una forma indeterminata?</h2>
+        <div class="prose">
+          <p>Se $a(x) \to 1$ e $b(x) \to +\infty$, l'espressione $a(x)^{b(x)}$ produce la forma indeterminata $[1^{+\infty}]$. Non è un'operazione tra numeri reali ($+\infty$ non lo è): descrive una gara tra la base che si avvicina a $1$ e l'esponente che diverge. Nell'unità 03.3 abbiamo già visto $\lim_{n\to+\infty}\left(1+\frac{1}{n}\right)^n = e \ne 1$; gli esercizi di questa unità producono $e^{-5}$ e $e^{-1/2}$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Metodo generale: $\exp(b\log a)$ e sviluppo del logaritmo</h2>
+        <div class="prose">
+          <p>Per ogni $a &gt; 0$ e $b \in \mathbb{R}$ vale l'identità $a^b = \exp(b\log a) = e^{b\log a}$ (poiché $\exp$ e $\log$ sono inverse). Poiché $a(x) \to 1$, la positività $a(x) &gt; 0$ è garantita vicino al limite. Posto $H(x) = b(x)\log a(x)$, la continuità dell'esponenziale riduce il problema al limite di $H(x)$:</p>
+        </div>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Limite di $H(x) = b\log a$</th><th class="num">Limite di $a(x)^{b(x)}$</th></tr></thead>
+              <tbody>
+                <tr><td>$H(x) \to L \in \mathbb{R}$</td><td class="num"><strong>$e^L$</strong></td></tr>
+                <tr><td>$H(x) \to 0$</td><td class="num"><strong>$1$</strong></td></tr>
+                <tr><td>$H(x) \to +\infty$</td><td class="num"><strong>$+\infty$</strong></td></tr>
+                <tr><td>$H(x) \to -\infty$</td><td class="num"><strong>$0$</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="def-card">
+            <h3><span>Regola pratica da $\log(1+t)$</span><span class="chip accent">$t \to 0$</span></h3>
+            <p>Scrivendo $a(x) = 1 + t(x)$ con $t(x) = a(x) - 1 \to 0$ e usando $\log(1+t) = t(1+o(1))$:</p>
+            <div class="formula-box">$$a(x)^{b(x)} = \exp\bigl(b(x)t(x)(1+o(1))\bigr)$$</div>
+            <p style="font-size:0.86rem;">Se $b(x)(a(x)-1) \to L$ (finito o $\pm\infty$), allora $a(x)^{b(x)} \to e^L$ (con $e^{+\infty} \equiv +\infty$ ed $e^{-\infty} \equiv 0$).</p>
+          </div>
+        </div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-3);">
+          <strong class="co-title">Attenzione · Non usare $(1+t)^\alpha$ con esponente variabile</strong>
+          Lo sviluppo $(1+t)^\alpha = 1 + \alpha t + o(t)$ dell'unità 04.2 vale solo per $\alpha$ <strong>costante</strong>. Non sostituire $\alpha$ con un esponente variabile divergente: passa sempre dal logaritmo!
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Esercizio 3(c) — Potenza di una funzione razionale (p. 14)</h2>
+        <div class="formula-box">$$\lim_{x\to+\infty}\left(\frac{x^2-2}{x^2+3}\right)^{x^2-x} = e^{-5} = \frac{1}{e^5} \qquad [1^{+\infty}]$$</div>
+
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Precisazione sul testo originale (p. 14)</strong>
+          Nella consegna compare l'esponente $x^2 - x$, mentre nello svolgimento manoscritto compare $x^2 - 2$. Risolviamo prima la consegna esatta ($x^2 - x$); sotto verifichiamo che anche $x^2 - 2$ dà lo stesso risultato, $e^{-5}$.
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Svolgimento passo-passo di 3(c)</span>
+              <div class="ex-chips" id="s3c-chips" role="group" aria-label="Passaggi esercizio 3c">
+                <button type="button" class="ex-chip is-active" data-st="1">1. Dominio</button>
+                <button type="button" class="ex-chip" data-st="2">2. Forma 1+t</button>
+                <button type="button" class="ex-chip" data-st="3">3. Sviluppo log</button>
+                <button type="button" class="ex-chip" data-st="4">4. Limite</button>
+              </div>
+            </div>
+            <div class="step-card" id="s3c-body"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Poiché per $x &gt; \sqrt{2}$ la base appartiene a $(0, 1)$ e l'esponente è positivo, il risultato $e^{-5} \approx 0{,}0067$ è coerentemente compreso tra $0$ e $1$.</figcaption>
+        </figure>
+
+        <div class="formula-box" style="margin-top: var(--s-3);">$$\begin{gathered}
+          \lim_{x\to+\infty}\exp\!\left((x^2-x)\log\!\left(1-\frac{5}{x^2+3}\right)\right) \\[4pt]
+          = \lim_{x\to+\infty}\exp\!\left(-5\frac{x^2-x}{x^2+3}(1+o(1))\right)
+          = \exp(-5) = e^{-5}
+        \end{gathered}$$</div>
+
+        <details class="proof-fold">
+          <summary>Verifica della variante presente nello svolgimento del PDF: esponente $x^2 - 2$</summary>
+          <p>La base non cambia, quindi $\log\left(\frac{x^2-2}{x^2+3}\right) = -\frac{5}{x^2+3}(1+o(1))$. L'argomento diventa:</p>
+          <div class="formula-box">$$(x^2-2)\log\!\left(\frac{x^2-2}{x^2+3}\right) = -5\frac{x^2-2}{x^2+3}(1+o(1)) \longrightarrow -5 \cdot 1 = -5 \implies e^{-5}$$</div>
+          <p>Le due potenze non sono la stessa funzione (non vanno scambiate senza giustificazione), ma entrambi gli esponenti hanno termine dominante $x^2$, quindi il limite coincide.</p>
+        </details>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Esercizio p. 17 — $(\cos x)^{1/x^2}$</h2>
+        <div class="formula-box">$$\lim_{x\to 0}(\cos x)^{1/x^2} = e^{-1/2} = \frac{1}{\sqrt{e}} \qquad [1^{+\infty}]$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>Per $-\frac{\pi}{2} &lt; x &lt; \frac{\pi}{2}$ con $x \ne 0$ abbiamo $\cos x &gt; 0$ (l'assenza in $x=0$ non ostacola il limite), $\cos x \to 1$ e $1/x^2 \to +\infty$ da entrambi i lati. Riscriviamo come $\exp\bigl(\frac{\log(\cos x)}{x^2}\bigr)$ e sviluppiamo in catena:</p>
+          <p><strong>1. Coseno al 2° ordine:</strong> $\cos x = 1 - \frac{x^2}{2} + o(x^2)$, quindi $t(x) = -\frac{x^2}{2} + o(x^2) = x^2\bigl(-\frac{1}{2}+o(1)\bigr) \to 0$.<br>
+             <strong>2. Logaritmo:</strong> $\log(\cos x) = \left(-\frac{x^2}{2} + o(x^2)\right)(1+o(1))$. Qui $o(x^2)$ viene dal coseno, mentre $o(1)$ viene dal logaritmo (entrambi per $x \to 0$).<br>
+             <strong>3. Divisione per $x^2$ e continuità di $\exp$:</strong></p>
+        </div>
+        <div class="formula-box">$$\begin{gathered}
+          H(x) = \frac{1}{x^2}\!\left(-\frac{x^2}{2}+o(x^2)\right)(1+o(1))
+          = \left(-\frac{1}{2}+o(1)\right)(1+o(1)) \;\longrightarrow\; -\frac{1}{2} \\[6pt]
+          \lim_{x\to 0}(\cos x)^{1/x^2} = \exp\!\left(-\frac{1}{2}\right) = e^{-1/2} = \frac{1}{\sqrt{e}}
+        \end{gathered}$$</div>
+
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">L'esponente $H(x)$ e il valore della potenza $(\cos x)^{1/x^2}$ vicino a $0$</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="cos-pow-svg" viewBox="0 0 880 232" role="img" aria-label="Due grafici affiancati: log(cos x)/x² che tende a meno un mezzo e (cos x)^(1/x²) che tende a 1 fratto radice di e"></svg>
+            </div>
+            <div class="verdict-bar">
+              <span>Con la regola pratica: $b(x)(a(x)-1) = \frac{\cos x - 1}{x^2} = -\frac{1}{2} + o(1) \to -\frac{1}{2}$.</span>
+              <span class="chip ok">e^(−1/2) ≈ 0,6065</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Poiché $0 &lt; \cos x &lt; 1$ per $x \ne 0$ vicino a $0$ e $1/x^2 &gt; 0$, la potenza resta minore di $1$ e converge a $1/\sqrt{e}$.</figcaption>
+        </figure>
+
+        <div class="callout-box" style="margin-top: var(--s-3);">
+          <strong class="co-title">Perché serve l'ordine $x^2$?</strong>
+          Con solo $\cos x = 1 + o(x)$ otterremmo $\log(1+o(x))/x^2$, il cui resto $o(x)$ diviso per $x^2$ rimane indeterminato. Il termine $-x^2/2$ è indispensabile perché, diviso per $x^2$, produce la costante $-1/2$.
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Confronto diretto tra i due esercizi</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead>
+              <tr><th>Passaggio</th><th>Esercizio 3(c) · p. 14</th><th>Esercizio · p. 17</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="wrap-cell">Base $a(x)$</td><td>$\frac{x^2-2}{x^2+3}$</td><td>$\cos x$</td></tr>
+              <tr><td class="wrap-cell">Esponente $b(x)$</td><td>$x^2 - x$</td><td>$1/x^2$</td></tr>
+              <tr><td class="wrap-cell">Limite di $x$</td><td>$+\infty$</td><td>$0$</td></tr>
+              <tr><td class="wrap-cell">Base / Esponente</td><td>$1$ / $+\infty$</td><td>$1$ / $+\infty$</td></tr>
+              <tr><td class="wrap-cell">$t(x) = a(x) - 1$</td><td>$-5/(x^2+3)$</td><td>$-x^2/2 + o(x^2)$</td></tr>
+              <tr><td class="wrap-cell">Come si trova $1+t$</td><td class="wrap-cell">Algebra ($x^2+3-5$)</td><td class="wrap-cell">Sviluppo del coseno</td></tr>
+              <tr><td class="wrap-cell">$\lim b(x)t(x)$</td><td><strong>$-5$</strong></td><td><strong>$-1/2$</strong></td></tr>
+              <tr><td class="wrap-cell">Limite finale</td><td><strong>$e^{-5}$</strong></td><td><strong>$e^{-1/2} = 1/\sqrt{e}$</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Procedura in 7 passi per le forme $1^{+\infty}$</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram svg-flow" viewBox="0 0 880 148" role="img" aria-label="Flusso operativo in 7 passi per le forme indeterminate uno alla infinito">
+                <rect x="16" y="22" width="190" height="104" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text class="flow-mono" x="30" y="45" font-size="11" font-weight="700" style="fill:var(--accent)">PASSI 1–2</text>
+                <text x="30" y="67" font-size="13" font-weight="700" style="fill:var(--text)">Dominio &amp; exp</text>
+                <text x="30" y="86" font-size="11" style="fill:var(--text-dim)">Verifica a(x) &gt; 0</text>
+                <text class="flow-mono" x="30" y="106" font-size="10.5" style="fill:var(--ok)">exp(b · log a)</text>
+
+                <line x1="206" y1="74" x2="232" y2="74" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ah-accent)"/>
+
+                <rect x="235" y="22" width="190" height="104" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.5"/>
+                <text class="flow-mono" x="249" y="45" font-size="11" font-weight="700" style="fill:var(--accent)">PASSI 3–4</text>
+                <text x="249" y="67" font-size="13" font-weight="700" style="fill:var(--text)">Isola t(x) → 0</text>
+                <text x="249" y="86" font-size="11" style="fill:var(--text-dim)">a(x) = 1 + t(x)</text>
+                <text x="249" y="106" font-size="11" style="fill:var(--text-dim)">Controlla t(x) → 0</text>
+
+                <line x1="425" y1="74" x2="451" y2="74" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ah-accent)"/>
+
+                <rect x="454" y="22" width="190" height="104" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.5"/>
+                <text class="flow-mono" x="468" y="45" font-size="11" font-weight="700" style="fill:var(--accent)">PASSI 5–6</text>
+                <text x="468" y="67" font-size="13" font-weight="700" style="fill:var(--text)">Sviluppa e calcola</text>
+                <text class="flow-mono" x="468" y="86" font-size="10.5" style="fill:var(--text-dim)">log(1+t) = t(1+o(1))</text>
+                <text x="468" y="106" font-size="11" style="fill:var(--text-dim)">lim b·t·(1+o(1)) = L</text>
+
+                <line x1="644" y1="74" x2="670" y2="74" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#ah-ok)"/>
+
+                <rect x="673" y="22" width="191" height="104" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.8"/>
+                <text class="flow-mono" x="687" y="45" font-size="11" font-weight="700" style="fill:var(--ok)">PASSO 7</text>
+                <text x="687" y="67" font-size="13" font-weight="700" style="fill:var(--text)">Concludi e verifica</text>
+                <text class="flow-mono" x="687" y="86" font-size="11" style="fill:var(--ok)">Risultato = e^L</text>
+                <text x="687" y="106" font-size="11" style="fill:var(--text-dim)">Controlla coerenza</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Nella forma $1^\infty$ non calcolare mai base ed esponente separatamente: conta il prodotto $b(x)(a(x) - 1)$ giustificato dal logaritmo.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto e chiusura Modulo 04</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Identità:</strong> $a^b = e^{b\log a}$ per $a &gt; 0$, $b \in \mathbb{R}$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Logaritmo:</strong> con $a = 1 + t$ e $t \to 0$, $\log(1+t) = t(1+o(1))$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Regola:</strong> se $b(x)t(x) \to L \in \mathbb{R}$, allora $a(x)^{b(x)} \to e^L$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Risultati:</strong> 3(c) $= e^{-5}$; p. 17 $= e^{-1/2} = 1/\sqrt{e}$.</span></div>
+        </div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-4);">
+          <strong class="co-title">Errori principali da evitare</strong>
+          <ul class="err-list">
+            <li>Pensare che $1^{+\infty}$ dia automaticamente $1$.</li>
+            <li>Applicare il logaritmo senza controllare che la base sia positiva ($a(x) &gt; 0$).</li>
+            <li>Usare $(1+t)^\alpha = 1+\alpha t+o(t)$ con esponente variabile divergente.</li>
+            <li>Dimenticare di riscrivere la base come $1 + t$ con $t \to 0$.</li>
+            <li>Trascurare un resto poi moltiplicato per un esponente divergente (o fermarsi al 1° ordine per $\cos x$).</li>
+            <li>Dimenticare l'esponenziale finale: se $H(x) \to L$, il limite è $e^L$, non $L$!</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-4);">
+          <table class="data-table compact-table">
+            <thead>
+              <tr><th>Unità</th><th>Contenuti di <code>04. Calcolo dei limiti.pdf</code> (17 pp.)</th><th class="num">Pagine</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>04.1</td><td class="wrap-cell">Limite fondamentale del seno, o-piccolo di Landau e proprietà</td><td class="num">1–6</td></tr>
+              <tr><td>04.2</td><td class="wrap-cell">Confronto tra potenze e cinque sviluppi delle funzioni elementari</td><td class="num">7–10</td></tr>
+              <tr><td>04.3</td><td class="wrap-cell">Applicazioni degli sviluppi a quozienti, radicali e prodotti</td><td class="num">11–13, 15–16</td></tr>
+              <tr><td><strong>04.4</strong></td><td class="wrap-cell"><strong>Forme indeterminate del tipo $1^\infty$</strong></td><td class="num"><strong>14, 17</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/04-4.js"></script>
+</body>
+</html>

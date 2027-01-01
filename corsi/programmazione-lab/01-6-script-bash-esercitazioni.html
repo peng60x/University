@@ -290,7 +290,7 @@ echo "Ciao mondo!"</code></pre>
       <!-- ================= 04 ================= -->
       <section class="unit" id="sec-4">
         <p class="sec-kicker">Sezione 04</p>
-        <h2>./hello.sh richiede il bit x e la shebang; bash hello.sh no</h2>
+        <h2>./hello.sh richiede il bit x (e la shebang per scegliere Bash); bash hello.sh no</h2>
         <div class="prose">
           <p>
             Il prefisso <code>./</code> indica la directory corrente (che normalmente non è in <code>PATH</code>: scrivere solo <code>hello.sh</code> potrebbe non trovare il comando). Se modifichi uno script su Windows, salvalo con terminatori di riga <strong>LF</strong>: <code>CRLF</code> può causare errori nella shebang.
@@ -373,7 +373,8 @@ mkdir Laboratorio || exit 1</code></pre>
                 </div>
                 <pre data-no-code-tools="true"><code>mkdir trash
 cp * trash
-rm -rf trash</code></pre>
+rm -rf trash
+echo "Deleted all files!"</code></pre>
                 <ul>
                   <li><code>*</code> può includere anche <code>trash</code> appena creata e altre directory (che <code>cp</code> senza <code>-R</code> non copia).</li>
                   <li><code>*</code> normalmente non include i file nascosti.</li>
@@ -432,7 +433,7 @@ echo "Copie temporanee eliminate"</code></pre>
                 <svg class="diagram" id="ex1-svg" viewBox="0 0 420 220" role="img" aria-label="Evoluzione della struttura USER/C-prog con ProgLab e stampa.c"></svg>
               </div>
               <div class="lab-term-col">
-                <div class="term-shell" id="ex1-term" style="min-height: 220px;" aria-live="polite"></div>
+                <div class="term-shell" id="ex1-term" style="min-height: 220px; max-height: 260px; overflow-y: auto;" aria-live="polite"></div>
               </div>
             </div>
             <div class="player-bar">
@@ -461,7 +462,7 @@ int main(void)
 }</code></pre>
           <div class="callout">
             <span class="chip ok">Verifica finale</span>
-            <p>Dopo aver salvato il file con <code>gedit USER/C-prog/stampa.c</code> (o altro editor), controlla struttura e permessi con <code>ls -R USER</code> e <code>ls -l USER/C-prog/stampa.c</code>. Se necessario ripristina i permessi con <code>chmod 600 USER/C-prog/stampa.c</code>. Output dopo la compilazione: <code>il mio primo programma</code>.</p>
+            <p>Dopo aver salvato il file con <code>gedit USER/C-prog/stampa.c</code> (o altro editor), controlla struttura e permessi con <code>ls -R USER</code> e <code>ls -l USER/C-prog/stampa.c</code>. Se necessario ripristina i permessi con <code>chmod 600 USER/C-prog/stampa.c</code>. Output dopo la compilazione (compilazione con <code>cc</code> nell'unità 01.7): <code>il mio primo programma</code>.</p>
           </div>
         </div>
       </section>
@@ -487,7 +488,7 @@ int main(void)
                 <svg class="diagram" id="ex2-svg" viewBox="0 0 420 206" role="img" aria-label="Evoluzione della directory prova creata da primo.sh"></svg>
               </div>
               <div class="lab-term-col">
-                <div class="term-shell" id="ex2-term" style="min-height: 206px;" aria-live="polite"></div>
+                <div class="term-shell" id="ex2-term" style="min-height: 206px; max-height: 260px; overflow-y: auto;" aria-live="polite"></div>
               </div>
             </div>
             <div class="player-bar">

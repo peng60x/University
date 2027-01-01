@@ -444,7 +444,7 @@ if (x = 3) {    // assegna 3 → VERO!
           </table>
         </div>
 
-        <figure class="fig" id="fig-4" style="margin-top: var(--s-4);">
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-4);">
           <div class="fig-frame">
             <div class="fig-toolbar">
               <span class="fig-toolbar-title">Esploratore intervallo chiuso [0, 10] e operatori logici</span>
@@ -470,7 +470,7 @@ if (x = 3) {    // assegna 3 → VERO!
               <div class="bool-pills" id="lg-pills" style="margin-top: var(--s-4);"></div>
             </div>
           </div>
-          <figcaption><span class="fig-n">Fig. 4.</span><code>!(a &gt;= 0 &amp;&amp; a &lt;= 10)</code> è equivalente a <code>a &lt; 0 || a &gt; 10</code> (leggi di De Morgan). Trascina i valori sui confini <code>0</code> e <code>10</code>.</figcaption>
+          <figcaption><span class="fig-n">Fig. 3.</span><code>!(a &gt;= 0 &amp;&amp; a &lt;= 10)</code> è equivalente a <code>a &lt; 0 || a &gt; 10</code> (leggi di De Morgan). Trascina i valori sui confini <code>0</code> e <code>10</code>.</figcaption>
         </figure>
 
         <div class="split-2" style="margin-top: var(--s-4);">
@@ -559,7 +559,7 @@ if (x = 3) {    // assegna 3 → VERO!
           <p>Le condizioni di una catena <code>else if</code> vengono esaminate in ordine: appena una è vera, il suo blocco viene eseguito e <strong>tutti i successivi rami vengono saltati</strong>. L'ultimo <code>else</code> è facoltativo.</p>
         </div>
 
-        <figure class="fig" id="fig-5" style="margin-top: var(--s-4);">
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-4);">
           <div class="fig-frame">
             <div class="fig-toolbar">
               <span class="fig-toolbar-title">Classificazione voto [0, 30] · confronto ordine corretto vs errato</span>
@@ -579,7 +579,7 @@ if (x = 3) {    // assegna 3 → VERO!
               <div class="chain-compare" id="vt-out"></div>
             </div>
           </div>
-          <figcaption><span class="fig-n">Fig. 5.</span>Con <code>voto = 28</code> una catena ordinata male (<code>&gt;= 18</code> prima di <code>&gt;= 25</code>) si ferma al primo ramo e rende <code>ottimo</code> irraggiungibile.</figcaption>
+          <figcaption><span class="fig-n">Fig. 4.</span>Fasce di riferimento: <code>0–9</code> grav. insuff., <code>10–17</code> insuff., <code>18–24</code> suff., <code>25–30</code> ottimo (ogni <code>else if</code> sfrutta implicitamente il limite già escluso dai rami precedenti). Con <code>voto = 28</code> una catena ordinata male (<code>&gt;= 18</code> prima di <code>&gt;= 25</code>) si ferma al primo ramo e rende <code>ottimo</code> irraggiungibile.</figcaption>
         </figure>
 
         <h3 style="margin-top: var(--s-5);"><code>if</code> indipendenti vs <code>else if</code></h3>
@@ -641,10 +641,10 @@ int main(void)
 
     return 0;
 }</code></pre>
-          <figure class="fig" id="fig-6" style="margin: 0;">
+          <figure class="fig" id="fig-5" style="margin: 0;">
             <div class="fig-frame">
               <div class="fig-stage flow-wrap is-tall">
-                <svg class="diagram" viewBox="0 0 380 468" role="img" aria-label="Diagramma di flusso annidato per validazione e classificazione del voto">
+                <svg class="diagram" viewBox="0 0 380 520" role="img" aria-label="Diagramma di flusso annidato per validazione e classificazione del voto">
                   <defs><marker id="ah-f6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="var(--border-bright)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
                   <path class="edge-path" d="M132 42 V58" marker-end="url(#ah-f6)"/>
                   <path class="edge-path" d="M132 94 V110" marker-end="url(#ah-f6)"/>
@@ -657,7 +657,7 @@ int main(void)
                   <path class="edge-path" d="M202 362 H252" marker-end="url(#ah-f6)"/>
                   <path class="edge-path" d="M132 388 V406" marker-end="url(#ah-f6)"/>
                   <path class="edge-path" d="M202 432 H252" marker-end="url(#ah-f6)"/>
-                  <path class="edge-path" d="M132 458" />
+                  <path class="edge-path is-ok" d="M132 456 V478" marker-end="url(#ah-f6)"/>
 
                   <rect class="node-box is-key" x="80" y="10" width="104" height="32" rx="16"/>
                   <text class="accent-t" x="132" y="30" text-anchor="middle" font-size="11.5" font-weight="600">Inizio</text>
@@ -682,24 +682,29 @@ int main(void)
                   <polygon class="node-box" points="132,268 202,292 132,316 62,292"/>
                   <text class="mono-t" x="132" y="296" text-anchor="middle" font-size="10.5">voto &lt; 10?</text>
                   <text class="mono-t" x="226" y="285" text-anchor="middle" font-size="9.5">Sì</text>
+                  <text class="mono-t muted-t" x="142" y="330" font-size="9.5">No</text>
                   <rect class="node-box" x="254" y="276" width="114" height="32" rx="5"/>
                   <text x="311" y="296" text-anchor="middle" font-size="10.5">grav. insuff.</text>
 
                   <polygon class="node-box" points="132,338 202,362 132,386 62,362"/>
                   <text class="mono-t" x="132" y="366" text-anchor="middle" font-size="10.5">voto &lt;= 17?</text>
                   <text class="mono-t" x="226" y="355" text-anchor="middle" font-size="9.5">Sì</text>
+                  <text class="mono-t muted-t" x="142" y="400" font-size="9.5">No</text>
                   <rect class="node-box" x="254" y="346" width="114" height="32" rx="5"/>
                   <text x="311" y="366" text-anchor="middle" font-size="10.5">insuff.</text>
 
                   <polygon class="node-box" points="132,408 202,432 132,456 62,432"/>
                   <text class="mono-t" x="132" y="436" text-anchor="middle" font-size="10.5">voto &lt;= 24?</text>
                   <text class="mono-t" x="226" y="425" text-anchor="middle" font-size="9.5">Sì</text>
-                  <rect class="node-box is-ok" x="254" y="416" width="114" height="32" rx="5"/>
-                  <text class="ok-t" x="311" y="436" text-anchor="middle" font-size="10.5">suff. (No: ottimo)</text>
+                  <rect class="node-box" x="254" y="416" width="114" height="32" rx="5"/>
+                  <text x="311" y="436" text-anchor="middle" font-size="10.5">suff.</text>
+                  <text class="mono-t ok-t" x="142" y="471" font-size="9.5">No</text>
+                  <rect class="node-box is-ok" x="75" y="480" width="114" height="32" rx="5"/>
+                  <text class="ok-t" x="132" y="500" text-anchor="middle" font-size="10.5" font-weight="600">ottimo</text>
                 </svg>
               </div>
             </div>
-            <figcaption><span class="fig-n">Fig. 6.</span>Testare sempre i confini: <code>-1, 0, 9, 10, 17, 18, 24, 25, 30, 31</code>.</figcaption>
+            <figcaption><span class="fig-n">Fig. 5.</span>Testare sempre i confini: <code>-1, 0, 9, 10, 17, 18, 24, 25, 30, 31</code>.</figcaption>
           </figure>
         </div>
 

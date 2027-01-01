@@ -106,18 +106,19 @@
       g += '<text class="mono-t halo" x="' + xb + '" y="148" text-anchor="middle" font-size="12" font-weight="600" style="fill:' + bCol + '">b = ' + fmtIt(b, 1) + '</text>';
       svgEl.innerHTML = g;
 
+      var fmtTex = function (v, d) { return fmtIt(v, d).replace('−', '-').replace(',', '{,}'); };
       var chips = '';
       if (mode === 'Z') {
         chips = '<span class="chip risk">Non maggiorante</span> <span class="chip risk">Non minorante</span>';
-        verdictEl.innerHTML = '<span>In $\\mathbb{Z}$ esiste sempre un intero maggiore e uno minore di $b = ' + fmtIt(b, 1).replace('−', '-') + '$.</span><div>' + chips + '</div>';
+        verdictEl.innerHTML = '<span>In $\\mathbb{Z}$ esiste sempre un intero maggiore e uno minore di $b = ' + fmtTex(b, 1) + '$.</span><div>' + chips + '</div>';
       } else {
         chips = '<span class="chip ' + (isMaj ? 'ok' : '') + '">Maggiorante: ' + (isMaj ? 'Sì' : 'No') + '</span> ' +
           '<span class="chip ' + (isMin ? 'warn' : '') + '">Minorante: ' + (isMin ? 'Sì' : 'No') + '</span>';
         var note = isMaj
-          ? (Math.abs(b - 1) < 1e-9 ? 'Ogni $x \\in [0,1]$ soddisfa $x \\le 1$ (inoltre $1 \\in S$).' : 'Ogni $x \\in [0,1]$ soddisfa $x \\le ' + fmtIt(b, 1).replace('−', '-') + '$ (anche se $b \\notin S$).')
+          ? (Math.abs(b - 1) < 1e-9 ? 'Ogni $x \\in [0,1]$ soddisfa $x \\le 1$ (inoltre $1 \\in S$).' : 'Ogni $x \\in [0,1]$ soddisfa $x \\le ' + fmtTex(b, 1) + '$ (anche se $b \\notin S$).')
           : (isMin
-            ? (Math.abs(b) < 1e-9 ? 'Ogni $x \\in [0,1]$ soddisfa $0 \\le x$ (inoltre $0 \\in S$).' : 'Ogni $x \\in [0,1]$ soddisfa $' + fmtIt(b, 1).replace('−', '-') + ' \\le x$ (anche se $b \\notin S$).')
-            : 'Esistono elementi di $[0,1]$ sia a sinistra sia a destra di $' + fmtIt(b, 1).replace('−', '-') + '$.');
+            ? (Math.abs(b) < 1e-9 ? 'Ogni $x \\in [0,1]$ soddisfa $0 \\le x$ (inoltre $0 \\in S$).' : 'Ogni $x \\in [0,1]$ soddisfa $' + fmtTex(b, 1) + ' \\le x$ (anche se $b \\notin S$).')
+            : 'Esistono elementi di $[0,1]$ sia a sinistra sia a destra di $' + fmtTex(b, 1) + '$.');
         verdictEl.innerHTML = '<span>' + note + '</span><div>' + chips + '</div>';
       }
       renderMath(verdictEl);
@@ -310,7 +311,8 @@
         g += '<text class="mono-t ok-t halo" x="' + pxR + '" y="' + (y - 16) + '" text-anchor="middle" font-size="10.5" font-weight="600">(x+1)/2=' + fmtIt((xOpen + 1) / 2, 2) + '</text>';
         g += '<text class="mono-t dim-t" x="440" y="138" text-anchor="middle" font-size="11">0 &lt; x/2 &lt; x &lt; (x+1)/2 &lt; 1 — tutti e tre appartengono a (0, 1)</text>';
 
-        verdictEl.innerHTML = '<span>$0 &lt; ' + fmtIt(xOpen / 2, 2) + ' &lt; ' + fmtIt(xOpen, 2) + ' &lt; ' + fmtIt((xOpen + 1) / 2, 2) + ' &lt; 1$: nessun punto in $(0,1)$ è minimo o massimo.</span>' +
+        var fmtTex = function (v, d) { return fmtIt(v, d).replace('−', '-').replace(',', '{,}'); };
+        verdictEl.innerHTML = '<span>$0 &lt; ' + fmtTex(xOpen / 2, 2) + ' &lt; ' + fmtTex(xOpen, 2) + ' &lt; ' + fmtTex((xOpen + 1) / 2, 2) + ' &lt; 1$: nessun punto in $(0,1)$ è minimo o massimo.</span>' +
           '<div><span class="chip risk">∄ min</span> <span class="chip risk">∄ max</span></div>';
       }
       svgEl.innerHTML = g;

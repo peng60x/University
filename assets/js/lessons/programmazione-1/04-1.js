@@ -71,8 +71,12 @@
     function render() {
       var n = parseInt(nInp.value, 10);
       var k = parseInt(kInp.value, 10);
-      if (isNaN(n)) n = 0;
-      if (isNaN(k)) k = 0;
+      if (isNaN(n) || isNaN(k)) {
+        calls.innerHTML = '';
+        out.className = 'sim-out is-warn';
+        out.textContent = 'Inserisci due numeri interi n e k (0 <= k <= n <= 20).';
+        return;
+      }
 
       if (n < 0 || k < 0 || k > n) {
         calls.innerHTML = '';
@@ -83,7 +87,7 @@
       if (n > 20) {
         calls.innerHTML = '';
         out.className = 'sim-out is-warn';
-        out.textContent = 'Supera il limite adottato (MAX_N = 20): ' + n + '! non è garantito in unsigned long long.';
+        out.textContent = 'Supera il limite adottato (MAX_N = 20): ' + n + '! va in overflow su unsigned long long a 64 bit.';
         return;
       }
 

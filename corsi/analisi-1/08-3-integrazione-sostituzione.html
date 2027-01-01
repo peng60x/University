@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08.3 Integrazione per sostituzione: teorema, cambio di variabile ed esempi — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: teorema di integrazione per sostituzione con dimostrazione completa, cambio di variabile e degli estremi, i due esempi di p. 13, schemi ricorrenti (log|g|, potenze, arctan), errori ed esercizi.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.87rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.48; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.77rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 5px 6px;
+      white-space: normal;
+      line-height: 1.36;
+    }
+    .compact-table th { font-size: 0.69rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.85rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/08.3" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Idea e catena</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Teorema e $du$</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Dimostrazione</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Scelta ed estremi</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 1 · $x\sin(x^2)$</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 2 · $\cos(1/x)/x^2$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Schemi ricorrenti</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori ed esercizi</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 08</span><span class="dot-sep">·</span><span>Unità 08.3</span><span class="dot-sep">·</span><span>08. Integrali.pdf, pp. 12–13</span></p>
+        <h1>Integrazione per sostituzione: teorema, cambio di variabile ed esempi</h1>
+        <p class="lead">Leggendo la <strong>regola della catena</strong> al contrario, il cambio di variabile $u=g(x)$ trasforma funzione composta, differenziale ed estremi in un integrale <strong>elementare con la stessa area con segno</strong> ($\log = \ln$).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Prima e dopo la sostituzione (stessa area!)</span>
+              <div class="ex-chips" id="sub-chips" role="group" aria-label="Scegli esempio PDF">
+                <button type="button" class="ex-chip is-active" data-s="ex1">Es. 1 · x sin(x²) → +1</button>
+                <button type="button" class="ex-chip" data-s="ex2">Es. 2 · cos(1/x)/x² → −1</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="sub-svg" viewBox="0 0 880 212" role="img" aria-label="Confronto affiancato tra l'area dell'integrale originale in x e quella dell'integrale trasformato in u o xi"></svg>
+            </div>
+            <div class="verdict-bar" id="sub-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>I due integrali di pagina 13: il cambio di variabile deforma la forma della regione, ma conserva esattamente l'area con segno ($+1$ in Es. 1, $-1$ in Es. 2).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>L'idea: la regola della catena al contrario</h2>
+        <div class="prose">
+          <p>In $\int x\sin(x^2)\,dx$ compare la funzione composta $\sin(x^2)$ moltiplicata per $x$, che è metà della derivata interna $(x^2)'=2x$. Ponendo $u=x^2$, $du=2x\,dx \implies x\,dx=\frac{1}{2}\,du$: l'integrale diventa $\frac{1}{2}\int\sin u\,du = -\frac{1}{2}\cos u + C = -\frac{1}{2}\cos(x^2)+C$ (verifica: $(-\frac{1}{2}\cos(x^2))' = x\sin(x^2)$).</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$F' = f \implies \frac{d}{dx}F(g(x)) = f(g(x))\,g'(x) \iff \int f(g(x))\,g'(x)\,dx = F(g(x)) + C$$
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Teorema per integrali definiti e differenziali (p. 12)</h2>
+        <div class="prose">
+          <p>Sia $f:[a,b]\to\mathbb{R}$ continua e $g:[p,q]\to[a,b]$ ($p&lt;q$) derivabile con $g'$ continua (unilaterale agli estremi). Allora:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\int_p^q f(g(x))\,g'(x)\,dx = \int_{g(p)}^{g(q)} f(u)\,du \qquad \bigl(u=g(x),\; du=g'(x)\,dx\bigr)$$
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Elemento trasformato</th><th>In $x$</th><th>In $u = g(x)$</th></tr></thead>
+            <tbody>
+              <tr><td>Funzione composta</td><td>$f(g(x))$</td><td>$f(u)$</td></tr>
+              <tr><td>Fattore differenziale</td><td>$g'(x)\,dx$</td><td>$du$ (conserva costanti e segno $-$!)</td></tr>
+              <tr><td>Estremi di integrazione</td><td>$p \;\longrightarrow\; q$</td><td>$g(p) \;\longrightarrow\; g(q)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);"><strong>Nota chiave:</strong> $g$ non deve essere monotona né invertibile! Per esempio, $\int_{-1}^1 2x\cos(x^2)\,dx = \int_1^1 \cos u\,du = 0$ perché $g(-1)=g(1)=1$. Esempio con costante: $\int xe^{x^2}\,dx = \frac{1}{2}\int e^u\,du = \frac{1}{2}e^{x^2}+C$. Esempio col segno meno: per $u=1/x$, $du=-dx/x^2 \implies dx/x^2 = -du$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Dimostrazione del teorema (p. 12)</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="proof-svg" viewBox="0 0 880 120" role="img" aria-label="Schema in quattro passi della dimostrazione del teorema di sostituzione"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Esiste $F$ con $F'=f$ (teorema fondamentale). Per la regola della catena $F(g(x))$ è una primitiva di $f(g(x))g'(x)$, quindi entrambi gli integrali valgono $F(g(q))-F(g(p))$.</figcaption>
+        </figure>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.85rem;color:var(--text-dim);"><em>Finezza:</em> se $g$ tocca un estremo $a$ o $b$ in un punto interno di $[p,q]$, basta estendere $f$ in modo continuo oltre $[a,b]$ (es. costante): la primitiva coincide con $F$ su $[a,b]$ a meno di una costante.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Scegliere la sostituzione e gestire gli estremi</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Integranda</th><th>$u = g(x)$</th><th>$du$</th></tr></thead>
+              <tbody>
+                <tr><td>$x\sin(x^2)$</td><td>$x^2$</td><td>$2x\,dx$</td></tr>
+                <tr><td>$\frac{1}{x^2}\cos(1/x)$</td><td>$1/x$</td><td>$-dx/x^2$</td></tr>
+                <tr><td>$(5x+7)^{-1/2}$</td><td>$5x+7$</td><td>$5\,dx$</td></tr>
+                <tr><td>$2x/(1+x^2)$</td><td>$1+x^2$</td><td>$2x\,dx$</td></tr>
+                <tr><td>$3e^{3x}$</td><td>$3x$</td><td>$3\,dx$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="def-card">
+            <h3><span>Metodo A vs Metodo B (definiti)</span><span class="chip accent">Coerenti!</span></h3>
+            <p><strong>Metodo A:</strong> cambia subito gli estremi $p\mapsto g(p)$, $q\mapsto g(q)$ e valuta $[F(u)]_{g(p)}^{g(q)}$ senza tornare a $x$.<br>
+            <strong>Metodo B:</strong> torna a $x$ ($P(x)=F(g(x))$) e valuta $[P(x)]_p^q$.<br>
+            <em>Regola d'oro:</em> estremi in $u$ con primitiva in $u$; estremi in $x$ con primitiva in $x$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Es. 1 del PDF (p. 13) — $\int_0^{\sqrt{\pi}} x\sin(x^2)\,dx$</h2>
+        <div class="formula-box">
+          $$\begin{gathered}
+          u = x^2,\quad x\,dx = \tfrac{1}{2}\,du,\quad [0,\sqrt{\pi}] \mapsto [0,\pi] \\
+          I_1 = \frac{1}{2}\int_0^\pi \sin u\,du = \frac{1}{2}\bigl[-\cos u\bigr]_0^\pi = \frac{1}{2}\bigl(1-(-1)\bigr) = 1
+          \end{gathered}$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);"><strong>Controlli:</strong> la primitiva in $x$ è $P(x)=-\frac{1}{2}\cos(x^2) \implies P(\sqrt{\pi})-P(0)=\frac{1}{2}+\frac{1}{2}=1$. Su $[0,\sqrt{\pi}]$ l'integranda è $\ge 0$ ($x\ge 0$ e $x^2\in[0,\pi]$), coerente con $I_1 &gt; 0$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Es. 2 del PDF (p. 13) — $\int_{1/\pi}^{2/\pi}\frac{1}{x^2}\cos\!\bigl(\frac{1}{x}\bigr)\,dx$</h2>
+        <div class="prose">
+          <p>Dominio: $[1/\pi, 2/\pi]\subset(0,+\infty)$ (nessuna singolarità!). Usiamo la variabile $\xi = 1/x$ del PDF: $d\xi = -\frac{1}{x^2}\,dx \implies \frac{1}{x^2}\,dx = -d\xi$, e gli estremi si invertono ($1/\pi \mapsto \pi$, $2/\pi \mapsto \pi/2$).</p>
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="dbl-svg" viewBox="0 0 880 124" role="img" aria-label="Schema del doppio segno meno: differenziale negativo e inversione degli estremi da pi a pi mezzi"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Due segni distinti si compensano: il $-$ del differenziale $-d\xi$ e l'inversione degli estremi $\pi \to \pi/2$ producono $+\int_{\pi/2}^\pi \cos\xi\,d\xi = [\sin\xi]_{\pi/2}^\pi = 0 - 1 = -1$.</figcaption>
+        </figure>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);"><strong>Verifica:</strong> con $P(x)=-\sin(1/x)$, $P(2/\pi)-P(1/\pi) = -1+0=-1$. Inoltre per $x\in[1/\pi,2/\pi]$ si ha $1/x\in[\pi/2,\pi]$, dove $\cos\le 0$ e $1/x^2&gt;0$: il risultato deve essere negativo!</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Cinque schemi ricorrenti (con $u = g(x)$)</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Schema</th><th>Primitiva ($+C$)</th><th>Esempio rapido</th></tr></thead>
+            <tbody>
+              <tr><td>$\int (g(x))^\alpha g'(x)\,dx$ ($\alpha\neq -1$)</td><td>$\frac{(g(x))^{\alpha+1}}{\alpha+1}$</td><td>$\int_0^1(5x+7)^{-1/2}\,dx = \frac{2}{5}(2\sqrt{3}-\sqrt{7})$</td></tr>
+              <tr><td>$\int \frac{g'(x)}{g(x)}\,dx$ ($g\neq 0$)</td><td>$\log|g(x)|$</td><td>$\int\frac{2x}{1+x^2}\,dx = \log(1+x^2)+C$</td></tr>
+              <tr><td>$\int e^{g(x)}g'(x)\,dx$</td><td>$e^{g(x)}$</td><td>$\int 3e^{3x}\,dx = e^{3x}+C$</td></tr>
+              <tr><td>$\int \sin/\cos(g(x))\,g'(x)\,dx$</td><td>$-\cos(g(x))$ / $\sin(g(x))$</td><td>Es. 1 ($+1$) ed Es. 2 ($-1$) di p. 13</td></tr>
+              <tr><td>$\int \frac{g'(x)}{1+(g(x))^2}\,dx$</td><td>$\arctan(g(x))$</td><td>$\int\frac{3}{1+9x^2}\,dx = \arctan(3x)+C$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori frequenti e 5 esercizi svolti</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="okno-svg" viewBox="0 0 880 112" role="img" aria-label="Confronto rapido tra sostituzione valida con derivata interna presente e sostituzione non diretta senza derivata interna"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Controlla sempre che il differenziale $du=g'(x)\,dx$ permetta di riscrivere <em>tutta</em> l'integranda nella nuova variabile.</figcaption>
+        </figure>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>1 · $\int 4x(1+x^2)^3\,dx$</span><span class="chip ok">$\frac{(1+x^2)^4}{2}+C$</span></h3>
+            <p>$u=1+x^2, du=2x\,dx \implies 2\int u^3\,du = \frac{u^4}{2}+C = \frac{(1+x^2)^4}{2}+C$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>2 · $\int_0^1 2xe^{x^2}\,dx$</span><span class="chip ok">$e-1$</span></h3>
+            <p>$u=x^2, du=2x\,dx$, $[0,1]\mapsto[0,1] \implies \int_0^1 e^u\,du =$ <span style="white-space:nowrap;">$e-1$.</span></p>
+          </div>
+          <div class="def-card">
+            <h3><span>3 · $\int_0^2\frac{2x}{1+x^2}\,dx$</span><span class="chip ok">$\log 5$</span></h3>
+            <p>$u=1+x^2, du=2x\,dx$, $[0,2]\mapsto[1,5] \implies [\log u]_1^5 = \log 5$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>4–5 · Decrescente &amp; $\arctan$</span><span class="chip accent">$\frac{3}{8}$ · $\arctan 2$</span></h3>
+            <p>• $\int_1^2 \frac{1}{x^3}\,dx$ con $u=\frac{1}{x^2}$: $-\frac{1}{2}\int_1^{1/4} du = \frac{3}{8}$.<br>
+            • $\int_0^1 \frac{2}{1+4x^2}\,dx$ con $u=2x$: $\int_0^2 \frac{du}{1+u^2} = \arctan 2$.</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Errore frequente</th><th>Correzione</th></tr></thead>
+            <tbody>
+              <tr><td>Dimenticare $g'(x)$, un coefficiente ($1/2$) o il segno ($-$)</td><td>Calcola sempre $du=g'(x)\,dx$ completo prima di sostituire</td></tr>
+              <tr><td>Mescolare variabili ($u$ con estremi in $x$) o invertire <span style="white-space:nowrap;">senza $-$</span></td><td>Estremi trasformati $g(p),g(q)$ per $u$; $\int_\beta^\alpha = -\int_\alpha^\beta$</td></tr>
+              <tr><td>Non tornare a $x$ negli indefiniti o ignorare singolarità</td><td>Esprimi sempre la risposta finale in $x$ ($+C$) e controlla il dominio</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Formula chiave:</strong> $\int_p^q f(g(x))g'(x)\,dx = \int_{g(p)}^{g(q)} f(u)\,du$ (catena al contrario + Newton–Leibniz).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Tre elementi:</strong> trasforma funzione composta $f(u)$, differenziale $du=g'(x)\,dx$ ed estremi $g(p), g(q)$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Esempi PDF (p. 13):</strong> $\int_0^{\sqrt{\pi}} x\sin(x^2)\,dx = 1$ ($u=x^2$); $\int_{1/\pi}^{2/\pi}\frac{1}{x^2}\cos(1/x)\,dx = -1$ ($\xi=1/x$).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Verifica:</strong> deriva la primitiva in $x$ e controlla il segno del risultato sull'intervallo.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 08.4 — Integrazione delle funzioni razionali: divisione tra polinomi e fratti semplici (pp. 14–26).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/08-3.js"></script>
+</body>
+</html>

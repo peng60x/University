@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09.2 Derivate di funzioni composte, potenze a esponente variabile e monotonia — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I (Esercitazione 13–20 novembre, pp. 1–5): regola della catena, logaritmi di quozienti e radicali, dominio vs derivabilità, potenze g(x)^h(x), torre x^(x^x) e corollario di monotonia da Lagrange.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      overflow-x: auto;
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.83rem; color: var(--text-dim); line-height: 1.48; margin: 0; }
+    .def-card .math-line {
+      font-size: 0.83rem;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.75rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 5px 6px;
+      white-space: normal;
+      line-height: 1.36;
+      vertical-align: top;
+    }
+    .compact-table th { font-size: 0.68rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.84rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+    .step-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.85rem;
+      line-height: 1.56;
+      color: var(--text);
+    }
+    .step-list li + li { margin-top: 4px; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/09.2" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Dominio e regole</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 1–2 · Logaritmi</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 3 · Radicali</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Formula $g(x)^{h(x)}$</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 4–5 · Potenze</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 6 · Torre $x^{x^x}$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Monotonia (Lagrange)</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori e verifica</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 09 · Esercitazioni</span><span class="dot-sep">·</span><span>Unità 09.2 (2/5)</span><span class="dot-sep">·</span><span>A1d-2026-11-13_20.pdf, pp. 1–5</span></p>
+        <h1>Derivate composte, potenze variabili e monotonia</h1>
+        <p class="lead">Seconda unità di esercitazione: scomponiamo derivate con <strong>logaritmi, quozienti e radicali</strong>, riscriviamo le potenze $g(x)^{h(x)}$ come $e^{h(x)\log g(x)}$ ($\log = \ln$) e applichiamo il <strong>corollario di Lagrange</strong> per legare $f'$ alla monotonia.</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Flusso di derivazione dall'esterno verso l'interno</span>
+              <div class="ex-chips" id="chain-chips" role="group" aria-label="Scegli esercizio">
+                <button type="button" class="ex-chip is-active" data-c="es1">Es. 1 · (log(x²))³</button>
+                <button type="button" class="ex-chip" data-c="es4">Es. 4 · (x+3)^(cos x)</button>
+                <button type="button" class="ex-chip" data-c="es6">Es. 6 · x^(x^x)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="chain-svg" viewBox="0 0 880 212" role="img" aria-label="Diagramma interattivo della regola della catena per gli esercizi 1, 4 e 6"></svg>
+            </div>
+            <div class="verdict-bar" id="chain-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Ogni operazione composta si deriva dall'esterno verso l'interno; se sia base sia esponente dipendono da $x$, passiamo prima da $e^{h(x)\log g(x)}$ ($g(x)&gt;0$).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Dominio, derivabilità e regole di base (p. 1)</h2>
+        <div class="prose">
+          <p>Scrivere $\frac{d}{dx}f(x)$ significa definire $f$ sul suo dominio naturale $D_f$ e calcolare $f'(x_0)=\lim_{h\to 0}\frac{f(x_0+h)-f(x_0)}{h}$ dove il limite esiste finito. Vanno sempre distinti <strong>dominio di definizione</strong> ($D_f$) e <strong>insieme di derivabilità</strong> ($D_{f'}\subseteq D_f$): per esempio $\sqrt[3]{x}$ è definita su $\mathbb{R}$, ma in $x=0$ si ha $\frac{\sqrt[3]{h}}{h}=\frac{1}{\sqrt[3]{h^2}}\to+\infty$, quindi non è derivabile.</p>
+          <p>Convenzioni: $\log x = \ln x$; angoli in radianti; per potenze con esponente variabile $A^B=e^{B\log A}$ con $A&gt;0, B\in\mathbb{R}$ (basi negative ammettono solo casi isolati, non un intervallo reale generale).</p>
+        </div>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Funzione</th><th>Derivata</th><th>Condizione</th></tr></thead>
+              <tbody>
+                <tr><td>$c,\; x,\; x^n$</td><td>$0,\; 1,\; nx^{n-1}$</td><td>$n\in\mathbb{Z}_{&gt;0}$: $\mathbb{R}$</td></tr>
+                <tr><td>$\log x,\; e^x$</td><td>$1/x,\; e^x$</td><td>$x&gt;0$ / $\mathbb{R}$</td></tr>
+                <tr><td>$\sin x,\; \cos x$</td><td>$\cos x,\; -\sin x$</td><td>Tutto $\mathbb{R}$</td></tr>
+                <tr><td>$\sqrt{x},\; \sqrt[3]{x}$</td><td>$\tfrac{1}{2\sqrt{x}},\; \tfrac{1}{3\sqrt[3]{x^2}}$</td><td>$x&gt;0$ / $x\ne 0$</td></tr>
+                <tr><td>$1/x$</td><td>$-1/x^2$</td><td>$x\ne 0$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Regola generale</th><th>Formula</th></tr></thead>
+              <tbody>
+                <tr><td>Linearità</td><td>$(af+bg)' = af'+bg'$</td></tr>
+                <tr><td>Prodotto (2)</td><td>$(fg)' = f'g+fg'$</td></tr>
+                <tr><td>Prodotto (3)</td><td>$(fgh)' = f'gh+fg'h+fgh'$</td></tr>
+                <tr><td>Quoziente ($g\ne 0$)</td><td>$(f/g)' = \tfrac{f'g-fg'}{g^2}$</td></tr>
+                <tr><td>Catena</td><td>$(F(g))' = F'(g)\,g'$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);">Corollari diretti della catena: $(\log g)'=\tfrac{g'}{g}$ ($g&gt;0$), $(e^g)'=e^g g'$, $(g^n)'=ng^{n-1}g'$, $(F(G(H)))'=F'(G(H))G'(H)H'$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Es. 1 e Es. 2 (p. 1) — Logaritmi composti</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. 1 · $\bigl(\log(x^2)\bigr)^3$</span><span class="chip ok">$x\ne 0$</span></h3>
+            <p><strong>Dominio:</strong> $x^2&gt;0 \iff D_f=(-\infty,0)\cup(0,+\infty)$, derivabile ovunque in $D_f$.<br>
+            Catena: $x \to x^2 \to \log(x^2) \to u^3$.</p>
+            <div class="math-line">
+              $$f'(x) = 3(\log(x^2))^2\cdot\frac{2x}{x^2} = \frac{6(\log(x^2))^2}{x}$$
+            </div>
+            <p><strong>Controllo:</strong> poiché $\log(x^2)=2\log|x|$ su tutto $D_f$ (non $2\log x$, che vale solo per $x&gt;0$!), $f(x)=8(\log|x|)^3 \implies f'(x)=\frac{24(\log|x|)^2}{x}=\frac{6(\log(x^2))^2}{x}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. 2 · $\log\!\left(\frac{\sin x}{x}\right)$</span><span class="chip accent">Pari</span></h3>
+            <p><strong>Dominio:</strong> $x\ne 0$ e $\frac{\sin x}{x}&gt;0$ ($\sin x$ e $x$ concordi). Per parità:</p>
+            <div class="math-line">
+              $$\begin{gathered}
+              D_f = \bigcup_{k=0}^{+\infty}\bigl[(2k\pi,(2k+1)\pi) \\
+              \cup\; (-(2k+1)\pi,-2k\pi)\bigr]
+              \end{gathered}$$
+            </div>
+            <p>Primi tratti: $(-3\pi,-2\pi),(-\pi,0),(0,\pi),(2\pi,3\pi)$.</p>
+            <div class="math-line">
+              $$f'(x) = \frac{x}{\sin x}\cdot\frac{x\cos x-\sin x}{x^2} = \frac{x\cos x-\sin x}{x\sin x} = \cot x - \frac{1}{x}$$
+            </div>
+            <p><strong>Alternativa:</strong> $\log|\sin x|-\log|x|$ (valori assoluti obbligatori dove $x,\sin x&lt;0$). In $x=0$ il limite è $\log 1=0$, ma $0\notin D_f$ (il prolungamento continuo è un'altra funzione).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Es. 3 (p. 2) — Logaritmo di una somma di radicali</h2>
+        <div class="prose">
+          <p>Studiamo $f(x)=\log\bigl(A(x)+B(x)\bigr)$ con $A(x)=\sqrt{x^2+1}$ (sempre $\ge 1$, derivabile su $\mathbb{R}$) e $B(x)=\sqrt[3]{x^3-6x}$ (definita su $\mathbb{R}$, ma non derivabile dove il radicando ha zeri semplici). Il logaritmo impone $A(x)+B(x)&gt;0$, cioè $6x-x^3 &lt; (x^2+1)^{3/2}$:</p>
+          <p style="font-size:0.84rem;color:var(--text-dim);">• <strong>Caso A ($x\le 0$) e Caso B ($x\ge\sqrt{6}$):</strong> per $-\sqrt{6}\le x\le 0$ o $x\ge\sqrt{6}$ si ha $x(6-x^2)\le 0 &lt; (x^2+1)^{3/2}$; per $x&lt;-\sqrt{6}$ posto $r=-x&gt;0$ vale $r^3-6r &lt; r^3 &lt; (r^2+1)^{3/2}$. Tutto verificato.<br>
+          • <strong>Caso C ($0&lt;x&lt;\sqrt{6}$):</strong> entrambi i membri sono positivi; elevando al quadrato si ottiene $x^2(6-x^2)^2&lt;(x^2+1)^3 \iff 15x^4-33x^2+1&gt;0$. Con $y=x^2$, le radici sono $y_\pm=\frac{33\pm\sqrt{1029}}{30}=\frac{33\pm 7\sqrt{21}}{30}\in(0,6)$. Quindi $r_-=\sqrt{y_-}\approx 0{,}1753$ e $r_+=\sqrt{y_+}\approx 1{,}4728$ delimitano il «buco» escluso: <strong>$D_f=(-\infty,r_-)\cup(r_+,+\infty)$</strong>.</p>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="es3-svg" viewBox="0 0 880 218" role="img" aria-label="Grafico di g(x) = sqrt(x^2+1) + cbrt(x^3-6x) che mostra il buco tra r- e r+ dove il logaritmo non esiste e i tre punti a tangente verticale"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Argomento $g(x)=\sqrt{x^2+1}+\sqrt[3]{x^3-6x}$: nell'intervallo $[r_-, r_+]$ si ha $g(x)\le 0$ (escluso da $D_f$). In $x=-\sqrt{6},\,0,\,\sqrt{6}$ il logaritmo è definito ($g&gt;0$), ma $B'(x)$ diverge: <strong>$D_{f'}=D_f\setminus\{-\sqrt{6},0,\sqrt{6}\}$</strong>.</figcaption>
+        </figure>
+
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          A'(x) = \frac{2x}{2\sqrt{x^2+1}} = \frac{x}{\sqrt{x^2+1}}, \qquad
+          B'(x) = \frac{3x^2-6}{3\sqrt[3]{(x^3-6x)^2}} \\[4pt]
+          f'(x) = \frac{\dfrac{x}{\sqrt{x^2+1}} + \dfrac{3x^2-6}{3\sqrt[3]{(x^3-6x)^2}}}{\sqrt{x^2+1}+\sqrt[3]{x^3-6x}}, \quad x\in D_f\setminus\{-\sqrt{6},0,\sqrt{6}\}
+          \end{gathered}$$
+        </div>
+
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Perché non c'è cancellazione nei punti $x_0\in\{-\sqrt{6},0,\sqrt{6}\}$</strong>
+          Con $q(x)=x^3-6x$ si ha $q'(0)=-6\ne 0$ e $q'(\pm\sqrt{6})=12\ne 0$ (radici semplici). Vicino a $x_0$, $\frac{\sqrt[3]{q(x_0+h)}-\sqrt[3]{q(x_0)}}{h}=\frac{\sqrt[3]{q'(x_0)+o(1)}}{|h|^{2/3}}$ diverge ($-\infty$ in $0$, $+\infty$ in $\pm\sqrt{6}$). Né $A'(x_0)$ (finita) né $\frac{1}{\sqrt{x_0^2+1}}&gt;0$ possono annullare tale divergenza. (Nota: $(z^3)'=3z^2z'=1 \implies (\sqrt[3]{t})'=\frac{1}{3\sqrt[3]{t^2}}$ vale anche per $t&lt;0$.)
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Potenze con base ed esponente variabili (p. 3)</h2>
+        <div class="prose">
+          <p>Quando in $f(x)=g(x)^{h(x)}$ dipendono da $x$ sia la base sia l'esponente, non valgono né la regola delle potenze né quella dell'esponenziale a base fissa. Su $g(x)&gt;0$ riscriviamo $f(x)=e^{h(x)\log g(x)}=e^{w(x)}$ e applichiamo catena e prodotto:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          w'(x) = h'(x)\log g(x) + h(x)\frac{g'(x)}{g(x)} \\[4pt]
+          \frac{d}{dx}\bigl(g(x)^{h(x)}\bigr) = g(x)^{h(x)}\!\left[h'(x)\log g(x) + h(x)\frac{g'(x)}{g(x)}\right], \quad g(x)&gt;0
+          \end{gathered}$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Ruolo dei due termini</span><span class="chip accent">Somma obbligatoria</span></h3>
+            <p><strong>$h'(x)\log g(x)$</strong>: variazione dell'esponente.<br>
+            <strong>$h(x)\frac{g'(x)}{g(x)}$</strong>: variazione della base.<br>
+            Casi particolari: $h=n$ costante ($h'=0$) ridà $ng^{n-1}g'$; $g=a&gt;0$ costante ($g'=0$) ridà $a^h(\log a)h'$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Derivazione logaritmica</span><span class="chip ok">Equivalente</span></h3>
+            <p>Essendo $f(x)&gt;0$, prendiamo il logaritmo: $\log f(x)=h(x)\log g(x)$. Derivando:
+            $$\frac{f'(x)}{f(x)} = h'(x)\log g(x)+h(x)\frac{g'(x)}{g(x)}$$
+            e moltiplicando per $f(x)$ ritroviamo la stessa formula.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Es. 4 e Es. 5 (p. 3) — Base ed esponente variabili</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. 4 · $(x+3)^{\cos x}$</span><span class="chip ok">$x&gt;-3$</span></h3>
+            <p><strong>Dominio:</strong> $x+3&gt;0 \implies D_f=(-3,+\infty)$.<br>
+            Riscriviamo $e^{\cos x\,\log(x+3)}$ e deriviamo il prodotto nell'esponente:</p>
+            <div class="math-line">
+              $$\bigl(\cos x\log(x+3)\bigr)' = -\sin x\log(x+3) + \frac{\cos x}{x+3}$$
+              $$f'(x) = (x+3)^{\cos x}\!\left(-\sin x\log(x+3)+\frac{\cos x}{x+3}\right)$$
+            </div>
+            <p>Coincide con la formula generale per $g=x+3$ ($g'=1$) e $h=\cos x$ ($h'=-\sin x$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. 5 · $(x^{\sin x})^x$</span><span class="chip ok">$x&gt;0$</span></h3>
+            <p><strong>Dominio:</strong> $x&gt;0$. Usiamo $(A^B)^C = e^{C\log(A^B)} = e^{CB\log A} = A^{BC}$, quindi $f(x)=x^{x\sin x}=e^{x\sin x\log x}$. Prodotto triplo nell'esponente:</p>
+            <div class="math-line">
+              $$(x\sin x\log x)' = \sin x\log x + x\cos x\log x + \sin x$$
+              $$f'(x) = x^{x\sin x}\!\left[(\sin x+x\cos x)\log x+\sin x\right]$$
+            </div>
+            <p>Verifica diretta: con $g=x$, $h=x\sin x$, $h'=\sin x+x\cos x$ e $h\frac{g'}{g}=\sin x$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Es. 6 (p. 4) — La torre di potenze $x^{x^x}$</h2>
+        <div class="prose">
+          <p>Il PDF avvia il calcolo e lo lascia da completare. Una torre senza parentesi si legge <strong>da destra verso sinistra</strong>: $x^{x^x}=x^{(x^x)}$, diversa da $(x^x)^x=x^{x^2}$. Per esempio, per $x=3$: $3^{3^3}=3^{27} \gg 3^9=(3^3)^3$. Su $x&gt;0$ scriviamo $x^{x^x}=e^{x^x\log x}$ e usiamo prima il mattone fondamentale $(x^x)'=(e^{x\log x})'=x^x(\log x+1)$:</p>
+        </div>
+
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="tower-svg" viewBox="0 0 880 156" role="img" aria-label="Confronto strutturale tra x elevato a x elevato a x e la potenza di potenza (x alla x) alla x"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Associatività a destra vs sinistra: la posizione delle parentesi cambia l'esponente ($x^x$ contro $x^2$) e quindi tutta la derivata.</figcaption>
+        </figure>
+
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          (x^x\log x)' = x^x(\log x+1)\log x + \frac{x^x}{x} = x^x\!\left((\log x)^2+\log x+\tfrac{1}{x}\right) \\[4pt]
+          \bigl(x^{x^x}\bigr)' = x^{x^x}\,x^x\!\left((\log x)^2+\log x+\frac{1}{x}\right), \qquad x&gt;0
+          \end{gathered}$$
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Es.</th><th>Funzione</th><th>Derivata (su $D_{f'}$)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1</strong></td><td>$(\log(x^2))^3$</td><td>$6(\log(x^2))^2 / x$ ($x\ne 0$)</td></tr>
+              <tr><td><strong>2</strong></td><td>$\log(\sin x/x)$</td><td>$(x\cos x-\sin x)/(x\sin x) = \cot x - 1/x$</td></tr>
+              <tr><td><strong>3</strong></td><td>$\log(\sqrt{x^2+1}+\sqrt[3]{x^3-6x})$</td><td>$\bigl(\tfrac{x}{\sqrt{x^2+1}}+\tfrac{3x^2-6}{3\sqrt[3]{(x^3-6x)^2}}\bigr)/\bigl(\sqrt{x^2+1}+\sqrt[3]{x^3-6x}\bigr)$</td></tr>
+              <tr><td><strong>4</strong></td><td>$(x+3)^{\cos x}$</td><td>$(x+3)^{\cos x}\bigl(-\sin x\log(x+3)+\tfrac{\cos x}{x+3}\bigr)$ ($x&gt;-3$)</td></tr>
+              <tr><td><strong>5</strong></td><td>$(x^{\sin x})^x$</td><td>$x^{x\sin x}\bigl[(\sin x+x\cos x)\log x+\sin x\bigr]$ ($x&gt;0$)</td></tr>
+              <tr><td><strong>6</strong></td><td>$x^{x^x}$</td><td>$x^{x^x}x^x\bigl((\log x)^2+\log x+1/x\bigr)$ ($x&gt;0$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Derivata e monotonia: corollario di Lagrange (p. 5)</h2>
+        <div class="prose">
+          <p>Sia <strong>$I$ un intervallo</strong>, $f$ continua su $I$ e derivabile nei punti interni. Per due punti qualsiasi $x_1,x_2\in I$ con $x_1&lt;x_2$, poiché $[x_1,x_2]\subseteq I$, per il <strong>teorema di Lagrange</strong> esiste $c\in(x_1,x_2)$ tale che $f(x_2)-f(x_1)=f'(c)(x_2-x_1)$. Poiché $x_2-x_1&gt;0$, il segno della variazione di $f$ coincide col segno di $f'(c)$:</p>
+        </div>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Ipotesi ($I$ interno)</th><th>Conclusione su $I$</th><th>$\forall x_1&lt;x_2$</th></tr></thead>
+              <tbody>
+                <tr><td>$f'(x)=0$</td><td>Costante</td><td>$f(x_1)=f(x_2)$</td></tr>
+                <tr><td>$f'(x)\ge 0$</td><td>Non decrescente</td><td>$f(x_1)\le f(x_2)$</td></tr>
+                <tr><td>$f'(x)&gt;0$</td><td>Strett. crescente</td><td>$f(x_1)&lt;f(x_2)$</td></tr>
+                <tr><td>$f'(x)\le 0$</td><td>Non crescente</td><td>$f(x_1)\ge f(x_2)$</td></tr>
+                <tr><td>$f'(x)&lt;0$</td><td>Strett. decresc.</td><td>$f(x_1)&gt;f(x_2)$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Segno $f'$ a sx → dx di $x_0$</th><th>Natura di $x_0$</th></tr></thead>
+              <tbody>
+                <tr><td>$+ \;\to\; -$</td><td><strong>Massimo locale</strong></td></tr>
+                <tr><td>$- \;\to\; +$</td><td><strong>Minimo locale</strong></td></tr>
+                <tr><td>$+ \;\to\; +$</td><td>Nessun estremo locale</td></tr>
+                <tr><td>$- \;\to\; -$</td><td>Nessun estremo locale</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="mono-svg" viewBox="0 0 880 198" role="img" aria-label="Tre mini grafici su monotonia e derivata: controesempio 1/x, flesso orizzontale x^3 e parabola x^2-4x+1"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>(a) $1/x$ ha $f'&lt;0$ ovunque ma $f(-1)&lt;f(1)$: il dominio non è un intervallo! (b) $x^3$ cresce strettamente benché $f'(0)=0$. (c) In $x^2-4x+1$, $f'=2x-4$ cambia segno da $-$ a $+$ in $x=2$ (minimo globale $-3$).</figcaption>
+        </figure>
+
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);"><strong>Altri esempi (§12):</strong> per $f(x)=x^2$, $f'=2x$ dà decrescenza su $(-\infty,0)$, crescita su $(0,+\infty)$, minimo globale $f(0)=0$. Per $\log x$ ($x&gt;0$), $f'=1/x&gt;0$ dà crescita stretta su $(0,+\infty)$. Per Es. 1, $f'=\frac{6(\log(x^2))^2}{x}$ è $\le 0$ su $(-\infty,0)$ e $\ge 0$ su $(0,+\infty)$ (annullandosi solo in $\pm 1$, che non sono estremi): usando $8(\log|x|)^3$ si vede che la monotonia è in realtà <em>stretta</em> su ciascuno dei due intervalli separatamente.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori frequenti (§13) e 5 esercizi extra (§14)</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Errore tipico</th><th>Correzione</th></tr></thead>
+              <tbody>
+                <tr><td>$(\log(x^2))'=1/x^2$</td><td>Manca la catena: $2x/x^2=2/x$ ($x\ne 0$)</td></tr>
+                <tr><td>Confondere $\log(x^2)$ e $(\log x)^2$</td><td>Domini diversi: $x\ne 0$ vs $x&gt;0$</td></tr>
+                <tr><td>$(f/g)'=(f'g+fg')/g^2$ o $f'/g'$</td><td>Segno meno: $(f'g-fg')/g^2$</td></tr>
+                <tr><td>$\sqrt[3]{t}$ come $\sqrt{t}$, o $A+B&gt;0$ ovvio</td><td>$\sqrt[3]{t}$ esiste su $\mathbb{R}$, non deriv. in $t=0$; verifica il segno</td></tr>
+                <tr><td>$(x^x)'=x\cdot x^{x-1}$</td><td>Esponente variabile: $x^x(\log x+1)$</td></tr>
+                <tr><td>$x^{x^x}=(x^x)^x$ o perdere 1 fattore</td><td>Leggi da destra; in $(abc)'$ somma 3 termini</td></tr>
+                <tr><td>Monotonia da 1 punto o su unioni</td><td>Controlla il segno su ogni intervallo connesso</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Esercizio extra</th><th>Risultato</th></tr></thead>
+              <tbody>
+                <tr><td>$(\log(x^2+1))^4$ ($D=\mathbb{R}$)</td><td>$\dfrac{8x(\log(x^2+1))^3}{x^2+1}$</td></tr>
+                <tr><td>$\log\!\bigl(\frac{x+1}{x+2}\bigr)$ ($x&lt;-2 \lor x&gt;-1$)</td><td>$\tfrac{1}{x+1}-\tfrac{1}{x+2}=\dfrac{1}{(x+1)(x+2)}$</td></tr>
+                <tr><td>$(x+1)^x$ ($x&gt;-1$)</td><td>$(x+1)^x\!\left(\log(x+1)+\dfrac{x}{x+1}\right)$</td></tr>
+                <tr><td>$\sqrt[3]{2x-1}$ ($x\ne 1/2$)</td><td>$\dfrac{2}{3\sqrt[3]{(2x-1)^2}}$ ($D=\mathbb{R}$)</td></tr>
+                <tr><td>Monotonia di $x^2-4x+1$</td><td>Decr. $(-\infty,2)$, cresc. $(2,+\infty)$; min $-3$ in $2$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Catena e radicali:</strong> $(F(g))'=F'(g)g'$; $(\log g)'=g'/g$ ($g&gt;0$), $(\sqrt{g})'=g'/(2\sqrt{g})$ ($g&gt;0$), $(\sqrt[3]{g})'=g'/(3\sqrt[3]{g^2})$ ($g\ne 0$).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Potenze variabili:</strong> $g^h=e^{h\log g}$ ($g&gt;0$) $\implies (g^h)'=g^h\bigl[h'\log g+h g'/g\bigr]$. Ricorda $(x^x)'=x^x(\log x+1)$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Torre di potenze:</strong> $x^{x^x}\ne(x^x)^x$. La derivata di $x^{x^x}$ è $x^{x^x}x^x((\log x)^2+\log x+1/x)$ per $x&gt;0$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Lagrange e monotonia:</strong> su un <em>intervallo</em>, $f(x_2)-f(x_1)=f'(c)(x_2-x_1)$ lega il segno di $f'$ a crescita, decrescita ed estremi.</span></div>
+        </div>
+        <div class="callout-box is-ok" style="margin-top: var(--s-3);">
+          <strong class="co-title">Metodo operativo in 6 passi</strong>
+          <ol class="step-list">
+            <li>Individua il dominio di definizione $D_f$ (e controlla i punti di non derivabilità).</li>
+            <li>Distingui le funzioni esterne da quelle interne (riscrivi esplicitamente le parentesi).</li>
+            <li>Applica le regole di derivazione nell'ordine corretto (catena, prodotto, quoziente).</li>
+            <li>Se base ed esponente variano, riscrivi come $e^{h(x)\log g(x)}$ ($g&gt;0$).</li>
+            <li>Semplifica conservando sempre le condizioni di validità.</li>
+            <li>Per la monotonia, studia il segno di $f'$ separatamente su ogni intervallo connesso di $D_f$.</li>
+          </ol>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.86rem;color:var(--text-dim);"><strong>Prossima unità (09.3):</strong> limiti mediante sviluppi di Taylor, operazioni con o-piccolo, composizioni e forme indeterminate esponenziali (4 dicembre, pp. 2–4, esercizi 2–4).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/09-2.js"></script>
+</body>
+</html>

@@ -33,7 +33,7 @@
 
       var parts = [];
       // Board border
-      parts.push('<rect x="' + (padL - 1) + '" y="' + (padT - 1) + '" width="' + (cell * N + 2) + '" height="' + (cell * N + 2) + '" fill="none" stroke="var(--border-strong)" stroke-width="1.5"/>');
+      parts.push('<rect x="' + (padL - 1) + '" y="' + (padT - 1) + '" width="' + (cell * N + 2) + '" height="' + (cell * N + 2) + '" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>');
 
       for (var y = N; y >= 1; y--) {
         var ry = padT + (N - y) * cell;
@@ -280,7 +280,7 @@
         intSub.textContent = 'impossibile dividere per dx = 0';
         fltCard.className = 'out-card is-risk';
         fltV.className = 'out-big risk-t';
-        fltV.textContent = 'DIV/0 (evitata da dx==0)';
+        fltV.textContent = '±∞ / NaN (evitata da dx==0)';
         fltSub.textContent = 'serve filtro verticale prima';
         eqCard.className = 'out-card is-ok';
         eqV.className = 'out-big ok-t';

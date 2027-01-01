@@ -37,7 +37,7 @@
       '754': { t: '-', tLbl: 'file reg.', u: 7, g: 5, o: 4, chip: 'File regolare · 754', desc: 'Esempio delle slide: -rwxr-xr-- (proprietario rwx=7, gruppo r-x=5, altri r--=4).' },
       '755d': { t: 'd', tLbl: 'directory', u: 7, g: 5, o: 5, chip: 'Directory · 755', desc: 'Posizione 1: d (directory). User: rwx (7). Group: r-x (5). Others: r-x (5).' },
       '600': { t: '-', tLbl: 'file reg.', u: 6, g: 0, o: 0, chip: 'File privato · 600', desc: 'Leggibile e scrivibile solo dal proprietario: nessun permesso per gruppo e altri.' },
-      'link': { t: 'l', tLbl: 'symlink', u: 7, g: 7, o: 7, chip: 'Link simbolico · l', desc: 'Posizione 1: l indica un collegamento simbolico verso un altro percorso.' }
+      'link': { t: 'l', tLbl: 'symlink', u: 7, g: 7, o: 7, chip: 'Link simbolico · l', desc: 'Posizione 1: l indica un collegamento simbolico. Su Linux i suoi bit rwxrwxrwx sono ignorati: l\'accesso effettivo dipende dai permessi del file di destinazione.' }
     };
 
     function render(key) {
@@ -89,14 +89,21 @@
       var isG = mode === 'g';
       var isO = mode === 'o';
 
+      var fbTitle = document.getElementById('fb-title');
+      if (fbTitle) {
+        fbTitle.textContent = mode === 'trap'
+          ? 'Simulazione accesso su ----rwxr-- (fabio : studenti)'
+          : 'Simulazione accesso su -rwxr-xr-- (fabio : studenti)';
+      }
+
       fbD1.setAttribute('class', 'flow-branch is-lit');
       fbD2.setAttribute('class', 'flow-branch ' + (isU ? 'is-dim' : 'is-lit'));
-      fbU.setAttribute('class', 'flow-branch ' + (isU ? 'is-win' : 'is-dim'));
+      fbU.setAttribute('class', 'flow-branch ' + (mode === 'trap' ? 'is-risk' : (isU ? 'is-win' : 'is-dim')));
       fbG.setAttribute('class', 'flow-branch ' + (isG ? 'is-win' : 'is-dim'));
       fbO.setAttribute('class', 'flow-branch ' + (isO ? 'is-win' : 'is-dim'));
 
-      feU.setAttribute('class', 'edge-path' + (isU ? ' is-ok' : ' is-dim'));
-      feU.setAttribute('marker-end', isU ? 'url(#ah-ok)' : 'url(#ah-main)');
+      feU.setAttribute('class', 'edge-path' + (mode === 'trap' ? ' is-risk' : (isU ? ' is-ok' : ' is-dim')));
+      feU.setAttribute('marker-end', mode === 'trap' ? 'url(#ah-risk)' : (isU ? 'url(#ah-ok)' : 'url(#ah-main)'));
       feNo1.setAttribute('class', 'edge-path' + (!isU ? ' is-hot' : ' is-dim'));
       feNo1.setAttribute('marker-end', !isU ? 'url(#ah-accent)' : 'url(#ah-main)');
       feG.setAttribute('class', 'edge-path' + (isG ? ' is-ok' : ' is-dim'));
@@ -200,9 +207,9 @@
       }).join('');
 
       var oct = String(state.u) + String(state.g) + String(state.o);
-      crOct.textContent = 'chmod ' + oct + ' main.c';
+      crOct.textContent = 'chmod ' + oct + ' programma';
       crStr.textContent = '-' + bitsToStr(state.u) + bitsToStr(state.g) + bitsToStr(state.o);
-      crSym.textContent = 'chmod u=' + bitsToSym(state.u) + ',g=' + bitsToSym(state.g) + ',o=' + bitsToSym(state.o) + ' main.c';
+      crSym.textContent = 'chmod u=' + bitsToSym(state.u) + ',g=' + bitsToSym(state.g) + ',o=' + bitsToSym(state.o) + ' programma';
 
       secNote.textContent =
         'Proprietario: ' + bitsToStr(state.u) + ' (' + bitsToCalc(state.u) + '). ' +
@@ -212,6 +219,9 @@
       if (oct === '777') {
         secChip.textContent = 'Troppo permissivo (777)';
         secChip.className = 'chip risk';
+      } else if (oct === '000') {
+        secChip.textContent = 'Nessun permesso (000)';
+        secChip.className = 'chip warn';
       } else if ((state.o & 2) !== 0) {
         secChip.textContent = 'Attenzione: scrittura per altri';
         secChip.className = 'chip warn';
@@ -327,7 +337,7 @@
         why: 'd indica una directory, - un file regolare e l un link simbolico.'
       },
       {
-        q: 'Se un file ha permessi ---rwxrwx e tu sei il proprietario (non nel gruppo), puoi leggerlo?',
+        q: 'Se un file ha permessi ----rwx--- e tu sei il proprietario (anche se appartieni al gruppo), puoi leggerlo?',
         opts: [
           'Sì, perché Linux somma i permessi di gruppo e proprietario.',
           'No, perché Linux seleziona soltanto il campo user (---) per il proprietario.',

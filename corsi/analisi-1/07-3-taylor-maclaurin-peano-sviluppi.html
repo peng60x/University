@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07.3 Polinomio di Taylor e di Maclaurin, resto di Peano e sviluppi notevoli — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: fattoriale, polinomio di Taylor e Maclaurin, unicità, resto di Peano, sviluppi notevoli di eˣ, sin x, cos x (con correzione PDF), log(1+x) e arctan x, composizione, regole sugli o-piccoli ed esercizi svolti.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.88rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.48; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .toolbar-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px var(--s-4);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.78rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 6px 6px;
+      white-space: normal;
+      line-height: 1.38;
+    }
+    .compact-table th { font-size: 0.70rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.85rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/07.3" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Tangente e fattoriale</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Taylor e Maclaurin</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Esempio $e^x$ ord. 7</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Resto di Peano</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>$e^x$, $\sin x$, $\cos x$</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>$\log(1+x)$ e $\arctan x$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Composizione e regole</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Esercizi svolti</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 07</span><span class="dot-sep">·</span><span>Unità 07.3</span><span class="dot-sep">·</span><span>07. Derivate successive.pdf, pp. 10–12</span></p>
+        <h1>Polinomio di Taylor e di Maclaurin, resto di Peano e sviluppi notevoli</h1>
+        <p class="lead">Estendendo la retta tangente alle <strong>derivate successive</strong>, approssimiamo localmente una funzione con un <strong>polinomio</strong> $P_n$ e un errore <strong>$o\bigl((x-x_0)^n\bigr)$</strong> ($\log = \ln$).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Approssimazione di Maclaurin $P_n(x)$ vicino a $0$</span>
+              <div class="ex-chips" id="tay-fn-chips" role="group" aria-label="Scegli funzione">
+                <button type="button" class="ex-chip is-active" data-fn="exp">eˣ</button>
+                <button type="button" class="ex-chip" data-fn="sin">sin x</button>
+                <button type="button" class="ex-chip" data-fn="cos">cos x</button>
+                <button type="button" class="ex-chip" data-fn="log">log(1+x)</button>
+                <button type="button" class="ex-chip" data-fn="atan">arctan x</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="tay-svg" viewBox="0 0 880 246" role="img" aria-label="Confronto interattivo tra funzione e polinomio di Maclaurin al variare dell'ordine"></svg>
+            </div>
+            <div class="toolbar-sub">
+              <span>Ordine $n$:</span>
+              <div class="ex-chips" id="tay-ord-chips" role="group" aria-label="Scegli ordine">
+                <button type="button" class="ex-chip" data-n="1">n = 1</button>
+                <button type="button" class="ex-chip is-active" data-n="3">n = 3</button>
+                <button type="button" class="ex-chip" data-n="5">n = 5</button>
+                <button type="button" class="ex-chip" data-n="7">n = 7</button>
+              </div>
+            </div>
+            <div class="verdict-bar" id="tay-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Aumentando l'ordine $n$, il polinomio di Maclaurin aderisce alla funzione su un intorno sempre più ampio di $0$ (miglioramento asintotico locale, non garantito ovunque).</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Dalla retta tangente al fattoriale (p. 10)</h2>
+        <div class="prose">
+          <p>Dalla derivabilità in $x_0$ interno a $I$ scriviamo $\frac{f(x)-f(x_0)}{x-x_0} = f'(x_0)+\varepsilon(x)$ con $\varepsilon(x)\to 0$. Moltiplicando per $x-x_0$ otteniamo la <strong>formula di Taylor di primo ordine</strong>: $f(x) = f(x_0)+f'(x_0)(x-x_0)+o(x-x_0)$ per $x\to x_0$. L'errore $R_1(x)=f(x)-T_1(x)$ soddisfa $|R_1(x)|/|x-x_0|\to 0$ (diventa trascurabile persino rispetto alla distanza orizzontale!).</p>
+        </div>
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="err1-svg" viewBox="0 0 880 198" role="img" aria-label="Schema geometrico dell'errore verticale R1 tra funzione e retta tangente rispetto alla distanza orizzontale"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Schema di p. 10: per $e^x$ in $0$, a $x=0{,}1$ la tangente $T_1=1+x$ dà $1{,}1$ (errore $\approx 0{,}00517$), mentre $T_2=1+x+x^2/2$ dà $1{,}105$ (errore $\approx 0{,}000171$). Il miglioramento garantito è asintotico.</figcaption>
+        </figure>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Definizione di fattoriale</span><span class="chip accent">$0! = 1$</span></h3>
+            <p>$n! = 1\cdot 2\cdots n$ per $n &gt; 0$ (e $0!=1$). Vale la ricorsione $n! = n(n-1)!$ (es. $7! = 7\cdot 6! = 5040$).<br><strong>Perché compare in Taylor?</strong> Derivando $k$ volte $a_k(x-x_0)^k$ esce $k!\,a_k$: dividere per $k!$ compensa esattamente questo fattore affinché $P_n^{(k)}(x_0) = f^{(k)}(x_0)$.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>$n$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th></tr></thead>
+              <tbody>
+                <tr><td><strong>$n!$</strong></td><td>$1$</td><td>$1$</td><td>$2$</td><td>$6$</td><td>$24$</td><td>$120$</td><td>$720$</td><td>$5040$</td><td>$40320$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Polinomio di Taylor e di Maclaurin (p. 11)</h2>
+        <div class="prose">
+          <p>Per $f : I \to \mathbb{R}$ derivabile $n$ volte e $x_0$ interno a $I$ (con $f^{(0)} = f$), il <strong>polinomio di Taylor</strong> di centro $x_0$ e ordine $n$ — che diventa <strong>polinomio di Maclaurin</strong> quando $x_0 = 0$ — è:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$P_n(x) = \sum_{j=0}^{n}\frac{f^{(j)}(x_0)}{j!}(x-x_0)^j = f(x_0) + f'(x_0)(x-x_0) + \frac{f''(x_0)}{2!}(x-x_0)^2 + \cdots + \frac{f^{(n)}(x_0)}{n!}(x-x_0)^n$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Unicità e primi ordini</span><span class="chip ok">$P_n^{(k)}(x_0)=f^{(k)}(x_0)$</span></h3>
+            <p>Scrivendo $Q(x)=\sum_{k=0}^n a_k(x-x_0)^k$, dopo $k$ derivazioni in $x_0$ resta solo $k!\,a_k$, quindi $a_k = f^{(k)}(x_0)/k!$ è <strong>unico</strong>. I primi ordini sono $P_0=f(x_0)$, $P_1=T_1$, $P_2=P_1+\frac{f''(x_0)}{2}(x-x_0)^2$, $P_3=P_2+\frac{f'''(x_0)}{6}(x-x_0)^3$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Ordine vs grado e centro $x_0$</span><span class="chip accent">Centro $x_0 = 2$</span></h3>
+            <p>Il grado di $P_n$ è <em>al massimo</em> $n$ (es. $\cos x$ ha $P_3(x)=1-x^2/2$: ordine $3$, grado $2$). Se $x_0=2$ servono potenze di $(x-2)$: per $f(x)=x^3$ ($f=8, f'=12, f''=12, f'''=6$ in $2$), $P_3(x)=8+12(x-2)+6(x-2)^2+(x-2)^3 = x^3$ esattamente.</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Confronto</th><th>Taylor (generale)</th><th>Maclaurin (caso particolare)</th></tr></thead>
+            <tbody>
+              <tr><td>Centro e potenze</td><td>$x_0$ generico · potenze di $(x-x_0)$</td><td>$x_0 = 0$ · potenze di $x$</td></tr>
+              <tr><td>Derivate e limite</td><td>$f^{(j)}(x_0)$ · approssimazione per $x \to x_0$</td><td>$f^{(j)}(0)$ · approssimazione per $x \to 0$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Esempio del PDF: $e^x$ di ordine 7 (p. 11)</h2>
+        <div class="prose">
+          <p>Poiché $f^{(j)}(x) = e^x \implies f^{(j)}(0)=1$ per ogni $j \ge 0$ (e nel PDF $7!=7\cdot 720 = 5040$), lo sviluppo in $0$ è:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$P_7(x) = 1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \frac{x^4}{24} + \frac{x^5}{120} + \frac{x^6}{720} + \frac{x^7}{5040}$$
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="exp-err-svg" viewBox="0 0 880 186" role="img" aria-label="Grafico in scala logaritmica della riduzione dell'errore di e alla 0.1 al crescere dell'ordine"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Errore assoluto $|e^{0.1}-P_n(0.1)|$ in scala logaritmica (valore esatto $\approx 1{,}105170918075648$). Con centro generico $x_0$: $P_n(x)=e^{x_0}\sum_{j=0}^n \frac{(x-x_0)^j}{j!}$ (es. in $x_0=1$ si usa $(x-1)^j$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Teorema di Taylor con resto di Peano (p. 12)</h2>
+        <div class="prose">
+          <p>Sia $f : I \to \mathbb{R}$ derivabile $n$ volte ($n\ge 1$) e $x_0$ interno a $I$. Non occorre né l'esistenza di $f^{(n+1)}$ né la continuità di $f^{(n)}$ (dimostrazione nell'unità 07.5 dopo de l'Hôpital):</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$f(x) = P_n(x) + o\bigl((x-x_0)^n\bigr), \qquad\text{cioè}\qquad \lim_{x\to x_0}\frac{f(x)-P_n(x)}{(x-x_0)^n} = 0$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Termine ($x\to 0$)</th><th>È $o(x^3)$?</th><th>Motivo</th></tr></thead>
+              <tbody>
+                <tr><td>$x^4$, $7x^5$</td><td><strong>Sì</strong></td><td>Rapporto $x, 7x^2 \to 0$</td></tr>
+                <tr><td>$x^3\sin x$</td><td><strong>Sì</strong></td><td>Rapporto $\sin x \to 0$</td></tr>
+                <tr><td>$x^3$, $2x^3$</td><td>No</td><td>Rapporto $= 1, 2 \neq 0$</td></tr>
+                <tr><td>$x^2$</td><td>No</td><td>Rapporto $1/x \not\to 0$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout-box is-info">
+            <strong class="co-title">Che cosa NON dice il resto di Peano</strong>
+            Il resto di Peano è una garanzia <em>asintotica</em> ($\forall \varepsilon&gt;0\;\exists\delta&gt;0$ tale che $|R_n(x)|\le\varepsilon|x-x_0|^n$), ma <strong>non</strong> fornisce un valore esplicito di $\delta$ o una stima numerica puntuale. Inoltre distingui: <em>polinomio</em> ($P_n$ finito), <em>sviluppo</em> ($P_n+o(\cdot)$) e <em>serie di Taylor</em> (somma infinita, non necessaria qui).
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Sviluppi notevoli: $e^x$, $\sin x$ e $\cos x$ (p. 12)</h2>
+        <div class="formula-box">
+          $$\begin{gathered}
+          e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \frac{x^5}{5!} + o(x^5) \\
+          \sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + o(x^7) \\
+          \cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \frac{x^6}{6!} + \frac{x^8}{8!} + o(x^8)
+          \end{gathered}$$
+        </div>
+        <div class="callout-box is-risk" style="margin-top: var(--s-3);">
+          <strong class="co-title">Correzione di due refusi del PDF (p. 12) — $\cos x$</strong>
+          Negli appunti manoscritti lo sviluppo del coseno appare come $1-\frac{x^2}{2}+\frac{x^4}{4!}-\frac{x^8}{8!}+o(x^8)$. Ci sono <strong>due errori</strong>: manca il termine <strong>$-\frac{x^6}{6!}$</strong> (non assorbibile in $o(x^8)$!) e il termine <strong>$+\frac{x^8}{8!}$</strong> deve avere segno <strong>positivo</strong>, poiché dal ciclo mod $4$ risulta $f^{(6)}(0)=-1$ e $f^{(8)}(0)=+1$.
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p><strong>Forme brevi utili nei limiti ($x\to 0$, radianti):</strong> $e^x-1 = x+o(x)\sim x$; $e^x-1-x = \frac{x^2}{2}+o(x^2)\sim \frac{x^2}{2}$; $\sin x = x+o(x^2)$ (poiché il coeff. di $x^2$ è $0$) o $x-\frac{x^3}{6}+o(x^3)$; $1-\cos x = \frac{x^2}{2}+o(x^2)\sim \frac{x^2}{2}$. Le formule generali sono $\sum_{k=0}^m \frac{(-1)^k x^{2k+1}}{(2k+1)!}+o(x^{2m+1})$ per $\sin x$ e $\sum_{k=0}^m \frac{(-1)^k x^{2k}}{(2k)!}+o(x^{2m})$ per $\cos x$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Sviluppi notevoli: $\log(1+x)$ e $\arctan x$ (p. 12)</h2>
+        <div class="prose">
+          <p>$\log x$ non è definita in $0$, quindi sviluppiamo $\log(1+x)$ ($x&gt;-1$, $\log 1=0$): le sue derivate sono $f^{(j)}(x)=\frac{(-1)^{j-1}(j-1)!}{(1+x)^j}$, quindi $\frac{f^{(j)}(0)}{j!} = \frac{(-1)^{j-1}(j-1)!}{j(j-1)!} = \frac{(-1)^{j-1}}{j}$ (denominatori <strong>interi</strong>, non fattoriali!). Con $h=x-1$ si ottiene $\log x = (x-1)-\frac{(x-1)^2}{2}+\frac{(x-1)^3}{3}+o((x-1)^3)$ per $x\to 1$.</p>
+          <p>Per $\arctan x$ (dispari, $\arctan 0=0$, $f'(x)=\frac{1}{1+x^2}$), l'identità $(1+x^2)(1-x^2+x^4-x^6)=1-x^8$ dà $\frac{1}{1+x^2}=1-x^2+x^4-x^6+o(x^6)$. Per unicità del polinomio di Taylor della derivata, $P_7'(x)=1-x^2+x^4-x^6$ e integrando i soli coefficienti del <em>polinomio</em> (mai un $o$-piccolo arbitrario!) con $P_7(0)=0$ si ottiene:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          \log(1+x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \frac{x^5}{5} + o(x^5) \\
+          \arctan x = x - \frac{x^3}{3} + \frac{x^5}{5} - \frac{x^7}{7} + o(x^7)
+          \end{gathered}$$
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="pat-svg" viewBox="0 0 880 176" role="img" aria-label="Mappa mnemonica visiva delle cinque famiglie di sviluppi di Maclaurin: parità, segni e denominatori"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Mappa mnemonica dei 5 sviluppi notevoli in $0$. Attenzione a non confondere $\sin x$ (fattoriali: $x-x^3/6+x^5/120-\dots$) e $\arctan x$ (esponenti: $x-x^3/3+x^5/5-\dots$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Composizione, scelta dell'ordine, regole sugli $o$-piccoli ed errori</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Composizione &amp; ordine</span><span class="chip accent">$t \to 0$</span></h3>
+            <p>Se $t\to 0$, sostituisci direttamente: $e^{x^2}=1+x^2+\frac{x^4}{2}+o(x^4)$; $\sin(2x)=2x-\frac{4}{3}x^3+o(x^3)$ ($o(8x^3)=o(x^3)$). In $\lim_{x\to 0}\frac{e^x-1-x}{x^2}$, l'ordine $1$ lascia $o(x)/x^2$ (inutile!); l'ordine $2$ dà $\frac{x^2/2+o(x^2)}{x^2}\to \frac{1}{2}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Regole essenziali su $o(x^a)$</span><span class="chip ok">Algebra asintotica</span></h3>
+            <p>$o(x^a)+o(x^a)=o(x^a)$ (mai cancellarli tra loro!); $x^b\,o(x^a)=o(x^{a+b})$; $o(x^a)\,o(x^b)=o(x^{a+b})$; se $a&gt;b$, $o(x^a)=o(x^b)$; $o(x^a)/x^a=o(1)$ (ma $o(x^a)/x^{a+1}$ non tende a $0$ in generale).</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Errore frequente</th><th>Correzione</th></tr></thead>
+            <tbody>
+              <tr><td>Omettere $j!$ o usare i fattoriali in $\log(1+x)$ / $\arctan x$</td><td>$e^x, \sin, \cos$: fattoriali $j!$ · $\log(1+x), \arctan$: esponenti $j$</td></tr>
+              <tr><td>Dimenticare il centro $x_0$ o il resto $o((x-x_0)^n)$</td><td>Potenze di $(x-x_0)$; resto obbligatorio nell'uguaglianza con $f$</td></tr>
+              <tr><td>Confondere $o(x^n)$ con $x^n$, o omettere un termine non nullo</td><td>Non scrivere $\cos x=1-x^2/2+o(x^4)$: manca $+x^4/24$</td></tr>
+              <tr><td>Usare Maclaurin per $x\to +\infty$ o derivare formalmente un $o(\cdot)$</td><td>Sviluppo valido solo per $x\to 0$; da $r=o(x^n)$ non segue $r'=o(x^{n-1})$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Sei esercizi di consolidamento svolti</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>1 · Maclaurin ord. 2 di $2+3x-4x^2+x^4$</span><span class="chip ok">$2+3x-4x^2$</span></h3>
+            <p>$f(0)=2, f'(0)=3, f''(0)=-8 \implies P_2(x)=2+3x-4x^2$. Scarto $x^4 = o(x^2)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>2 · $\sin x$ in $x_0=\pi/2$, ord. 3</span><span class="chip accent">Grado 2</span></h3>
+            <p>$f(\pi/2)=1, f'=0, f''=-1, f'''=0 \implies \sin x = 1-\frac{(x-\pi/2)^2}{2}+o((x-\pi/2)^3)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>3 · $\log(1+x^2)$ fino all'ord. 6</span><span class="chip accent">$t=x^2$</span></h3>
+            <p>Da $\log(1+t)=t-\frac{t^2}{2}+\frac{t^3}{3}+o(t^3)$: $x^2-\frac{x^4}{2}+\frac{x^6}{3}+o(x^6)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>4 · Quali sono $o(x^4)$ per $x\to 0$?</span><span class="chip ok">1 e 3</span></h3>
+            <p>Dividendo per $x^4$: $x^6\to x^2\to 0$ (sì); $-3x^4\to -3$ (no); $x^4(e^x-1)\to e^x-1\to 0$ (sì); $x^3\to 1/x$ (no).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>5 · $P_6$ di $\sin x$ in $0$</span><span class="chip accent">Grado 5</span></h3>
+            <p>Le derivate pari sono nulle: $P_6(x) = x-\frac{x^3}{6}+\frac{x^5}{120}$ (grado effettivo $5$) e resto $o(x^6)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>6 · $\lim_{x\to 0}\frac{\arctan x - x}{x^3}$</span><span class="chip ok">$-\frac{1}{3}$</span></h3>
+            <p>$\arctan x = x-\frac{x^3}{3}+o(x^3) \implies \frac{-x^3/3+o(x^3)}{x^3} = -\frac{1}{3}+o(1) \to -\frac{1}{3}$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Taylor &amp; Maclaurin:</strong> $P_n(x)=\sum_{j=0}^n\frac{f^{(j)}(x_0)}{j!}(x-x_0)^j$ (Maclaurin: $x_0=0$). Riproduce $f$ e le sue derivate fino a $n$ nel centro.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Resto di Peano:</strong> $f(x)=P_n(x)+o\bigl((x-x_0)^n\bigr)$, cioè $\frac{f(x)-P_n(x)}{(x-x_0)^n}\to 0$ per $x\to x_0$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Con fattoriali:</strong> $e^x$ (tutte $+$, $j!$), $\sin x$ (dispari, alt., $j!$), $\cos x$ (pari, alt., $j!$: corretti $-x^6/6!+x^8/8!$).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Con esponenti:</strong> $\log(1+x)$ (tutte $\ge 1$, alt., $j$), $\arctan x$ (dispari, alt., $j$). Scegli sempre l'ordine minimo che sopravvive alle cancellazioni.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 07.4 — Calcolo dei limiti mediante gli sviluppi di Taylor: cancellazioni, composizioni ed esercizi delle pp. 13–20.</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/07-3.js"></script>
+</body>
+</html>

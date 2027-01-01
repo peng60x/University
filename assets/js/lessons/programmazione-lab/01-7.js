@@ -85,10 +85,15 @@
         state = 'end';
         log.push('^C <span class="term-err">(SIGINT inviato al foreground)</span>');
         log.push('<span class="term-dim">Processo 1250 terminato. Prompt libero.</span>');
-      } else if (ev === 'kill' && (state === 'stop' || state === 'bg')) {
+      } else if (ev === 'kill' && state === 'bg') {
         state = 'end';
         log.push('<span class="term-prompt">$</span> <span class="term-cmd">kill %1</span>');
         log.push('<span class="term-err">[1]+  Terminated              sleep 60</span>');
+      } else if (ev === 'kill' && state === 'stop') {
+        state = 'end';
+        log.push('<span class="term-prompt">$</span> <span class="term-cmd">kill -9 %1</span>');
+        log.push('<span class="term-err">[1]+  Killed                  sleep 60</span>');
+        log.push('<span class="term-dim">(Su un job sospeso SIGTERM resta in attesa fino a SIGCONT; per terminarlo subito serve SIGKILL: kill -9 %1.)</span>');
       }
       render();
     });

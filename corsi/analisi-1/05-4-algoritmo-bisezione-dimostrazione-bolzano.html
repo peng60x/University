@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05.4 Algoritmo di bisezione, dimostrazione di Bolzano e convergenza — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: algoritmo di bisezione, intervalli inscatolati, convergenza degli estremi, dimostrazione completa del teorema degli zeri di Bolzano, stima della velocità di convergenza ed esempio √2.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.92rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-2);
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 720px) { .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat-cell {
+      border: 1px solid var(--border);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .stat-cell .sc-lbl { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
+    .stat-cell .sc-val { font-family: var(--font-mono); font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box.is-risk { border-left-color: var(--risk); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+
+    .compact-table th, .compact-table td { padding: 6px 7px; font-size: 0.81rem; }
+    .compact-table td.wrap-cell { white-space: normal; }
+
+    details.proof-fold {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      margin-top: var(--s-3);
+    }
+    details.proof-fold summary {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+    details.proof-fold[open] summary { margin-bottom: var(--s-3); }
+    details.proof-fold p { font-size: 0.9rem; line-height: 1.52; margin-top: var(--s-2); }
+
+    .err-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .svg-flow text { font-family: var(--font-sans); }
+    .svg-flow .flow-mono { font-family: var(--font-mono); }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/05.4" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Algoritmo di bisezione</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Intervalli inscatolati</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Convergenza di $a_n, b_n, c_n$</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Dimostrazione di Bolzano</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Velocità di convergenza</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Esempio $\sqrt{2}$ e note</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto Modulo 05</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 05</span><span class="dot-sep">·</span><span>Unità 05.4</span><span class="dot-sep">·</span><span>05. Continuità.pdf, pp. 13–17</span></p>
+        <h1>Algoritmo di bisezione, dimostrazione di Bolzano e convergenza</h1>
+        <p class="lead">
+          Chiudiamo il Modulo 05 costruendo l'<strong>algoritmo di bisezione</strong>: dimezzando a ogni passo un intervallo con segni opposti agli estremi otteniamo intervalli inscatolati di lunghezza $(b-a)/2^n \to 0$, dimostriamo rigorosamente il <strong>teorema degli zeri</strong> e controlliamo l'errore di approssimazione.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Simulatore di bisezione: $f(x) = x^2 - 2$ su $[1, 2]$</span>
+              <div class="ex-chips" id="bis-chips" role="group" aria-label="Passo di bisezione">
+                <button type="button" class="ex-chip is-active" data-n="0">n=0</button>
+                <button type="button" class="ex-chip" data-n="1">n=1</button>
+                <button type="button" class="ex-chip" data-n="2">n=2</button>
+                <button type="button" class="ex-chip" data-n="3">n=3</button>
+                <button type="button" class="ex-chip" data-n="4">n=4</button>
+                <button type="button" class="ex-chip" data-n="5">n=5</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="bis-svg" viewBox="0 0 880 242" role="img" aria-label="Simulazione interattiva della bisezione per approssimare la radice quadrata di 2"></svg>
+            </div>
+            <div class="stat-strip" id="bis-stats">
+              <div class="stat-cell"><span class="sc-lbl">Intervallo Iₙ = [aₙ, bₙ]</span><span class="sc-val" id="bs-int">—</span></div>
+              <div class="stat-cell"><span class="sc-lbl">Punto medio cₙ</span><span class="sc-val" id="bs-mid">—</span></div>
+              <div class="stat-cell"><span class="sc-lbl">Segno di f(cₙ)</span><span class="sc-val" id="bs-fc">—</span></div>
+              <div class="stat-cell"><span class="sc-lbl">Lunghezza Lₙ = 1/2ⁿ</span><span class="sc-val" id="bs-len">—</span></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>A ogni iterazione si conserva la metà con cambio di segno agli estremi: $I_n$ si stringe attorno allo zero esatto $c = \sqrt{2} \approx 1{,}4142$ dimezzando la propria lunghezza.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Formalizzazione dell'algoritmo di bisezione (pp. 13–15)</h2>
+        <div class="prose">
+          <p>Sia $f : [a, b] \to \mathbb{R}$ continua ($a &lt; b$) con $f(a) &lt; 0 &lt; f(b)$ (se invece $f(a) &gt; 0 &gt; f(b)$, basta lavorare su $-f$, che ha gli stessi zeri). Inizializziamo $a_0 = a$, $b_0 = b$, $I_0 = [a_0, b_0]$ e a ogni passo $n \ge 0$ calcoliamo il punto medio $c_n = \frac{a_n + b_n}{2}$:</p>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Valore di $f(c_n)$</th><th>Azione</th><th>Nuovo intervallo $I_{n+1}$</th></tr></thead>
+            <tbody>
+              <tr><td>$f(c_n) = 0$</td><td class="wrap-cell">Termina: zero esatto $c = c_n$ trovato</td><td>Non necessario</td></tr>
+              <tr><td>$f(c_n) &gt; 0$</td><td class="wrap-cell">Mantieni metà sinistra ($a_{n+1}=a_n$, $b_{n+1}=c_n$)</td><td>$[a_n, c_n]$</td></tr>
+              <tr><td>$f(c_n) &lt; 0$</td><td class="wrap-cell">Mantieni metà destra ($a_{n+1}=c_n$, $b_{n+1}=b_n$)</td><td>$[c_n, b_n]$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p><strong>Tre invarianti a ogni passo</strong> (se l'algoritmo non è terminato): (1) inclusione $I_{n+1} \subseteq I_n$; (2) segni opposti $f(a_{n+1}) &lt; 0 &lt; f(b_{n+1})$; (3) lunghezza dimezzata $b_{n+1} - a_{n+1} = \frac{b_n - a_n}{2}$.<br>
+          <span style="font-size:0.86rem;color:var(--text-dim);"><em>Nota sul disegno a p. 15:</em> nell'esempio con $f(c_0) &gt; 0$, $f(c_1) &lt; 0$, $f(c_2) &gt; 0$, gli intervalli formali sono $I_1 = [a_0, c_0]$, $I_2 = [c_1, c_0]$, $I_3 = [c_1, c_2]$ (quindi $b_3 = c_2$, benché la figura manoscritta indichi $c_2 = b_2$).</span></p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Intervalli inscatolati e principio di Cantor (pp. 13–16)</h2>
+        <div class="prose">
+          <p>Se non troviamo uno zero in un numero finito di passi, otteniamo una successione infinita di intervalli chiusi non vuoti e <strong>inscatolati</strong>:</p>
+        </div>
+        <div class="formula-box">$$[a_0, b_0] \supseteq [a_1, b_1] \supseteq [a_2, b_2] \supseteq \cdots, \qquad L_n = b_n - a_n = \frac{b - a}{2^n} \;\longrightarrow\; 0$$</div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="nest-svg" viewBox="0 0 880 176" role="img" aria-label="Pila visiva di cinque intervalli inscatolati che convergono alla radice quadrata di 2"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Ogni intervallo è contenuto nel precedente: gli estremi sinistri $a_n$ non decrescono, i destri $b_n$ non crescono e la lunghezza si dimezza a ogni riga.</figcaption>
+        </figure>
+
+        <details class="proof-fold">
+          <summary>Mostra perché esiste un unico punto comune $c \in \bigcap_{n=0}^{+\infty} [a_n, b_n]$</summary>
+          <p><strong>Esistenza (completezza di $\mathbb{R}$):</strong> la successione $(a_n)$ è non decrescente e limitata superiormente da $b_0$. Definiamo $c = \sup\{a_n : n \ge 0\}$, quindi $a_n \le c$ per ogni $n$. Fissato $n$, $b_n$ è maggiorante di tutti gli $a_k$ (se $k \le n$, $a_k \le a_n \le b_n$; se $k \ge n$, $[a_k, b_k] \subseteq [a_n, b_n]$ quindi $a_k \le b_n$). Per definizione di $\sup$, $c \le b_n$. Dunque $a_n \le c \le b_n$ per ogni $n$.</p>
+          <p><strong>Unicità:</strong> se esistessero due punti distinti $c &lt; d$ in tutti gli intervalli, allora $0 &lt; d - c \le b_n - a_n$ per ogni $n$, impossibile poiché $b_n - a_n \to 0$. Quindi $\bigcap_{n=0}^{+\infty}[a_n, b_n] = \{c\}$.</p>
+        </details>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Convergenza degli estremi e dei punti medi (pp. 16–17)</h2>
+        <div class="prose">
+          <p>Da $a_n \le c \le b_n$ seguono due disuguaglianze pronte per il <strong>teorema del confronto</strong>:</p>
+        </div>
+        <div class="formula-box">$$\begin{gathered}
+          c - (b_n - a_n) \;\le\; a_n \;\le\; c \quad\Longrightarrow\quad \lim_{n\to+\infty} a_n = c \\[4pt]
+          c \;\le\; b_n \;\le\; c + (b_n - a_n) \quad\Longrightarrow\quad \lim_{n\to+\infty} b_n = c \\[4pt]
+          c_n = \frac{a_n + b_n}{2} \;\longrightarrow\; \frac{c + c}{2} = c
+        \end{gathered}$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.88rem;color:var(--text-dim);">Entrambi gli estremi $a_n, b_n$ e i punti medi $c_n$ convergono allo stesso unico punto comune $c$ perché $b_n - a_n = \frac{b-a}{2^n} \to 0$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Dimostrazione completa del teorema degli zeri (pp. 15–17)</h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram svg-flow" viewBox="0 0 880 182" role="img" aria-label="Schema logico della dimostrazione del teorema degli zeri tramite bisezione e permanenza del segno">
+                <!-- Start -->
+                <rect x="16" y="54" width="166" height="74" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text class="flow-mono" x="99" y="83" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:var(--accent)">Bisezione su [a, b]</text>
+                <text x="99" y="103" text-anchor="middle" font-size="11" style="fill:var(--text-dim)">f continua, f(a)&lt;0&lt;f(b)</text>
+
+                <!-- Branch up: finite -->
+                <path d="M 182 74 L 222 74 L 222 38 L 260 38" fill="none" stroke="var(--ok)" stroke-width="1.7" marker-end="url(#ah-ok)"/>
+                <rect x="263" y="12" width="248" height="52" rx="8" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.7"/>
+                <text class="flow-mono" x="387" y="34" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ok)">Caso 1: ∃n con f(cₙ) = 0</text>
+                <text x="387" y="51" text-anchor="middle" font-size="11" style="fill:var(--text-dim)">c = cₙ ∈ (a, b) è lo zero ✓</text>
+
+                <!-- Branch down: infinite -->
+                <path d="M 182 108 L 222 108 L 222 126 L 260 126" fill="none" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#ah-accent)"/>
+                <rect x="263" y="84" width="248" height="84" rx="8" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
+                <text class="flow-mono" x="387" y="106" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--accent)">Caso 2: successione infinita</text>
+                <text class="flow-mono" x="387" y="126" text-anchor="middle" font-size="10.5" style="fill:var(--text)">aₙ → c, bₙ → c  (Lₙ → 0)</text>
+                <text class="flow-mono" x="387" y="146" text-anchor="middle" font-size="10.5" style="fill:var(--text-dim)">f(aₙ) &lt; 0  e  f(bₙ) &gt; 0 ∀n</text>
+
+                <!-- Contradictions -->
+                <line x1="511" y1="126" x2="544" y2="126" stroke="var(--risk)" stroke-width="1.7" marker-end="url(#ah-risk)"/>
+                <rect x="547" y="72" width="166" height="100" rx="8" fill="var(--surface)" stroke="var(--risk)" stroke-width="1.6"/>
+                <text class="flow-mono" x="630" y="94" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:var(--risk)">Permanenza segno</text>
+                <text x="630" y="114" text-anchor="middle" font-size="10.5" style="fill:var(--text-dim)">Se f(c)&gt;0 ⇒ f(aₙ)&gt;0</text>
+                <text x="630" y="130" text-anchor="middle" font-size="10" style="fill:var(--risk)">(assurdo!)</text>
+                <text x="630" y="149" text-anchor="middle" font-size="10.5" style="fill:var(--text-dim)">Se f(c)&lt;0 ⇒ f(bₙ)&lt;0</text>
+                <text x="630" y="164" text-anchor="middle" font-size="10" style="fill:var(--risk)">(assurdo!)</text>
+
+                <!-- Final -->
+                <line x1="713" y1="126" x2="740" y2="126" stroke="var(--ok)" stroke-width="1.7" marker-end="url(#ah-ok)"/>
+                <rect x="743" y="88" width="122" height="72" rx="9" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.9"/>
+                <text class="flow-mono" x="804" y="118" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ok)">f(c) = 0</text>
+                <text class="flow-mono" x="804" y="139" text-anchor="middle" font-size="10.5" style="fill:var(--text-dim)">c ∈ (a, b) ✓</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Struttura logica della dimostrazione: se non si trova $f(c_n)=0$ in passi finiti, il teorema di permanenza del segno (Unità 05.1) esclude sia $f(c) &gt; 0$ sia $f(c) &lt; 0$. Infine $c \ne a, b$ perché $f(a) &lt; 0 &lt; f(b)$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Stima della velocità di convergenza (p. 17)</h2>
+        <div class="formula-box">$$0 \le c - a_n \le \frac{b-a}{2^n}, \qquad |b_n - c| \le \frac{b-a}{2^n}, \qquad |c_n - c| \le \frac{b-a}{2^{n+1}}$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p>Per garantire $L_n = \frac{b-a}{2^n} \le \varepsilon$ basta scegliere $n = \max\!\left(0, \left\lceil \log_2\frac{b-a}{\varepsilon} \right\rceil\right)$. Ad esempio, con $b - a = 1$ e $\varepsilon = 0{,}001$: poiché $2^9 = 512$ e $2^{10} = 1024$, servono <strong>$10$ dimezzamenti</strong> ($L_{10} = 1/1024 \approx 0{,}000977$, errore del punto medio $\le 1/2048 \approx 0{,}000488$).</p>
+        </div>
+
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Calcolatore passi necessari (intervallo iniziale $b - a = 1$)</span>
+              <div class="ex-chips" id="tol-chips" role="group" aria-label="Scegli tolleranza epsilon">
+                <button type="button" class="ex-chip" data-e="0.1">ε = 0,1</button>
+                <button type="button" class="ex-chip" data-e="0.01">ε = 0,01</button>
+                <button type="button" class="ex-chip is-active" data-e="0.001">ε = 0,001</button>
+                <button type="button" class="ex-chip" data-e="0.0001">ε = 0,0001</button>
+              </div>
+            </div>
+            <div class="stat-strip">
+              <div class="stat-cell"><span class="sc-lbl">Passi necessari n</span><span class="sc-val" id="tol-n">—</span></div>
+              <div class="stat-cell"><span class="sc-lbl">Lunghezza Lₙ = 1/2ⁿ</span><span class="sc-val" id="tol-len">—</span></div>
+              <div class="stat-cell"><span class="sc-lbl">Errore punto medio</span><span class="sc-val" id="tol-mid">—</span></div>
+              <div class="stat-cell"><span class="sc-lbl">2ⁿ</span><span class="sc-val" id="tol-pow">—</span></div>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>È la lunghezza dell'intervallo (e quindi la maggiorazione dell'errore) a dimezzarsi esattamente a ogni iterazione.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Esempio numerico per $\sqrt{2}$ e distinzioni essenziali</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th class="num">$n$</th><th class="num">$a_n$</th><th class="num">$b_n$</th><th class="num">$c_n$</th><th class="num">$f(c_n)$</th><th>Nuovo intervallo</th></tr></thead>
+            <tbody>
+              <tr><td class="num">$0$</td><td class="num">$1$</td><td class="num">$2$</td><td class="num">$1{,}5$</td><td class="num">$+0{,}25$</td><td>$[1;\, 1{,}5]$</td></tr>
+              <tr><td class="num">$1$</td><td class="num">$1$</td><td class="num">$1{,}5$</td><td class="num">$1{,}25$</td><td class="num">$-0{,}4375$</td><td>$[1{,}25;\, 1{,}5]$</td></tr>
+              <tr><td class="num">$2$</td><td class="num">$1{,}25$</td><td class="num">$1{,}5$</td><td class="num">$1{,}375$</td><td class="num">$-0{,}109375$</td><td>$[1{,}375;\, 1{,}5]$</td></tr>
+              <tr><td class="num">$3$</td><td class="num">$1{,}375$</td><td class="num">$1{,}5$</td><td class="num">$1{,}4375$</td><td class="num">$+0{,}06640625$</td><td>$[1{,}375;\, 1{,}4375]$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.88rem;color:var(--text-dim);">Dopo $4$ dimezzamenti: $I_4 = [1{,}375;\, 1{,}4375]$, $L_4 = 1/16 = 0{,}0625$, punto medio $c_4 = 1{,}40625$ con errore $|c_4 - \sqrt{2}| \le 1/2^5 = 0{,}03125$.</p>
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Tre distinzioni:</strong> (1) l'algoritmo costruisce un'approssimazione di precisione controllata senza formula esplicita; (2) l'unicità del punto comune $c$ non implica che $f$ abbia un solo zero su $[a, b]$; (3) senza continuità (es. salto $g_1$ di Unità 05.3) gli intervalli si stringono sul punto di salto senza trovare uno zero.</p>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto e chiusura Modulo 05</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Bisezione:</strong> mantieni $[a_n, c_n]$ se $f(c_n) &gt; 0$, $[c_n, b_n]$ se $f(c_n) &lt; 0$, fermati se $f(c_n) = 0$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Intervalli inscatolati:</strong> $L_n = \frac{b-a}{2^n} \to 0 \implies$ unico punto comune $c$ con $a_n, b_n, c_n \to c$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Dimostrazione:</strong> permanenza del segno in $c$ esclude sia $f(c) &gt; 0$ sia $f(c) &lt; 0 \implies f(c) = 0$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Errore:</strong> $|a_n - c|, |b_n - c| \le \frac{b-a}{2^n}$ e $|c_n - c| \le \frac{b-a}{2^{n+1}}$.</span></div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-4);">
+          <table class="data-table compact-table">
+            <thead>
+              <tr><th>Unità</th><th>Contenuti di <code>05. Continuità.pdf</code> (17 pp.)</th><th class="num">Pagine</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>05.1</td><td class="wrap-cell">Continuità, esempi, operazioni, composizione, intorni e permanenza del segno</td><td class="num">1–6</td></tr>
+              <tr><td>05.2</td><td class="wrap-cell">Teorema di Weierstrass, massimo e minimo globali, controesempi</td><td class="num">7–9</td></tr>
+              <tr><td>05.3</td><td class="wrap-cell">Teorema degli zeri di Bolzano, controesempi, polinomi dispari e suriettività del logaritmo</td><td class="num">10–13</td></tr>
+              <tr><td><strong>05.4</strong></td><td class="wrap-cell"><strong>Algoritmo di bisezione, dimostrazione di Bolzano e convergenza</strong></td><td class="num"><strong>13–17</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-4);">
+          <strong class="co-title">Errori principali da evitare</strong>
+          <ul class="err-list">
+            <li>Avviare la bisezione senza verificare continuità e cambio di segno agli estremi.</li>
+            <li>Conservare la metà sbagliata o dimenticare di fermarsi quando $f(c_n) = 0$.</li>
+            <li>Confondere $c$ (zero esatto), $c_n$ (punto medio), $n$ (numero di dimezzamenti) e la lunghezza $L_n$.</li>
+            <li>Pensare che l'unicità di $c = \bigcap [a_n, b_n]$ implichi l'unicità degli zeri su $[a, b]$.</li>
+            <li>Dimenticare il ruolo della continuità (e della permanenza del segno) nel concludere $f(c) = 0$.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/05-4.js"></script>
+</body>
+</html>

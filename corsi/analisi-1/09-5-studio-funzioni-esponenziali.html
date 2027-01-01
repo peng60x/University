@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09.5 Studio di funzioni esponenziali: discontinuità, asintoti obliqui, estremi e concavità — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I (13–20 novembre pp. 13–17; 4 dicembre pp. 4–6, es. 5): studio completo di x·e^(1/(2x(x−1))) e x·e^(−1/x) con discontinuità, asintoti obliqui bilateri, polinomio cubico ausiliario, estremi, flessi e chiusura del Modulo 09.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      overflow-x: auto;
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.83rem; color: var(--text-dim); line-height: 1.48; margin: 0; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.74rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 4px 5px;
+      white-space: normal;
+      line-height: 1.35;
+      vertical-align: top;
+    }
+    .compact-table th { font-size: 0.67rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.84rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/09.5" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Strumenti $xe^{u(x)}$</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 1 · Limiti e asintoti</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 1 · $g'$ e cubica $p$</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 1 · $g''$ e flessi</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 2 · $h$ in zero</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 2 · Derivate e $y=x-1$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Confronto $g$ vs $h$</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Metodo ed errori</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 09 · Esercitazioni</span><span class="dot-sep">·</span><span>Unità 09.5 (5/5)</span><span class="dot-sep">·</span><span>13–20 nov, pp. 13–17 · 4 dic, pp. 4–6</span></p>
+        <h1>Studio di funzioni esponenziali</h1>
+        <p class="lead">Unità conclusiva del Modulo 09: studiamo <strong>$g(x)=xe^{\frac{1}{2x(x-1)}}$</strong> (3 rami, polinomio cubico ausiliario, asintoto $y=x$) e <strong>$h(x)=xe^{-1/x}$</strong> con $h(0)=0$ (discontinuità in zero, asintoto $y=x-1$, nessun flesso).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Grafici completi e zoom sul ramo centrale</span>
+              <div class="ex-chips" id="exp-chips" role="group" aria-label="Scegli grafico">
+                <button type="button" class="ex-chip is-active" data-m="g">Es. 1 · x e^(1/(2x(x−1)))</button>
+                <button type="button" class="ex-chip" data-m="zoom">Zoom g su (0, 1)</button>
+                <button type="button" class="ex-chip" data-m="h">Es. 2 · x e^(−1/x)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="exp-svg" viewBox="0 0 880 264" role="img" aria-label="Grafici interattivi delle funzioni esponenziali g(x) e h(x) con asintoti obliqui, verticali ed estremi"></svg>
+            </div>
+            <div class="verdict-bar" id="exp-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>In entrambe il limite per $x\to 0^-$ è $-\infty$ e per $x\to 0^+$ è $0$, ma $g$ esclude $(0,0)$ mentre $h$ lo include con semitangente destra orizzontale.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Strumenti fondamentali per $g(x)=xe^{u(x)}$ (§1)</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Dominio, segno e gerarchia</span><span class="chip ok">$e^t &gt; 0$</span></h3>
+            <p>L'esponenziale è definito su tutto $\mathbb{R}$ e non si annulla mai: per $xe^{u(x)}$ il dominio dipende solo da $u(x)$ (basta denominatore $\ne 0$, non $&gt;0$) e il segno coincide con quello di $x$. Nelle forme $0\cdot\infty$ usa $\lim_{t\to+\infty}\frac{e^{at}}{t^n}=+\infty$ ($a,n&gt;0$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Asintoti e Taylor</span><span class="chip accent">Differenza $\to 0$</span></h3>
+            <p>Un solo limite laterale infinito dà un AV (anche se $g(a)$ è definito). Per l'asintoto obliquo serve $g(x)-(mx+q)\to 0$: $g\sim mx$ da solo non basta (es. $x+\sqrt{x}$). Se $u(x)\to 0$ per $x\to\pm\infty$: $xe^{u(x)}=x+xu(x)+x\,o(u(x))$ fornisce subito $q=\lim xu(x)$.</p>
+          </div>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$g'(x) = e^{u(x)}\bigl[1+xu'(x)\bigr], \qquad g''(x) = e^{u(x)}\bigl[2u'(x)+x\bigl(u''(x)+(u'(x))^2\bigr)\bigr]$$
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Es. 1 (pp. 13–15) — $g(x)=xe^{\frac{1}{2x(x-1)}}$: dominio, limiti e asintoto</h2>
+        <div class="prose">
+          <p>Da $2x(x-1)\ne 0$ otteniamo <strong>$D_g=\mathbb{R}\setminus\{0,1\}=(-\infty,0)\cup(0,1)\cup(1,+\infty)$</strong> (non simmetrico, $g\in C^\infty$ su ogni ramo). Poiché $e^{u}&gt;0$, si ha $g&lt;0$ per $x&lt;0$ e $g&gt;0$ su $(0,1)\cup(1,+\infty)$, <strong>nessuno zero</strong> e nessuna intersezione con gli assi.</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-2);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Direzione</th><th>Segno / lim di $u(x)$</th><th>Limite di $g(x)$</th><th>Nota</th></tr></thead>
+            <tbody>
+              <tr><td>$x\to 0^-$</td><td>$2x(x-1)\to 0^+ \implies u\to+\infty$</td><td><strong>$-\infty$</strong> (AV $x=0$)</td><td>Con $t=-1/x$: $-\frac{1}{t}e^{t^2/(2(t+1))}\le -\frac{e^{t/4}}{t}\to-\infty$</td></tr>
+              <tr><td>$x\to 0^+$</td><td>$2x(x-1)\to 0^- \implies u\to-\infty$</td><td><strong>$0$</strong></td><td>$0\cdot 0=0$ (buco in $(0,0)$)</td></tr>
+              <tr><td>$x\to 1^-$</td><td>$2x(x-1)\to 0^- \implies u\to-\infty$</td><td><strong>$0$</strong></td><td>$1\cdot 0=0$ (buco in $(1,0)$)</td></tr>
+              <tr><td>$x\to 1^+$</td><td>$2x(x-1)\to 0^+ \implies u\to+\infty$</td><td><strong>$+\infty$</strong> (AV $x=1$)</td><td>$1\cdot (+\infty)=+\infty$</td></tr>
+              <tr><td>$x\to \pm\infty$</td><td>$u\to 0^+$ ($xu=\frac{1}{2(x-1)}\to 0$)</td><td><strong>$\pm\infty$</strong></td><td>Taylor: $g(x)=x+o(1)$ → <strong>asintoto bilatero $y=x$</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout-box is-risk" style="margin-top: var(--s-3);">
+          <strong class="co-title">Precisazione su p. 13 del PDF</strong>
+          A p. 13 il limite $\lim_{x\to 0^-}g(x)$ è indicato con il solo simbolo $\infty$ senza segno. Poiché $x&lt;0$ ed $e^{u(x)}&gt;0$, il segno corretto è necessariamente <strong>$-\infty$</strong> (coerente col grafico di p. 17).
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);"><strong>Posizione rispetto a $y=x$:</strong> $g(x)-x=x(e^{u(x)}-1)$ è negativo su $(-\infty,0)$ e $(0,1)$, positivo su $(1,+\infty)$. Il grafico sta sotto $y=x$ per $x\to-\infty$ e sopra per $x\to+\infty$, senza mai intersecarla.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Es. 1 (pp. 15–17) — Derivata prima e polinomio cubico ausiliario</h2>
+        <div class="formula-box">
+          $$g'(x) = e^{\frac{1}{2x(x-1)}}\frac{(2x^2-2x)^2-4x^2+2x}{(2x^2-2x)^2} = e^{\frac{1}{2x(x-1)}}\frac{2x^3-4x^2+1}{2x(x-1)^2}$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p>Il segno di $g'$ coincide con quello di $\frac{p(x)}{x}$ dove <strong>$p(x)=2x^3-4x^2+1$</strong> (definita su tutto $\mathbb{R}$). La derivata $p'(x)=2x(3x-4)$ si annulla in $0$ (max locale $p(0)=1&gt;0$) e $\frac{4}{3}$ (min locale $p(\frac{4}{3})=-\frac{37}{27}&lt;0$). Con $p(\pm\infty)=\pm\infty$, $p(1)=-1$ e $p(2)=1$, il teorema degli zeri isola <strong>tre radici distinte</strong>:</p>
+        </div>
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="cubic-svg" viewBox="0 0 880 180" role="img" aria-label="Grafico della funzione cubica ausiliaria p(x) = 2x^3 - 4x^2 + 1 con le tre radici alfa, beta e gamma"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>$\alpha\approx -0{,}452 &lt; 0 &lt; \beta\approx 0{,}597 &lt; 1 &lt; \frac{4}{3} &lt; \gamma\approx 1{,}855 &lt; 2$. Il punto escluso $x=1$ cade tra $\beta$ e $\gamma$.</figcaption>
+        </figure>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Intervallo</th><th>Segno $p(x) / x$</th><th>$g'(x)$</th><th>Andamento di $g$</th></tr></thead>
+            <tbody>
+              <tr><td>$(-\infty,\alpha)$</td><td>$(-) / (-)$</td><td><strong>$+$</strong></td><td>Strett. crescente verso max $A$</td></tr>
+              <tr><td>$(\alpha,0)$</td><td>$(+) / (-)$</td><td><strong>$-$</strong></td><td>Strett. decrescente verso $-\infty$</td></tr>
+              <tr><td>$(0,\beta)$</td><td>$(+) / (+)$</td><td><strong>$+$</strong></td><td>Strett. crescente verso max $B$</td></tr>
+              <tr><td>$(\beta,1)$</td><td>$(-) / (+)$</td><td><strong>$-$</strong></td><td>Strett. decrescente verso $0$</td></tr>
+              <tr><td>$(1,\gamma)$</td><td>$(-) / (+)$</td><td><strong>$-$</strong></td><td>Strett. decrescente verso min $C$</td></tr>
+              <tr><td>$(\gamma,+\infty)$</td><td>$(+) / (+)$</td><td><strong>$+$</strong></td><td>Strett. crescente verso $+\infty$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);">Estremi locali (ciascuno globale solo sul proprio ramo; nessun estremo globale su $D_g$): $A\approx(-0{,}452;\,-0{,}968)$, $B\approx(0{,}597;\,0{,}075)$ e $C\approx(1{,}855;\,2{,}542)$. Non unire $(\beta,1)$ e $(1,\gamma)$: $1\notin D_g$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Es. 1 — Derivata seconda (approfondimento) e immagine</h2>
+        <div class="prose">
+          <p>Il PDF suggerisce di tralasciare $g''$ perché laboriosa; per completezza, usando $u'=-\frac{2x-1}{2x^2(x-1)^2}$ e $u''=\frac{3x^2-3x+1}{x^3(x-1)^3}$, si ha $2u'+xu''=\frac{1}{(x-1)^3}$ e quindi:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-2);">
+          $$g''(x) = e^{\frac{1}{2x(x-1)}}\frac{Q(x)}{4x^3(x-1)^4}, \qquad Q(x) = 4x^3(x-1)+(2x-1)^2$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p>Per $x&lt;0$ e $x&gt;1$ si vede subito $Q(x)&gt;0$. Su $\mathbb{R}$, $Q''(x)=48(x-\frac{1}{4})^2+5&gt;0$ ($Q$ strett. convessa → al massimo 2 zeri). Da $Q(0)=1$, $Q(\frac{1}{2})=-\frac{1}{4}$, $Q(1)=1$ seguono <strong>esattamente due radici</strong> $r\approx 0{,}339$ e $s\approx 0{,}816$ in $(0,1)$, che racchiudono il massimo $\beta\approx 0{,}597$.</p>
+          <p style="font-size:0.83rem;color:var(--text-dim);"><strong>Concavità ($Q(x)/x^3$):</strong> concava su $(-\infty,0)$; su $(0,1)$ convessa $(0,r)$, flesso $R\approx(0{,}339;\,0{,}0365)$, concava $(r,s)$, flesso $S\approx(0{,}816;\,0{,}0291)$, convessa $(s,1)$; convessa su $(1,+\infty)$.<br>
+          <strong>Immagine:</strong> $\operatorname{Im}(g)=(-\infty,g(\alpha)]\cup(0,g(\beta)]\cup[g(\gamma),+\infty)$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Es. 2 (4 dic, pp. 4–6) — $h(x)=xe^{-1/x}$ ($x\ne 0$), $h(0)=0$</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Dominio, segno e simmetrie</span><span class="chip accent">$D_h=\mathbb{R}$</span></h3>
+            <p>La definizione a tratti copre tutto $\mathbb{R}$, ma non implica continuità. Non è pari né dispari ($h(1)=e^{-1}$, $h(-1)=-e$). Poiché $e^{-1/x}&gt;0$: $h&lt;0$ per $x&lt;0$, $h(0)=0$ (unica intersezione con gli assi) e $h&gt;0$ per $x&gt;0$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Limiti in $0$ e discontinuità</span><span class="chip accent">AV $x=0$ (sx)</span></h3>
+            <p>• $x\to 0^+$: $0\cdot 0=0=h(0)$ → <strong>continua da destra</strong>.<br>
+            • $x\to 0^-$: con $y=e^{-1/x}\to+\infty$, $h=-\frac{y}{\ln y}\xrightarrow{\text{H}}-\lim y=-\infty$ (o con $t=-1/x$: $-\frac{e^t}{t}\to-\infty$). Discontinuità di 2ª specie non eliminabile; il punto $(0,0)$ va disegnato <strong>pieno</strong>.</p>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);">Per $x\to\pm\infty$, $e^{-1/x}\to 1$, quindi $h(x)\to\pm\infty$ (nessun asintoto orizzontale). Inoltre $h'(0)$ <strong>non esiste</strong>: il rapporto incrementale è $\frac{h(x)-h(0)}{x}=e^{-1/x}$, che tende a $0$ da destra (semitangente orizzontale) ma a $+\infty$ da sinistra.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Es. 2 — Derivate, assenza di flessi e asintoto obliquo $y=x-1$</h2>
+        <div class="formula-box">
+          $$h'(x) = e^{-1/x}\!\left(1+\frac{1}{x}\right) = e^{-1/x}\frac{x+1}{x}, \qquad h''(x) = \frac{e^{-1/x}}{x^3} \qquad (x\ne 0)$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Monotonia, max e concavità</span><span class="chip ok">Nessun flesso</span></h3>
+            <p>$h'&gt;0$ su $(-\infty,-1)$ e $(0,+\infty)$; $h'&lt;0$ su $(-1,0)$. <strong>Massimo locale:</strong> $M=(-1,-e)$ (globale solo per $x&lt;0$). In $x=0$ non è estremo su $\mathbb{R}$ (segno cambia). $h''&lt;0$ su $(-\infty,0)$ (concava), $h''&gt;0$ su $(0,+\infty)$ (convessa): <strong>nessun flesso</strong> perché $h$ è discontinua in $0$! $\operatorname{Im}(h)=(-\infty,-e]\cup[0,+\infty)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Asintoto obliquo bilatero</span><span class="chip accent">$y = x - 1$</span></h3>
+            <p>$m=\lim e^{-1/x}=1$. Con $t=-1/x\to 0$: $q=\lim x(e^{-1/x}-1)=-\lim\frac{e^t-1}{t}=-1$ (Taylor: $x(1-\frac{1}{x}+o(\frac{1}{x}))=x-1+o(1)$). Da $e^t&gt;1+t$ ($t\ne 0$): $h(x)&lt;x-1$ per $x&lt;0$ e $h(x)&gt;x-1$ per $x&gt;0$.</p>
+          </div>
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="h-asym-svg" viewBox="0 0 880 162" role="img" aria-label="Confronto dello scarto dall'asintoto obliquo: g(x) meno x tende a 0, mentre h(x) meno (x-1) tende a 0 da sotto a sinistra e da sopra a destra"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Scarti rispetto ai rispettivi asintoti obliqui: $g(x)-x\to 0$ (asintoto $y=x$) e $h(x)-(x-1)\to 0$ (asintoto $y=x-1$). A sinistra stanno sotto ($&lt;0$), a destra sopra ($&gt;0$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Confronto tra $g$ e $h$ (§4)</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Proprietà</th><th>$g(x)=xe^{\frac{1}{2x(x-1)}}$</th><th>$h(x)=xe^{-1/x}$ ($h(0)=0$)</th></tr></thead>
+            <tbody>
+              <tr><td>Dominio / zeri</td><td>$\mathbb{R}\setminus\{0,1\}$ · nessuno</td><td>$\mathbb{R}$ · $x=0$ (punto pieno)</td></tr>
+              <tr><td>Limiti in $0^-$ / $0^+$</td><td>$-\infty$ / $0$ (buco)</td><td>$-\infty$ / $0$ (continua da dx)</td></tr>
+              <tr><td>Asintoti V / Ob</td><td>$x=0,1$ · $y=x$ ($xu_g\to 0$)</td><td>$x=0$ (sx) · $y=x-1$ ($xu_h=-1$)</td></tr>
+              <tr><td>Estremi locali</td><td>max $\alpha,\beta$; min $\gamma$ (no glob.)</td><td>max $(-1,-e)$ (no min, no glob.)</td></tr>
+              <tr><td>Flessi</td><td>2 su $(0,1)$: $r\approx 0{,}339$, $s\approx 0{,}816$</td><td>Nessuno (discontinuità in $0$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="sign-compare-svg" viewBox="0 0 880 144" role="img" aria-label="Rette reali a confronto per g(x) e h(x) con rami, singolarità, estremi e flessi"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Perché gli asintoti hanno intercette diverse: $u_g\sim\frac{1}{2x^2}\implies xu_g\to 0$ ($q=0$), mentre $u_h=-\frac{1}{x}\implies xu_h=-1$ ($q=-1$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Metodo d'esame e 11 errori frequenti (§5)</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Errore (1–6)</th><th>Correzione</th></tr></thead>
+              <tbody>
+                <tr><td>Imporre esponente $u(x)&gt;0$</td><td>$e^t$ esiste per ogni $t\in\mathbb{R}$</td></tr>
+                <tr><td>Dire che $xe^{u(x)}$ è sempre $&gt;0$</td><td>Il segno è quello del fattore $x$</td></tr>
+                <tr><td>Dare per scontato $x=0$ come zero</td><td>Controlla se $0\in D$ (no in $g$, sì in $h$)</td></tr>
+                <tr><td>$0\cdot\infty=0$ automatico</td><td>Usa gerarchia degli infiniti / de l'Hôpital</td></tr>
+                <tr><td>Perdere il segno in $\lim_{x\to 0^-}$</td><td>Per $x&lt;0$, $xe^u&lt;0\implies -\infty$</td></tr>
+                <tr><td>Confondere $D=\mathbb{R}$ con continuità</td><td>$h$ è definita ovunque ma discontinua in $0$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Errore (7–11)</th><th>Correzione</th></tr></thead>
+              <tbody>
+                <tr><td>Asintoto obliquo dal solo $f/x=m$</td><td>Calcola sempre $q=\lim(f-mx)$</td></tr>
+                <tr><td>Ignorare il segno di $x$ in $p(x)/x$</td><td>Elimina solo i fattori strettamente positivi</td></tr>
+                <tr><td>Estremi di $p$ = estremi di $g$</td><td>Gli estremi di $p$ servono solo a isolare $\alpha,\beta,\gamma$</td></tr>
+                <tr><td>Chiamare globale un estremo di ramo</td><td>Confronta con i limiti di tutti i rami</td></tr>
+                <tr><td>Chiamare flesso una discontinuità</td><td>Un flesso richiede continuità nel punto</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale · Chiusura Modulo 09</p>
+        <h2>Riassunto dell'unità e fine delle esercitazioni</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Esponenziale:</strong> $e^t&gt;0$ sempre; per $xe^{u(x)}$ il segno è quello di $x$ e $g'=e^u[1+xu']$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Asintoti obliqui:</strong> con $u\to 0$, $xe^u=x+xu+o(xu)$ dà $y=x$ per $g$ e $y=x-1$ per $h$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Es. 1 ($g$):</strong> $D=\mathbb{R}\setminus\{0,1\}$, AV $0,1$, max $\alpha\approx-0{,}452$ e $\beta\approx 0{,}597$, min $\gamma\approx 1{,}855$, 2 flessi su $(0,1)$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Es. 2 ($h$):</strong> $D=\mathbb{R}$, AV $0$ (sx), max $(-1,-e)$, $h''=e^{-1/x}/x^3$, nessun flesso (salto infinito in $0$).</span></div>
+        </div>
+        <div class="callout-box is-ok" style="margin-top: var(--s-3);">
+          <strong class="co-title">Percorso completo Modulo 09 — Esercitazioni (5/5)</strong>
+          <strong>09.1</strong> disequazioni trig. e limiti elementari · <strong>09.2</strong> derivate composte, potenze variabili e monotonia · <strong>09.3</strong> limiti con Taylor e $o$-piccolo · <strong>09.4</strong> studio di funzioni logaritmiche · <strong>09.5</strong> studio di funzioni esponenziali.
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/09-5.js"></script>
+</body>
+</html>

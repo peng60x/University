@@ -164,7 +164,10 @@
     var useGe = false;
 
     function render() {
-      var chars = input.value.replace(/\s+/g, '').split('').slice(0, 9);
+      var rawChars = input.value.replace(/\s+/g, '').split('');
+      var shortWarn = rawChars.length < 9;
+      var truncWarn = rawChars.length > 9;
+      var chars = rawChars.slice(0, 9);
       while (chars.length < 9) chars.push('?');
 
       tieBtn.classList.toggle('is-active', useGe);
@@ -211,9 +214,12 @@
         return '<span class="chip' + (k === maxC ? ' ok' : '') + '">\'' + escHtml(k) + '\': ' + freqMap[k] + '</span>';
       }).join('');
 
-      note.textContent = tied.length > 1
-        ? ('Parità a frequenza ' + maxConto + ' tra [' + tied.join(', ') + ']: con ' + (useGe ? '>= si seleziona l\'ultimo (' : '> (occorrenze.c) resta il primo (') + '\'' + maxC + '\').')
-        : ('MAX: \'' + maxC + '\' con frequenza ' + maxConto + '. La matrice originale non viene modificata: l\'asterisco compare solo in stampa.');
+      var padNote = shortWarn
+        ? (' Attenzione: inseriti solo ' + rawChars.length + '/9 caratteri (celle mancanti riempite con \'?\').')
+        : (truncWarn ? ' Nota: inseriti più di 9 caratteri (considerati solo i primi 9).' : '');
+      note.textContent = (tied.length > 1
+        ? ('Parità a frequenza ' + maxConto + ' tra [' + tied.join(', ') + ']: con ' + (useGe ? '>= si seleziona l\'ultima cella in ordine per righe (' : '> (occorrenze.c) resta il primo (') + '\'' + maxC + '\').')
+        : ('MAX: \'' + maxC + '\' con frequenza ' + maxConto + '. La matrice originale non viene modificata: l\'asterisco compare solo in stampa.')) + padNote;
     }
 
     input.addEventListener('input', render);

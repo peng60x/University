@@ -103,6 +103,12 @@
       fltNote.textContent = c.fltNote;
       dblEl.textContent = c.dbl;
       dblNote.textContent = c.dblNote;
+      var fltCard = fltEl.closest('.out-card');
+      if (fltCard) {
+        var exact = c.flt === c.dbl;
+        fltCard.className = 'out-card ' + (exact ? 'is-ok' : 'is-warn');
+        fltEl.className = 'out-big ' + (exact ? 'ok-t' : 'warn-t');
+      }
     }
 
     UI.tabs(group, 'button[data-ca]', function (btn) {
@@ -126,6 +132,7 @@
     function render() {
       var euro = parseFloat(input.value);
       if (isNaN(euro) || euro < 0) euro = 0;
+      if (euro > 21474836.47) euro = 21474836.47;
       var cent = Math.floor(euro * 100.0 + 0.5);
       var bott = Math.floor(cent / 40);
       var resto = cent % 40;

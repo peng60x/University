@@ -85,7 +85,7 @@
           g += '<circle cx="' + x + '" cy="68" r="21" fill="none" stroke="' + (c.truth ? 'var(--ok)' : 'var(--risk)') + '" stroke-width="1.6" stroke-dasharray="3 2"/>';
         }
         g += '<circle cx="' + x + '" cy="68" r="14" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"/>';
-        g += '<text class="mono-t" x="' + x + '" y="72.5" text-anchor="middle" font-size="12" font-weight="600" style="fill:' + (ok ? '#FFFFFF' : 'var(--text-dim)') + '">' + (ok ? '✓' : '✕') + '</text>';
+        g += '<text class="mono-t" x="' + x + '" y="72.5" text-anchor="middle" font-size="12" font-weight="600" style="fill:' + (ok ? 'var(--bg)' : 'var(--text-dim)') + '">' + (ok ? '✓' : '✕') + '</text>';
         g += '<text class="mono-t muted-t" x="' + x + '" y="106" text-anchor="middle" font-size="11">' + String(n).replace('-', '−') + '</text>';
         g += '</g>';
       }

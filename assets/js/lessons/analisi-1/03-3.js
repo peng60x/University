@@ -10,6 +10,10 @@
     return Number(v).toFixed(d).replace('.', ',');
   }
 
+  function fmtTex(v, d) {
+    return fmtIt(v, d).replace('−', '-').replace(',', '{,}');
+  }
+
   /* -------------------------------------------------------------
      Fig. 1 — Teorema dei carabinieri interattivo (L=2 e sin x / x)
      ------------------------------------------------------------- */
@@ -118,8 +122,8 @@
       svgEl.innerHTML = g;
 
       verdictEl.innerHTML = K <= xMax
-        ? '<span>Per $x \\ge ' + fmtIt(K, 2) + '$: $L - \\varepsilon \\le f(x) \\le g(x) \\le h(x) \\le L + \\varepsilon$.</span>'
-        : '<span>Soglia $K = ' + fmtIt(K, 2) + '$ oltre il grafico ($x_{\\max} = ' + xMax + '$).</span>';
+        ? '<span>Per $x \\ge ' + fmtTex(K, 2) + '$: $L - \\varepsilon \\le f(x) \\le g(x) \\le h(x) \\le L + \\varepsilon$.</span>'
+        : '<span>Soglia $K = ' + fmtTex(K, 2) + '$ oltre il grafico ($x_{\\max} = ' + xMax + '$).</span>';
       renderMath(verdictEl);
     }
 
@@ -329,11 +333,11 @@
       } else if (isLt) {
         g += '<text class="mono-t halo" x="' + xM(4.0).toFixed(1) + '" y="' + (padT + 22) + '" font-size="10.5" font-weight="600" style="fill:var(--accent)">Confronto superiore: c^(x²) con c = ' + fmtIt(c, 3) + ' &lt; 1</text>';
         g += '<text class="mono-t halo" x="' + xM(4.0).toFixed(1) + '" y="' + (padT + 40) + '" font-size="10.5" font-weight="600" style="fill:var(--ok)">B_α(x)^(x²) schiacciata a 0</text>';
-        verdictEl.innerHTML = '<span>$0 &lt; \\alpha = ' + fmtIt(alpha, 2) + ' &lt; c = ' + fmtIt(c, 3) + ' &lt; 1 \\implies 0 \\le B_\\alpha^{x^2} \\le c^{x^2} \\to 0$.</span><span class="chip ok">lim = 0</span>';
+        verdictEl.innerHTML = '<span>$0 &lt; \\alpha = ' + fmtTex(alpha, 2) + ' &lt; c = ' + fmtTex(c, 3) + ' &lt; 1 \\implies 0 \\le B_\\alpha^{x^2} \\le c^{x^2} \\to 0$.</span><span class="chip ok">lim = 0</span>';
       } else {
         g += '<text class="mono-t halo" x="' + xM(2.1).toFixed(1) + '" y="' + (padT + 22) + '" font-size="10.5" font-weight="600" style="fill:var(--risk)">B_α(x)^(x²) ≥ c^(x²) → +∞</text>';
         g += '<text class="mono-t halo" x="' + xM(2.1).toFixed(1) + '" y="' + (padT + 40) + '" font-size="10.5" font-weight="600" style="fill:var(--accent)">Confronto inferiore: c = ' + fmtIt(c, 3) + ' &gt; 1</text>';
-        verdictEl.innerHTML = '<span>$\\alpha = ' + fmtIt(alpha, 2) + ' &gt; c = ' + fmtIt(c, 3) + ' &gt; 1 \\implies B_\\alpha^{x^2} \\ge c^{x^2} \\to +\\infty$.</span><span class="chip risk">lim = +∞</span>';
+        verdictEl.innerHTML = '<span>$\\alpha = ' + fmtTex(alpha, 2) + ' &gt; c = ' + fmtTex(c, 3) + ' &gt; 1 \\implies B_\\alpha^{x^2} \\ge c^{x^2} \\to +\\infty$.</span><span class="chip risk">lim = +∞</span>';
       }
 
       svgEl.innerHTML = g;

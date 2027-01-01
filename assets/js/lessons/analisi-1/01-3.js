@@ -158,9 +158,9 @@
       g += '<text class="mono-t muted-t" x="424" y="' + (yMap(0) + 16) + '" text-anchor="end" font-size="10">t</text>';
       g += '<text class="mono-t muted-t" x="' + (xMap(0) + 8) + '" y="30" font-size="10">y</text>';
 
-      // Dashed y = t for comparison (shows negative half diverges!)
-      g += '<line x1="' + xMap(-6) + '" y1="' + (yMap(0) + 18) + '" x2="' + xMap(6) + '" y2="' + yMap(6) + '" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.55"/>';
-      g += '<text class="mono-t muted-t halo" x="' + xMap(2.7) + '" y="' + (yMap(1.3) + 4) + '" font-size="10">y = t</text>';
+      // Dashed y = t for comparison (true y = t coordinates passing through (0,0)!)
+      g += '<line x1="' + xMap(-0.8) + '" y1="' + yMap(-0.8) + '" x2="' + xMap(6) + '" y2="' + yMap(6) + '" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.65"/>';
+      g += '<text class="mono-t muted-t halo" x="' + (xMap(-0.8) - 4) + '" y="' + (yMap(-0.8) + 12) + '" text-anchor="end" font-size="10">y = t</text>';
 
       // V-curve: y = |t| = sqrt(t^2)
       g += '<polyline points="' + xMap(-6) + ',' + yMap(6) + ' ' + xMap(0) + ',' + yMap(0) + ' ' + xMap(6) + ',' + yMap(6) + '" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linejoin="round"/>';
@@ -305,7 +305,11 @@
       g += '<circle cx="' + yHi + '" cy="' + yBot + '" r="5.5" fill="var(--ok)" stroke="var(--surface)" stroke-width="1.4"/>';
 
       var decPow = idx === 0 ? 3 : (idx === 1 ? 4 : (idx === 2 ? 5 : 6));
-      if (flipped) decPow = Math.max(decPow, 5);
+      if (hi - lo > 0 && hi - lo < 1e-4) {
+        decPow = Math.min(8, Math.max(decPow, Math.ceil(-Math.log10(hi - lo)) + 1));
+      } else if (flipped) {
+        decPow = Math.max(decPow, 5);
+      }
       g += '<text class="mono-t ok-t" x="' + yLo + '" y="' + (yBot - 13) + '" text-anchor="middle" font-size="11" font-weight="600">' + fmtIt(lo, decPow) + '</text>';
       g += '<text class="mono-t ok-t" x="' + yHi + '" y="' + (yBot - 13) + '" text-anchor="middle" font-size="11" font-weight="600">' + fmtIt(hi, decPow) + '</text>';
 

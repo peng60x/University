@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07.2 Criteri di convessità e concavità, estremi e studio della gaussiana — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: criterio della derivata seconda, posizione della retta tangente, estremi globali e locali, classificazione dei flessi, studio completo della funzione gaussiana standard ed esercizi svolti.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.99rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.86rem; color: var(--text-dim); line-height: 1.48; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      padding: 4px 9px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.79rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 6px 7px;
+      white-space: normal;
+      line-height: 1.38;
+    }
+    .compact-table th { font-size: 0.71rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.86rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/07.2" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Segno di $f''$</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Retta tangente</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Estremi globali</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Criterio $f''(x_0)$</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Flessi e metodo</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Gaussiana: $g$ e $g'$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Gaussiana: $g''$ e flessi</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Esercizi ed errori</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 07</span><span class="dot-sep">·</span><span>Unità 07.2</span><span class="dot-sep">·</span><span>07. Derivate successive.pdf, pp. 6–9</span></p>
+        <h1>Criteri di convessità e concavità, estremi e studio della funzione gaussiana</h1>
+        <p class="lead">Usiamo la <strong>derivata seconda</strong> $f''$ per decidere convessità e concavità, confrontare il grafico con le <strong>tangenti</strong>, classificare i <strong>punti stazionari</strong> e studiare completamente la <strong>gaussiana standard</strong>.</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Gaussiana standard $g(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}$</span>
+              <div class="ex-chips" id="gauss-chips" role="group" aria-label="Scegli visualizzazione gaussiana">
+                <button type="button" class="ex-chip is-active" data-g="all">Flessi + tangenti</button>
+                <button type="button" class="ex-chip" data-g="conc">Zone conv./conc.</button>
+                <button type="button" class="ex-chip" data-g="area">Area = 1</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="gauss-svg" viewBox="0 0 880 250" role="img" aria-label="Grafico interattivo della funzione gaussiana standard con flessi, tangenti, zone di concavità e area totale unitaria"></svg>
+            </div>
+            <div class="verdict-bar" id="gauss-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La campana gaussiana riassume l'intera unità: massimo globale unico in $x=0$, flessi simmetrici in $x=\pm 1$, tangenti che incontrano l'asse $x$ in $\pm 2$, asintoto $y=0$ e area totale $1$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Convessità, concavità e segno di $f''$ (p. 6)</h2>
+        <div class="prose">
+          <p>Sia $f : I \to \mathbb{R}$ due volte derivabile su un intervallo aperto $I$. Poiché $f'' = (f')'$, il segno di $f''$ decide la monotonia di $f'$, che tramite Lagrange e le pendenze delle corde ($m_{ab}=f'(u) \le f'(v)=m_{bc}$ per $a&lt;b&lt;c$, $u\in(a,b)$, $v\in(b,c)$) determina la forma del grafico. Con la continuità agli estremi la conclusione si estende anche a intervalli chiusi o semiaperti.</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Condizione su tutto l'interno di $I$</th><th>Effetto su $f'$</th><th>Conclusione su $f$</th></tr></thead>
+            <tbody>
+              <tr><td>$f''(x) \ge 0$</td><td>Non decrescente</td><td>Convessa ($\iff$ se due volte derivabile)</td></tr>
+              <tr><td>$f''(x) &gt; 0$</td><td>Strett. crescente</td><td>Strettamente convessa (non vale viceversa!)</td></tr>
+              <tr><td>$f''(x) \le 0$</td><td>Non crescente</td><td>Concava ($\iff$ se due volte derivabile)</td></tr>
+              <tr><td>$f''(x) &lt; 0$</td><td>Strett. decrescente</td><td>Strettamente concava (non vale viceversa!)</td></tr>
+              <tr><td>$f''(x) = 0$</td><td>Costante</td><td>Affine ($mx+q$), sia convessa sia concava</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="callout-box is-risk">
+            <strong class="co-title">Attenzione al viceversa stretto</strong>
+            $f(x)=x^4$ ha $f''(x)=12x^2$, quindi $f''(0)=0$. Tuttavia $f'(x)=4x^3$ è strettamente crescente su tutto $\mathbb{R}$, dunque $x^4$ è comunque <strong>strettamente convessa</strong>.
+          </div>
+          <div class="callout-box is-info">
+            <strong class="co-title">Esempi rapidi</strong>
+            $x^2-6x+7$ ($f''=2&gt;0$) è strett. convessa; $-x^2+6x-7$ ($g''=-2&lt;0$) è strett. concava; $e^{-x}$ ha $f'=-e^{-x}&lt;0$ e $f''=e^{-x}&gt;0$ (<strong>decrescente e convessa</strong>).
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Posizione della retta tangente al grafico (p. 6)</h2>
+        <div class="prose">
+          <p>Se $f : I \to \mathbb{R}$ è derivabile e convessa su $I$, allora in ogni punto interno $x_0$ la retta tangente $T_{x_0}(x) = f(x_0)+f'(x_0)(x-x_0)$ è una <strong>retta di sostegno inferiore</strong> su tutto $I$ (non solo localmente). Per una funzione concava è una retta di sostegno superiore.</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered} \text{Convessa: } f(x) \ge f(x_0) + f'(x_0)(x-x_0) \quad \forall x \in I \\ \text{Concava: } f(x) \le f(x_0) + f'(x_0)(x-x_0) \quad \forall x \in I \end{gathered}$$
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Corda vs grafico vs tangente globale</span>
+              <div class="ex-chips" id="tan-chips" role="group" aria-label="Scegli funzione">
+                <button type="button" class="ex-chip is-active" data-t="par">x² in x₀ = 1</button>
+                <button type="button" class="ex-chip" data-t="log">log x in x₀ = 1</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="tan-svg" viewBox="0 0 880 226" role="img" aria-label="Confronto tra curva, corda e retta tangente globale"></svg>
+            </div>
+            <div class="verdict-bar" id="tan-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Funzione convessa: la corda sta sopra e la tangente sta sotto. Funzione concava: i ruoli si invertono. Da qui discendono disuguaglianze globali come $x^2 \ge 2x-1$ e $\log x \le x-1$.</figcaption>
+        </figure>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Dimostrazione della tangente</span><span class="chip accent">Limite $t\to 0^+$</span></h3>
+            <p>Per $x \neq x_0$ e $t \in (0,1)$, la convessità dà $f(x_0+t(x-x_0)) \le (1-t)f(x_0)+tf(x)$. Sottrai $f(x_0)$ e dividi per $t&gt;0$: $(x-x_0)\frac{f(x_0+t(x-x_0))-f(x_0)}{t(x-x_0)} \le f(x)-f(x_0)$. Per $t\to 0^+$ si ottiene $f'(x_0)(x-x_0) \le f(x)-f(x_0)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Conseguenza su $f'$</span><span class="chip ok">Doppia stima</span></h3>
+            <p>Applicando la tangente in $a &lt; b$ per $f$ convessa si ottiene $f'(a) \le \frac{f(b)-f(a)}{b-a} \le f'(b)$: quindi $f'$ è non decrescente (e se esiste $f''$, allora $f'' \ge 0$). Per $f$ concava le disuguaglianze si invertono.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Estremi globali di funzioni convesse e concave (p. 7)</h2>
+        <div class="prose">
+          <p>Mentre il teorema di Fermat fornisce solo una condizione <em>necessaria</em> per un estremo locale, la convessità trasforma ogni punto stazionario (critico, $f'(x_0)=0$) in un <strong>estremo globale</strong> su tutto l'intervallo $I$:</p>
+          <p>Sostituendo $f'(x_0)=0$ nella disuguaglianza della tangente otteniamo immediatamente $f(x) \ge f(x_0)$ per ogni $x \in I$ se $f$ è convessa (<strong>minimo globale su $I$</strong>), oppure $f(x) \le f(x_0)$ se $f$ è concava (<strong>massimo globale su $I$</strong>).</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="callout-box is-ok">
+            <strong class="co-title">Unicità nel caso stretto</strong>
+            Se $f$ è strettamente convessa e ha due minimi distinti $x_1, x_2$ con valore $m$, allora $f\bigl(\frac{x_1+x_2}{2}\bigr) &lt; \frac{m+m}{2} = m$: contraddizione. Il minimo globale (o massimo, per stretta concavità) è quindi <strong>unico</strong>. Esempio: $x^2-6x+7$ ($f''=2&gt;0$) ha minimo globale unico $f(3)=-2$ (tangente $y=-2$).
+          </div>
+          <div class="callout-box is-risk">
+            <strong class="co-title">L'esistenza non è garantita</strong>
+            Stretta convessità da sola non impone l'esistenza di un minimo: $f(x)=e^x$ è strettamente convessa su $\mathbb{R}$, ma $\inf e^x = 0$ non viene mai raggiunto.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Criterio della derivata seconda per gli estremi locali (p. 7)</h2>
+        <div class="prose">
+          <p>Se non conosciamo il segno di $f''$ su tutto $I$, ma $x_0$ è un punto interno con <strong>$f'(x_0)=0$</strong> e $f''(x_0)$ esiste, basta il segno puntuale di $f''(x_0)$: infatti $f''(x_0) = \lim_{h\to 0}\frac{f'(x_0+h)}{h}$. Per permanenza del segno, se $f''(x_0)&gt;0$, allora $f'(x_0+h)$ ha segno $-$ per $h&lt;0$ e $+$ per $h&gt;0$ (minimo locale stretto); l'opposto se $f''(x_0)&lt;0$. Non serve la continuità di $f''$.</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Condizione in $x_0$ interno</th><th>Conclusione</th></tr></thead>
+            <tbody>
+              <tr><td>$f'(x_0) \neq 0$</td><td>Nessun estremo locale (es. $e^x$: $f''(0)=1&gt;0$ ma $f'(0)=1\neq 0$)</td></tr>
+              <tr><td>$f'(x_0)=0$ e $f''(x_0)&gt;0$</td><td>Minimo locale stretto</td></tr>
+              <tr><td>$f'(x_0)=0$ e $f''(x_0)&lt;0$</td><td>Massimo locale stretto</td></tr>
+              <tr><td>$f'(x_0)=0$ e $f''(x_0)=0$</td><td><strong>Inconcludente</strong>: servono verifiche ulteriori</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="inconc-svg" viewBox="0 0 880 186" role="img" aria-label="Tre casi inconcludenti con derivata prima e seconda nulle in zero: x alla quarta, meno x alla quarta e x al cubo"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Quando $f'(0)=f''(0)=0$ ogni esito resta possibile: minimo globale ($x^4$), massimo globale ($-x^4$) o flesso ($x^3$). Per $x^3-3x$ invece $f''(-1)=-6&lt;0$ dà max locale $(-1,2)$ e $f''(1)=6&gt;0$ dà min locale $(1,-2)$, non globali su $\mathbb{R}$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Individuazione dei flessi e metodo generale di studio</h2>
+        <div class="prose">
+          <p>Per cercare i flessi di una funzione continua: (1) calcolare $f''$; (2) risolvere $f''(x)=0$ e trovare i punti in cui $f''$ non esiste; (3) studiare il segno di $f''$ negli intervalli adiacenti. (Se $f''(x_0)$ esiste in un flesso, $f'$ ha un estremo locale in $x_0$, quindi per Fermat su $f'$ è necessario $f''(x_0)=0$; non è però sufficiente, come in $x^4$.) Esempio: $x^3+x$ ha $f''(x)=6x$ che passa da $-$ a $+$ in $0$, dando il flesso $(0,0)$ con tangente obliqua $y=x$.</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Segno di $f''$ (sx → dx)</th><th>Esito (se $f$ continua)</th></tr></thead>
+              <tbody>
+                <tr><td>$+$ → $-$</td><td>Flesso (convessa → concava)</td></tr>
+                <tr><td>$-$ → $+$</td><td>Flesso (concava → convessa)</td></tr>
+                <tr><td>$+$ → $+$ oppure $-$ → $-$</td><td>Nessun cambio di concavità</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Passo</th><th>Cosa si determina</th></tr></thead>
+              <tbody>
+                <tr><td>1–2 · Base e limiti</td><td>Dominio, simmetrie, segno, intersezioni, asintoti</td></tr>
+                <tr><td>3 · $f'$</td><td>Crescita/decrescita e candidati estremi</td></tr>
+                <tr><td>4 · $f''$</td><td>Convessità/concavità e candidati flessi</td></tr>
+                <tr><td>5 · Sintesi</td><td>Tabella unica e ricostruzione del grafico</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Gaussiana standard: base, limiti e derivata prima (pp. 8–9)</h2>
+        <div class="prose">
+          <p>Studiamo la densità normale standard $g(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}$:</p>
+          <p>• <strong>Dominio e simmetria:</strong> $D_g = \mathbb{R}$, $g \in C^\infty(\mathbb{R})$, <strong>pari</strong> ($g(-x)=g(x)$), sempre <strong>strettamente positiva</strong> ($g(x)&gt;0$). Interseca l'asse $y$ in $(0, 1/\sqrt{2\pi} \approx 0{,}39894)$ e mai l'asse $x$.<br>
+          • <strong>Limiti e asintoti:</strong> per $x \to \pm\infty$, $-x^2/2 \to -\infty \implies g(x) \to 0$: <strong>asintoto orizzontale $y=0$</strong> da entrambi i lati, nessun asintoto verticale.</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$g'(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}(-x) = -x\,g(x)$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p>Poiché $g(x)&gt;0$, il segno di $g'$ coincide con quello di $-x$: positivo su $(-\infty,0)$ (strett. crescente), nullo solo in $x=0$, negativo su $(0,+\infty)$ (strett. decrescente). Dunque $x=0$ è il <strong>massimo globale unico</strong> con valore $1/\sqrt{2\pi}$ (confermato direttamente da $-x^2/2 \le 0 \implies e^{-x^2/2}\le 1$). Non esiste invece un minimo globale: $\inf_{\mathbb{R}} g = 0$ non è raggiunto e l'immagine è $\bigl(0, 1/\sqrt{2\pi}\bigr]$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Gaussiana: $g''$, flessi, tangenti e normalizzazione (p. 9)</h2>
+        <div class="prose">
+          <p>Derivando $g'(x) = -xg(x)$ con Leibniz (stesso risultato del metodo diretto su $-\frac{x}{\sqrt{2\pi}}e^{-x^2/2}$):</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$g''(x) = -g(x) - xg'(x) = -g(x) + x^2 g(x) = (x^2 - 1)\,g(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}(x^2-1)$$
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="gtable-svg" viewBox="0 0 880 152" role="img" aria-label="Schema riassuntivo dei segni di g primo e g secondo per la funzione gaussiana"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Poiché $g(x)&gt;0$, gli zeri di $g''$ sono $x=\pm 1$. La gaussiana è strett. convessa su $(-\infty,-1)$ e $(1,+\infty)$, strett. concava su $(-1,1)$ e ha flessi in $P_\pm = (\pm 1,\, k)$ con $k = e^{-1/2}/\sqrt{2\pi} \approx 0{,}24197$. In $0$, $g''(0)=-1/\sqrt{2\pi}&lt;0$ conferma il massimo locale.</figcaption>
+        </figure>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Tangenti nei flessi $x = \pm 1$</span><span class="chip accent">Intersezioni $\pm 2$</span></h3>
+            <p>Posto $k = g(\pm 1) = e^{-1/2}/\sqrt{2\pi}$, si ha $g'(-1)=k$ e $g'(1)=-k$. Quindi $T_{-1}(x) = k(x+2)$ e $T_1(x) = k(2-x)$: due rette simmetriche che tagliano l'asse $x$ in $x=-2$ e $x=2$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Normalizzazione (probabilità)</span><span class="chip ok">Area = 1</span></h3>
+            <p>Nel PDF compare $\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{+\infty}e^{-x^2/2}\,dx = 1$ (per simmetria, ciascuna metà vale $1/2$). Il calcolo dell'integrale improprio sarà trattato separatamente.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Esercizi svolti ed errori frequenti</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>1 · $f(x) = x^2 + 4x + 1$</span><span class="chip ok">Min globale</span></h3>
+            <p>$f'(x)=2x+4$, $f''(x)=2&gt;0$: strett. convessa su $\mathbb{R}$. Stazionario $x=-2 \implies$ minimo globale unico $f(-2)=-3$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>2 · $f(x) = \log(1+x)$ ($x&gt;-1$)</span><span class="chip accent">Disuguaglianza</span></h3>
+            <p>$f'(x)=\frac{1}{1+x}&gt;0$, $f''(x)=-\frac{1}{(1+x)^2}&lt;0$: strett. crescente e strett. concava. Tangente in $0$: $y=x \implies \log(1+x) \le x\;\forall x&gt;-1$.</p>
+          </div>
+        </div>
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">3 · Studio completo di $f(x) = x^4 - 2x^2$</strong>
+          $f'(x) = 4x(x-1)(x+1)$ si annulla in $-1, 0, 1$; $f''(x) = 12x^2 - 4$. Abbiamo $f''(\pm 1)=8&gt;0$ (minimi locali $-1$), $f''(0)=-4&lt;0$ (massimo locale $0$, non globale perché $f\to+\infty$). Poiché $f(x)=(x^2-1)^2-1\ge -1$, $x=\pm 1$ sono <strong>minimi globali</strong>. Flessi: $12x^2-4=0 \implies x=\pm 1/\sqrt{3}$ con cambio di segno di $f''$ e ordinata $f(\pm 1/\sqrt{3}) = \frac{1}{9}-\frac{2}{3} = -\frac{5}{9}$.
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Errore frequente</th><th>Correzione</th></tr></thead>
+            <tbody>
+              <tr><td>Usare $f'$ per la convessità, o $f''(x_0)&gt;0$ senza $f'(x_0)=0$</td><td>Convessità da $f''$ su un intervallo; per gli estremi serve anche $f'(x_0)=0$</td></tr>
+              <tr><td>Scambiare corda e tangente, o globale e locale</td><td>Convessa: corda sopra, tangente sotto; $f'(x_0)=0$ dà min globale su $I$</td></tr>
+              <tr><td>$f'(x_0)=f''(x_0)=0 \implies$ flesso, oppure zero di $f'' \implies$ flesso</td><td>Caso inconcludente ($x^4, -x^4, x^3$); verificare il cambio di segno</td></tr>
+              <tr><td>Dimenticare $-x$ in $g'$, o il segno in $g''$ della gaussiana</td><td>$g'=-xg(x)$ e $g''=(x^2-1)g(x)$</td></tr>
+              <tr><td>Scambiare asintoto $y=0$ per minimo, o flessi per massimo</td><td>$\inf g = 0$ non raggiunto; max in $0$, flessi in $\pm 1$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Segno di $f''$:</strong> su un intervallo $I$, $f''\ge 0 \iff$ convessa e $f''\le 0 \iff$ concava (con $&gt;0 / &lt;0$ implica stretta, senza viceversa).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Tangente:</strong> per $f$ convessa $f(x) \ge f(x_0)+f'(x_0)(x-x_0)$ su tutto $I$ (opposta per concava). Quindi $f'(x_0)=0$ dà estremo globale su $I$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Criterio locale:</strong> con $f'(x_0)=0$, $f''(x_0)&gt;0 \implies$ min locale stretto; $f''(x_0)&lt;0 \implies$ max locale stretto; $0 \implies$ inconcludente.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Gaussiana:</strong> $g'=-xg$, $g''=(x^2-1)g$. Pari, positiva, max globale $(0,1/\sqrt{2\pi})$, asintoto $y=0$, flessi $\pm 1$, area $1$.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 07.3 — Polinomi di Taylor e Maclaurin, fattoriale, resto di Peano e sviluppi notevoli (pp. 10–12).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/07-2.js"></script>
+</body>
+</html>

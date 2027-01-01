@@ -864,7 +864,7 @@
           { type: 'op', label: 'resto = resto % 3600', sub: '= ' + r2 },
           { type: 'op', label: 'minuti = resto / 60', sub: '= ' + m },
           { type: 'op', label: 'secondi = resto % 60', sub: '= ' + s },
-          { type: 'io', label: 'Scrivi(g, o, m, s)', sub: g + 'g ' + h + 'h ' + m + 'm ' + s + 's' },
+          { type: 'io', label: 'Scrivi(giorni, ore, minuti, secondi)', sub: g + 'g ' + h + 'h ' + m + 'm ' + s + 's' },
           { type: 'term', label: 'Fine' }
         ]);
         right =
@@ -897,8 +897,8 @@
           '<div><p class="label">Esercizio 6</p><h3>Area di un rettangolo</h3></div>' +
           '<div class="ex-formula">A = b · h</div>' +
           '<div class="preset-row">' +
-            '<span class="ctrl-field"><label for="ex-base">base:</label><input class="num-input" id="ex-base" type="number" min="0" value="' + b + '"></span>' +
-            '<span class="ctrl-field"><label for="ex-alt">altezza:</label><input class="num-input" id="ex-alt" type="number" min="0" value="' + alt + '"></span>' +
+            '<span class="ctrl-field"><label for="ex-base">base:</label><input class="num-input" id="ex-base" type="number" min="0" step="any" value="' + b + '"></span>' +
+            '<span class="ctrl-field"><label for="ex-alt">altezza:</label><input class="num-input" id="ex-alt" type="number" min="0" step="any" value="' + alt + '"></span>' +
             '<button type="button" class="player-btn" data-rect="5,3">5 × 3</button><button type="button" class="player-btn" data-rect="8,4">8 × 4</button>' +
           '</div>' +
           '<div class="ex-output-box"><span>area = <strong>' + areaR + '</strong></span></div>' +

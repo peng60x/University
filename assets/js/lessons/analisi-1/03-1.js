@@ -72,7 +72,8 @@
       g += '<text class="mono-t risk-t halo" x="' + xM(1.1) + '" y="' + yM(1.25) + '" text-anchor="start" font-size="11" font-weight="600">f(x) = 1/x</text>';
       svgEl.innerHTML = g;
 
-      verdictEl.innerHTML = '<span>Per $\\varepsilon = ' + fmtIt(eps, 2) + '$, basta scegliere $K = 1/\\varepsilon = ' + fmtIt(K, 2) + '$; per ogni $x \\ge ' + fmtIt(K, 2) + '$, si ha $|1/x - 0| \\le ' + fmtIt(eps, 2) + '$.</span><span class="chip ok">K = ' + fmtIt(K, 2) + '</span>';
+      var fmtTex = function (v, d) { return fmtIt(v, d).replace(/,/g, '{,}').replace(/−/g, '-'); };
+      verdictEl.innerHTML = '<span>Per $\\varepsilon = ' + fmtTex(eps, 2) + '$, basta scegliere $K = 1/\\varepsilon = ' + fmtTex(K, 2) + '$; per ogni $x \\ge ' + fmtTex(K, 2) + '$, si ha $|1/x - 0| \\le ' + fmtTex(eps, 2) + '$.</span><span class="chip ok">K = ' + fmtIt(K, 2) + '</span>';
       renderMath(verdictEl);
 
       if (presets) {

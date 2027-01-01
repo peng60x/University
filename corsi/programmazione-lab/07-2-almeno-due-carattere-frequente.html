@@ -98,7 +98,7 @@
       min-width: 44px;
       height: 40px;
       padding: 0 6px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-bright);
       border-radius: var(--r-1);
       background: var(--bg);
       color: var(--text);
@@ -119,7 +119,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-bright);
       border-radius: var(--r-1);
       background: var(--bg);
       font-family: var(--font-mono);
@@ -341,9 +341,11 @@ int main(void)
                 <rect x="280" y="220" width="72" height="32" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.2"/>
                 <text x="316" y="234" text-anchor="middle" font-size="8.4" class="mono-t">Stampa e</text>
                 <text x="316" y="246" text-anchor="middle" font-size="8.4" class="mono-t">globalcont++</text>
+                <path d="M114,236 L20,236 L20,70 L42,70" fill="none" stroke="var(--text-dim)" stroke-width="1.1" marker-end="url(#ah-main)"/>
+                <text x="86" y="230" font-size="9" class="dim-t">No</text>
                 <line x1="180" y1="260" x2="180" y2="272" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#ah-accent)"/>
-                <rect x="82" y="274" width="196" height="24" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.2"/>
-                <text x="180" y="290" text-anchor="middle" font-size="9.5" class="mono-t">Fine → stampa globalcont</text>
+                <rect x="74" y="274" width="212" height="24" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="180" y="290" text-anchor="middle" font-size="9.5" class="mono-t">Fine cicli → stampa globalcont</text>
               </svg>
             </div>
           </div>

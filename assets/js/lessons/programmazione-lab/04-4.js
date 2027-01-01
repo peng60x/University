@@ -97,9 +97,10 @@
 
       tbody.innerHTML = rows.join('');
       var exact = num === q;
+      var truncated = !exact && !broke;
       var nTerms = i - 1;
-      badge.className = exact ? 'chip ok' : 'chip risk';
-      badge.textContent = exact ? 'Triangolare (N = ' + nTerms + ')' : 'Non triangolare';
+      badge.className = exact ? 'chip ok' : (truncated ? 'chip warn' : 'chip risk');
+      badge.textContent = exact ? 'Triangolare (N = ' + nTerms + ')' : (truncated ? 'Fuori anteprima (> 15 iter.)' : 'Non triangolare');
 
       if (exact) {
         note.textContent = 'Dopo ' + nTerms + ' iterazioni num = ' + num + ' == q (i vale ' + i + ', prossimo termine): ' + q + ' è triangolare!';
@@ -139,10 +140,16 @@
     function render() {
       var x = parseInt(inX.value, 10);
       xv.textContent = String(x);
-      var tokens = inSeq.value.trim().split(/[\s,;]+/).filter(Boolean).map(Number);
+      var rawTokens = inSeq.value.trim().split(/[\s,;]+/).filter(Boolean);
+      var hasInvalid = false;
+      var tokens = rawTokens.map(function (tk) {
+        var ok = /^[+-]?\d+$/.test(tk);
+        if (!ok) hasInvalid = true;
+        return ok ? Number(tk) : NaN;
+      });
       var vals = [];
       for (var k = 0; k < 10; k++) {
-        vals.push(k < tokens.length && isFinite(tokens[k]) ? Math.trunc(tokens[k]) : 1);
+        vals.push(k < tokens.length && isFinite(tokens[k]) ? tokens[k] : 1);
       }
 
       var s = 0, p = 1;
@@ -185,7 +192,10 @@
       ntOk.textContent = 's = ' + s + ' · p = ' + p;
       ntBad.textContent = 's = ' + (s + 1) + ' · p = 0';
 
-      if (x === 0) {
+      if (hasInvalid || rawTokens.length < 10) {
+        note.textContent = (hasInvalid ? 'Attenzione: presenti token non interi (sostituiti con 1). ' : '') +
+          (rawTokens.length < 10 ? 'Inseriti ' + rawTokens.length + '/10 valori (posizioni mancanti riempite con 1).' : '');
+      } else if (x === 0) {
         note.textContent = 'Caso estremo x = 0: nessuna posizione < 0 (somma vuota = 0); il prodotto copre le posizioni 1..9.';
       } else if (x === 9) {
         note.textContent = 'Caso estremo x = 9: la somma copre le posizioni 0..8; nessuna posizione > 9 (prodotto vuoto = 1).';

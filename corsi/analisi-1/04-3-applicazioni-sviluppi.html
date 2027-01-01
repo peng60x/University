@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.3 Applicazioni degli sviluppi: quozienti, radicali e prodotti — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: esercizi svolti con gli sviluppi asintotici (3a seno e potenze, 3b differenza di radici settime, radice meno coseno, esponenziale composto e radicale).">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.92rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box.is-risk { border-left-color: var(--risk); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+
+    .compact-table th, .compact-table td { padding: 6px 8px; font-size: 0.82rem; }
+    .compact-table td.wrap-cell { white-space: normal; }
+
+    details.proof-fold {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      margin-top: var(--s-3);
+    }
+    details.proof-fold summary {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+    details.proof-fold[open] summary { margin-bottom: var(--s-3); }
+    details.proof-fold p { font-size: 0.9rem; line-height: 1.52; margin-top: var(--s-2); }
+
+    .step-card {
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+    }
+    .step-head h3 { font-family: var(--font-serif); font-size: 1.05rem; }
+
+    .err-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/04.3" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 8</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Strumenti e metodo</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Esercizio 3(a) · Quoziente</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Esercizio 3(b) · Radici settime</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Radice meno coseno</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Prodotto composto</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Scegliere la strategia</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.3</span><span class="dot-sep">·</span><span>04. Calcolo dei limiti.pdf, pp. 11–13, 15–16</span></p>
+        <h1>Applicazioni degli sviluppi: quozienti, differenze di radicali e prodotti</h1>
+        <p class="lead">
+          Applichiamo l'o-piccolo di Landau e i cinque sviluppi fondamentali agli esercizi svolti del PDF, trasformando forme indeterminate del tipo <strong>$0/0$</strong> e <strong>$+\infty - \infty$</strong> in limiti immediati. (L'esercizio di p. 14 viene trattato insieme a p. 17 nell'Unità 04.4, entrambi del tipo $1^\infty$.)
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">I quattro limiti del PDF e i relativi risultati</span>
+              <div class="ex-chips" id="hero-ex-chips" role="group" aria-label="Scegli esercizio">
+                <button type="button" class="ex-chip is-active" data-ex="3a">3(a) · 1/3</button>
+                <button type="button" class="ex-chip" data-ex="3b">3(b) · 0</button>
+                <button type="button" class="ex-chip" data-ex="p15a">p.15a · 1</button>
+                <button type="button" class="ex-chip" data-ex="p15b">p.15b · 1/2</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="hero-ex-svg" viewBox="0 0 880 238" role="img" aria-label="Grafico della funzione di ciascuno dei quattro esercizi attorno al punto di limite"></svg>
+            </div>
+            <div class="verdict-bar" id="hero-ex-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La curva esatta si avvicina al valore previsto dallo sviluppo asintotico (linea tratteggiata); il foro vuoto ricorda che in $x = 0$ la funzione non è definita.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Strumenti necessari e metodo in 6 passi</h2>
+        <div class="prose">
+          <p>Richiamiamo gli sviluppi fondamentali per <strong>$t \to 0$</strong> (radianti per $\sin, \cos$; $\log = \ln$). In particolare, per i radicali ($\alpha = 1/n$, $n \ge 1$) vale $\sqrt[n]{1+t} = 1 + \frac{t}{n} + o(t)$.</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Funzione</th><th>Sviluppo ($t \to 0$)</th></tr></thead>
+              <tbody>
+                <tr><td>Seno</td><td>$\sin t = t + o(t)$</td></tr>
+                <tr><td>Coseno</td><td>$\cos t = 1 - \frac{t^2}{2} + o(t^2)$</td></tr>
+                <tr><td>Esponenziale</td><td>$e^t = 1 + t + o(t)$</td></tr>
+                <tr><td>Logaritmo</td><td>$\log(1+t) = t + o(t)$</td></tr>
+                <tr><td>Potenza ($\alpha \in \mathbb{R}$)</td><td>$(1+t)^\alpha = 1 + \alpha t + o(t)$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="def-card">
+            <h3><span>Operazioni chiave sui resti</span><span class="chip accent">Stesso limite</span></h3>
+            <p>$o(g) = g\,o(1)$ (quindi $\frac{o(g)}{g} = o(1) \to 0$ se $g \ne 0$).<br>
+               $o(g) + o(g) = o(g)$ e $o(g) - o(g) = o(g)$.<br>
+               $f\,o(g) = o(fg)$ e $o(kg) = o(g)$ per $k \ne 0$ costante.</p>
+            <p style="font-size:0.84rem;"><strong>Ricorda:</strong> 1. Identifica la forma indet. → 2. Scegli lo sviluppo → 3. Verifica $t \to 0$ → 4. Sostituisci col resto → 5. Raccogli e semplifica → 6. Controlla i resti e applica l'algebra dei limiti.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Esercizio 3(a) — Quoziente con seno e potenze (p. 11)</h2>
+        <div class="formula-box">$$\lim_{x \to 0} \frac{x\sin x + x^5}{3x^2 - 4x^6} = \frac{1}{3} \qquad \left[\frac{0}{0}\right]$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>Il denominatore si fattorizza in $x^2(3 - 4x^4)$, positivo per $x \ne 0$ vicino a $0$. Clicca i passaggi per seguire l'estrazione del termine principale $x^2$:</p>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Svolgimento passo-passo di 3(a)</span>
+              <div class="ex-chips" id="s3a-chips" role="group" aria-label="Passaggi esercizio 3a">
+                <button type="button" class="ex-chip is-active" data-st="1">1. Sviluppo</button>
+                <button type="button" class="ex-chip" data-st="2">2. Prodotto</button>
+                <button type="button" class="ex-chip" data-st="3">3. Raccogli x²</button>
+                <button type="button" class="ex-chip" data-st="4">4. Limite</button>
+              </div>
+            </div>
+            <div class="step-card" id="s3a-body"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Il termine dominante del numeratore è $x^2$ (poiché $x^5 = o(x^2)$), quello del denominatore è $3x^2$ (poiché $x^6 = o(x^2)$): il rapporto tende a $1/3$.</figcaption>
+        </figure>
+
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p><strong>Forma compatta (come nelle note):</strong></p>
+        </div>
+        <div class="formula-box">$$\begin{gathered}
+          \lim_{x\to 0}\frac{x(x+o(x)) + x^5}{3x^2 - 4x^6}
+          = \lim_{x\to 0}\frac{x^2(1 + o(1) + x^3)}{x^2(3 - 4x^4)} \\[4pt]
+          = \lim_{x\to 0}\frac{1 + o(1) + x^3}{3 - 4x^4} = \frac{1}{3}
+        \end{gathered}$$</div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Esercizio 3(b) — Differenza di radici settime (pp. 12–13)</h2>
+        <div class="formula-box">$$\lim_{x \to +\infty}\left(\sqrt[7]{x^7 + x} - \sqrt[7]{x^7 - x}\right) = 0 \qquad [+\infty - \infty]$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>Raccogliamo $x^7$ sotto ciascuna radice (per $x &gt; 1$ gli argomenti restano positivi), ottenendo quantità della forma $1 + t$ con $t_1 = 1/x^6 \to 0^+$ e $t_2 = -1/x^6 \to 0^-$:</p>
+        </div>
+        <div class="formula-box">$$\begin{gathered}
+          x\left[\left(1+\frac{1}{x^6}\right)^{1/7} - \left(1-\frac{1}{x^6}\right)^{1/7}\right] \\[6pt]
+          = x\left[\left(1 + \frac{1}{7x^6} + r_1\right) - \left(1 - \frac{1}{7x^6} + r_2\right)\right] \\[6pt]
+          = x\left[\frac{2}{7x^6} + o\!\left(\frac{1}{x^6}\right)\right]
+          = \frac{2}{7x^5} + o\!\left(\frac{1}{x^5}\right)
+          = \frac{1}{x^5}\left(\frac{2}{7} + o(1)\right) \;\longrightarrow\; 0
+        \end{gathered}$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.88rem;color:var(--text-dim);">Nota sui segni: $o(-1/x^6) = o(1/x^6)$; i termini costanti $1 - 1$ si cancellano, i termini lineari si sommano ($\frac{1}{7x^6} - (-\frac{1}{7x^6}) = \frac{2}{7x^6}$), e $r_1 - r_2 = o(1/x^6)$ (non zero!). Lo sviluppo rivela anche il termine principale $\frac{2}{7x^5}$.</p>
+        </div>
+
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto per $x \ge 1{,}2$: differenza esatta vs $\frac{2}{7x^5}$</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="rad7-svg" viewBox="0 0 880 220" role="img" aria-label="Confronto tra la differenza di due radici settime e il termine principale 2 fratto 7 x alla quinta"></svg>
+            </div>
+            <div class="verdict-bar">
+              <span>Per $x$ grande le due curve diventano indistinguibili ed entrambe tendono rapidamente a <span style="white-space:nowrap;">$0$.</span></span>
+              <span class="chip ok">~ 2 / (7x⁵)</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Anche se ciascuna radice diverge a $+\infty$, la loro differenza decade come $\frac{2}{7x^5}$.</figcaption>
+        </figure>
+
+        <details class="proof-fold">
+          <summary>Mostra il metodo alternativo suggerito nel PDF (p. 12): differenza di potenze $a^7 - b^7$</summary>
+          <p>Usando $a^7 - b^7 = (a-b)(a^6 + a^5b + a^4b^2 + a^3b^3 + a^2b^4 + ab^5 + b^6)$ con $a = \sqrt[7]{x^7+x}$ e $b = \sqrt[7]{x^7-x}$, si ha $a^7 - b^7 = 2x$. Per $x &gt; 1$ entrambi i radicali sono positivi; dividendo numeratore e denominatore per $x^6$:</p>
+          <div class="formula-box">$$\begin{gathered}
+            a - b = \frac{2/x^5}{S(x)}, \qquad \frac{a}{x} = \sqrt[7]{1+\frac{1}{x^6}} \to 1, \quad \frac{b}{x} = \sqrt[7]{1-\frac{1}{x^6}} \to 1 \\[4pt]
+            S(x) = \sum_{k=0}^{6}\left(\frac{a}{x}\right)^{6-k}\left(\frac{b}{x}\right)^{k} \longrightarrow 7 \implies \lim_{x\to+\infty}(a-b) = \frac{0}{7} = 0
+          \end{gathered}$$</div>
+          <p>Stesso risultato senza sviluppi, ma algebricamente più lungo.</p>
+        </details>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Esercizio p. 15 — Radice quadrata meno coseno</h2>
+        <div class="formula-box">$$\lim_{x \to 0} \frac{\sqrt{1+x^2} - \cos x}{x^2} = 1 \qquad \left[\frac{0}{0}\right]$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>Entrambe le funzioni tendono a $1$ ($\sqrt{1+x^2}$ è definita su tutto $\mathbb{R}$). Sviluppiamo entrambe fino all'ordine $x^2$, ricordando che per la radice l'argomento è <strong>$t = x^2$</strong> ($\alpha = 1/2$), non $t = x$:</p>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Funzione</th><th class="num">Costante</th><th class="num">Ordine $x^2$</th><th>Resto</th></tr></thead>
+            <tbody>
+              <tr><td>$\sqrt{1+x^2} = (1+x^2)^{1/2}$</td><td class="num">$1$</td><td class="num">$+x^2/2$</td><td>$o(x^2)$</td></tr>
+              <tr><td>$\cos x$</td><td class="num">$1$</td><td class="num">$-x^2/2$</td><td>$o(x^2)$</td></tr>
+              <tr><td><strong>Differenza</strong></td><td class="num"><strong>$0$</strong></td><td class="num"><strong>$+x^2$</strong></td><td><strong>$o(x^2)$</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="formula-box" style="margin-top: var(--s-3);">$$\begin{gathered}
+          \lim_{x\to 0}\frac{\bigl(1 + \frac{x^2}{2} + o(x^2)\bigr) - \bigl(1 - \frac{x^2}{2} + o(x^2)\bigr)}{x^2} \\[4pt]
+          = \lim_{x\to 0}\frac{x^2 + o(x^2)}{x^2}
+          = \lim_{x\to 0}(1 + o(1)) = 1
+        \end{gathered}$$</div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-3);">
+          <strong class="co-title">Perché non basta il 1° ordine?</strong>
+          Usando solo $\sqrt{1+x^2} = 1 + o(x)$ e $\cos x = 1 + o(x)$ si otterrebbe $\frac{o(x)}{x^2} = \frac{o(1)}{x}$, che rimane indeterminato. Conservare il termine in $x^2$ è indispensabile.
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Esercizio pp. 15–16 — Prodotto di esponenziale composto e radicale</h2>
+        <div class="formula-box">$$\lim_{x \to 0} \frac{e^{\sin x}\sqrt{1+x} - 1}{3x} = \frac{1}{2} \qquad \left[\frac{0}{0}\right]$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>Il dominio è compatibile con il limite bilaterale in $0$ ($x \ge -1$, $x \ne 0$). Sviluppiamo i tre ingredienti in catena:</p>
+          <p><strong>1. Seno nell'esponente:</strong> $\sin x = x + o(x) = x(1+o(1)) \to 0$.<br>
+             <strong>2. Esponenziale composto:</strong> usando $e^t = 1 + t(1+o(1))$ e $(1+q_1)(1+q_2) = 1 + q_1 + q_2 + q_1q_2 = 1 + o(1)$:</p>
+        </div>
+        <div class="formula-box">$$e^{\sin x} = 1 + x(1+o(1))(1+o(1)) = 1 + x(1+o(1)) = 1 + x + o(x)$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p><strong>3. Radice quadrata:</strong> $\sqrt{1+x} = 1 + \frac{x}{2} + o(x)$. Moltiplicando i due fattori con resti distinti $r_1, r_2 = o(x)$:</p>
+        </div>
+        <div class="formula-box">$$\begin{gathered}
+          (1 + x + r_1)\!\left(1 + \frac{x}{2} + r_2\right) - 1 = \frac{3x}{2} + R(x) \\[4pt]
+          R(x) = \underbrace{r_1 + r_2}_{o(x)} + \underbrace{\frac{x^2}{2}}_{x/2 \to 0} + \underbrace{xr_2}_{r_2 \to 0} + \underbrace{\frac{x}{2}r_1}_{r_1/2 \to 0} + \underbrace{r_1r_2}_{(r_1/x)r_2 \to 0} = o(x)
+        \end{gathered}$$</div>
+
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Decomposizione dei contributi dopo la divisione per $3x$ (p. 16)</span>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" viewBox="0 0 880 142" role="img" aria-label="Scomposizione grafica del limite in 1/3 più 1/6 uguale 1/2 più resti infinitesimi">
+                <text class="mono-t" x="24" y="26" font-size="11" font-weight="700" style="fill:var(--text-dim)">CONTRIBUTI PRINCIPALI A  (e^(sin x)√(1+x) − 1) / (3x)  PER  x → 0</text>
+                <!-- Full bar frame representing 0 to 0.60 -->
+                <rect x="24" y="42" width="720" height="44" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
+                <!-- 1/3 = 400px out of 600px scale for 0.5 -->
+                <rect x="24" y="42" width="400" height="44" rx="8" fill="var(--accent)" opacity="0.82"/>
+                <text class="mono-t" x="224" y="69" text-anchor="middle" font-size="13" font-weight="700" style="fill:#fff">x / (3x) = 1/3  (da e^(sin x))</text>
+                <!-- 1/6 = 200px -->
+                <rect x="424" y="42" width="200" height="44" fill="var(--ok)" opacity="0.85"/>
+                <text class="mono-t" x="524" y="69" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:#fff">½x / (3x) = 1/6</text>
+                <!-- Resti o(1) -->
+                <rect x="624" y="42" width="120" height="44" rx="0" fill="none" stroke="var(--border-bright)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <text class="mono-t" x="684" y="69" text-anchor="middle" font-size="11" style="fill:var(--text-dim)">R(x)/(3x) → 0</text>
+                <!-- Total marker -->
+                <line x1="624" y1="36" x2="624" y2="100" stroke="var(--text)" stroke-width="1.8"/>
+                <text class="mono-t" x="624" y="118" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--text)">Somma = 1/3 + 1/6 = 1/2</text>
+                <text class="mono-t" x="24" y="118" font-size="11" style="fill:var(--text-dim)">0</text>
+                <text class="mono-t" x="424" y="118" text-anchor="middle" font-size="11" style="fill:var(--text-dim)">1/3</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Nello svolgimento esteso di p. 16 i contributi $x/(3x) = 1/3$ e $(x/2)/(3x) = 1/6$ si sommano a $1/2$, mentre $R(x)/(3x) = o(1) \to 0$.</figcaption>
+        </figure>
+
+        <div class="formula-box" style="margin-top: var(--s-3);">$$\lim_{x\to 0}\frac{\frac{3}{2}x + o(x)}{3x} = \lim_{x\to 0}\left(\frac{1}{2} + o(1)\right) = \frac{1}{2}$$</div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Come scegliere la strategia e controllare i resti</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Situazione</th><th>Strategia operativa</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap-cell">Quoziente $0/0$</td><td class="wrap-cell">Sviluppa numeratore e denominatore, raccogli il fattore comune</td></tr>
+              <tr><td class="wrap-cell">Differenza di radicali $+\infty - \infty$</td><td class="wrap-cell">Raccogli la potenza dominante sotto radice per ottenere $1 + t$</td></tr>
+              <tr><td class="wrap-cell">Differenza verso stesso valore</td><td class="wrap-cell">Conserva i termini fino all'ordine del primo termine non cancellato</td></tr>
+              <tr><td class="wrap-cell">Prodotto / composizione</td><td class="wrap-cell">Sviluppa prima l'argomento interno, poi l'esterno, poi moltiplica</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Il controllo più importante</strong>
+          Verifica sempre che i resti siano trascurabili <em>dopo</em> la divisione: $\frac{o(x^2)}{x^2} = o(1) \to 0$ è valido, mentre $\frac{o(x)}{x^2} = \frac{o(1)}{x}$ non basta a stabilire il limite!
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Esercizio (PDF)</th><th>Espressione</th><th>Termine principale</th><th class="num">Limite</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap-cell">3(a), p. 11</td><td class="wrap-cell">$(x\sin x + x^5)/(3x^2 - 4x^6)$ ($x \to 0$)</td><td class="wrap-cell">$(x^2+o(x^2))/(3x^2+o(x^2))$</td><td class="num"><strong>$1/3$</strong></td></tr>
+              <tr><td class="wrap-cell">3(b), pp. 12–13</td><td class="wrap-cell">$\sqrt[7]{x^7+x} - \sqrt[7]{x^7-x}$ ($x \to +\infty$)</td><td class="wrap-cell">$\frac{2}{7x^5} + o(1/x^5)$</td><td class="num"><strong>$0$</strong></td></tr>
+              <tr><td class="wrap-cell">p. 15, primo</td><td class="wrap-cell">$(\sqrt{1+x^2} - \cos x)/x^2$ ($x \to 0$)</td><td class="wrap-cell">$(x^2 + o(x^2))/x^2$</td><td class="num"><strong>$1$</strong></td></tr>
+              <tr><td class="wrap-cell">pp. 15–16</td><td class="wrap-cell">$(e^{\sin x}\sqrt{1+x} - 1)/(3x)$ ($x \to 0$)</td><td class="wrap-cell">$(\frac{3}{2}x + o(x))/(3x)$</td><td class="num"><strong>$1/2$</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-4);">
+          <strong class="co-title">Errori principali da evitare</strong>
+          <ul class="err-list">
+            <li>Sostituire direttamente $0/0$ o $+\infty - \infty$ con un numero.</li>
+            <li>Applicare uno sviluppo in $t$ senza verificare $t \to 0$.</li>
+            <li>Dimenticare di raccogliere la potenza dominante nei radicali per $x \to +\infty$.</li>
+            <li>Perdere i segni nelle sottrazioni o annullare $o(g) - o(g)$ come fosse $0$.</li>
+            <li>Fermarsi al 1° ordine quando serve il 2° (es. $\sqrt{1+x^2} - \cos x$).</li>
+            <li>Dimenticare i contributi di primo ordine di entrambi i fattori di un prodotto.</li>
+          </ul>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 04.4 — Forme indeterminate del tipo $1^\infty$: potenze, logaritmo ed esponenziale (pp. 14, 17).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/04-3.js"></script>
+</body>
+</html>

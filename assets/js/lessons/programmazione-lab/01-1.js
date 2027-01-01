@@ -134,7 +134,9 @@
       var d = info[key];
       if (!d) return;
       grid.querySelectorAll('.ft-card').forEach(function (b) {
-        b.classList.toggle('is-selected', b === btn);
+        var sel = b === btn;
+        b.classList.toggle('is-selected', sel);
+        b.setAttribute('aria-pressed', sel ? 'true' : 'false');
       });
       nameEl.textContent = d.name;
       descEl.innerHTML = d.html;
@@ -358,7 +360,7 @@
       prStart.textContent = r.start;
       prResult.textContent = r.resolved;
       var badDouble = r.resolved.indexOf('Documenti/Documenti') !== -1;
-      prResult.className = 'pr-v ' + (badDouble ? 'risk-t' : 'is-ok');
+      prResult.className = 'pr-v ' + (badDouble ? 'is-risk' : 'is-ok');
       prNote.textContent = r.note;
 
       var edges = [
@@ -374,7 +376,7 @@
       out += '<text class="mono-t accent-t" x="482" y="24" text-anchor="end" font-size="10">blu = cwd · verde = destinazione</text>';
 
       edges.forEach(function (ed) {
-        var hot = r.resolved.indexOf(ed.to) === 0;
+        var hot = !badDouble && r.resolved.indexOf(ed.to) === 0;
         out += '<path class="edge-path' + (hot ? ' is-ok' : '') + '" d="' + ed.d + '" marker-end="url(#' + (hot ? 'ah-ok' : 'ah-main') + ')"/>';
       });
 
@@ -407,7 +409,11 @@
           out += '<text class="mono-t accent-t" x="' + n.x + '" y="' + (n.y - n.h / 2 - 7) + '" text-anchor="middle" font-size="9.5" font-weight="700">cwd (.)</text>';
         }
         if (isTarget) {
-          out += '<text class="mono-t ok-t" x="' + n.x + '" y="' + (n.y + n.h / 2 + 13) + '" text-anchor="middle" font-size="9.5" font-weight="700">destinazione</text>';
+          if (n.path === '/home/fabio/Documenti') {
+            out += '<text class="mono-t ok-t halo" x="' + (n.x - n.w / 2 - 8) + '" y="' + (n.y + 4) + '" text-anchor="end" font-size="9.5" font-weight="700">destinazione</text>';
+          } else {
+            out += '<text class="mono-t ok-t halo" x="' + n.x + '" y="' + (n.y + n.h / 2 + 13) + '" text-anchor="middle" font-size="9.5" font-weight="700">destinazione</text>';
+          }
         }
       });
 

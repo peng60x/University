@@ -44,6 +44,7 @@
       var q = parseCoeffs(qInp.value);
       var n = p.length - 1;
       var m = q.length - 1;
+      var leadZeroWarn = (n > 0 && p[n] === 0) || (m > 0 && q[m] === 0);
       var res = new Array(n + m + 1).fill(0);
 
       var html = '<table class="poly-grid"><thead><tr><th>P \\ Q</th>';
@@ -73,7 +74,8 @@
         'P(x) = ' + fmtPoly(p) + '  (grado ' + n + ')\n' +
         'Q(x) = ' + fmtPoly(q) + '  (grado ' + m + ')\n' +
         'P(x)·Q(x) = ' + fmtPoly(res) + '  (' + ((n + 1) * (m + 1)) + ' prodotti)\n' +
-        'risultato[0..' + (n + m) + ']: ' + lines;
+        'risultato[0..' + (n + m) + ']: ' + lines +
+        (leadZeroWarn ? '\nNota: il coefficiente di grado massimo non deve essere 0 (per grado > 0).' : '');
     }
 
     pInp.addEventListener('input', render);

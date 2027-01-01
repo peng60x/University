@@ -67,12 +67,12 @@
         }
         g2 += '<polyline points="' + pre.join(' ') + '" fill="none" stroke="var(--risk)" stroke-width="2.4" stroke-linejoin="round"/>';
         g2 += '<polyline points="' + post.join(' ') + '" fill="none" stroke="var(--ok)" stroke-width="3"/>';
-        g2 += '<text class="mono-t ok-t halo" x="' + xM2(8.3) + '" y="' + (yM2(8.6) - 6) + '" text-anchor="middle" font-size="11" font-weight="600">f(x) → inf = 7</text>';
+        g2 += '<text class="mono-t ok-t halo" x="' + xM2(8.3) + '" y="' + (yM2(8.6) - 6) + '" text-anchor="middle" font-size="11" font-weight="600">inf su (5,+∞) = 7</text>';
         g2 += '<text class="mono-t warn-t halo" x="' + xM2(8.0) + '" y="' + (yM2(0) + 16) + '" text-anchor="middle" font-size="10.5" font-weight="600">zona monotona (x &gt; 5)</text>';
         g2 += '<text class="mono-t muted-t halo" x="' + xM2(5) + '" y="' + (yM2(0) + 16) + '" text-anchor="middle" font-size="10">5</text>';
         g2 += '<text class="mono-t ok-t halo" x="' + (xM2(11) + 6) + '" y="' + (yM2(7) + 4) + '" font-size="10" font-weight="600">7</text>';
         svgEl.innerHTML = g2;
-        verdictEl.innerHTML = '<span>Prima di $x = 5$ può oscillare liberamente: conta solo il tratto monotono $(5, +\\infty)$.</span><span class="chip ok">lim = 7</span>';
+        verdictEl.innerHTML = '<span>Prima di $x = 5$ può oscillare liberamente (su tutto il dominio $\\inf = 1$): il teorema di monotonia si applica alla restrizione su $(5, +\\infty)$.</span><span class="chip ok">lim = 7</span>';
       }
       renderMath(verdictEl);
     }
@@ -180,7 +180,7 @@
       if (a === 0) {
         verdictEl.innerHTML = '<span>$0^n = 0$ per ogni $n \\ge 1$.</span><span class="chip ok">lim = 0</span>';
       } else if (a > -1) {
-        verdictEl.innerHTML = '<span>Segni alterni ma $|a^n| = ' + fmtIt(Math.abs(a), 2) + '^n \\to 0$.</span><span class="chip ok">lim = 0</span>';
+        verdictEl.innerHTML = '<span>Segni alterni ma $|a^n| = ' + fmtIt(Math.abs(a), 2).replace(',', '{,}') + '^n \\to 0$.</span><span class="chip ok">lim = 0</span>';
       } else if (a === -1) {
         verdictEl.innerHTML = '<span>Alterna $+1$ e $-1$ all\'infinito.</span><span class="chip risk">Non esiste</span>';
       } else {

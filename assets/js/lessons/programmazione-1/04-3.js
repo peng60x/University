@@ -112,7 +112,7 @@
           '<text class="mono-t muted-t" x="155" y="52" text-anchor="middle" font-size="11" font-weight="600">main()</text>' +
           '<text class="mono-t" x="155" y="79" text-anchor="middle" font-size="14" font-weight="600">x = 5 (invariata)</text>' +
           '<rect class="node-box is-key" x="362" y="26" width="228" height="76" rx="8"/>' +
-          '<text class="mono-t accent-t" x="476" y="52" text-anchor="middle" font-size="11" font-weight="600">f(int n)</text>' +
+          '<text class="mono-t accent-t" x="476" y="52" text-anchor="middle" font-size="11" font-weight="600">incrementa(int n)</text>' +
           '<text class="mono-t accent-t" x="476" y="79" text-anchor="middle" font-size="13.5" font-weight="600">n: 5 → 6 (locale)</text>' +
           '<rect class="node-box is-dashed" x="648" y="26" width="196" height="76" rx="8"/>' +
           '<text class="dim-t" x="746" y="61" text-anchor="middle" font-size="12">Al ritorno:</text>' +
@@ -128,7 +128,7 @@
           '<text class="mono-t ok-t" x="155" y="79" text-anchor="middle" font-size="14" font-weight="600">x: 5 → 6</text>' +
           '<rect class="node-box is-key" x="362" y="26" width="228" height="76" rx="8"/>' +
           '<text class="mono-t accent-t" x="476" y="52" text-anchor="middle" font-size="11" font-weight="600">incrementa(int *p)</text>' +
-          '<text class="mono-t accent-t" x="476" y="79" text-anchor="middle" font-size="13" font-weight="600">p contiene indirizzo di x</text>' +
+          '<text class="mono-t accent-t" x="476" y="79" text-anchor="middle" font-size="13" font-weight="600">p = &amp;x (indirizzo)</text>' +
           '<rect class="node-box is-ok" x="648" y="26" width="196" height="76" rx="8"/>' +
           '<text class="dim-t" x="746" y="61" text-anchor="middle" font-size="12">Al ritorno:</text>' +
           '<text class="mono-t ok-t" x="746" y="83" text-anchor="middle" font-size="13" font-weight="600">main.x == 6</text>';

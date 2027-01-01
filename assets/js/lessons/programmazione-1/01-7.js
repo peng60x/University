@@ -18,9 +18,10 @@
   }
 
   function parseNums(str) {
+    // Separator: whitespace, semicolon, or comma (use dot "." for decimals, e.g. 8.5)
     return String(str || '')
       .split(/[\s,;]+/)
-      .map(function (s) { return parseFloat(s.replace(',', '.')); })
+      .map(function (s) { return parseFloat(s); })
       .filter(function (v) { return !isNaN(v); });
   }
 
@@ -499,11 +500,17 @@
         rows += '<tr><td class="num">' + k + '</td><td class="num">' + res + '</td><td><code>RES ← RES * ' + N + '</code></td></tr>';
       }
       var finalRes = M < 0 ? 1 / res : res;
+      var fmtRecip = function (v) {
+        if (v === 0) return '0';
+        var av = Math.abs(v);
+        var prec = av < 0.001 ? 6 : 4;
+        return Number(v).toFixed(prec).replace(/\.?0+$/, '').replace('.', ',');
+      };
       if (M < 0) {
-        rows += '<tr class="trace-row-active"><td class="num">0</td><td class="num">' + fmtIt(finalRes, finalRes === 0.125 ? 3 : 4) + '</td><td><code>RES ← 1 / ' + res + '</code> (reciproco reale)</td></tr>';
+        rows += '<tr class="trace-row-active"><td class="num">0</td><td class="num">' + fmtRecip(finalRes) + '</td><td><code>RES ← 1 / ' + res + '</code> (reciproco reale)</td></tr>';
       }
       tbody.innerHTML = rows;
-      var resDisp = M < 0 ? (finalRes === 0.125 ? '0,125' : fmtIt(finalRes, 4)) : String(finalRes);
+      var resDisp = M < 0 ? ('1/' + res + ' ≈ ' + fmtRecip(finalRes)) : String(finalRes);
       out.innerHTML = '<span>(' + N + ')<sup>' + M + '</sup> = <strong style="color:var(--ok);">' + resDisp + '</strong></span>';
     }
 

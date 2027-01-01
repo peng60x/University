@@ -132,7 +132,7 @@
       { code: 'somma = a + b;', a: '3', b: '4', s: '7', cpu: '3 + 4 = 7 → somma', text: 'La CPU legge <code>a</code> e <code>b</code>, calcola <code>3 + 4</code> e scrive <code>7</code> in <code>somma</code>.' }
     ];
 
-    var step = 2;
+    var step = 0;
     var player = window.LezioniUI.stepper({
       prevBtn: prev,
       nextBtn: next,
@@ -140,7 +140,7 @@
       scrubEl: scrub,
       max: 2,
       intervalMs: 1150,
-      initial: 2,
+      initial: 0,
       onChange: function (s) { step = s; render(); }
     });
 
@@ -154,9 +154,9 @@
       next.disabled = step >= 2;
 
       svg.innerHTML =
-        '<path class="edge-path is-hot flow-dash" d="M270 96 V120" marker-end="url(#ah-accent)"/>' +
-        '<path class="edge-path is-hot flow-dash" d="M570 96 V120" marker-end="url(#ah-accent)"/>' +
-        '<path class="edge-path" d="M270 144 V166" marker-end="url(#ah-main)"/>' +
+        '<path class="edge-path is-hot flow-dash" d="' + (step === 2 ? 'M270 120 V96' : 'M270 96 V120') + '" marker-end="url(#ah-accent)"/>' +
+        '<path class="edge-path is-hot flow-dash" d="' + (step === 2 ? 'M570 96 V120' : 'M570 120 V96') + '" marker-end="url(#ah-accent)"/>' +
+        '<path class="edge-path" d="M270 166 V144" marker-end="url(#ah-main)"/>' +
         '<path class="edge-path" d="M570 144 V166" marker-end="url(#ah-main)"/>' +
         // BUS
         '<rect x="64" y="120" width="712" height="24" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.6"/>' +
@@ -196,7 +196,7 @@
       var r = parseFloat(inp.value);
       if (isNaN(r) || r < 0) r = 0;
       var area = r * r * 3.14;
-      var pxR = Math.max(40, Math.min(78, 36 + (r / 10) * 42));
+      var pxR = r <= 0 ? 4 : Math.max(10, Math.min(78, 12 + (r / 10) * 66));
 
       svg.innerHTML =
         '<circle cx="140" cy="105" r="' + pxR.toFixed(1) + '" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="2"/>' +

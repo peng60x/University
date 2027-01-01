@@ -41,7 +41,7 @@
       gtgt: {
         chip: '>> (aggiunge)',
         chipCls: 'chip ok',
-        note: 'Conserva il contenuto precedente di f.txt e aggiunge la nuova riga alla fine.',
+        note: 'Crea f.txt se non esiste; altrimenti conserva il contenuto precedente e aggiunge la nuova riga alla fine.',
         term: '<span class="term-prompt">$</span> <span class="term-cmd">echo "world" &gt;&gt; f.txt</span>\n<span class="term-dim">f.txt → "hello\\nworld"</span>',
         svg:
           box(28, 52, 160, 52, 'echo "world"', 'processo', 'is-key') +
@@ -84,10 +84,10 @@
         note: 'Prima stdout va in registro.txt, poi stderr (2) copia la destinazione attuale di stdout (registro.txt).',
         term: '<span class="term-prompt">$</span> <span class="term-cmd">ls esistente.txt inesistente.txt &gt; registro.txt 2&gt;&amp;1</span>\n<span class="term-dim">registro.txt contiene SIA stdout SIA stderr</span>',
         svg:
-          box(32, 52, 176, 52, 'ls ...', '1) > registro.txt · 2) 2>&1', 'is-key') +
-          '<path class="edge-path is-ok flow-dash" d="M208 66 H460 V62 H548" marker-end="url(#ah-ok)"/>' +
-          '<path class="edge-path is-ok flow-dash" d="M208 90 H460 V86 H548" marker-end="url(#ah-ok)"/>' +
-          '<text class="mono-t ok-t" x="366" y="54" text-anchor="middle" font-size="10">stdout (1) + stderr (2)</text>' +
+          box(32, 52, 206, 52, 'ls ...', '1: > file · 2: 2>&1', 'is-key') +
+          '<path class="edge-path is-ok flow-dash" d="M238 66 H460 V62 H548" marker-end="url(#ah-ok)"/>' +
+          '<path class="edge-path is-ok flow-dash" d="M238 90 H460 V86 H548" marker-end="url(#ah-ok)"/>' +
+          '<text class="mono-t ok-t" x="386" y="54" text-anchor="middle" font-size="10">stdout (1) + stderr (2)</text>' +
           box(550, 48, 226, 60, 'registro.txt', 'output + errori uniti', 'is-ok')
       },
       'both-bad': {
@@ -96,8 +96,8 @@
         note: 'Qui stderr viene collegato al terminale PRIMA che stdout venga deviato in registro.txt.',
         term: '<span class="term-prompt">$</span> <span class="term-cmd">ls esistente.txt inesistente.txt 2&gt;&amp;1 &gt; registro.txt</span>\n<span class="term-err">ls: impossibile accedere a inesistente.txt (rimane sul terminale!)</span>',
         svg:
-          box(32, 52, 186, 52, 'ls ...', '1) 2>&1 · 2) > registro.txt', 'is-key') +
-          '<path class="edge-path is-ok flow-dash" d="M218 66 H450 V40 H548" marker-end="url(#ah-ok)"/>' +
+          box(32, 52, 206, 52, 'ls ...', '1: 2>&1 · 2: > file', 'is-key') +
+          '<path class="edge-path is-ok flow-dash" d="M238 66 H450 V40 H548" marker-end="url(#ah-ok)"/>' +
           '<text class="mono-t ok-t halo" x="364" y="38" text-anchor="middle" font-size="10">stdout (1)</text>' +
           '<path class="edge-path is-risk flow-dash" d="M218 92 H450 V116 H548" marker-end="url(#ah-risk)"/>' +
           '<text class="mono-t risk-t halo" x="364" y="132" text-anchor="middle" font-size="10">stderr (2) resta qui!</text>' +
@@ -214,9 +214,10 @@
             cls += '^';
             j++;
           }
+          var classStart = j;
           var closed = false;
           for (; j < pat.length; j++) {
-            if (pat.charAt(j) === ']') { closed = true; break; }
+            if (pat.charAt(j) === ']' && j > classStart) { closed = true; break; }
             cls += pat.charAt(j) === '\\' ? '\\\\' : pat.charAt(j);
           }
           if (closed) {

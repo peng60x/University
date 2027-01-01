@@ -70,7 +70,8 @@
 
       var cmp = x < 0 ? '$e^x &lt; 1$ (poiché $x &lt; 0$)' : (x > 0 ? '$e^x &gt; 1$ (poiché $x &gt; 0$)' : '$e^0 = 1$');
       var chip = x < 0 ? '<span class="chip accent">0 &lt; eˣ &lt; 1</span>' : (x > 0 ? '<span class="chip ok">eˣ &gt; 1</span>' : '<span class="chip warn">e⁰ = 1</span>');
-      verdictEl.innerHTML = '<span>Per $x = ' + fmtIt(x, 1).replace('−', '-') + '$, $e^x \\approx ' + fmtIt(y, 3) + '$; quindi ' + cmp + '.</span>' + chip;
+      var fmtTex = function (v, d) { return fmtIt(v, d).replace('−', '-').replace(',', '{,}'); };
+      verdictEl.innerHTML = '<span>Per $x = ' + fmtTex(x, 1) + '$, $e^x \\approx ' + fmtTex(y, 3) + '$; quindi ' + cmp + '.</span>' + chip;
       renderMath(verdictEl);
 
       if (presets) {
@@ -144,7 +145,8 @@
       g += '<text class="mono-t ok-t halo" x="' + (xM(0) - 8) + '" y="' + (yM(y2) + 4) + '" text-anchor="end" font-size="10" font-weight="600">e^x₂≈' + fmtIt(y2, 2) + '</text>';
       svgEl.innerHTML = g;
 
-      verdictEl.innerHTML = '<span>$' + fmtIt(x1, 2) + ' &lt; ' + fmtIt(x2, 2) + ' \\implies e^{x_1} \\approx ' + fmtIt(y1, 2) + ' &lt; ' + fmtIt(y2, 2) + ' \\approx e^{x_2}$</span><span class="chip ok">Strett. crescente</span>';
+      var fmtTexM = function (v, d) { return fmtIt(v, d).replace('−', '-').replace(',', '{,}'); };
+      verdictEl.innerHTML = '<span>$' + fmtTexM(x1, 2) + ' &lt; ' + fmtTexM(x2, 2) + ' \\implies e^{x_1} \\approx ' + fmtTexM(y1, 2) + ' &lt; ' + fmtTexM(y2, 2) + ' \\approx e^{x_2}$</span><span class="chip ok">Strett. crescente</span>';
       renderMath(verdictEl);
     }
 

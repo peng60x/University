@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04.2 Confronto tra potenze e sviluppi delle funzioni elementari — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: confronto tra potenze per x → 0 e x → +∞, somma di o-piccolo (min/max degli esponenti), cinque sviluppi elementari (sin, exp, log, cos, potenze), sostituzioni e scelta della precisione.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.94rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3) var(--s-4);
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .ctrl-row label {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .ctrl-row input[type="range"] {
+      width: 130px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 2.8em;
+    }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box.is-ok { border-left-color: var(--ok); }
+    .callout-box.is-risk { border-left-color: var(--risk); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+
+    .tight-table th, .tight-table td { padding: 8px 10px; }
+    .tight-table td.prop-name, .tight-table td.wrap-cell { white-space: normal; }
+    .compact-table th, .compact-table td { padding: 6px 8px; font-size: 0.84rem; }
+    .compact-table td.wrap-cell { white-space: normal; }
+
+    details.proof-fold {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      margin-top: var(--s-3);
+    }
+    details.proof-fold summary {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+    details.proof-fold[open] summary { margin-bottom: var(--s-3); }
+    details.proof-fold p { font-size: 0.9rem; line-height: 1.52; margin-top: var(--s-2); }
+
+    .exp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 1180px) { .exp-grid { grid-template-columns: 1fr; } }
+
+    .err-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .svg-flow text { font-family: var(--font-sans); }
+    .svg-flow .flow-mono { font-family: var(--font-mono); }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+    .nowr { white-space: nowrap; }
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/04.2" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Confronto tra potenze</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Somma di o-piccolo</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Cinque sviluppi</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>$\sin$, $e^t$ e $\log(1+t)$</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Coseno al 2° ordine</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Potenza $(1+t)^\alpha$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Sostituzione $t = u(x)$</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Precisione e strategia</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 04</span><span class="dot-sep">·</span><span>Unità 04.2</span><span class="dot-sep">·</span><span>04. Calcolo dei limiti.pdf, pp. 7–10</span></p>
+        <h1>Confronto tra potenze e sviluppi delle funzioni elementari</h1>
+        <p class="lead">
+          Estendiamo il calcolo con gli <strong>o-piccolo</strong> confrontando potenze per $x \to 0^+$ e $x \to +\infty$, semplificando somme di resti con minimo e massimo degli esponenti e introducendo i <strong>cinque sviluppi fondamentali</strong> per $t \to 0$. Qui $\log$ indica il logaritmo naturale ($\ln$) e gli angoli sono in radianti.
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">I cinque sviluppi fondamentali vicino a $t = 0$</span>
+              <div class="ex-chips" id="dev-hero-chips" role="group" aria-label="Scegli funzione elementare">
+                <button type="button" class="ex-chip is-active" data-fn="sin">sin t</button>
+                <button type="button" class="ex-chip" data-fn="exp">eᵗ</button>
+                <button type="button" class="ex-chip" data-fn="log">log(1+t)</button>
+                <button type="button" class="ex-chip" data-fn="cos">cos t</button>
+                <button type="button" class="ex-chip" data-fn="pow">(1+t)^α</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="hero-svg" viewBox="0 0 880 258" role="img" aria-label="Grafico interattivo dei cinque sviluppi asintotici vicino a zero"></svg>
+            </div>
+            <div class="ctrl-row is-hidden" id="alpha-ctrl">
+              <label for="alpha-slider"><span>Esponente costante $\alpha$:</span>
+                <input type="range" id="alpha-slider" min="-2.0" max="3.0" step="0.5" value="0.5">
+                <span class="ctrl-val" id="alpha-val">0,5</span>
+              </label>
+              <div class="ex-chips" id="alpha-presets" style="margin-left:auto;">
+                <button type="button" class="ex-chip" data-a="2">α = 2</button>
+                <button type="button" class="ex-chip is-active" data-a="0.5">α = 1/2</button>
+                <button type="button" class="ex-chip" data-a="-1">α = −1</button>
+              </div>
+            </div>
+            <div class="verdict-bar" id="hero-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La curva esatta $f(t)$ e la parte polinomiale coincidono in $t = 0$; lo scarto verticale diviso per $t$ (o per $t^2$ nel caso del coseno) tende a zero.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Confronto tra potenze: $x \to 0^+$ contro $x \to +\infty$</h2>
+        <div class="prose">
+          <p>Ricordiamo dall'unità 04.1 che $f(x) = o(g(x))$ per $x \to x_0$ significa $f(x) = g(x)q(x)$ con $q(x) \to 0$ (equivalente a $\lim_{x \to x_0} \frac{f(x)}{g(x)} = 0$ quando $g \ne 0$ in un intorno bucato). Scrivendo $x^\alpha = x^\beta \cdot x^{\alpha-\beta}$ per esponenti reali costanti $\alpha, \beta \in \mathbb{R}$, il verso della disuguaglianza <strong>si inverte</strong> passando da zero a infinito:</p>
+        </div>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Proprietà (vi) · $x \to 0^+$</span><span class="chip ok">$\alpha &gt; \beta$</span></h3>
+            <div class="formula-box">$$x^\alpha = o(x^\beta) \iff \alpha &gt; \beta \qquad (x \to 0^+)$$</div>
+            <p>Tra potenze di una base positiva infinitesima, quella con <strong>esponente maggiore</strong> è o-piccolo di quella con esponente minore (per esponenti interi vale anche bilateralmente).</p>
+            <p style="font-size:0.86rem;">Esempi: $x^5 = o(x^2)$, $x^3 = o(x^2)$, $x^2 = o(x)$, $x = o(1)$; per $x \to 0^+$: $x^2 = o(\sqrt{x})$ ($\frac{x^2}{\sqrt{x}} = x^{3/2} \to 0$) e $\frac{1}{x} = o(\frac{1}{x^2})$ ($\frac{1/x}{1/x^2} = x \to 0$, entrambe divergono ma $1/x$ è trascurabile rispetto a $1/x^2$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Proprietà (vii) · $x \to +\infty$</span><span class="chip accent">$\alpha &lt; \beta$</span></h3>
+            <div class="formula-box">$$x^\alpha = o(x^\beta) \iff \alpha &lt; \beta \qquad (x \to +\infty)$$</div>
+            <p>Poiché $x^{\alpha-\beta} = \frac{1}{x^{\beta-\alpha}}$, tende a $0$ esattamente quando $\beta - \alpha &gt; 0$. La potenza con <strong>esponente minore</strong> è o-piccolo di quella con esponente maggiore.</p>
+            <p style="font-size:0.86rem;">Esempi: $x^2 = o(x^5)$, $\sqrt{x} = o(x)$, $x = o(x^2)$, $1 = o(x)$ e $\frac{1}{x^3} = o(\frac{1}{x})$ ($\frac{1/x^3}{1/x} = \frac{1}{x^2} \to 0$, entrambe infinitesime ma $1/x^3$ va a $0$ più in fretta).</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Dimostrazione visiva: $x^\alpha / x^\beta = x^{\alpha-\beta}$</span>
+              <div class="ex-chips" id="pow-chips" role="group" aria-label="Scegli regime limite">
+                <button type="button" class="ex-chip is-active" data-mode="zero">x → 0⁺ (x² vs x)</button>
+                <button type="button" class="ex-chip" data-mode="inf">x → +∞ (x vs x²)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="pow-svg" viewBox="0 0 880 236" role="img" aria-label="Confronto tra la retta y = x e la parabola y = x al quadrato vicino a zero e all'infinito"></svg>
+            </div>
+            <div class="verdict-bar" id="pow-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Per $0 &lt; x &lt; 1$ la parabola $x^2$ sta sotto la retta $x$ ($x^2 = o(x)$); per $x &gt; 1$ i ruoli si scambiano ($x = o(x^2)$).</figcaption>
+        </figure>
+
+        <div class="pair-2" style="margin-top: var(--s-4);">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead>
+                <tr><th class="num">$x$ ($0^+$)</th><th class="num">$x^2$</th><th class="num">$x^2 / x$</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="num">$0{,}1$</td><td class="num">$0{,}01$</td><td class="num">$0{,}1$</td></tr>
+                <tr><td class="num">$0{,}01$</td><td class="num">$0{,}0001$</td><td class="num">$0{,}01$</td></tr>
+                <tr><td class="num">$0{,}001$</td><td class="num">$0{,}000001$</td><td class="num">$0{,}001$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead>
+                <tr><th class="num">$x$ ($+\infty$)</th><th class="num">$x^2$</th><th class="num">$x / x^2$</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="num">$10$</td><td class="num">$100$</td><td class="num">$0{,}1$</td></tr>
+                <tr><td class="num">$100$</td><td class="num">$10\,000$</td><td class="num">$0{,}01$</td></tr>
+                <tr><td class="num">$1000$</td><td class="num">$1\,000\,000$</td><td class="num">$0{,}001$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table tight-table">
+            <thead>
+              <tr><th>Segno di $\alpha - \beta$</th><th class="num">$\lim_{x\to 0^+} x^{\alpha-\beta}$</th><th class="num">$\lim_{x\to +\infty} x^{\alpha-\beta}$</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$\alpha &gt; \beta$ (positivo)</td><td class="num"><strong>$0$</strong> · $x^\alpha = o(x^\beta)$</td><td class="num">$+\infty$</td></tr>
+              <tr><td>$\alpha = \beta$ (nullo)</td><td class="num">$1$</td><td class="num">$1$</td></tr>
+              <tr><td>$\alpha &lt; \beta$ (negativo)</td><td class="num">$+\infty$</td><td class="num"><strong>$0$</strong> · $x^\alpha = o(x^\beta)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Disuguaglianza ≠ o-piccolo</strong>
+          Per $x \to 0^+$ vale $\frac{x}{2} &lt; x$, eppure $\frac{x/2}{x} = \frac{1}{2} \ne 0$: quindi $\frac{x}{2}$ <strong>non</strong> è un $o(x)$. Le due funzioni hanno lo stesso ordine perché il loro rapporto tende a una costante non nulla.
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Somma di o-piccolo con potenze differenti</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Proprietà (viii) · $x \to 0^+$</span><span class="chip ok">minimo</span></h3>
+            <div class="formula-box">$$o(x^\alpha) + o(x^\beta) = o\!\left(x^{\min(\alpha,\beta)}\right)$$</div>
+            <p>Se $\alpha \le \beta$: $x^\alpha q_1 + x^\beta q_2 = x^\alpha\bigl(q_1 + x^{\beta-\alpha}q_2\bigr)$. Con $\beta - \alpha \ge 0$, il fattore $x^{\beta-\alpha}$ tende a $0$ (o vale $1$ se $\alpha=\beta$), quindi la parentesi tende a $0$.</p>
+            <p style="font-size:0.86rem;">Esempi: $o(x^2)+o(x^5) = o(x^2)$, $o(x)+o(x^3) = o(x)$, $o(x^4)+o(x^2)+o(x^7) = o(x^2)$. (Per $x$ con esponenti interi vale anche bilateralmente.)</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Proprietà (ix) · $x \to +\infty$</span><span class="chip accent">massimo</span></h3>
+            <div class="formula-box">$$o(x^\alpha) + o(x^\beta) = o\!\left(x^{\max(\alpha,\beta)}\right)$$</div>
+            <p>Se $\alpha \le \beta$: $x^\alpha q_1 + x^\beta q_2 = x^\beta\bigl(x^{\alpha-\beta}q_1 + q_2\bigr)$. Con $\alpha - \beta \le 0$, $x^{\alpha-\beta} \to 0$ (o vale $1$ se $\alpha=\beta$), quindi la parentesi tende a $0$.</p>
+            <p style="font-size:0.86rem;">Esempi: $o(x^2)+o(x^5) = o(x^5)$, $o(1)+o(x^2) = o(x^2)$, $o(x^{-3})+o(x^{-1}) = o(x^{-1})$ (conta il valore numerico con segno!).</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Calcolatore interattivo: $o(x^\alpha) + o(x^\beta)$</span>
+              <div class="ex-chips" id="sum-chips" role="group" aria-label="Limite per somma di o-piccolo">
+                <button type="button" class="ex-chip is-active" data-lim="zero">x → 0⁺ (min)</button>
+                <button type="button" class="ex-chip" data-lim="inf">x → +∞ (max)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="sum-svg" viewBox="0 0 880 148" role="img" aria-label="Asse degli esponenti che evidenzia il minimo per x che tende a zero e il massimo per x che tende a infinito"></svg>
+            </div>
+            <div class="ctrl-row">
+              <label for="s-alpha"><span>$\alpha$:</span>
+                <input type="range" id="s-alpha" min="-3" max="5" step="1" value="2">
+                <span class="ctrl-val" id="s-alpha-val">2</span>
+              </label>
+              <label for="s-beta"><span>$\beta$:</span>
+                <input type="range" id="s-beta" min="-3" max="5" step="1" value="5">
+                <span class="ctrl-val" id="s-beta-val">5</span>
+              </label>
+              <span id="sum-verdict" style="margin-left:auto;"></span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Nella somma di due resti, l'esponente dominante è sempre il minimo vicino a $0^+$ e il massimo vicino a $+\infty$, indipendentemente dal segno degli esponenti.</figcaption>
+        </figure>
+
+        <div class="callout-box" style="margin-top: var(--s-3);">
+          <strong class="co-title">Due precisazioni essenziali</strong>
+          <strong>1. Termine esplicito + resto:</strong> $x^2 + o(x^3) = x^2 + o(x^2)$ per $x \to 0$, ma <em>non</em> è $o(x^2)$ perché $\frac{x^2+o(x^3)}{x^2} = 1 + o(1) \to 1 \ne 0$: $x^2$ resta il termine principale.<br>
+          <strong>2. Possibili cancellazioni:</strong> la regola fornisce il resto <em>garantito</em>. Se $r_1 = x^3$ e $r_2 = -x^3 + x^4$ (entrambi $o(x^2)$), la loro somma è $x^4 = o(x^3)$, persino più piccola.
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>I cinque sviluppi delle funzioni elementari ($t \to 0$)</h2>
+        <div class="prose">
+          <p>Uno <strong>sviluppo asintotico</strong> riscrive una funzione come somma di termini semplici più un resto controllato da un o-piccolo: non è un'uguaglianza con il solo polinomio, ma un'uguaglianza esatta che comprende l'errore. Ecco il nucleo operativo delle pagine 9–10, valido per $t \to 0$:</p>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table" style="font-size:0.81rem;">
+            <thead>
+              <tr><th>Funzione</th><th>Sviluppo ($t \to 0$)</th><th>Limite</th><th>Ipotesi</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="wrap-cell">Seno</td><td class="wrap-cell">$\sin t = t + o(t)$</td><td class="wrap-cell">$\lim_{t\to 0}\frac{\sin t}{t} = 1$</td><td class="wrap-cell">$t$ in rad</td></tr>
+              <tr><td class="wrap-cell">Esponenziale</td><td class="wrap-cell">$e^t = 1 + t + o(t)$</td><td class="wrap-cell">$\lim_{t\to 0}\frac{e^t - 1}{t} = 1$</td><td class="wrap-cell">$t \in \mathbb{R}$</td></tr>
+              <tr><td class="wrap-cell">Logaritmo</td><td class="wrap-cell">$\log(1+t) = t + o(t)$</td><td class="wrap-cell">$\lim_{t\to 0}\frac{\log(1+t)}{t} = 1$</td><td class="wrap-cell">$t &gt; -1$</td></tr>
+              <tr><td class="wrap-cell">Coseno</td><td class="wrap-cell">$\cos t = 1 - \frac{t^2}{2} + o(t^2)$</td><td class="wrap-cell">$\lim_{t\to 0}\frac{1 - \cos t}{t^2} = \frac{1}{2}$</td><td class="wrap-cell">$t$ in rad</td></tr>
+              <tr><td class="wrap-cell">Potenza</td><td class="wrap-cell">$(1+t)^\alpha = 1 + \alpha t + o(t)$</td><td class="wrap-cell">$\lim_{t\to 0}\frac{(1+t)^\alpha - 1}{t} = \alpha$</td><td class="wrap-cell">$\alpha \in \mathbb{R}$ cost., $1+t &gt; 0$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Seno, esponenziale e logaritmo (sviluppi del 1° ordine)</h2>
+        <div class="exp-grid">
+          <div class="def-card">
+            <h3><span>Seno</span><span class="chip accent">p. 9</span></h3>
+            <div class="formula-box">$$\sin t = t + o(t) = t(1 + o(1))$$</div>
+            <p>Segue da $\lim_{t\to 0}\frac{\sin t - t}{t} = \lim_{t\to 0}\left(\frac{\sin t}{t}-1\right) = 0$. La curva $y = \sin t$ passa per $(0,0)$ ed è approssimata dalla retta $y = t$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Esponenziale</span><span class="chip accent">p. 9</span></h3>
+            <div class="formula-box">$$e^t = 1 + t + o(t)$$</div>
+            <p>Equivalentemente $e^t - 1 = t(1 + o(1))$ e $\lim_{t\to 0}\frac{e^t-1}{t} = 1$. Entrambi $e^t$ e $1+t$ passano per $(0,1)$: non si può omettere il termine costante $1$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Logaritmo</span><span class="chip accent">p. 10</span></h3>
+            <div class="formula-box">$$\log(1+t) = t + o(t)$$</div>
+            <p>Richiede $1+t &gt; 0$ ($t &gt; -1$). Forma fattorizzata: $\log(1+t) = t(1+o(1))$, fondamentale nell'unità 04.4. Passa per $(0,0)$ con tangente $y = t$.</p>
+          </div>
+        </div>
+
+        <div class="callout-box" style="margin-top: var(--s-3);">
+          <strong class="co-title">Attenzione all'argomento del logaritmo</strong>
+          La formula riguarda $\log(1+t)$ per $t \to 0$, <strong>non</strong> $\log t$ (che diverge a $-\infty$ per $t \to 0^+$). Per un argomento diverso, riscrivilo prima nella forma $1 + u$ con $u \to 0$.
+        </div>
+
+        <details class="proof-fold">
+          <summary>Mostra la giustificazione completa di $\log(1+t)$ ed $e^t$ dal numero di Eulero (senza derivate)</summary>
+          <p><strong>Passaggio 1 — Limite del logaritmo da destra ($t \to 0^+$):</strong> poniamo $y = 1/t \to +\infty$ e sia $n = \lfloor y \rfloor$, così $n \le y &lt; n+1$. Poiché $1 + \frac{1}{n+1} \le 1 + \frac{1}{y} \le 1 + \frac{1}{n}$ (basi $&gt; 1$):</p>
+          <div class="formula-box">$$\frac{\left(1+\frac{1}{n+1}\right)^{n+1}}{1+\frac{1}{n+1}} \;\le\; \left(1+\frac{1}{y}\right)^y \;\le\; \left(1+\frac{1}{n}\right)^n\!\left(1+\frac{1}{n}\right)$$</div>
+          <p>Entrambi gli estremi tendono a $e$ (unità 03.3), quindi per i carabinieri $\lim_{t\to 0^+}(1+t)^{1/t} = e$. Per continuità del logaritmo in $e &gt; 0$: $\lim_{t\to 0^+}\frac{\log(1+t)}{t} = \lim_{t\to 0^+}\log\bigl((1+t)^{1/t}\bigr) = \log e = 1$.</p>
+          <p><strong>Passaggio 2 — Limite da sinistra ($-1 &lt; t &lt; 0$):</strong> poniamo $s = -\frac{t}{1+t} &gt; 0$ ($s \to 0^+$). Allora $1+s = \frac{1}{1+t}$ e $t = -\frac{s}{1+s}$, da cui:</p>
+          <div class="formula-box">$$\frac{\log(1+t)}{t} = \frac{-\log(1+s)}{-s/(1+s)} = (1+s)\frac{\log(1+s)}{s} \longrightarrow 1 \cdot 1 = 1.$$</div>
+          <p><strong>Passaggio 3 — Limite dell'esponenziale:</strong> poniamo $u = e^t - 1$ ($u \to 0$ per continuità; per $t \ne 0$, $u \ne 0$ e $t = \log(1+u)$). Quindi $\lim_{t\to 0}\frac{e^t-1}{t} = \lim_{u\to 0}\frac{u}{\log(1+u)} = 1$.</p>
+        </details>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Sviluppo del coseno: perché serve il 2° ordine</h2>
+        <div class="prose">
+          <p>A differenza degli altri quattro sviluppi, per il coseno il primo termine variabile non è lineare ma quadratico ($-t^2/2$). La derivazione usa la formula di bisezione $1 - \cos t = 2\sin^2(t/2)$ e il limite fondamentale del seno:</p>
+        </div>
+        <div class="formula-box">$$\begin{gathered}
+          \frac{1 - \cos t}{t^2} = \frac{2\sin^2(t/2)}{t^2} = \frac{1}{2}\left(\frac{\sin(t/2)}{t/2}\right)^2 \;\longrightarrow\; \frac{1}{2} \\[6pt]
+          \frac{\cos t - 1 + t^2/2}{t^2} = \frac{\cos t - 1}{t^2} + \frac{1}{2} \;\longrightarrow\; 0 \implies \cos t = 1 - \frac{t^2}{2} + o(t^2)
+        \end{gathered}$$</div>
+
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto: retta $y = 1$ vs parabola $y = 1 - \frac{t^2}{2}$</span>
+              <div class="ex-chips" id="cos-chips" role="group" aria-label="Scegli finestra coseno">
+                <button type="button" class="ex-chip is-active" data-cspan="1.6">|t| ≤ 1,6</button>
+                <button type="button" class="ex-chip" data-cspan="0.8">|t| ≤ 0,8</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="cos-svg" viewBox="0 0 880 232" role="img" aria-label="Confronto tra cos t, la retta costante y = 1 e la parabola 1 meno t al quadrato mezzi"></svg>
+            </div>
+            <div class="verdict-bar" id="cos-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Fermarsi a $\cos t = 1 + o(t)$ non basta per $\frac{1 - \cos t}{t^2}$: la parabola $1 - \frac{t^2}{2}$ cattura esattamente la curvatura vicino a $(0, 1)$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Sviluppo della potenza con esponente costante</h2>
+        <div class="prose">
+          <p>Per ogni costante reale $\alpha \in \mathbb{R}$ (con $1+t &gt; 0$ se $\alpha$ non è intero), vale:</p>
+        </div>
+        <div class="formula-box">$$(1+t)^\alpha = 1 + \alpha t + o(t) \qquad\Longleftrightarrow\qquad \lim_{t\to 0}\frac{(1+t)^\alpha - 1}{t} = \alpha$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p><strong>Giustificazione via esponenziale e logaritmo:</strong> scriviamo $(1+t)^\alpha = e^{\alpha\log(1+t)}$ e poniamo $u(t) = \alpha\log(1+t) = \alpha t(1+o(1)) \to 0$. Usiamo $e^u = 1 + u(1+o(1))$:</p>
+        </div>
+        <div class="formula-box">$$(1+t)^\alpha = 1 + \alpha t(1+o(1))(1+o(1)) = 1 + \alpha t(1+o(1)) = 1 + \alpha t + o(t)$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.87rem;color:var(--text-dim);">Per $\alpha = 0$ la funzione vale identicamente $1$ (resto nullo). Per $\alpha = 2$ il calcolo esatto $(1+t)^2 = 1 + 2t + t^2$ coincide con $1 + 2t + o(t)$ perché $t^2 = o(t)$.</p>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead>
+              <tr><th class="num">$\alpha$</th><th>Funzione</th><th>Sviluppo per $t \to 0$</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">$2$</td><td>$(1+t)^2$</td><td>$1 + 2t + o(t)$</td></tr>
+              <tr><td class="num">$1/2$</td><td>$\sqrt{1+t}$</td><td>$1 + \frac{t}{2} + o(t)$</td></tr>
+              <tr><td class="num">$1/3$</td><td>$\sqrt[3]{1+t}$</td><td>$1 + \frac{t}{3} + o(t)$</td></tr>
+              <tr><td class="num">$1/7$</td><td>$\sqrt[7]{1+t}$</td><td>$1 + \frac{t}{7} + o(t)$</td></tr>
+              <tr><td class="num">$-1$</td><td>$\frac{1}{1+t}$</td><td>$1 - t + o(t)$</td></tr>
+              <tr><td class="num">$-1/2$</td><td>$\frac{1}{\sqrt{1+t}}$</td><td>$1 - \frac{t}{2} + o(t)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-3);">
+          <strong class="co-title">Attenzione · Esponente fisso $\alpha$</strong>
+          Non sostituire senza verifiche $\alpha$ con un esponente variabile che dipende da $t$ (soprattutto se diverge). Per le potenze con esponente variabile esiste un metodo apposito nell'<strong>Unità 04.4</strong>.
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Sostituzione di variabile: basta che $t = u(x) \to 0$</h2>
+        <div class="prose">
+          <p>I cinque sviluppi sono scritti in $t$ per ricordare che possiamo sostituire $t = u(x)$ ogni volta che $u(x) \to 0$ per $x \to x_0$ (rispettando i domini; se $u(x)$ si annulla in alcuni punti, si estende il fattore di resto ponendo $q(0)=0$). L'o-piccolo si riferisce allora al limite $x \to x_0$.</p>
+        </div>
+
+        <figure class="fig" id="fig-5" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Quattro sostituzioni tipiche (pp. 9–10)</span>
+              <div class="ex-chips" id="sub-chips" role="group" aria-label="Scegli sostituzione">
+                <button type="button" class="ex-chip is-active" data-s="mult">sin(3x)</button>
+                <button type="button" class="ex-chip" data-s="quad">cos(x²), log(1+x²), e^(x²)</button>
+                <button type="button" class="ex-chip" data-s="inf">x(e^(1/x) − 1), x→+∞</button>
+                <button type="button" class="ex-chip" data-s="neg">(1 − x)^α</button>
+              </div>
+            </div>
+            <div style="padding: var(--s-4);" id="sub-body"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 5.</span>Lo sviluppo vale anche per $x \to +\infty$, purché l'argomento sostituito $u(x)$ tenda a zero (come $t = 1/x \to 0^+$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Precisione dello sviluppo e strategia operativa</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Quando basta il 1° ordine</span><span class="chip ok">Sufficiente</span></h3>
+            <div class="formula-box">$$\frac{e^t - 1}{t} = \frac{(1+t+o(t)) - 1}{t} = \frac{t + o(t)}{t} = 1 + o(1) \longrightarrow 1$$</div>
+            <p>Dopo la cancellazione di $1 - 1$, il resto $o(t)$ diviso per $t$ diventa $o(1) \to 0$: il termine principale è determinato.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Quando non basta il 1° ordine</span><span class="chip risk">Insufficiente</span></h3>
+            <div class="formula-box">$$\frac{\sin t - t}{t^3} = \frac{o(t)}{t^3} = \frac{o(1)}{t^2} \quad (\text{indeterminato!})$$</div>
+            <p>Da $\sin t = t + o(t)$ non si può concludere che tenda a $0$: il rapporto $o(1)/t^2$ resta indeterminato e serve uno sviluppo più preciso o un altro metodo.</p>
+          </div>
+        </div>
+
+        <figure class="fig" id="fig-6" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram svg-flow" viewBox="0 0 880 146" role="img" aria-label="Flusso operativo in 4 fasi per il calcolo dei limiti con gli sviluppi">
+                <rect x="16" y="20" width="190" height="106" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text class="flow-mono" x="30" y="43" font-size="11" font-weight="700" style="fill:var(--accent)">PASSI 1–2</text>
+                <text x="30" y="65" font-size="13" font-weight="700" style="fill:var(--text)">Riconosci</text>
+                <text x="30" y="84" font-size="11" style="fill:var(--text-dim)">Trova il limite, la forma</text>
+                <text x="30" y="100" font-size="11" style="fill:var(--text-dim)">indet. e le f. elementari</text>
+
+                <line x1="206" y1="73" x2="232" y2="73" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ah-accent)"/>
+
+                <rect x="235" y="20" width="190" height="106" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.5"/>
+                <text class="flow-mono" x="249" y="43" font-size="11" font-weight="700" style="fill:var(--accent)">PASSI 3–4</text>
+                <text x="249" y="65" font-size="13" font-weight="700" style="fill:var(--text)">Controlla e sostituisci</text>
+                <text x="249" y="84" font-size="11" style="fill:var(--text-dim)">Verifica u(x) → 0, poi</text>
+                <text x="249" y="100" font-size="11" style="fill:var(--text-dim)">inserisci gli sviluppi + o(·)</text>
+
+                <line x1="425" y1="73" x2="451" y2="73" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ah-accent)"/>
+
+                <rect x="454" y="20" width="190" height="106" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.5"/>
+                <text class="flow-mono" x="468" y="43" font-size="11" font-weight="700" style="fill:var(--accent)">PASSO 5</text>
+                <text x="468" y="65" font-size="13" font-weight="700" style="fill:var(--text)">Semplifica</text>
+                <text x="468" y="84" font-size="11" style="fill:var(--text-dim)">Usa min/max e raccogli</text>
+                <text x="468" y="100" font-size="11" style="fill:var(--text-dim)">i termini dominanti</text>
+
+                <line x1="644" y1="73" x2="670" y2="73" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#ah-ok)"/>
+
+                <rect x="673" y="20" width="191" height="106" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.8"/>
+                <text class="flow-mono" x="687" y="43" font-size="11" font-weight="700" style="fill:var(--ok)">PASSI 6–7</text>
+                <text x="687" y="65" font-size="13" font-weight="700" style="fill:var(--text)">Verifica e calcola</text>
+                <text x="687" y="84" font-size="11" style="fill:var(--text-dim)">Resti trascurabili?</text>
+                <text x="687" y="100" font-size="11" style="fill:var(--ok)">Applica algebra dei limiti</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 6.</span>Procedimento in 7 passi che applicheremo agli esercizi delle unità 04.3 (quozienti, differenze di radicali, prodotti) e 04.4 (forme $1^\infty$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Potenze a $0^+$:</strong> $x^\alpha = o(x^\beta) \iff \alpha &gt; \beta$; somma con il <strong>minimo</strong> esponente.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Potenze a $+\infty$:</strong> $x^\alpha = o(x^\beta) \iff \alpha &lt; \beta$; somma con il <strong>massimo</strong> esponente.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Sostituzioni:</strong> gli sviluppi valgono per qualsiasi $t = u(x) \to 0$ (anche se $x \to +\infty$, es. $t = 1/x$).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Idea centrale:</strong> conservare sempre il resto $o(\cdot)$ per controllare cancellazioni e divisioni.</span></div>
+        </div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-4);">
+          <strong class="co-title">Errori principali da evitare</strong>
+          <ul class="err-list">
+            <li>Invertire le regole di confronto tra potenze per $x \to 0^+$ e per $x \to +\infty$.</li>
+            <li>Usare potenze reali di basi negative senza controllarne il dominio (esponenti interi per il caso bilaterale).</li>
+            <li>Confondere minimo (a $0^+$) e massimo (a $+\infty$) nella somma di o-piccolo.</li>
+            <li>Applicare uno sviluppo senza verificare che l'argomento tenda a zero.</li>
+            <li>Dimenticare il termine costante $1$ in $e^t$, $\cos t$ o $(1+t)^\alpha$.</li>
+            <li>Dimenticare il segno negativo e il fattore $1/2$ in $\cos t = 1 - \frac{t^2}{2} + o(t^2)$.</li>
+            <li>Applicare $(1+t)^\alpha = 1 + \alpha t + o(t)$ con un esponente variabile senza giustificazione.</li>
+            <li>Eliminare un resto prima di analizzare cancellazioni e divisioni.</li>
+            <li>Confondere uno sviluppo asintotico con un'uguaglianza priva del termine di resto.</li>
+          </ul>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 04.3 — Applicazioni degli sviluppi: quozienti, differenze di radicali e prodotti (pp. 11–13, 15–16).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/04-2.js"></script>
+</body>
+</html>

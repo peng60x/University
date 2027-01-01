@@ -51,12 +51,12 @@
         out += '<line x1="' + xn.toFixed(1) + '" y1="42" x2="' + xi.toFixed(1) + '" y2="42" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#ah-accent)"/>';
       }
       out += '<circle cx="' + xn.toFixed(1) + '" cy="68" r="7" fill="var(--warn-dim)" stroke="var(--warn)" stroke-width="2.2"/>';
-      out += '<text class="mono-t warn-t" x="' + xn.toFixed(1) + '" y="28" text-anchor="middle" font-size="10.5" font-weight="700">n = ' + n.toFixed(2) + '</text>';
+      out += '<text class="mono-t warn-t" x="' + xn.toFixed(1) + '" y="32" text-anchor="middle" font-size="10.5" font-weight="700">n = ' + n.toFixed(2) + '</text>';
 
       out += '<circle cx="' + xi.toFixed(1) + '" cy="68" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"/>';
       out += '<text class="mono-t accent-t" x="' + xi.toFixed(1) + '" y="113" text-anchor="middle" font-size="10.5" font-weight="700">(int)n = ' + i + '</text>';
 
-      out += '<text class="mono-t muted-t" x="' + x0 + '" y="16" text-anchor="middle" font-size="9.5">origine (0)</text>';
+      out += '<text class="mono-t muted-t" x="' + x0 + '" y="14" text-anchor="middle" font-size="9.5">origine (0)</text>';
       svg.innerHTML = out;
     }
 
@@ -79,10 +79,15 @@
 
     function render() {
       var n = parseFloat(input.value);
-      if (isNaN(n)) n = 0;
-      var i = truncZero(n);
-      var d = n - i;
-      origEl.textContent = n.toFixed(6) + ' = ' + i + ' + ' + d.toFixed(6);
+      if (!Number.isFinite(n)) {
+        origEl.textContent = 'Inserisci un numero reale finito.';
+        fixEl.textContent = '—';
+        return;
+      }
+      var nf = Math.fround(n);
+      var i = truncZero(nf);
+      var d = Math.fround(nf - i);
+      origEl.textContent = nf.toFixed(6) + ' = ' + i + ' + ' + d.toFixed(6);
       fixEl.textContent = i + '\n' + fmtG(d);
     }
 
@@ -174,14 +179,14 @@
     window.LezioniCore.renderQuiz('quiz-list', [
       {
         q: 'Qual è il risultato di (int)(-4.99) in C?',
-        opts: ['-5', '-4', '4'],
-        answer: 1,
+        opts: ['-4', '-5', '4'],
+        answer: 0,
         why: 'Il cast a int effettua troncamento verso zero, non arrotondamento.'
       },
       {
         q: 'Dopo aver eseguito i = (int)n; con float n = 4.14f, quanto vale n?',
-        opts: ['4', '4.14 (rimane float invariata)', '0.14'],
-        answer: 1,
+        opts: ['4', '0.14', '4.14 (rimane float invariata)'],
+        answer: 2,
         why: 'Il cast non modifica la variabile originale n.'
       },
       {
@@ -196,14 +201,14 @@
       },
       {
         q: 'Con l\'algoritmo d = n - (int)n e input n = -4.14, quanto vale d?',
-        opts: ['0.14', '-0.14', '0'],
-        answer: 1,
+        opts: ['-0.14', '0.14', '0'],
+        answer: 0,
         why: '-4.14 - (-4) = -0.14 (troncamento verso zero).'
       },
       {
         q: 'Quanto valgono in C le espressioni 17 / 5 e 17 % 5?',
-        opts: ['3.4 e 2', '3 e 2', '2 e 3'],
-        answer: 1,
+        opts: ['3.4 e 2', '2 e 3', '3 e 2'],
+        answer: 2,
         why: 'Con due operandi interi / dà il quoziente intero (3) e % il resto (2).'
       },
       {
@@ -214,14 +219,14 @@
       },
       {
         q: 'Cosa restituisce l\'espressione !5 in C?',
-        opts: ['-5', '0', '1'],
-        answer: 1,
+        opts: ['0', '-5', '1'],
+        answer: 0,
         why: '5 è diverso da zero (vero), quindi la sua negazione logica è 0 (falso).'
       },
       {
         q: 'Quale espressione restituisce 0 per ogni intero pari e 1 per ogni intero dispari (inclusi i negativi)?',
-        opts: ['!(num % 2)', '!!(num % 2)', 'num % 2'],
-        answer: 1,
+        opts: ['!(num % 2)', 'num % 2', '!!(num % 2)'],
+        answer: 2,
         why: '!(num % 2) è invertita (1 per pari) e num % 2 può restituire -1 per i negativi dispari; !!(num % 2) equivale a (num % 2 != 0).'
       }
     ]);

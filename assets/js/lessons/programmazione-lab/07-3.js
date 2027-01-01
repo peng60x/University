@@ -132,9 +132,12 @@
         });
       });
 
-      note.textContent = cTies.length > 1
+      var gNote = gTies.length > 1
+        ? (' Parità giudici [' + gTies.join(', ') + '] a ' + giud[cattivo] + ' punti (vince ' + cattivo + ').')
+        : '';
+      note.textContent = (cTies.length > 1
         ? ('Parità tra candidati [' + cTies.join(', ') + '] a ' + cand[brutto] + ' punti: con ' + (useGe ? '>= vince l\'ultimo (' : '> (sorgente) vince il primo (') + brutto + '). Clicca una cella per modificare il voto!')
-        : ('Candidato vincitore unico: ' + brutto + ' (' + cand[brutto] + ' punti). Somma righe = somma colonne = ' + grand + '.');
+        : ('Candidato vincitore unico: ' + brutto + ' (' + cand[brutto] + ' punti). Somma righe = somma colonne = ' + grand + '.')) + gNote;
     }
 
     document.querySelectorAll('button[data-cc]').forEach(function (b) {

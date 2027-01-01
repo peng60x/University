@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07.4 Applicazioni di Taylor al calcolo dei limiti e scelta dell'ordine — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: tutti gli 8 limiti delle pagine 13–20 risolti con Taylor, sviluppi composti, forme 1^∞, potenze (1+t)^α, limiti all'infinito, esercizi extra ed errori frequenti.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.88rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.48; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.77rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 5px 6px;
+      white-space: normal;
+      line-height: 1.36;
+    }
+    .compact-table th { font-size: 0.69rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.85rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/07.4" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Metodo e ordine</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 1 · $\sin(x^2)-\sin^2 x$</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 2 · $\log(\cos x)$</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 3 · $-1$ vs $+1$</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 4–5 · Infinito ed $e$</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 6 · Forma $1^\infty$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Es. 7 · Radice quinta</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Sintesi ed extra</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 07</span><span class="dot-sep">·</span><span>Unità 07.4</span><span class="dot-sep">·</span><span>07. Derivate successive.pdf, pp. 13–20</span></p>
+        <h1>Applicazioni di Taylor al calcolo dei limiti e scelta dell'ordine di sviluppo</h1>
+        <p class="lead">Quando i termini principali si cancellano, usiamo gli <strong>sviluppi con resto di Peano</strong> per isolare il primo termine non nullo. Qui trovi risolti tutti gli 8 limiti delle pp. 13–20 più 4 esercizi extra ($\log = \ln$).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Comportamento vicino a $x = 0$</span>
+              <div class="ex-chips" id="lim-chips" role="group" aria-label="Scegli limite">
+                <button type="button" class="ex-chip is-active" data-l="sin">Es. 1 · 1/3</button>
+                <button type="button" class="ex-chip" data-l="logcos">Es. 2 · −1/6</button>
+                <button type="button" class="ex-chip" data-l="oneinf">Es. 6 · e⁻¹/¹²</button>
+                <button type="button" class="ex-chip" data-l="sinatan">Es. A · 1/6</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="lim-svg" viewBox="0 0 880 232" role="img" aria-label="Grafico interattivo del quoziente in prossimità di zero e del valore limite calcolato con Taylor"></svg>
+            </div>
+            <div class="verdict-bar" id="lim-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La curva si avvicina al pallino cavo all'ordinata del limite $L$ determinato dal primo termine sopravvissuto alle cancellazioni.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Metodo generale, sviluppi utili e scelta dell'ordine</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Funzione ($t\to 0$)</th><th>Sviluppo utile</th><th>Funzione ($t\to 0$)</th><th>Sviluppo utile</th></tr></thead>
+            <tbody>
+              <tr><td>$\sin t$</td><td>$t-\frac{t^3}{6}+o(t^3)$</td><td>$\log(1+t)$</td><td>$t-\frac{t^2}{2}+o(t^2)$</td></tr>
+              <tr><td>$\cos t$</td><td>$1-\frac{t^2}{2}+\frac{t^4}{24}+o(t^4)$</td><td>$\arctan t$</td><td>$t-\frac{t^3}{3}+o(t^3)$</td></tr>
+              <tr><td>$e^t$</td><td>$1+t+\frac{t^2}{2}+o(t^2)$</td><td>$(1+t)^\alpha$</td><td>$1+\alpha t+\frac{\alpha(\alpha-1)}{2}t^2+o(t^2)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="pipe-svg" viewBox="0 0 880 120" role="img" aria-label="Flusso operativo in 5 passi per risolvere un limite con gli sviluppi di Taylor"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Strategia di calcolo: prima verifica se la forma è davvero indeterminata; se tutti i termini significativi spariscono dentro un $o(\cdot)$, aumenta l'ordine.</figcaption>
+        </figure>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Resti e composizioni ($h\to 0$)</span><span class="chip accent">$m &gt; n$</span></h3>
+            <p>$o(h^n)+o(h^n)=o(h^n)$, $h^m o(h^n)=o(h^{m+n})$, $o(h^m)o(h^n)=o(h^{m+n})$, $o(h^n)/h^n=o(1)$. Se $m&gt;n$: $h^m, o(h^m)=o(h^n)$ (mai il viceversa!). Per $u(x)=ch^k+o(h^k)$ ($c\neq 0$): $u^m=c^mh^{km}+o(h^{km})$ e $o(u^m)=o(h^{km})$. Es.: $\sin(x^2)=x^2-\frac{x^6}{6}+o(x^6)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Confronto ordini &amp; infinito</span><span class="chip ok">$N\sim ax^p,\;D\sim bx^q$</span></h3>
+            <p>Se $p&gt;q \implies 0$; se $p=q \implies a/b$; se $p&lt;q \implies$ diverge (studia segno e limiti laterali). Per $x\to+\infty$, usa un argomento infinitesimo come $t=1/x\to 0^+$ o $t=1/\sqrt{x}\to 0^+$: es. $\log(1+\frac{1}{x})=\frac{1}{x}-\frac{1}{2x^2}+o(\frac{1}{x^2})$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Esercizio 1 (p. 13) — $\sin(x^2)$ vs $(\sin x)^2$</h2>
+        <div class="formula-box">
+          $$L = \lim_{x\to 0}\frac{\sin(x^2)-(\sin x)^2}{x^4} = \frac{1}{3}$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="callout-box is-risk">
+            <strong class="co-title">1° tentativo: ordine 1 (insufficiente)</strong>
+            $\sin(x^2)=x^2+o(x^2)$ e $(\sin x)^2=(x+o(x))^2=x^2+o(x^2)$. Sottraendo resta $\frac{o(x^2)}{x^4}=\frac{o(1)}{x^2}$, che non decide il limite ($x^3, x^4, x^5$ sono tutti $o(x^2)$!).
+          </div>
+          <div class="callout-box is-ok">
+            <strong class="co-title">2° tentativo: ordine 3 (risolutivo)</strong>
+            • $\sin(x^2)=x^2-\frac{x^6}{6}+o(x^6) = x^2+o(x^4)$.<br>
+            • $\sin x = x-\frac{x^3}{6}+r(x)$ ($r=o(x^3)$) $\implies (\sin x)^2 = x^2-\frac{x^4}{3}+o(x^4)$ (i termini $x^6/36, 2xr, -x^3r/3, r^2$ sono $o(x^4)$).<br>
+            Quoziente: $\frac{x^4/3+o(x^4)}{x^4}=\frac{1}{3}+o(1)\to \frac{1}{3}$.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Esempio 2 (pp. 14–15) — Logaritmo del coseno e arcotangente</h2>
+        <div class="prose">
+          <p>Vicino a $0$ ($|x|&lt;\pi/2$) $\cos x&gt;0$, forma $0/0$. Poiché il denominatore è $x^4$, sviluppiamo il coseno fino a $x^4$ e il logaritmo fino a $t^2$ (dato che $t=\cos x-1$ parte da ordine $2$):</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          t = \cos x - 1 = -\tfrac{x^2}{2}+\tfrac{x^4}{24}+o(x^4) \implies t^2 = \tfrac{x^4}{4}+o(x^4) \\
+          \log(\cos x) = t - \tfrac{t^2}{2} + o(t^2) = -\tfrac{x^2}{2} + \bigl(\tfrac{1}{24}-\tfrac{1}{8}\bigr)x^4 + o(x^4) \\
+          = -\tfrac{x^2}{2}-\tfrac{x^4}{12}+o(x^4) \implies 2\log(\cos x) = -x^2-\tfrac{x^4}{6}+o(x^4) \\
+          2\log(\cos x)+\arctan(x^2) = -\tfrac{x^4}{6}+o(x^4) \implies L = -\tfrac{1}{6}
+          \end{gathered}$$
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Esempio 3 (pp. 15–16) — Due varianti: costante $-1$ vs $+1$</h2>
+        <div class="prose">
+          <p>Sviluppi comuni ($x&gt;-1$, $x\to 0$): da $t=\log(1+x)=x-\frac{x^2}{2}+o(x^2)$ ($\sim x$) si ha $t^3=x^3+o(x^3)$, quindi $\sin(\log(1+x))=x-\frac{x^2}{2}+o(x^2)$ (il termine $-x^3/6$ viene assorbito in $o(x^2)$ perché il logaritmo non era noto al terzo ordine). Inoltre $e^{x^2}=1+x^2+o(x^2)$.</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="callout-box is-risk">
+            <strong class="co-title">Versione 1 (con $-1$): non è $0/0$!</strong>
+            $\frac{\sin(\log(1+x))-e^{x^2}-1-x}{x^2}$: il numeratore tende a $0-1-1-0=-2$, il denominatore a $0^+ \implies \mathbf{L_- = -\infty}$ (già senza Taylor!). Con Taylor: $\frac{-2-\frac{3}{2}x^2+o(x^2)}{x^2}=-\frac{2}{x^2}-\frac{3}{2}+o(1)\to-\infty$.
+          </div>
+          <div class="callout-box is-ok">
+            <strong class="co-title">Versione 2 (con $+1$, fine p. 16): forma $0/0$</strong>
+            $\frac{\sin(\log(1+x))-e^{x^2}+1-x}{x^2} = \frac{(x-\frac{x^2}{2})-(1+x^2)+1-x+o(x^2)}{x^2} = \frac{-\frac{3}{2}x^2+o(x^2)}{x^2} \to \mathbf{L_+ = -\frac{3}{2}}$.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Esercizi 4 e 5 (pp. 17–18) — Limiti all'infinito e velocità verso $e$</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. 4 (p. 17, proposto nel PDF)</span><span class="chip ok">$L = -\frac{1}{2}$</span></h3>
+            <p>$\lim_{x\to+\infty} x\bigl(\log(1-\frac{1}{\sqrt{x}})+\frac{1}{\sqrt{x}}\bigr)$ ($x&gt;1$, forma $\infty\cdot 0$). Con $t=-\frac{1}{\sqrt{x}}\to 0^-$: $\log(1-\frac{1}{\sqrt{x}})=-\frac{1}{\sqrt{x}}-\frac{1}{2x}+o(\frac{1}{x})$. Sommando $\frac{1}{\sqrt{x}}$ resta $-\frac{1}{2x}+o(\frac{1}{x})$; moltiplicando per $x$ dà $-\frac{1}{2}+o(1)\to -\frac{1}{2}$. (Equivalente: poni $u=1/\sqrt{x}\to 0^+ \implies \frac{\log(1-u)+u}{u^2}$.) </p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. 5 (pp. 17–18) · Velocità verso $e$</span><span class="chip ok">$L = -\frac{e}{2}$</span></h3>
+            <p>$\lim_{x\to+\infty} x\bigl((1+\frac{1}{x})^x - e\bigr)$. Scriviamo $\exp\bigl(x\log(1+\frac{1}{x})\bigr) = \exp\bigl(1-\frac{1}{2x}+o(\frac{1}{x})\bigr) = e\cdot e^{u(x)}$ con $u(x)=-\frac{1}{2x}+o(\frac{1}{x})=\frac{1}{x}(-\frac{1}{2}+o(1))$. Poiché $o(u(x))=u(x)o(1)=o(\frac{1}{x})$, segue $(1+\frac{1}{x})^x = e\bigl(1-\frac{1}{2x}+o(\frac{1}{x})\bigr)$, quindi $x\bigl((1+\frac{1}{x})^x-e\bigr) = -\frac{e}{2}+o(1)\to -\frac{e}{2}$.</p>
+          </div>
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="euler-svg" viewBox="0 0 880 188" role="img" aria-label="Convergenza di (1 + 1/x)^x verso e dal basso con asintotico e - e/(2x)"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Lo sviluppo mostra non solo il limite $e$, ma che $(1+\frac{1}{x})^x$ si avvicina ad $e$ dal <strong>basso</strong> con scarto asintotico $-\frac{e}{2x}$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Esempio 6 (pp. 18–19) — Forma $1^\infty$ con il coseno</h2>
+        <div class="prose">
+          <p>Vicino a $0$ ($x\neq 0$) la base $\frac{1-\cos x}{x^2/2}$ è strettamente positiva e tende a $1$, mentre l'esponente $1/x^2\to+\infty$. Sviluppiamo $\cos x$ fino al quarto ordine (la divisione per $x^2/2$ abbassa l'ordine di $2$):</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          \frac{1-\cos x}{x^2/2} = \frac{\frac{x^2}{2}-\frac{x^4}{24}+o(x^4)}{x^2/2} = 1 - \frac{x^2}{12} + o(x^2) \\
+          \left(\frac{1-\cos x}{x^2/2}\right)^{1/x^2} = \exp\!\left(\frac{1}{x^2}\log\Bigl(1-\frac{x^2}{12}+o(x^2)\Bigr)\right) \\
+          = \exp\!\left(-\frac{1}{12}+o(1)\right) \longrightarrow e^{-1/12}
+          \end{gathered}$$
+        </div>
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Regola generale per le forme $1^\infty$</strong>
+          Se $A(x)=1+u(x)&gt;0$ con $u(x)\to 0$ e $B(x)\to+\infty$, allora $A^B=\exp(B\log(1+u))=\exp(Bu(1+o(1)))$. Se $\lim B(x)u(x)=\ell\in\mathbb{R}$, allora $\lim A^B = e^\ell$ (se $\pm\infty$, tende a $+\infty$ o $0$).
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Esempio 7 (p. 20) — Radice quinta e seno all'infinito</h2>
+        <div class="prose">
+          <p>Dallo sviluppo binomiale di ordine 2 ($f(0)=1, f'(0)=\alpha, f''(0)=\alpha(\alpha-1)$): $(1+t)^\alpha = 1+\alpha t + \frac{\alpha(\alpha-1)}{2}t^2 + o(t^2)$. Per $\alpha=\frac{1}{5}$ si ha $\frac{\frac{1}{5}(-\frac{4}{5})}{2}=-\frac{2}{25}$. Raccogliamo $x^5$ sotto radice ($x&gt;1$) e sostituiamo $t=-\frac{1}{x}\to 0$:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          \sqrt[5]{x^5-x^4} = x\left(1-\tfrac{1}{x}\right)^{1/5} = x\left(1-\tfrac{1}{5x}-\tfrac{2}{25x^2}+o\bigl(\tfrac{1}{x^2}\bigr)\right) \\
+          = x - \tfrac{1}{5} - \tfrac{2}{25x} + o\bigl(\tfrac{1}{x}\bigr) \\
+          v(x) = \sqrt[5]{x^5-x^4} - x + \tfrac{1}{5} = -\tfrac{2}{25x} + o\bigl(\tfrac{1}{x}\bigr) \\
+          x\sin v(x) = x\cdot v(x)(1+o(1)) \longrightarrow -\tfrac{2}{25}
+          \end{gathered}$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);"><strong>Perché serve il 2° ordine?</strong> Al 1° ordine si otterrebbe $\sqrt[5]{x^5-x^4}=x-\frac{1}{5}+o(1)$, e dopo le cancellazioni resterebbe $x\cdot o(1)$, inconcludente.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Sintesi dei risultati PDF, esercizi extra ed errori</h2>
+        <figure class="fig" id="fig-4">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="bars-svg" viewBox="0 0 880 198" role="img" aria-label="Grafico a barre orizzontali con i valori numerici dei sette limiti finiti del PDF"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>I 7 limiti finiti delle pp. 13–20 (il limite con $-1$ di Es. 3 diverge a $-\infty$).</figcaption>
+        </figure>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Es. A · $\lim_{x\to 0}\frac{\sin x-\arctan x}{x^3}$</span><span class="chip ok">$\frac{1}{6}$</span></h3>
+            <p>$\bigl(x-\frac{x^3}{6}\bigr)-\bigl(x-\frac{x^3}{3}\bigr)+o(x^3) = \frac{x^3}{6}+o(x^3) \implies \frac{1}{6}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. B · $\lim_{x\to 0}\frac{\log(1+x^2)-x^2}{x^4}$</span><span class="chip ok">$-\frac{1}{2}$</span></h3>
+            <p>$\log(1+x^2) = x^2-\frac{x^4}{2}+o(x^4) \implies \frac{-x^4/2+o(x^4)}{x^4}\to -\frac{1}{2}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. C · $x^2\bigl(\sqrt{1+\frac{1}{x}}-1-\frac{1}{2x}\bigr)$</span><span class="chip ok">$-\frac{1}{8}$</span></h3>
+            <p>$(1+t)^{1/2}=1+\frac{t}{2}-\frac{t^2}{8}+o(t^2)$ con $t=1/x \implies -\frac{1}{8}+o(1)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. D · $\lim_{x\to 0^+}\bigl(\frac{\sin x}{x}\bigr)^{1/x^2}$</span><span class="chip accent">$e^{-1/6}$</span></h3>
+            <p>$\frac{\sin x}{x}=1-\frac{x^2}{6}+o(x^2) \implies \exp\bigl(\frac{1}{x^2}\log(1-\frac{x^2}{6}+o(x^2))\bigr)\to e^{-1/6}$.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Errore frequente</th><th>Correzione</th></tr></thead>
+            <tbody>
+              <tr><td>Usare Taylor senza controllare la forma, o equivalenze in una differenza</td><td>Controlla prima se è $0/0$ (Es. 3a dà $-2/0^+$); in una sottrazione tieni i termini superiori</td></tr>
+              <tr><td>Confondere $\sin(x^2)$ con $(\sin x)^2$ o sbagliare il resto composto</td><td>$\sin(x^2)=x^2-\frac{x^6}{6}+o(x^6)$, $(\sin x)^2=x^2-\frac{x^4}{3}+o(x^4)$</td></tr>
+              <tr><td>Eliminare il resto prima di dividere/moltiplicare, o dimenticare il fattore $x$</td><td>$o(1)/x^2$ e $x\cdot o(1)$ non vanno a $0$; moltiplica anche il resto per $x$</td></tr>
+              <tr><td>Pensare che $1^\infty = 1$, o non verificare base $&gt;0$</td><td>Usa $A^B=\exp(B\log A)$ verificando $A(x)&gt;0$ vicino al punto limite</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Rapporti e cancellazioni:</strong> se $N(x)=cx^n+o(x^n)$, allora $N(x)/x^n\to c$. Se i termini si elidono in un $o(x^k)$ insufficiente, alza l'ordine.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Composizione:</strong> per $t=u(x)\to 0$ con $u\sim ch^k$, traduci $o(u^m)$ in $o(h^{km})$ (es. $\log(\cos x)$ usa $\cos$ ord. 4 e $\log$ ord. 2).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Infinito e radici:</strong> raccogli la potenza dominante e usa $t=1/x$ o $1/\sqrt{x}$ con $(1+t)^\alpha = 1+\alpha t+\frac{\alpha(\alpha-1)}{2}t^2+o(t^2)$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Forme $1^\infty$:</strong> con $A=1+u&gt;0, u\to 0$, $A^B = \exp(B\log(1+u)) = \exp(Bu(1+o(1)))$.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità (finale del Modulo 07):</strong> 07.5 — Teorema di de l'Hôpital (pp. 21–25) e dimostrazione della formula di Taylor con resto di Peano (p. 26).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/07-4.js"></script>
+</body>
+</html>

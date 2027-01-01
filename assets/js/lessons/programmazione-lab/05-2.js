@@ -139,6 +139,7 @@
 
     function updateStatus() {
       failsEl.textContent = fails + ' / 10';
+      btnSub.disabled = lastGiuste === 4 || fails >= 10;
       if (lastGiuste === 4) {
         statCard.className = 'out-card is-ok';
         statEl.className = 'out-big ok-t';
@@ -181,7 +182,14 @@
       evaluate();
     });
 
-    [inSec, inTry].forEach(function (el) { el.addEventListener('input', evaluate); });
+    inSec.addEventListener('input', function () {
+      fails = 0;
+      totalTries = 0;
+      lastGiuste = 0;
+      updateStatus();
+      evaluate();
+    });
+    inTry.addEventListener('input', evaluate);
     document.querySelectorAll('button[data-mm]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var p = btn.getAttribute('data-mm').split('|');

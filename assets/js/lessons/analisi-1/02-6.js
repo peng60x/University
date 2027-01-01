@@ -173,7 +173,7 @@
       g += '<line x1="48" y1="' + yM(0) + '" x2="832" y2="' + yM(0) + '" stroke="var(--border-bright)" stroke-width="1.3"/>';
       g += '<line x1="' + xM(0) + '" y1="18" x2="' + xM(0) + '" y2="214" stroke="var(--border-bright)" stroke-width="1.3"/>';
 
-      [[-2 * Math.PI, '−2π'], [-Math.PI, '−π'], [-Math.PI / 2, '−π/2'], [Math.PI / 2, 'π/2'], [Math.PI, 'π'], [3 * Math.PI / 2, '3π/2'], [2 * Math.PI, '2π']].forEach(function (tk) {
+      [[-2 * Math.PI, '−2π'], [-3 * Math.PI / 2, '−3π/2'], [-Math.PI, '−π'], [-Math.PI / 2, '−π/2'], [Math.PI / 2, 'π/2'], [Math.PI, 'π'], [3 * Math.PI / 2, '3π/2'], [2 * Math.PI, '2π']].forEach(function (tk) {
         g += '<line x1="' + xM(tk[0]) + '" y1="' + (yM(0) - 4) + '" x2="' + xM(tk[0]) + '" y2="' + (yM(0) + 4) + '" stroke="var(--border-bright)" stroke-width="1"/>';
         g += '<text class="mono-t muted-t halo" x="' + xM(tk[0]) + '" y="' + (yM(0) + 17) + '" text-anchor="middle" font-size="9.5">' + tk[1] + '</text>';
       });
@@ -241,10 +241,13 @@
       g += '<line x1="' + px + '" y1="' + py1 + '" x2="' + px + '" y2="' + py2 + '" stroke="var(--ok)" stroke-width="1.8" stroke-dasharray="4 3"/>';
       g += '<circle cx="' + px + '" cy="' + py1 + '" r="6" fill="var(--ok)" stroke="var(--surface)" stroke-width="1.5"/>';
       g += '<circle cx="' + px + '" cy="' + py2 + '" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"/>';
+      var absCos = Math.abs(Math.cos(r));
       var side = Math.cos(r) >= 0 ? 1 : -1;
-      var anc = side > 0 ? 'start' : 'end';
-      g += '<text class="mono-t ok-t halo" x="' + (px + side * 10) + '" y="' + (py1 - 6) + '" text-anchor="' + anc + '" font-size="10.5" font-weight="600">(cos α, sin α)</text>';
-      g += '<text class="mono-t accent-t halo" x="' + (px + side * 10) + '" y="' + (py2 + 12) + '" text-anchor="' + anc + '" font-size="10.5" font-weight="600">(cos α, −sin α)</text>';
+      var inward = absCos > 0.7;
+      var anc = inward ? (side > 0 ? 'end' : 'start') : (side > 0 ? 'start' : 'end');
+      var lx = px + (inward ? -side : side) * 10;
+      g += '<text class="mono-t ok-t halo" x="' + lx + '" y="' + (py1 - 6) + '" text-anchor="' + anc + '" font-size="10.5" font-weight="600">(cos α, sin α)</text>';
+      g += '<text class="mono-t accent-t halo" x="' + lx + '" y="' + (py2 + 12) + '" text-anchor="' + anc + '" font-size="10.5" font-weight="600">(cos α, −sin α)</text>';
       svgEl.innerHTML = g;
     }
 

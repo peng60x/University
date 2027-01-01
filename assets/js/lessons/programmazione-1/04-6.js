@@ -288,6 +288,7 @@
             if (cifra(ch) === ch && decifra(ch) === ch) okOther++;
           }
         }
+        cells.innerHTML = '';
         badge.className = 'lab-badge is-ok';
         out.className = 'sim-out is-ok';
         out.textContent =

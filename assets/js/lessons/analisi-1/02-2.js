@@ -24,6 +24,10 @@
     return s.replace('-', '−').replace('.', ',');
   }
 
+  function fmtTex(num, d) {
+    return fmtIt(num, d).replace('−', '-').replace(',', '{,}');
+  }
+
   /* -------------------------------------------------------------
      Fig. 1 — Quattro tipi di monotonia
      ------------------------------------------------------------- */
@@ -183,8 +187,8 @@
       svgEl.innerHTML = g;
 
       verdictEl.innerHTML = ok
-        ? '<span>Per ogni $x \\in \\mathbb{R}$, $|\\sin x| \\le 1 \\le ' + fmtIt(M, 1) + '$: la curva resta interamente nella fascia.</span><span class="chip ok">Fascia valida</span>'
-        : '<span>Con $M = ' + fmtIt(M, 1) + ' &lt; 1$, i picchi $\\pm 1$ escono fuori dalla fascia!</span><span class="chip risk">M troppo piccolo</span>';
+        ? '<span>Per ogni $x \\in \\mathbb{R}$, $|\\sin x| \\le 1 \\le ' + fmtTex(M, 1) + '$: la curva resta interamente nella fascia.</span><span class="chip ok">Fascia valida</span>'
+        : '<span>Con $M = ' + fmtTex(M, 1) + ' &lt; 1$, i picchi $\\pm 1$ escono fuori dalla fascia!</span><span class="chip risk">M troppo piccolo</span>';
       renderMath(verdictEl);
 
       if (presets) {
@@ -243,7 +247,7 @@
       g += '<text class="mono-t halo" x="' + (xM(curX) + (curX > 0.7 ? -10 : 0)) + '" y="' + (yM(clampedY) - 10) + '" text-anchor="' + (curX > 0.7 ? 'end' : 'middle') + '" font-size="11" font-weight="600" style="fill:' + (val > 6 ? 'var(--risk)' : 'var(--ok)') + '">g(' + fmtIt(curX, 3) + ') = ' + fmtIt(val, 3) + (val > 6 ? ' ↑ (fuori scala)' : '') + '</text>';
       svgEl.innerHTML = g;
 
-      verdictEl.innerHTML = '<span>Per $x = ' + fmtIt(curX, 3) + ' \\in (-1, 1)$ si ottiene $g(x) = ' + fmtIt(val, 3) + '$.</span><span class="chip risk">Illimitata superiormente</span>';
+      verdictEl.innerHTML = '<span>Per $x = ' + fmtTex(curX, 3) + ' \\in (-1, 1)$ si ottiene $g(x) = ' + fmtTex(val, 3) + '$.</span><span class="chip risk">Illimitata superiormente</span>';
       renderMath(verdictEl);
     }
 
@@ -307,7 +311,7 @@
       svgEl.innerHTML = g;
 
       var rel = mode === 'even' ? '$f(-x) = f(x)$' : (mode === 'odd' ? '$f(-x) = -f(x)$' : '$f(-x) \\ne f(x)$ e $f(-x) \\ne -f(x)$');
-      verdictEl.innerHTML = '<span>' + spec.label + ': $f(' + fmtIt(x, 1) + ') = ' + fmtIt(yp, 2) + '$, $f(-' + fmtIt(x, 1) + ') = ' + fmtIt(ym, 2) + '$ · ' + rel + '</span><span class="chip ' + spec.cls + '">' + spec.chip + '</span>';
+      verdictEl.innerHTML = '<span>' + spec.label + ': $f(' + fmtTex(x, 1) + ') = ' + fmtTex(yp, 2) + '$, $f(-' + fmtTex(x, 1) + ') = ' + fmtTex(ym, 2) + '$ · ' + rel + '</span><span class="chip ' + spec.cls + '">' + spec.chip + '</span>';
       renderMath(verdictEl);
     }
 

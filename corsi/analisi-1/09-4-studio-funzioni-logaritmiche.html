@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09.4 Studio di funzioni logaritmiche: dominio, asintoti, monotonia e concavità — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I (13–20 novembre pp. 6–12; 4 dicembre pp. 1–2, es. 1): studio completo di ln((x−2)/(x²−1)) e ln(x/(x²+1)) con dominio, segno, asintoti, comportamento −ln x, estremi, flessi e grafici interattivi.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      overflow-x: auto;
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.83rem; color: var(--text-dim); line-height: 1.48; margin: 0; }
+    .def-card .math-line {
+      font-size: 0.82rem;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.74rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 4px 5px;
+      white-space: normal;
+      line-height: 1.35;
+      vertical-align: top;
+    }
+    .compact-table th { font-size: 0.67rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.84rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/09.4" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Strumenti e scaletta</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 1 · Dominio e segno</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 1 · Limiti e $f'$</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 1 · $f''$, flesso e Im</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 2 · Limiti e $F'$</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 2 · $F''$ e grafico</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Confronto $f$ vs $F$</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Metodo ed errori</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 09 · Esercitazioni</span><span class="dot-sep">·</span><span>Unità 09.4 (4/5)</span><span class="dot-sep">·</span><span>13–20 nov, pp. 6–12 · 4 dic, pp. 1–2</span></p>
+        <h1>Studio di funzioni logaritmiche</h1>
+        <p class="lead">Quarta unità di esercitazione: ricostruiamo il grafico qualitativo di <strong>$f(x)=\ln\!\left(\frac{x-2}{x^2-1}\right)$</strong> (due rami disgiunti) e <strong>$F(x)=\ln\!\left(\frac{x}{x^2+1}\right)$</strong> (sempre negativa), con $\log = \ln$, asintoti, comportamento $-\ln x$, estremi e concavità.</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Grafici completi e confronto con $-\ln x$</span>
+              <div class="ex-chips" id="log-chips" role="group" aria-label="Scegli grafico">
+                <button type="button" class="ex-chip is-active" data-g="f">Es. 1 · ln((x−2)/(x²−1))</button>
+                <button type="button" class="ex-chip" data-g="F">Es. 2 · ln(x/(x²+1))</button>
+                <button type="button" class="ex-chip" data-g="cmp">Confronto · x → +∞</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="log-svg" viewBox="0 0 880 264" role="img" aria-label="Grafico interattivo delle funzioni logaritmiche f(x) ed F(x) confrontate con meno ln x"></svg>
+            </div>
+            <div class="verdict-bar" id="log-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Entrambe divergono a $-\infty$ per $x\to+\infty$ con andamento $-\ln x$ (curva tratteggiata, <em>non</em> asintoto obliquo), ma domini, segni, estremi e flessi cambiano radicalmente.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Scaletta operativa e strumenti logaritmici (§1–2)</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Passo</th><th>Operazione</th><th>Output</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1–2</strong></td><td>Dominio e simmetrie</td><td>$D_f$ (pari/dispari se simm.)</td></tr>
+                <tr><td><strong>3</strong></td><td>Zeri, segno, assi</td><td>$f(x)=0$, $f(0)$ se $0\in D_f$</td></tr>
+                <tr><td><strong>4</strong></td><td>Limiti ai confini</td><td>Asintoti V ($x=a$), O ($y=b$), Ob ($mx+q$)</td></tr>
+                <tr><td><strong>5</strong></td><td>Continuità / deriv.</td><td>Regolarità sui rami</td></tr>
+                <tr><td><strong>6–7</strong></td><td>Segno di $f'$ e $f''$</td><td>Monotonia, estremi, flessi</td></tr>
+                <tr><td><strong>8</strong></td><td>Sintesi grafica</td><td>Grafico qualitativo e Im</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Argomento $g(x)$</th><th>Stato di $\ln(g(x))$</th></tr></thead>
+              <tbody>
+                <tr><td>$g(x)\le 0$</td><td>Non definita in $\mathbb{R}$</td></tr>
+                <tr><td>$0&lt;g(x)&lt;1$</td><td>$\ln(g(x))&lt;0$ (sotto asse $x$)</td></tr>
+                <tr><td>$g(x)=1$</td><td>$\ln(g(x))=0$ (zero)</td></tr>
+                <tr><td>$g(x)&gt;1$</td><td>$\ln(g(x))&gt;0$ (sopra asse $x$)</td></tr>
+                <tr><td>$g\to 0^+$ / $+\infty$</td><td>$\ln g \to -\infty$ / $+\infty$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);">Ricorda: $(\ln g)'=\frac{g'}{g}$ ($g&gt;0$). Per un quoziente $\ln(N/D)$ servono $D\ne 0$ e $N,D$ concordi. Solo su un dominio simmetrico ha senso controllare $f(-x)=\pm f(x)$. Per gli asintoti obliqui serve $m=\lim f(x)/x \ne 0$ finito e $q=\lim[f(x)-mx]$ finito. Un annullamento $f'(a)=0$ o $f''(a)=0$ da solo non garantisce estremo né flesso: serve il cambio di segno.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Es. 1 (pp. 6–8) — Dominio, zeri e segno di $f(x)=\ln\!\bigl(\frac{x-2}{x^2-1}\bigr)$</h2>
+        <div class="prose">
+          <p>Scomponiamo $x^2-1=(x-1)(x+1)$: i punti critici sono $-1$, $1$ (denominatore nullo) e $2$ (argomento nullo), tutti esclusi. Imponendo $\frac{x-2}{(x-1)(x+1)}&gt;0$:</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-2);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Fattore</th><th>$(-\infty,-1)$</th><th>$(-1,1)$</th><th>$(1,2)$</th><th>$(2,+\infty)$</th></tr></thead>
+            <tbody>
+              <tr><td>$x-2$</td><td>$-$</td><td>$-$</td><td>$-$</td><td>$+$</td></tr>
+              <tr><td>$x^2-1=(x-1)(x+1)$</td><td>$+$</td><td>$-$</td><td>$+$</td><td>$+$</td></tr>
+              <tr><td><strong>Quoziente</strong></td><td>$-$ (no)</td><td><strong>$+$ (sì)</strong></td><td>$-$ (no)</td><td><strong>$+$ (sì)</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="es1-sign-svg" viewBox="0 0 880 116" role="img" aria-label="Retta reale del dominio di f(x) con due rami separati, segno e punti critici a, b e c"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>$D_f = (-1,1)\cup(2,+\infty)$ (non simmetrico: $3\in D_f, -3\notin D_f$). In $(-1,1)$ numeratore e denominatore sono entrambi negativi ma il rapporto è positivo.</figcaption>
+        </figure>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.84rem;color:var(--text-dim);"><strong>Zeri e segno:</strong> $\frac{x-2}{x^2-1}=1 \iff x^2-x+1=0$, che ha $\Delta=-3&lt;0$: <strong>nessuno zero</strong>. Per continuità (Bolzano) il segno è costante su ciascun ramo: $f(0)=\ln 2&gt;0$ su $(-1,1)$ (unica intersezione con gli assi: $(0,\ln 2)$) e $f(3)=-\ln 8&lt;0$ su $(2,+\infty)$. <em>Verifica diretta:</em> $g(x)-1=-\frac{x^2-x+1}{x^2-1}$, positivo su $(-1,1)$ e negativo su $(2,+\infty)$ perché $x^2-x+1=(x-\frac{1}{2})^2+\frac{3}{4}&gt;0$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Es. 1 (pp. 8–11) — Limiti, andamento $-\ln x$ e derivata prima</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Limite</th><th>Argomento</th><th>Ris. / Asintoto</th></tr></thead>
+              <tbody>
+                <tr><td>$x\to -1^+$</td><td>$-3 / 0^- = +\infty$</td><td><strong>$+\infty$</strong> (AV $x=-1$)</td></tr>
+                <tr><td>$x\to 1^-$</td><td>$-1 / 0^- = +\infty$</td><td><strong>$+\infty$</strong> (AV $x=1$)</td></tr>
+                <tr><td>$x\to 2^+$</td><td>$0^+ / 3 = 0^+$</td><td><strong>$-\infty$</strong> (AV $x=2$)</td></tr>
+                <tr><td>$x\to +\infty$</td><td>$\frac{1/x-2/x^2}{1-1/x^2}\to 0^+$</td><td><strong>$-\infty$</strong> (no AO/Ob)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="def-card">
+            <h3><span>Asintotico $-\ln x$ ($x\to+\infty$)</span><span class="chip accent">Non è retta</span></h3>
+            <p>Per $x&gt;2$: $f(x)=-\ln x + \ln\!\bigl(\frac{1-2/x}{1-1/x^2}\bigr)$. Il 2° termine tende a $0$, quindi $f(x)+\ln x\to 0$ e $\frac{f(x)}{-\ln x}\to 1$ ($f\sim -\ln x$). Inoltre $\frac{f(x)}{x}\to 0$, ma $f\to-\infty$: nessun asintoto orizzontale né obliquo.</p>
+          </div>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          f(x)=\ln|x-2|-\ln|x-1|-\ln|x+1| \implies f'(x)=\frac{1}{x-2}-\frac{1}{x-1}-\frac{1}{x+1} = \frac{-x^2+4x-1}{(x-2)(x^2-1)}
+          \end{gathered}$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);"><em>Attenzione:</em> servono i valori assoluti (in $(-1,1)$ gli argomenti sono negativi). Sul dominio il denominatore $(x-2)(x^2-1)$ è sempre $&gt;0$; il segno di $f'$ coincide col numeratore $-x^2+4x-1$, positivo tra le radici $a=2-\sqrt{3}\approx 0{,}268\in(-1,1)$ e $b=2+\sqrt{3}\approx 3{,}732\in(2,+\infty)$. Usando $x^2-1=2x(x-2)$ nei punti stazionari, $\frac{x-2}{x^2-1}=\frac{1}{2x}$:</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-2);">
+          <div class="def-card">
+            <h3><span>Minimo locale $A$</span><span class="chip ok">Glob. sul ramo 1</span></h3>
+            <p>$a=2-\sqrt{3}\approx 0{,}268$, $f(a)=\ln\!\bigl(\frac{2+\sqrt{3}}{2}\bigr)\approx 0{,}624$. $f'$ passa da $-$ a $+$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Massimo locale $B$</span><span class="chip accent">Glob. sul ramo 2</span></h3>
+            <p>$b=2+\sqrt{3}\approx 3{,}732$, $f(b)=\ln\!\bigl(\frac{2-\sqrt{3}}{2}\bigr)\approx -2{,}010$. $f'$ passa da $+$ a $-$. (Nessun estremo globale su tutto $D_f$: $\sup=+\infty$, $\inf=-\infty$.)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Es. 1 (p. 12, completamento) — Derivata seconda, flesso e immagine</h2>
+        <div class="prose">
+          <p>Derivando la forma a fratti semplici: $f''(x)=-\frac{1}{(x-2)^2}+\frac{1}{(x-1)^2}+\frac{1}{(x+1)^2}$ (su $D_f$, $f\in C^\infty$).<br>
+          • Su <strong>$(-1,1)$</strong>: $|x-2|&gt;|x-1|&gt;0 \implies \frac{1}{(x-1)^2}&gt;\frac{1}{(x-2)^2} \implies \mathbf{f''(x)&gt;0}$ (strett. convessa).<br>
+          • Su <strong>$(2,+\infty)$</strong>: raccogliamo $\frac{1}{(x-2)^2}&gt;0$ e studiamo $H(x)=\bigl(1-\frac{1}{x-1}\bigr)^2+\bigl(1-\frac{3}{x+1}\bigr)^2-1$ (equivalente al numeratore quartico $x^4-8x^3+12x^2-8x+7$). Poiché entrambi i rapporti sono positivi e strett. crescenti per $x&gt;2$, $H$ cresce da $-1$ (a $2^+$) a $+1$ (a $+\infty$), quindi ha <strong>un unico zero</strong> $c$ con $H(6)&lt;0&lt;H(7)$: $c\approx 6{,}258227$.</p>
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="h-svg" viewBox="0 0 880 166" role="img" aria-label="Grafico della funzione ausiliaria H(x) per x maggiore di 2 che dimostra l'esistenza e unicità del flesso c circa 6.258"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Segno di $f''$ su $(2,+\infty)$ tramite $H(x)$: concava su $(2,c)$, <strong>flesso</strong> $C\approx(6{,}258;-2{,}193)$ (tangente decrescente, $c&gt;b$), convessa su $(c,+\infty)$.</figcaption>
+        </figure>
+        <div class="formula-box" style="margin-top: var(--s-2);">
+          $$\operatorname{Im}(f) = \Bigl(-\infty,\;\ln\!\tfrac{2-\sqrt{3}}{2}\Bigr] \cup \Bigl[\ln\!\tfrac{2+\sqrt{3}}{2},\;+\infty\Bigr)$$
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Es. 2 (4 dic, pp. 1–2) — Dominio, limiti e derivata prima di $F(x)=\ln\!\bigl(\frac{x}{x^2+1}\bigr)$</h2>
+        <div class="prose">
+          <p>Poiché $x^2+1\ge 1&gt;0$ ovunque, il dominio è <strong>$D_F=(0,+\infty)$</strong> (non simmetrico, nessuna intersezione con l'asse $y$). Gli zeri risolvono $x^2-x+1=0$ ($\Delta=-3&lt;0$: nessuno); inoltre $x^2+1-x=(x-\frac{1}{2})^2+\frac{3}{4}&gt;0$ implica $0&lt;\frac{x}{x^2+1}&lt;1$, dunque <strong>$F(x)&lt;0$ per ogni $x&gt;0$</strong>.</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Limiti e asintoti</span><span class="chip accent">AV $x=0$</span></h3>
+            <p>Su $x&gt;0$ vale $F(x)=\ln x-\ln(x^2+1)$.<br>
+            • $x\to 0^+$: $-\infty - 0 = \mathbf{-\infty}$ (AV $x=0$).<br>
+            • $x\to+\infty$: $-\ln x - \ln(1+\frac{1}{x^2}) \to \mathbf{-\infty}$. Anche qui $F(x)+\ln x\to 0$ ($F\sim -\ln x$, nessun AO né Ob).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Derivata prima e massimo</span><span class="chip ok">Globale!</span></h3>
+            <p>$F'(x)=\frac{1}{x}-\frac{2x}{x^2+1}=\mathbf{\frac{1-x^2}{x(1+x^2)}}$. Poiché $x(1+x^2)&gt;0$ e $1+x&gt;0$: $F'&gt;0$ su $(0,1)$, $F'(1)=0$, $F'&lt;0$ su $(1,+\infty)$.<br>
+            <strong>Massimo globale:</strong> $M=(1,-\ln 2)\approx(1;-0{,}693)$. Nessun minimo ($\inf=-\infty$).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Es. 2 — Derivata seconda, flesso esatto e quadro completo</h2>
+        <div class="formula-box">
+          $$F''(x) = \frac{-2x(x+x^3)-(1-x^2)(1+3x^2)}{x^2(1+x^2)^2} = \frac{x^4-4x^2-1}{x^2(1+x^2)^2}$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p>Il denominatore è sempre positivo su $(0,+\infty)$. Ponendo $y=x^2&gt;0$, la biquadratica $y^2-4y-1\ge 0$ ha radici $y_{1,2}=2\pm\sqrt{5}$. Scartando $y_1=2-\sqrt{5}&lt;0$ e tenendo $x&gt;0$, resta <strong>$d=\sqrt{2+\sqrt{5}}\approx 2{,}058$</strong>: $F''&lt;0$ su $(0,d)$, $F''(d)=0$, $F''&gt;0$ su $(d,+\infty)$. Il punto di flesso esatto è $P=\Bigl(\sqrt{2+\sqrt{5}},\;\ln\frac{\sqrt{2+\sqrt{5}}}{3+\sqrt{5}}\Bigr)\approx(2{,}058;-0{,}934)$ e $\operatorname{Im}(F)=(-\infty,-\ln 2]$.</p>
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="es2-sign-svg" viewBox="0 0 880 132" role="img" aria-label="Schema riassuntivo dei segni di F primo, F secondo e della curvatura su (0, +infinito)"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Doppia lettura su $(0,+\infty)$: il flesso $d&gt;1$ è nel tratto decrescente. La convessità dopo $d$ non fa ricrescere $F$, ma rende la pendenza meno negativa ($F'\sim -1/x\to 0^-$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Confronto tra $f$ e $F$ (§5)</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Proprietà</th><th>$f(x)=\ln\!\bigl(\frac{x-2}{x^2-1}\bigr)$</th><th>$F(x)=\ln\!\bigl(\frac{x}{x^2+1}\bigr)$</th></tr></thead>
+            <tbody>
+              <tr><td>Dominio / rami</td><td>$(-1,1)\cup(2,+\infty)$ (2 rami)</td><td>$(0,+\infty)$ (1 ramo)</td></tr>
+              <tr><td>Simmetrie / zeri</td><td>Nessuna / nessuno</td><td>Nessuna / nessuno</td></tr>
+              <tr><td>Segno / asse $y$</td><td>$+$ su $(-1,1)$, $-$ su $(2,+\infty)$ · $(0,\ln 2)$</td><td>Sempre $-$ · nessuna</td></tr>
+              <tr><td>Asintoti V / O / Ob</td><td>$x=-1,1,2$ · no · no</td><td>$x=0$ · no · no</td></tr>
+              <tr><td>Per $x\to+\infty$</td><td>$f\sim -\ln x$ ($f+\ln x\to 0$)</td><td>$F\sim -\ln x$ ($F+\ln x\to 0$)</td></tr>
+              <tr><td>Estremi locali / glob.</td><td>min $a=2-\sqrt{3}$, max $b=2+\sqrt{3}$ / no glob.</td><td>max $M=(1,-\ln 2)$ (anche glob.)</td></tr>
+              <tr><td>Flesso</td><td>$c\approx 6{,}258$ (da $H(x)=0$)</td><td>$d=\sqrt{2+\sqrt{5}}\approx 2{,}058$ (esatto)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.83rem;color:var(--text-dim);">Poiché in entrambe il rapporto dei termini dominanti è $x/x^2=1/x$, si ha anche $\lim_{x\to+\infty}[f(x)-F(x)]=0$ (visibile in Fig. 1, tab <em>Confronto</em>), pur restando diversi domini, estremi e flessi.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Metodo per $\ln(P/Q)$ e 12 errori frequenti (§6)</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Errore (1–6)</th><th>Correzione</th></tr></thead>
+              <tbody>
+                <tr><td>Imporre argomento $\ge 0$</td><td>Serve stretto: $g(x)&gt;0$</td></tr>
+                <tr><td>Chiedere $P&gt;0$ e $Q&gt;0$</td><td>Basta $P,Q$ concordi (anche entrambi $-$)</td></tr>
+                <tr><td>Zeri di $\ln g$ = zeri di $g$</td><td>$g=0$ è escluso; $\ln g=0 \iff g=1$</td></tr>
+                <tr><td>Moltiplicare disequaz. per $Q$</td><td>Studia il segno senza perdere il segno di $Q$</td></tr>
+                <tr><td>Separare $\ln P - \ln Q$ senza $|\cdot|$</td><td>Usa $\ln|P|-\ln|Q|$ sul dominio $P/Q&gt;0$</td></tr>
+                <tr><td>Bolzano attraverso un buco</td><td>Usa solo intervalli connessi di continuità</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Errore (7–12)</th><th>Correzione</th></tr></thead>
+              <tbody>
+                <tr><td>Limiti da lati fuori da $D_f$</td><td>Solo valori ammissibili (no $-\infty$ in Es. 1–2)</td></tr>
+                <tr><td>Punto escluso $\implies$ AV automatico</td><td>Verifica che almeno un limite sia $\pm\infty$</td></tr>
+                <tr><td>Chiamare $-\ln x$ asintoto obliquo</td><td>L'asintoto obliquo è una <em>retta</em> $mx+q$</td></tr>
+                <tr><td>Zeri di $f', f''$ fuori da $D_f$</td><td>Filtra sempre sul dominio originale</td></tr>
+                <tr><td>Confondere locale e globale</td><td>Controlla i limiti $\pm\infty$ su tutti i rami</td></tr>
+                <tr><td>$f''(a)=0 \implies$ flesso certo</td><td>Verifica il cambio di concavità</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="callout-box is-ok" style="margin-top: var(--s-3);">
+          <strong class="co-title">Scorciatoia per $h(x)=\ln(P(x)/Q(x))$</strong>
+          Sul dominio $P/Q&gt;0$ vale $h(x)=\ln|P(x)|-\ln|Q(x)|$, quindi $h'(x)=\frac{P'(x)}{P(x)}-\frac{Q'(x)}{Q(x)}$. Per la derivata seconda deriva questa forma a fratti semplici: evita quozienti complicati e isola subito il segno.
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Logaritmo:</strong> esiste $\iff g&gt;0$; zero $\iff g=1$; positivo $\iff g&gt;1$; negativo $\iff 0&lt;g&lt;1$.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Es. 1 ($f$):</strong> $D=(-1,1)\cup(2,+\infty)$, AV $-1,1,2$, min $2-\sqrt{3}$, max $2+\sqrt{3}$, flesso $c\approx 6{,}258$, $f\sim -\ln x$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Es. 2 ($F$):</strong> $D=(0,+\infty)$, sempre $&lt;0$, AV $0$, max glob. $(1,-\ln 2)$, flesso $d=\sqrt{2+\sqrt{5}}$, $F\sim -\ln x$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Lettura grafica:</strong> dominio = dove disegnare; segno = sopra/sotto $x$; limiti = dove va; $f'$ = sale/scende; $f''$ = curvatura.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.86rem;color:var(--text-dim);"><strong>Prossima unità (09.5, chiusura Modulo 09):</strong> studio di funzioni esponenziali, discontinuità, asintoti obliqui, estremi e concavità (13–20 nov, pp. 13–17; 4 dic, pp. 4–6, es. 5).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/09-4.js"></script>
+</body>
+</html>

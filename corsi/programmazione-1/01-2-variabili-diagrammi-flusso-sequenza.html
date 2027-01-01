@@ -278,7 +278,7 @@
               <span class="chip accent num" id="div-float-note">In C: 17.0 / 5.0 = 3.40</span>
             </div>
           </div>
-          <figcaption><span class="fig-n">Fig. 5.</span>Con due interi vale sempre <code>dividendo = divisore · quoziente + resto</code>. In C, <code>5 / 2</code> restituisce <code>2</code> mentre <code>5.0 / 2.0</code> restituisce <code>2.5</code>. Non è mai possibile dividere per zero.</figcaption>
+          <figcaption><span class="fig-n">Fig. 5.</span>Con due interi vale sempre <code>dividendo = divisore · quoziente + resto</code> (utile per verificare divisibilità e scomporre denaro, tempo o quantità). In C, <code>5 / 2</code> restituisce <code>2</code> mentre <code>5.0 / 2.0</code> restituisce <code>2.5</code>. Non è mai possibile dividere per zero (né usare <code>%</code> con divisore zero).</figcaption>
         </figure>
 
         <figure class="fig" id="fig-6">
@@ -518,7 +518,7 @@
           <div class="summary-item"><span class="s-num">03</span><span>L'assegnamento <code>=</code> valuta l'espressione a destra e memorizza il risultato nella variabile a sinistra.</span></div>
           <div class="summary-item"><span class="s-num">04</span><span><code>x = x + 1</code> incrementa il valore di <code>x</code>; <code>x == 5</code> verifica una condizione senza modificare <code>x</code>.</span></div>
           <div class="summary-item"><span class="s-num">05</span><span>Gli operatori aritmetici producono risultati numerici; gli operatori di confronto e logici producono risultati logici.</span></div>
-          <div class="summary-item"><span class="s-num">06</span><span>Con due operandi interi, <code>/</code> restituisce il quoziente intero e <code>%</code> il resto. Il divisore deve essere diverso da zero.</span></div>
+          <div class="summary-item"><span class="s-num">06</span><span>Con due operandi interi, <code>/</code> restituisce il quoziente intero e <code>%</code> il resto. Il divisore deve essere diverso da zero (anche per <code>%</code>).</span></div>
           <div class="summary-item"><span class="s-num">07</span><span><code>Leggi(x)</code> acquisisce un dato e lo memorizza in una variabile; <code>Scrivi(x)</code> mostra un risultato.</span></div>
           <div class="summary-item"><span class="s-num">08</span><span>I diagrammi di flusso sono costituiti da blocchi grafici collegati da frecce. Devono avere un solo inizio e almeno una fine.</span></div>
           <div class="summary-item"><span class="s-num">09</span><span>Le tre strutture fondamentali sono sequenza, selezione e iterazione.</span></div>

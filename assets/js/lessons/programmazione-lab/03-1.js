@@ -143,7 +143,9 @@
       var isDigit = !isAlpha && code >= 48 && code <= 57;
       var inGap = code > 90 && code < 97;
 
-      asciiEl.textContent = 'ASCII: ' + code + ' (' + formatChar(c, code) + ')';
+      asciiEl.textContent = code > 127
+        ? 'Unicode: ' + code + ' (non-ASCII, ' + formatChar(c, code) + ')'
+        : 'ASCII: ' + code + ' (' + formatChar(c, code) + ')';
 
       alphaCard.className = isAlpha ? 'out-card is-accent' : 'out-card';
       alphaV.className = isAlpha ? 'out-big accent-t' : 'out-big';
@@ -331,7 +333,7 @@
           'Perché %c salta già automaticamente tutti gli spazi.'
         ],
         answer: 1,
-        why: 'A differenza di duecaratteri.c (dove si vuole saltare \\n), qui si legge un singolo carattere qualunque.'
+        why: 'A differenza di altri esercizi in cui si vuole saltare \\n con " %c", qui si legge un singolo carattere qualunque.'
       },
       {
         q: 'Perché non conviene scrivere (c >= \'A\' && c <= \'z\') per riconoscere una lettera?',

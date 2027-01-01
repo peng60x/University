@@ -95,8 +95,9 @@
           pills.push('<span class="cand-pill is-after">' + esc(tk) + '</span>');
           continue;
         }
-        var v = Number(tk);
-        if (!isFinite(v) || Math.floor(v) !== v) {
+        var isIntTok = /^[+-]?\d+$/.test(tk);
+        var v = isIntTok ? Number(tk) : NaN;
+        if (!isIntTok || !isFinite(v) || v < -2147483648 || v > 2147483647) {
           invalidTok = tk;
           pills.push('<span class="cand-pill" style="border-color: var(--risk); color: var(--risk);">' + esc(tk) + ' (err)</span>');
           break;
@@ -176,6 +177,18 @@
       var c = parseInt(inC.value, 10);
       if (isNaN(s) || isNaN(c)) return;
 
+      if (c < 0) {
+        [aCard, bCard, cCard].forEach(function (el) { el.className = 'out-card is-warn'; });
+        [aV, bV, cV].forEach(function (el) { el.className = 'out-big warn-t'; });
+        aV.textContent = 'cont < 0';
+        bV.textContent = 'cont < 0';
+        cV.textContent = 'Non valido';
+        aSub.textContent = 'il conteggio non può essere negativo';
+        bSub.textContent = 'inserisci cont >= 0';
+        cSub.textContent = 'conteggio >= 0';
+        note.textContent = 'Il numero di elementi cont non può essere negativo.';
+        return;
+      }
       if (c === 0) {
         [aCard, bCard, cCard].forEach(function (el) { el.className = 'out-card is-risk'; });
         [aV, bV, cV].forEach(function (el) { el.className = 'out-big risk-t'; });

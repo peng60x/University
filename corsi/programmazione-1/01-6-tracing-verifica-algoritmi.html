@@ -134,7 +134,7 @@
           </p>
         </div>
 
-        <figure class="fig" id="fig-2">
+        <figure class="fig" id="sec-4">
           <div class="fig-frame">
             <div class="fig-toolbar">
               <span class="fig-toolbar-title">Tracer interattivo · 1ª soluzione (do...while)</span>
@@ -191,15 +191,15 @@
       </section>
 
       <!-- ================= SEZIONE 5 ================= -->
-      <section class="unit" id="sec-4">
+      <section class="unit" id="sec-5">
         <p class="sec-kicker">Sezione 05</p>
         <h2>Individuare il problema della prima soluzione</h2>
-        <div class="prose" id="sec-5">
+        <div class="prose">
           <p>
             Poiché usa un ciclo a condizione finale, il corpo viene eseguito <strong>almeno una volta</strong> anche quando <code>Y = 0</code>. Per <code>W = 5, Y = 0</code> il risultato matematico è <code>0</code>, ma la prima soluzione esegue comunque <code>SP = 0 + 5 = 5</code> e <code>NS = 0 - 1 = -1</code>, stampando <strong>5</strong>!
           </p>
           <p class="muted">
-            La prima soluzione è corretta in generale solo per <strong>Y &gt; 0</strong> (mentre <code>W</code> può essere positivo, negativo o zero). Un caso isolato come <code>W = 0, Y = 0</code> restituisce 0 casualmente, senza rendere l'algoritmo corretto per quel dominio.
+            La prima soluzione è corretta in generale solo per <strong>Y &gt; 0</strong> (mentre <code>W</code> può essere positivo, negativo o zero). Anche per <strong>Y &lt; 0</strong> il ciclo <code>do...while</code> esegue comunque una somma e restituisce <code>W</code>. Un caso isolato come <code>W = 0, Y = 0</code> restituisce 0 casualmente, senza rendere l'algoritmo corretto per quel dominio.
           </p>
         </div>
         <div class="table-wrap">
@@ -372,7 +372,7 @@
               <tr><td class="prop-name">Prima</td><td>Ciclo a condizione finale (<code>do...while</code>)</td><td>Corretta in generale per <code>Y &gt; 0</code></td></tr>
               <tr><td class="prop-name">Seconda</td><td>Ciclo a condizione iniziale (<code>while</code>)</td><td>Corretta in generale per <code>Y &gt;= 0</code></td></tr>
               <tr><td class="prop-name">Terza</td><td>Controllo dell'input + <code>while</code></td><td>Calcola il prodotto per <code>Y &gt;= 0</code> e rifiuta <code>Y &lt; 0</code></td></tr>
-              <tr><td class="prop-name">Quarta</td><td>Selezioni, segno <code>CS</code> + <code>while</code></td><td>Calcola il prodotto per ogni coppia di interi nel modello matematico</td></tr>
+              <tr><td class="prop-name">Quarta</td><td>Selezioni, segno <code>CS</code> + <code>while</code></td><td>Calcola il prodotto per ogni coppia di interi nel modello matematico (nei programmi reali occorre considerare anche i limiti di rappresentazione / overflow degli interi)</td></tr>
             </tbody>
           </table>
         </div>

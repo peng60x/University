@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08.2 Teorema fondamentale del calcolo, primitive e integrali indefiniti — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: funzione integrale, teorema fondamentale del calcolo con dimostrazione completa (h>0 e h<0), Newton–Leibniz, primitive e integrali indefiniti, formule elementari, somme di potenze ed esempi svolti.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.87rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.48; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: 8px var(--s-4);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.77rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 5px 6px;
+      white-space: normal;
+      line-height: 1.36;
+    }
+    .compact-table th { font-size: 0.69rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.85rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/08.2" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Funzione integrale</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Dimostrazione FTC</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Conseguenze su $F$</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Newton–Leibniz</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Primitive e $+C$</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Formule elementari</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Somme di potenze</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Esempi p. 11 ed errori</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 08</span><span class="dot-sep">·</span><span>Unità 08.2</span><span class="dot-sep">·</span><span>08. Integrali.pdf, pp. 5–11</span></p>
+        <h1>Teorema fondamentale del calcolo, primitive e integrali indefiniti</h1>
+        <p class="lead">L'estremo variabile trasforma l'integrale nella <strong>funzione integrale</strong> $F(x)=\int_a^x f(t)\,dt$, la cui derivata è proprio $f(x)$: nasce così il ponte tra <strong>integrali e derivate</strong> ($\log = \ln$).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Funzione integrale $F(x) = \int_0^x f(t)\,dt$</span>
+              <div class="ex-chips" id="ftc-chips" role="group" aria-label="Scegli integranda">
+                <button type="button" class="ex-chip is-active" data-f="const">f(t) = 3</button>
+                <button type="button" class="ex-chip" data-f="lin">f(t) = t</button>
+                <button type="button" class="ex-chip" data-f="cos">f(t) = cos t</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ftc-svg" viewBox="0 0 880 236" role="img" aria-label="Visualizzazione interattiva della funzione integrale e dell'area accumulata fino a x"></svg>
+            </div>
+            <div class="slider-row">
+              <label for="ftc-x">Estremo superiore $x$:</label>
+              <input type="range" id="ftc-x" min="0" max="4" step="0.05" value="2">
+              <span id="ftc-x-val">x = 2.00</span>
+            </div>
+            <div class="verdict-bar" id="ftc-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>La pendenza della curva $F(x)$ (tratteggiata verde) nel punto $x$ coincide sempre con il valore istantaneo dell'integranda $f(x)$ (blu): il tasso di variazione dell'accumulo è la funzione accumulata.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Funzione integrale e teorema fondamentale (pp. 5–7)</h2>
+        <div class="prose">
+          <p>Data $f : [a,b] \to \mathbb{R}$ continua ($a&lt;b$), fissiamo $a$ e lasciamo variare l'estremo superiore $x \in [a,b]$ ottenendo la <strong>funzione integrale</strong> $F(x) = \int_a^x f(t)\,dt$ ($t$ è la variabile muta interna, $x$ l'estremo). Si ha sempre $F(a)=0$, $F(b)=\int_a^b f(t)\,dt$ e l'incremento $F(x+h)-F(x) = \int_x^{x+h} f(t)\,dt$. Esempio: per $f(t)=3$ su $[0,4]$, $F(x)=3x$ e $F'(x)=3$.</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\frac{d}{dx}\left(\int_a^x f(t)\,dt\right) = f(x) \qquad \bigl(F'_+(a)=f(a),\; F'_-(b)=f(b)\bigr)$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);">Esempio immediato: senza conoscere alcuna formula elementare, $\frac{d}{dx}\int_0^x \cos(t^2)\,dt = \cos(x^2)$ perché $\cos(t^2)$ è continua. Intuitivamente, per $h$ piccolo, $\frac{1}{h}\int_x^{x+h} f(t)\,dt$ è il <em>valore medio integrale</em> su $[x, x+h]$, che tende a $f(x)$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Dimostrazione completa ($h &gt; 0$ e $h &lt; 0$, pp. 5–7)</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="proof-svg" viewBox="0 0 880 186" role="img" aria-label="Schema geometrico della dimostrazione del teorema fondamentale con banda epsilon mezzi attorno a f di x"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Per continuità di $f$ in $x$, dato $\varepsilon&gt;0$ esiste $\delta&gt;0$ tale che $|t-x|&lt;\delta \implies f(x)-\frac{\varepsilon}{2} \le f(t) \le f(x)+\frac{\varepsilon}{2}$.</figcaption>
+        </figure>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Caso 1 · $0 &lt; h &lt; \delta$</span><span class="chip ok">h positivo</span></h3>
+            <p>Integrando su $[x, x+h]$ (lunghezza $h&gt;0$) la doppia stima costante e dividendo per $h&gt;0$: $f(x)-\frac{\varepsilon}{2} \le \frac{1}{h}\int_x^{x+h} f(t)\,dt \le f(x)+\frac{\varepsilon}{2}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Caso 2 · $-\delta &lt; h &lt; 0$</span><span class="chip accent">h negativo</span></h3>
+            <p>Integriamo su $[x+h, x]$ (lunghezza $-h&gt;0$) e dividiamo per $-h&gt;0$: $\frac{1}{-h}\int_{x+h}^x f(t)\,dt = \frac{1}{h}\int_x^{x+h} f(t)\,dt$ (per inversione degli estremi!). Si ottiene la stessa disuguaglianza.</p>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.86rem;color:var(--text-dim);">In entrambi i casi $\bigl|\frac{F(x+h)-F(x)}{h} - f(x)\bigr| \le \frac{\varepsilon}{2} &lt; \varepsilon \implies F'(x)=f(x)$ (unilaterale agli estremi $a, b$). Inoltre $F$ è continua su $[a,b]$ e, poiché $F'=f$ è continua, anche $F'$ è continua.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Conseguenze: studiare $F$ ed estremo composto</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Comportamento di $f$</th><th>Comportamento di $F$ ($F'=f$)</th></tr></thead>
+              <tbody>
+                <tr><td>$f &gt; 0$ / $f &lt; 0$</td><td>$F$ strett. crescente / strett. decrescente</td></tr>
+                <tr><td>$f = 0$ su intervallo</td><td>$F$ costante sull'intervallo</td></tr>
+                <tr><td>$f$ passa $+ \to -$ / $- \to +$</td><td>Max locale / min locale di $F$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="def-card">
+            <h3><span>Estremo superiore composto</span><span class="chip accent">Regola catena</span></h3>
+            <p>Se $H(x) = \int_a^{g(x)} f(t)\,dt = F(g(x))$, allora:<br>
+            <strong>$H'(x) = f(g(x))\,g'(x)$</strong>.<br>
+            Es.: $\frac{d}{dx}\int_0^{x^2}\cos t\,dt = 2x\cos(x^2)$. (E per $G(x)=\int_1^x(t^3-2t+1)\,dt$: $G(1)=0$, $G'=x^3-2x+1$, $G''=3x^2-2$.)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Formula fondamentale di Newton–Leibniz (pp. 8–9)</h2>
+        <div class="prose">
+          <p>Sia $f:[a,b]\to\mathbb{R}$ continua e $P$ una funzione continua su $[a,b]$, derivabile su $(a,b)$ con $P'(x)=f(x)$. Poiché $(F-P)' = f-f = 0$, per Lagrange $F-P$ è costante su $[a,b]$: $F(b)-P(b)=F(a)-P(a)=-P(a)$, quindi:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\int_a^b f(x)\,dx = \bigl[P(x)\bigr]_a^b = P(b) - P(a)$$
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="callout-box is-ok">
+            <strong class="co-title">Esempi rapidi</strong>
+            $\int_0^2 x^2\,dx = \bigl[\frac{x^3}{3}\bigr]_0^2 = \frac{8}{3}$ (niente somme di Riemann!); $\bigl[\frac{x^3}{3}\bigr]_1^2 = \frac{7}{3}$; invertendo gli estremi $\int_2^0 x^2\,dx = -\frac{8}{3}$.
+          </div>
+          <div class="callout-box is-risk">
+            <strong class="co-title">Non attraversare singolarità!</strong>
+            $1/x$ non è definita in $0$: è <strong>sbagliato</strong> scrivere $\int_{-1}^1 \frac{1}{x}\,dx = \log|1|-\log|-1| = 0$. Controlla sempre l'intero intervallo $[a,b]$!
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Primitive, integrale indefinito e costante $C$ (p. 9)</h2>
+        <figure class="fig" id="fig-3">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="fam-svg" viewBox="0 0 880 186" role="img" aria-label="Famiglia di primitive x al quadrato più C traslate verticalmente con la stessa pendenza 2x in x uguale 1"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Su un intervallo tutte le primitive di $2x$ differiscono per una costante ($x^2+C$): stessa forma e stessa pendenza $2x$. La condizione $P(1)=5$ fissa $C=4$. Su un dominio disconnesso come $\mathbb{R}\setminus\{0\}$ per $1/x$, si può scegliere una costante <em>indipendente</em> su ciascun ramo!</figcaption>
+        </figure>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Aspetto</th><th>Definito $\int_a^b f$</th><th>Indefinito $\int f$</th><th>Funz. integrale $F$</th></tr></thead>
+            <tbody>
+              <tr><td>Risultato</td><td>Numero reale</td><td>Famiglia $P(x)+C$</td><td>Funzione $P(x)-P(a)$</td></tr>
+              <tr><td>Costante $C$</td><td>Si elide</td><td>Obbligatoria ($C\in\mathbb{R}$)</td><td>Fissata da $F(a)=0$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Primitive elementari e linearità (pp. 9–10)</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Integranda</th><th>Integrale indefinito</th><th>Integranda</th><th>Integrale indefinito</th></tr></thead>
+            <tbody>
+              <tr><td>$0$</td><td>$C$</td><td>$\cos x$</td><td>$\sin x + C$</td></tr>
+              <tr><td>$1$ (o $k$)</td><td>$x + C$ (o $kx + C$)</td><td>$x^\alpha\;(\alpha\neq -1)$</td><td>$\frac{x^{\alpha+1}}{\alpha+1} + C$</td></tr>
+              <tr><td>$e^x$</td><td>$e^x + C$</td><td>$1/x\;(x\neq 0)$</td><td>$\log|x| + C$ (per ramo)</td></tr>
+              <tr><td>$\sin x$</td><td>$-\cos x + C$</td><td>$1/(1+x^2)$</td><td>$\arctan x + C$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Radici, $1/x$ e $\arctan x$</span><span class="chip accent">Controlla dominio</span></h3>
+            <p>$\int\sqrt{x}\,dx = \frac{2}{3}x^{3/2}+C$ (estesa a $0$); $\int\frac{1}{\sqrt{x}}\,dx = 2\sqrt{x}+C$ ($x&gt;0$). Per $x&lt;0$, $(\log(-x))'=\frac{-1}{-x}=\frac{1}{x}$, quindi $\log|x|+C$ unifica entrambi i rami ($\int_1^e \frac{1}{x}\,dx=1$). Valori: $\arctan(0)=0$, $\arctan(\pm 1)=\pm\frac{\pi}{4}$ ($\int_0^1 \frac{1}{1+x^2}=\frac{\pi}{4}$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Linearità &amp; procedura in 5 passi</span><span class="chip ok">Verifica sempre</span></h3>
+            <p>$\int(\lambda f+\mu g)=\lambda P+\mu Q+C$ (es. $\int(3x^2-4x+5)=x^3-2x^2+5x+C$). Niente regola del prodotto ($\int x\cdot x = \frac{x^3}{3}$, non $\frac{x^4}{4}$!). Procedura: (1) dominio/continuità, (2) semplifica in potenze, (3) trova $P$, (4) verifica $P'=f$, (5) calcola $P(b)-P(a)$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Esercizio sulle somme di potenze (p. 10)</h2>
+        <div class="formula-box">
+          $$\sum_{n=1}^{N} n^\alpha = \frac{N^{\alpha+1}}{\alpha+1} + o(N^{\alpha+1}) \qquad (\alpha &gt; 0,\; N\to+\infty)$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p><strong>Dimostrazione via Riemann:</strong> dividiamo $S_N=\sum_{n=1}^N n^\alpha$ per $N^{\alpha+1}$ ottenendo $\frac{S_N}{N^{\alpha+1}} = \frac{1}{N}\sum_{n=1}^N \bigl(\frac{n}{N}\bigr)^\alpha$, che è la somma di Riemann destra di $f(x)=x^\alpha$ (continua su $[0,1]$ con $f(0)=0$). Per $N\to+\infty$ converge a $\int_0^1 x^\alpha\,dx = \bigl[\frac{x^{\alpha+1}}{\alpha+1}\bigr]_0^1 = \frac{1}{\alpha+1}$. Dunque $\bigl(S_N-\frac{N^{\alpha+1}}{\alpha+1}\bigr)/N^{\alpha+1}\to 0$. Verifica: $\alpha=1 \to \frac{N^2}{2}+\frac{N}{2}$; $\alpha=2 \to \frac{N^3}{3}+\frac{N^2}{2}+\frac{N}{6}$.</p>
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="pow-svg" viewBox="0 0 880 176" role="img" aria-label="Dimostrazione alternativa per confronto tra integrale da 0 a N, somma delle potenze e integrale da 1 a N+1"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Metodo alternativo per confronto ($x^\alpha$ crescente): $\int_0^N x^\alpha\,dx \le \sum_{n=1}^N n^\alpha \le \int_1^{N+1} x^\alpha\,dx$, che dividendo per $N^{\alpha+1}$ schiaccia il rapporto verso $\frac{1}{\alpha+1}$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>I 4 esempi del PDF (p. 11), verifiche ed errori</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>1 · $\int_0^1(x^6-3x^2+7)\,dx$</span><span class="chip ok">$\frac{43}{7}$</span></h3>
+            <p>$P(x)=\frac{x^7}{7}-x^3+7x \implies \bigl(\frac{1}{7}-1+7\bigr)-0 = \frac{43}{7}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>2 · $\int_0^1\bigl(x^5-\frac{3}{x^2+1}+5x\bigr)\,dx$</span><span class="chip ok">$\frac{8}{3}-\frac{3\pi}{4}$</span></h3>
+            <p>$P(x)=\frac{x^6}{6}-3\arctan x+\frac{5}{2}x^2 \implies \frac{1}{6}+\frac{5}{2}-\frac{3\pi}{4} = \frac{8}{3}-\frac{3\pi}{4}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>3 · $\int_1^2\bigl(\frac{1}{x^3}+\sqrt{x}\bigr)\,dx$</span><span class="chip accent">$\frac{32\sqrt{2}-7}{24}$</span></h3>
+            <p>$P(x)=-\frac{1}{2x^2}+\frac{2}{3}x^{3/2}$; $P(2)-P(1)=\bigl(-\frac{1}{8}+\frac{4\sqrt{2}}{3}\bigr)-\frac{1}{6}=\frac{32\sqrt{2}-7}{24}$. <em>(Refuso PDF: estremo intermedio scritto $3$ anziché $2$.)</em></p>
+          </div>
+          <div class="def-card">
+            <h3><span>4 · $\int_0^1\frac{1}{\sqrt{5x+7}}\,dx$</span><span class="chip ok">$\frac{2}{5}(2\sqrt{3}-\sqrt{7})$</span></h3>
+            <p>Dominio $x&gt;-\frac{7}{5}$. Per compensare la derivata interna $5$: $P(x)=\frac{2}{5}\sqrt{5x+7} \implies \frac{2}{5}(\sqrt{12}-\sqrt{7})=\frac{2}{5}(2\sqrt{3}-\sqrt{7})$.</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Verifica extra (§14)</th><th>Risultato</th><th>Errore frequente da evitare (§13)</th></tr></thead>
+            <tbody>
+              <tr><td>$H(x)=\int_2^x(t^2+e^t)\,dt$</td><td>$H'=x^2+e^x,\;H(2)=0$</td><td>Confondere $F$ con $f$, o valutare $P(a)-P(b)$</td></tr>
+              <tr><td>$\int(4x^3-2\sin x+6)\,dx$</td><td>$x^4+2\cos x+6x+C$</td><td>Dimenticare $+C$ o il segno di $\int\sin x=-\cos x$</td></tr>
+              <tr><td>$\int_{-1}^2(2x+3)\,dx$</td><td>$[x^2+3x]_{-1}^2 = 12$</td><td>Applicare regola potenze a $x^{-1}$ (usa $\log|x|$)</td></tr>
+              <tr><td>$\int_1^4\frac{2}{x}\,dx$ e $\int_{-1}^1\frac{3}{1+x^2}\,dx$</td><td>$2\log 4$ e $\frac{3\pi}{2}$</td><td>Saltare singolarità o fattore catena (es. $1/5$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>FTC:</strong> per $f$ continua su $[a,b]$, $F(x)=\int_a^x f(t)\,dt$ ha $F'(x)=f(x)$ (dimostrato via banda $\varepsilon/2$ per $h&gt;0$ e $h&lt;0$).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Newton–Leibniz:</strong> se $P'=f$ e $f$ continua su $[a,b]$, $\int_a^b f = P(b)-P(a)$ (la costante $C$ si cancella).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Primitive:</strong> $\int f = P(x)+C$ su un intervallo; attenzione a $\int\frac{1}{x}=\log|x|+C$, $\int\sin x=-\cos x+C$ e al fattore catena.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Somme di potenze:</strong> per $\alpha&gt;0$, $\sum_{n=1}^N n^\alpha = \frac{N^{\alpha+1}}{\alpha+1}+o(N^{\alpha+1})$ via $\int_0^1 x^\alpha\,dx$.</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 08.3 — Integrazione per sostituzione: teorema, dimostrazione, cambio di variabile ed esempi (pp. 12–13).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/08-2.js"></script>
+</body>
+</html>

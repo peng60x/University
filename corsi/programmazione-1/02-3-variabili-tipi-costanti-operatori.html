@@ -202,7 +202,7 @@
         </div>
         <div class="callout">
           <span class="label">Nota su precedenza e resto %</span>
-          <p>Precedenza e associatività definiscono il <em>raggruppamento</em> sintattico (non necessariamente l'ordine temporale di valutazione degli operandi). Per interi con divisore non nullo vale <code>a = (a / b) * b + (a % b)</code>; ad esempio <code>-7 % 3 = -1</code>. Evitare divisione per zero e overflow.</p>
+          <p>Precedenza e associatività definiscono il <em>raggruppamento</em> sintattico (non necessariamente l'ordine temporale di valutazione degli operandi). Per interi con divisore non nullo vale <code>a = (a / b) * b + (a % b)</code>; ad esempio <code>-5 / 2 = -2</code> (tronca verso zero) e <code>-7 % 3 = -1</code>. <code>%</code> è il <strong>resto</strong> (non la percentuale): <code>n % 2 == 0</code> verifica la parità. Evitare divisione per zero e overflow.</p>
         </div>
       </section>
 
@@ -212,7 +212,7 @@
         <h2>Assegnamento</h2>
         <div class="prose">
           <p>
-            L'operatore <code>=</code> valuta prima la destra, converte se serve nel tipo della variabile a sinistra e memorizza il risultato. <code>3 = x;</code> è errato perché a sinistra serve un oggetto modificabile. È possibile concatenare: <code>a = b = 3;</code> (assegna 3 a <code>b</code>, poi ad <code>a</code>).
+            L'operatore <code>=</code> (da non confondere con il confronto <code>==</code>) valuta prima la destra, converte se serve nel tipo della variabile a sinistra e memorizza il risultato. In <code>x = x + 1;</code> si legge il vecchio valore di <code>x</code>, si somma <code>1</code> e si riscrive in <code>x</code>. <code>3 = x;</code> è errato perché a sinistra serve un oggetto modificabile. È possibile concatenare: <code>a = b = 3;</code> (assegna 3 a <code>b</code>, poi ad <code>a</code>).
           </p>
         </div>
       </section>
@@ -237,12 +237,12 @@
               <svg class="diagram" id="cst-svg" viewBox="0 0 860 194" role="img" aria-label="Confronto tra f1 = a / b che esegue divisione intera prima della conversione e f2 = (float)a / b che converte prima della divisione"></svg>
             </div>
           </div>
-          <figcaption><span class="fig-n">Fig. 4.</span>Il tipo della variabile di destinazione a sinistra di <code>=</code> non modifica come viene calcolata la divisione a destra. Il cast <code>(float)</code> va scritto <em>prima</em> della divisione (<code>(float)(5 / 2)</code> dà ancora <code>2.0</code>!).</figcaption>
+          <figcaption><span class="fig-n">Fig. 4.</span>Il tipo della variabile di destinazione a sinistra di <code>=</code> non modifica come viene calcolata la divisione a destra. Regole di promozione: <code>char</code> → <code>int</code>; <code>int + float</code> → <code>float</code>; qualsiasi operando <code>double</code> promuove l'espressione a <code>double</code>. Il cast <code>(float)</code> va scritto <em>prima</em> della divisione (<code>(float)(5 / 2)</code> dà ancora <code>2.0</code>!) e <strong>non modifica il tipo dichiarato della variabile</strong>.</figcaption>
         </figure>
 
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>Istruzione (<code>#define D 5.0; float a, b=-11, c=0; int e;</code>)</th><th class="num">Risultato</th><th>Spiegazione</th></tr></thead>
+            <thead><tr><th>Istruzione (<code>#define D 5.0</code>, <code>float a, b=-11; int e;</code>)</th><th class="num">Risultato</th><th>Spiegazione</th></tr></thead>
             <tbody>
               <tr><td><code>a = D;</code></td><td class="num">5.0</td><td>La macro è sostituita da <code>5.0</code></td></tr>
               <tr><td><code>D = a;</code></td><td class="num"><span class="chip risk">Errore</span></td><td>Il letterale <code>5.0</code> non è modificabile</td></tr>

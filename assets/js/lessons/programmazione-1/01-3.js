@@ -460,7 +460,7 @@
         // Edges
         '<path class="edge-path ' + (r.A ? 'is-ok' : '') + '" d="M90 54 V84 H116 V92" marker-end="url(#' + (r.A ? 'ah-ok' : 'ah-main') + ')"/>' +
         '<path class="edge-path ' + (r.B ? 'is-ok' : '') + '" d="M170 54 V84 H144 V92" marker-end="url(#' + (r.B ? 'ah-ok' : 'ah-main') + ')"/>' +
-        '<path class="edge-path ' + (r.A ? 'is-ok' : '') + '" d="M90 54 H270 V92" marker-end="url(#' + (r.A ? 'ah-ok' : 'ah-main') + ')"/>' +
+        '<path class="edge-path ' + (r.A ? 'is-ok' : '') + '" d="M90 54 V66 H270 V92" marker-end="url(#' + (r.A ? 'ah-ok' : 'ah-main') + ')"/>' +
         '<path class="edge-path ' + (r.X ? 'is-ok' : '') + '" d="M118 140 V156 H162 V166" marker-end="url(#' + (r.X ? 'ah-ok' : 'ah-main') + ')"/>' +
         '<path class="edge-path ' + (r.Y ? 'is-ok' : '') + '" d="M270 140 V156 H204 V166" marker-end="url(#' + (r.Y ? 'ah-ok' : 'ah-main') + ')"/>' +
         '<path class="edge-path ' + (r.Z ? 'is-ok' : '') + '" d="M183 214 V226" marker-end="url(#' + (r.Z ? 'ah-ok' : 'ah-main') + ')"/>' +

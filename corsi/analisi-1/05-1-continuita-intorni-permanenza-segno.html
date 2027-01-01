@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05.1 Funzioni continue, intorni e permanenza del segno — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: definizione di continuità in un punto e sul dominio, cinque esempi di continuità e discontinuità, operazioni e composizione, intorni, definizione epsilon-delta e teorema di permanenza del segno.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.92rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--r-1);
+      background: var(--surface-2);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-info { border-left-color: var(--accent); }
+    .callout-box.is-risk { border-left-color: var(--risk); }
+    .callout-box strong.co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+
+    .compact-table th, .compact-table td { padding: 6px 8px; font-size: 0.82rem; }
+    .compact-table td.wrap-cell { white-space: normal; }
+
+    .err-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .svg-flow text { font-family: var(--font-sans); }
+    .svg-flow .flow-mono { font-family: var(--font-mono); }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/05.1" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Definizione di continuità</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Cinque esempi</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Proprietà algebriche</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Funzioni composte</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Funzioni elementari</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Intorni</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Forma $\varepsilon$–$\delta$</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Permanenza del segno</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 05</span><span class="dot-sep">·</span><span>Unità 05.1</span><span class="dot-sep">·</span><span>05. Continuità.pdf, pp. 1–6</span></p>
+        <h1>Funzioni continue, intorni e permanenza del segno</h1>
+        <p class="lead">
+          Colleghiamo il concetto di <strong>limite</strong> al valore effettivo di una funzione: studiamo la continuità locale e globale, i cinque esempi fondamentali, le operazioni e la composizione, gli <strong>intorni</strong> e il <strong>teorema di permanenza del segno</strong> ($\log = \ln$).
+        </p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Permanenza del segno con $\varepsilon = |f(x_0)|/2$</span>
+              <div class="ex-chips" id="perm-chips" role="group" aria-label="Casi permanenza del segno">
+                <button type="button" class="ex-chip is-active" data-p="pos">f(x₀) &gt; 0</button>
+                <button type="button" class="ex-chip" data-p="neg">f(x₀) &lt; 0</button>
+                <button type="button" class="ex-chip" data-p="zero">f(x₀) = 0 (no)</button>
+                <button type="button" class="ex-chip" data-p="disc">Discontinua (no)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="perm-svg" viewBox="0 0 880 242" role="img" aria-label="Visualizzazione interattiva del teorema di permanenza del segno e dei suoi controesempi"></svg>
+            </div>
+            <div class="verdict-bar" id="perm-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Scegliendo $\varepsilon = |f(x_0)|/2$, la fascia orizzontale dei valori resta interamente dallo stesso lato dell'asse $y = 0$ sull'intorno $J = [x_0 - \delta, x_0 + \delta]$.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Definizione di continuità in un punto e sul dominio</h2>
+        <div class="prose">
+          <p>Consideriamo $f : A \to \mathbb{R}$, dove il dominio $A \subseteq \mathbb{R}$ è un intervallo oppure un'unione finita di <strong>intervalli non degeneri</strong> (cioè con più di un punto: es. $\mathbb{R}$, $[-1,2]$, $\mathbb{R}\setminus\{0\} = (-\infty,0)\cup(0,+\infty)$; invece $[2,2]=\{2\}$ è degenere). Per un punto $x_0 \in A$:</p>
+        </div>
+        <div class="formula-box">$$\begin{gathered}
+          f \text{ è continua in } x_0 \iff \lim_{x\to x_0} f(x) = f(x_0) \\[4pt]
+          f \text{ è continua su } A \iff \forall x_0 \in A,\;\; \lim_{x\to x_0} f(x) = f(x_0)
+        \end{gathered}$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>La definizione in $x_0$ racchiude <strong>tre condizioni</strong>: (1) $f(x_0)$ esiste ($x_0 \in A$); (2) il limite per $x \to x_0$ attraverso punti di $A$ esiste ed è reale; (3) il limite coincide con $f(x_0)$. Se $x_0 \notin A$ la continuità non è definita per $f$; se $x_0 \in A$ e la condizione fallisce, $f$ è <strong>discontinua in $x_0$</strong>.</p>
+          <p><strong>Estremi di un intervallo chiuso $[a, b]$ ($a &lt; b$):</strong> in $a$ basta il limite destro $\lim_{x\to a^+} f(x) = f(a)$; in $b$ basta il limite sinistro $\lim_{x\to b^-} f(x) = f(b)$; nei punti interni $x_0 \in (a,b)$ occorrono entrambi i limiti laterali uguali a $f(x_0)$.</p>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Mappa Modulo 05 (17 pp.)</th><th>Argomenti</th><th class="num">Pagine</th></tr></thead>
+            <tbody>
+              <tr><td><strong>05.1 (questa unità)</strong></td><td class="wrap-cell">Continuità, esempi, operazioni, composizione, intorni e permanenza del segno</td><td class="num">1–6</td></tr>
+              <tr><td>05.2</td><td class="wrap-cell">Teorema di Weierstrass, massimo/minimo globali e necessità delle ipotesi</td><td class="num">7–9</td></tr>
+              <tr><td>05.3</td><td class="wrap-cell">Teorema degli zeri di Bolzano, controesempi, radici e suriettività del logaritmo</td><td class="num">10–13</td></tr>
+              <tr><td>05.4</td><td class="wrap-cell">Algoritmo di bisezione, dimostrazione degli zeri e stima della convergenza</td><td class="num">13–17</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Cinque esempi di continuità e discontinuità</h2>
+        <figure class="fig" id="fig-2">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Confronto grafico degli esempi a pp. 1–2</span>
+              <div class="ex-chips" id="ex5-chips" role="group" aria-label="Scegli esempio di continuità">
+                <button type="button" class="ex-chip is-active" data-e="g">g(x) = x</button>
+                <button type="button" class="ex-chip" data-e="f">f(x) (2, 31)</button>
+                <button type="button" class="ex-chip" data-e="h">h(x) = 1/x</button>
+                <button type="button" class="ex-chip" data-e="l">ℓ(x) (0, 5)</button>
+                <button type="button" class="ex-chip" data-e="m">m(x) (0, −2)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="ex5-svg" viewBox="0 0 880 236" role="img" aria-label="Grafico dei cinque esempi di funzioni continue e discontinue"></svg>
+            </div>
+            <div class="verdict-bar" id="ex5-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Il cerchietto vuoto mostra il limite (valore escluso dal grafico); il pallino pieno rappresenta il valore effettivamente assunto dalla funzione nel punto.</figcaption>
+        </figure>
+
+        <div class="table-wrap" style="margin-top: var(--s-4);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Funzione</th><th>Punto</th><th>Limite</th><th>Valore</th><th>Continua?</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap-cell">$g(x)=x$ su $\mathbb{R}$</td><td>$x_0 \in \mathbb{R}$</td><td>$x_0$</td><td>$x_0$</td><td><strong>Sì</strong></td></tr>
+              <tr><td class="wrap-cell">$f(x)=x$ ($x\ne 2$), $f(2)=31$</td><td>$2$</td><td>$2$</td><td>$31$</td><td class="wrap-cell"><strong>No</strong> (eliminabile)</td></tr>
+              <tr><td class="wrap-cell">$h(x)=1/x$ su $\mathbb{R}\setminus\{0\}$</td><td>$x_0 \ne 0$</td><td>$1/x_0$</td><td>$1/x_0$</td><td><strong>Sì</strong> su $\mathbb{R}\setminus\{0\}$</td></tr>
+              <tr><td class="wrap-cell">$\ell(x)=1/x$ ($x\ne 0$), $\ell(0)=5$</td><td>$0$</td><td>n.e. ($\mp\infty$)</td><td>$5$</td><td class="wrap-cell"><strong>No</strong> (non elim.)</td></tr>
+              <tr><td class="wrap-cell">$m(x)=x^2$ ($x\ne 0$), $m(0)=-2$</td><td>$0$</td><td>$0$</td><td>$-2$</td><td class="wrap-cell"><strong>No</strong> (eliminabile)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Continuità e dominio</strong>
+          Una funzione può essere continua sul proprio dominio anche se il grafico ha più rami separati (come $h(x)=1/x$ su $\mathbb{R}\setminus\{0\}$). In $f(x)$, per $x_0 \ne 2$, basta prendere $\delta = |x_0 - 2|/2 &gt; 0$ per escludere $2$ e concludere la continuità negli altri punti.
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Proprietà algebriche delle funzioni continue</h2>
+        <div class="prose">
+          <p>Se $f, g : A \to \mathbb{R}$ sono continue sullo stesso dominio $A$, per l'algebra dei limiti in ogni $x_0 \in A$ sono continue anche:</p>
+        </div>
+        <div class="formula-box">$$f + g, \qquad f - g, \qquad fg, \qquad \frac{f}{g} \quad \text{su } \{x \in A : g(x) \ne 0\}$$</div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p>Infatti $\lim_{x\to x_0}(f(x)\pm g(x)) = f(x_0)\pm g(x_0)$, $\lim_{x\to x_0}f(x)g(x) = f(x_0)g(x_0)$ e, se $g(x_0) \ne 0$, $\lim_{x\to x_0}\frac{f(x)}{g(x)} = \frac{f(x_0)}{g(x_0)}$ (inoltre, per la permanenza del segno, $g$ non si annulla in un intorno di $x_0$). Esempi: $x^2 + 3x + 1$ è continua su $\mathbb{R}$; $\frac{x^2+1}{x-2}$ è continua per ogni $x \ne 2$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Continuità delle funzioni composte</h2>
+        <div class="prose">
+          <p>Siano $f : A \to \mathbb{R}$ e $g : B \to \mathbb{R}$ continue, con la condizione essenziale <strong>$f(A) \subseteq B$</strong>. Allora la funzione composta $(g \circ f)(x) = g(f(x))$ è continua su $A$:</p>
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram svg-flow" viewBox="0 0 880 116" role="img" aria-label="Schema della composizione g di f da A a B a R">
+                <rect x="44" y="22" width="186" height="72" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text class="flow-mono" x="137" y="51" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--accent)">x ∈ A</text>
+                <text x="137" y="72" text-anchor="middle" font-size="11.5" style="fill:var(--text-dim)">dominio di f</text>
+
+                <line x1="230" y1="58" x2="342" y2="58" stroke="var(--accent)" stroke-width="2" marker-end="url(#ah-accent)"/>
+                <text class="flow-mono" x="286" y="48" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent)">f continua</text>
+
+                <rect x="347" y="22" width="186" height="72" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
+                <text class="flow-mono" x="440" y="51" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--text)">f(x) ∈ B</text>
+                <text x="440" y="72" text-anchor="middle" font-size="11.5" style="fill:var(--text-dim)">ipotesi f(A) ⊆ B</text>
+
+                <line x1="533" y1="58" x2="645" y2="58" stroke="var(--ok)" stroke-width="2" marker-end="url(#ah-ok)"/>
+                <text class="flow-mono" x="589" y="48" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ok)">g continua</text>
+
+                <rect x="650" y="22" width="186" height="72" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.8"/>
+                <text class="flow-mono" x="743" y="51" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--ok)">g(f(x)) ∈ ℝ</text>
+                <text x="743" y="72" text-anchor="middle" font-size="11.5" style="fill:var(--text-dim)">lim = g(f(x₀))</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Per $x \to x_0$ si ha $f(x) \to f(x_0) \in B$, quindi $g(f(x)) \to g(f(x_0))$ anche se $f(x)$ assume esattamente il valore $f(x_0)$ vicino a $x_0$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Funzioni elementari continue ed esempi composti</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Famiglia di funzioni</th><th>Dominio di continuità</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap-cell">Polinomi, $e^x$, $\sin x$, $\cos x$, $|x|$</td><td class="wrap-cell">Tutto $\mathbb{R}$ (nota: lo spigolo di $|x|$ in $0$ è continuo!)</td></tr>
+              <tr><td class="wrap-cell">Funzioni razionali</td><td class="wrap-cell">Punti in cui il denominatore $\ne 0$</td></tr>
+              <tr><td class="wrap-cell">Potenze $x^\alpha$ ($\alpha \in \mathbb{R}$ cost.)</td><td class="wrap-cell">Dove ben definite (es. $\sqrt{x}$ su $[0,+\infty)$, $1/x$ su $\mathbb{R}\setminus\{0\}$)</td></tr>
+              <tr><td class="wrap-cell">Logaritmo naturale $\log x$</td><td class="wrap-cell">$(0, +\infty)$</td></tr>
+              <tr><td class="wrap-cell">Tangente $\tan x$</td><td class="wrap-cell">Punti in cui $\cos x \ne 0$</td></tr>
+              <tr><td class="wrap-cell">Composizioni di continue</td><td class="wrap-cell">Dove la composizione è ben definita</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>$h_1(x) = \sin(x^3 + 5x^4)$</span><span class="chip ok">Su $\mathbb{R}$</span></h3>
+            <p>$f(x) = x^3 + 5x^4$ (polinomio) è continua su $\mathbb{R}$ e $g(y) = \sin y$ è continua su $\mathbb{R}$: quindi $h_1$ è continua su $\mathbb{R}$ e $\lim_{x\to x_0} h_1(x) = \sin(x_0^3 + 5x_0^4)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>$h_2(x) = \log(x^2 - 4)$</span><span class="chip accent">Su $(2,+\infty)$</span></h3>
+            <p>Su $(2,+\infty)$ vale $x^2 - 4 &gt; 0$, quindi la composizione con $\log$ è continua. (Il dominio naturale di $(x-2)(x+2) &gt; 0$ sarebbe $(-\infty,-2)\cup(2,+\infty)$; il PDF considera solo il ramo positivo.)</p>
+          </div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.87rem;color:var(--text-dim);"><strong>Metodo pratico:</strong> identifica il dominio → riconosci le funzioni elementari → verifica denominatori, logaritmi e radicali → applica operazioni e composizione. Per funzioni definite a tratti, controlla manualmente i punti di raccordo.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Intorni di un punto reale e di $\pm\infty$</h2>
+        <div class="table-wrap">
+          <table class="data-table compact-table">
+            <thead><tr><th>Tipo di intorno $J \subseteq \mathbb{R}$</th><th>Condizione formale</th><th>Esempio</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap-cell">Intorno di $x_0 \in \mathbb{R}$</td><td class="wrap-cell">$\exists\delta&gt;0 : (x_0-\delta, x_0+\delta) \subseteq J$</td><td class="wrap-cell">$(0,2)\cup[3,4]$ è intorno di $1$ ($\delta=1/2$)</td></tr>
+              <tr><td class="wrap-cell">Intorno di $+\infty$</td><td class="wrap-cell">$\exists M&gt;0 : (M, +\infty) \subseteq J$</td><td class="wrap-cell">$(5, +\infty)$ con $M = 5$</td></tr>
+              <tr><td class="wrap-cell">Intorno di $-\infty$</td><td class="wrap-cell">$\exists M&gt;0 : (-\infty, -M) \subseteq J$</td><td class="wrap-cell">$(-\infty, -3)$ con $M = 3$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-4);">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Test visivo sull'insieme $J = (0, 2) \cup [3, 4]$ (p. 4)</span>
+              <div class="ex-chips" id="nbh-chips" role="group" aria-label="Scegli punto da verificare">
+                <button type="button" class="ex-chip is-active" data-pt="1">x₀ = 1 (sì)</button>
+                <button type="button" class="ex-chip" data-pt="3">x₀ = 3 (no!)</button>
+                <button type="button" class="ex-chip" data-pt="inf">+∞: (5,+∞)</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="nbh-svg" viewBox="0 0 880 132" role="img" aria-label="Rappresentazione sulla retta reale di un intorno valido e di un punto sul bordo non circondato"></svg>
+            </div>
+            <div class="verdict-bar" id="nbh-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Appartenere a $J$ non basta: $3 \in J$, ma nessun intervallo $(3-\delta, 3+\delta)$ entra in $J$ perché manca il lato $(2, 3)$. Nelle proprietà di $f:A\to\mathbb{R}$ si usa $A \cap J$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Continuità mediante $\varepsilon$ e $\delta$</h2>
+        <div class="prose">
+          <p>Dalla definizione di $\lim_{x\to x_0} f(x) = f(x_0)$, per $x = x_0$ la disuguaglianza $f(x_0) - \varepsilon \le f(x_0) \le f(x_0) + \varepsilon$ è sempre vera per ogni $\varepsilon &gt; 0$. Possiamo quindi <strong>includere $x = x_0$</strong>:</p>
+        </div>
+        <div class="formula-box">$$\forall\varepsilon &gt; 0\;\; \exists\delta &gt; 0\;\; \forall x \in A : \quad |x - x_0| \le \delta \implies |f(x) - f(x_0)| \le \varepsilon$$</div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.88rem;color:var(--text-dim);">Formulazione equivalente con disuguaglianze strette ($&lt;$). L'ordine dei quantificatori è essenziale: prima si fissa la tolleranza $\varepsilon &gt; 0$ sui valori di $f$, poi si trova il raggio $\delta &gt; 0$ attorno a $x_0$.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Teorema di permanenza del segno (pp. 5–6)</h2>
+        <div class="prose">
+          <p>Sia $f : A \to \mathbb{R}$ continua in $x_0 \in A$. Se $f(x_0) &gt; 0$ (resp. $f(x_0) &lt; 0$), allora esiste un intorno $J$ di $x_0$ tale che $f(x) &gt; 0$ (resp. $f(x) &lt; 0$) per ogni $x \in A \cap J$. È una proprietà <strong>locale</strong>: più lontano, $f$ può cambiare segno.</p>
+        </div>
+
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Caso $f(x_0) &gt; 0$</span><span class="chip ok">$\varepsilon = f(x_0)/2$</span></h3>
+            <p>Scelto $\varepsilon = \frac{f(x_0)}{2} &gt; 0$, esiste $\delta &gt; 0$ tale che su $A \cap [x_0-\delta, x_0+\delta]$:</p>
+            <div class="formula-box">$$\frac{f(x_0)}{2} \le f(x) \le \frac{3}{2}f(x_0) \implies f(x) &gt; 0$$</div>
+            <p style="font-size:0.84rem;">Esempio: $f(x_0)=6, \varepsilon=3 \implies 3 \le f(x) \le 9$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Caso $f(x_0) &lt; 0$</span><span class="chip risk">$\varepsilon = |f(x_0)|/2$</span></h3>
+            <p>Scelto $\varepsilon = -\frac{f(x_0)}{2} = \frac{|f(x_0)|}{2} &gt; 0$, su $A \cap [x_0-\delta, x_0+\delta]$:</p>
+            <div class="formula-box">$$\frac{3}{2}f(x_0) \le f(x) \le \frac{1}{2}f(x_0) \implies f(x) &lt; 0$$</div>
+            <p style="font-size:0.84rem;">Esempio: $f(x_0)=-6, \varepsilon=3 \implies -9 \le f(x) \le -3$.</p>
+          </div>
+        </div>
+
+        <div class="callout-box is-info" style="margin-top: var(--s-3);">
+          <strong class="co-title">Corollario e limiti di applicabilità</strong>
+          Se $f$ è continua in $x_0$ e $f(x_0) \ne 0$, allora $f(x) \ne 0$ in tutto $A \cap J$ (giustifica la continuità di $f/g$ vicino a $x_0$ e sarà usato nella bisezione di Unità 05.4). Il teorema <strong>non</strong> si applica se $f(x_0) = 0$ (es. $f(x) = x$ in $0$) o se $f$ è discontinua in $x_0$ (es. $m(x) = x^2$ per $x\ne 0$, $m(0) = -2$).
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Continuità:</strong> $x_0 \in A$ e $\lim_{x\to x_0} f(x) = f(x_0)$ (laterale agli estremi di $[a,b]$).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Costruzione:</strong> somma, differenza, prodotto, quoziente ($g\ne 0$) e composizione ($f(A)\subseteq B$) preservano la continuità.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Intorni:</strong> $(x_0-\delta, x_0+\delta) \subseteq J$; $(M,+\infty)\subseteq J$; $(-\infty,-M)\subseteq J$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Permanenza:</strong> $\varepsilon = |f(x_0)|/2$ fissa un intorno $J$ in cui $f$ mantiene lo stesso segno di $f(x_0)$.</span></div>
+        </div>
+
+        <div class="callout-box is-risk" style="margin-top: var(--s-4);">
+          <strong class="co-title">Errori principali da evitare</strong>
+          <ul class="err-list">
+            <li>Confondere il limite con il valore effettivo $f(x_0)$ o pensare che basti l'esistenza di $f(x_0)$.</li>
+            <li>Chiamare discontinua sul proprio dominio una funzione solo perché esclude un punto (es. $1/x$ su $\mathbb{R}\setminus\{0\}$).</li>
+            <li>Ignorare le condizioni di dominio in quozienti ($g \ne 0$) e composizioni ($f(A) \subseteq B$).</li>
+            <li>Confondere «$x_0 \in J$» con «$J$ è un intorno di $x_0$» (controesempio: $3 \in (0,2)\cup[3,4]$).</li>
+            <li>Applicare la permanenza del segno globalmente, oppure dove $f(x_0) = 0$ o $f$ è discontinua.</li>
+          </ul>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità:</strong> 05.2 — Teorema di Weierstrass, massimo e minimo globali, necessità delle ipotesi (pp. 7–9).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/05-1.js"></script>
+</body>
+</html>

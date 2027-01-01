@@ -174,8 +174,17 @@
 
     function render() {
       var arr = sets[curSet].arr;
-      var x = parseInt(inX.value, 10);
-      if (isNaN(x)) x = 0;
+      var rawX = inX.value.trim();
+      if (!/^[+-]?\d+$/.test(rawX)) {
+        strip.innerHTML = arr.map(function (val, idx) {
+          return '<div class="mem-cell"><span class="mc-i">[' + idx + ']</span><span class="mc-v">' + val + '</span></div>';
+        }).join('');
+        badge.className = 'chip warn';
+        badge.textContent = 'Inserisci un intero';
+        note.textContent = 'Inserisci un valore intero da cercare nell’array.';
+        return;
+      }
+      var x = parseInt(rawX, 10);
       var hits = [];
       var html = arr.map(function (val, idx) {
         var match = val === x;

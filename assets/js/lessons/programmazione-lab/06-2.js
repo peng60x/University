@@ -12,11 +12,13 @@
   function parseInts(raw) {
     var s = raw.trim();
     if (!s) return { ok: true, vals: [] };
-    var parts = s.split(/[\s,;]+/);
+    var parts = s.split(/[\s,;]+/).filter(Boolean);
     var vals = [];
     for (var i = 0; i < parts.length; i++) {
-      var v = Number(parts[i]);
-      if (!isFinite(v) || Math.floor(v) !== v) return { ok: false, bad: parts[i], vals: [] };
+      var tk = parts[i];
+      if (!/^[+-]?\d+$/.test(tk)) return { ok: false, bad: tk, vals: [] };
+      var v = Number(tk);
+      if (!isFinite(v) || !Number.isSafeInteger(v)) return { ok: false, bad: tk, vals: [] };
       vals.push(v);
     }
     return { ok: true, vals: vals };
@@ -144,7 +146,7 @@
       // linea di base
       svg.appendChild(svgEl('line', {
         x1: padL - 10, y1: padT + innerH + 6, x2: W - padR + 10, y2: padT + innerH + 6,
-        stroke: 'var(--border-strong)', 'stroke-width': 1
+        stroke: 'var(--border-bright)', 'stroke-width': 1
       }));
 
       // polilinea

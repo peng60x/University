@@ -193,7 +193,7 @@
       renderTree(svg, st.nodes, drawMap, st.hot);
       var lines = [];
       for (var i = 0; i <= idx; i++) {
-        lines.push('<span class="term-prompt">[riga ' + (i + 1) + ']</span> <span class="term-cmd">' + esc(steps[i].cmd) + '</span>');
+        lines.push('<span class="term-prompt">[passo ' + (i + 1) + ']</span> <span class="term-cmd">' + esc(steps[i].cmd) + '</span>');
         if (steps[i].out) lines.push(steps[i].out);
       }
       term.innerHTML = lines.join('\n');

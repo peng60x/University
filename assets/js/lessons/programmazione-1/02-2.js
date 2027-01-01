@@ -103,6 +103,11 @@
         return;
       }
       var cent = Math.floor(eur * 100.0 + 0.5);
+      if (cent <= 0 || cent > 2147483646) {
+        out.innerHTML = '<span class="chip risk">Importo fuori intervallo valido (0,01–21474836,46 €)</span>';
+        coins.innerHTML = '';
+        return;
+      }
       var nBott = Math.floor(cent / 40);
       var resto = cent % 40;
       var n20 = Math.floor(resto / 20);

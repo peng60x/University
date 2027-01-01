@@ -158,7 +158,7 @@
       }
       if (0 >= xMin && 0 <= xMax) {
         var x0 = sx(0);
-        parts.push('<line x1="' + x0.toFixed(1) + '" y1="' + padT + '" x2="' + x0.toFixed(1) + '" y2="' + (H - padB) + '" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3"/>');
+        parts.push('<line x1="' + x0.toFixed(1) + '" y1="' + padT + '" x2="' + x0.toFixed(1) + '" y2="' + (H - padB) + '" stroke="var(--border-bright)" stroke-width="1" stroke-dasharray="3 3"/>');
         parts.push('<text class="dim-t mono-t" x="' + (x0 + 4).toFixed(1) + '" y="' + (padT + 10) + '" font-size="9">y</text>');
       }
 

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08.5 Integrazione per parti, identità trigonometriche ed esercizi — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I: formula di integrazione per parti con dimostrazione, scelta dei fattori, i 4 esempi delle pp. 28–31 (xeˣ, log x, sin² x con due metodi, log(2x+1)/(2x+1)²), casi ripetuti e ciclici, scelta del metodo ed esercizi. Chiusura Modulo 08.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.87rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.48; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.76rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 5px 6px;
+      white-space: normal;
+      line-height: 1.36;
+    }
+    .compact-table th { font-size: 0.68rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.85rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/08.5" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Formula e dimostrazione</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Scelta dei fattori</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. I e II · $xe^x, \log x$</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. III · $\sin^2 x$ (parti)</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Identità $\sin^2, \cos^2$</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. IV · $\frac{\log(2x+1)}{(2x+1)^2}$</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Ripetuta e ciclica</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Metodo, errori ed extra</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 08</span><span class="dot-sep">·</span><span>Unità 08.5</span><span class="dot-sep">·</span><span>08. Integrali.pdf, pp. 27–31</span></p>
+        <h1>Integrazione per parti, identità trigonometriche ed esercizi</h1>
+        <p class="lead">Dalla <strong>regola di Leibniz</strong> $(fg)'=f'g+fg'$ nasce l'<strong>integrazione per parti</strong>: trasferisce la derivata da un fattore all'altro per semplificare prodotti, logaritmi e potenze trigonometriche ($\log = \ln$).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">I 4 integrali delle pp. 28–31</span>
+              <div class="ex-chips" id="pts-chips" role="group" aria-label="Scegli esempio PDF">
+                <button type="button" class="ex-chip is-active" data-p="ex1">I · xeˣ → 1</button>
+                <button type="button" class="ex-chip" data-p="ex2">II · log x → 1</button>
+                <button type="button" class="ex-chip" data-p="ex3">III · sin² x → π/2</button>
+                <button type="button" class="ex-chip" data-p="ex4">IV · log(2x+1)/(2x+1)²</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="pts-svg" viewBox="0 0 880 222" role="img" aria-label="Grafico interattivo e area dei quattro integrali definiti delle pagine 28–31"></svg>
+            </div>
+            <div class="verdict-bar" id="pts-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>Tutte e quattro le integrande sono non negative sugli intervalli assegnati: ciascun risultato rappresenta un'area geometrica positiva.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Formula, dimostrazione e notazione $u\,dv$ (p. 27)</h2>
+        <div class="prose">
+          <p>Integrare $\int xe^x\,dx$ non si fa moltiplicando le primitive (infatti $(\frac{x^2}{2}e^x)' = xe^x+\frac{x^2}{2}e^x$). Partendo invece da $(fg)'=f'g+fg'$, con $f, g$ derivabili e derivate continue su $[a,b]$ (ipotesi sufficiente per l'integrabilità secondo Riemann):</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          \int_a^b f(x)g'(x)\,dx = \bigl[f(x)g(x)\bigr]_a^b - \int_a^b f'(x)g(x)\,dx \\
+          \int f(x)g'(x)\,dx = f(x)g(x) - \int f'(x)g(x)\,dx \qquad \Bigl(\int u\,dv = uv - \int v\,du\Bigr)
+          \end{gathered}$$
+        </div>
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="proof-svg" viewBox="0 0 880 116" role="img" aria-label="Dimostrazione in tre passi della formula di integrazione per parti da Leibniz e Newton–Leibniz"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>La parentesi $[fg]_a^b$ significa $f(b)g(b)-f(a)g(a)$ (es. $[xe^x]_0^1 = e$), non $(f(b)-f(a))(g(b)-g(a))$. Negli indefiniti si aggiunge una sola costante $+C$ alla fine.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Come scegliere i fattori $f$ e $g'$</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Integranda</th><th>$f$ (deriva)</th><th>$g'$ (integra)</th></tr></thead>
+              <tbody>
+                <tr><td>$x^n e^x,\; x^n\sin x,\; x^n\cos x$</td><td>$x^n$</td><td>$e^x,\; \sin x,\; \cos x$</td></tr>
+                <tr><td>$\log x$ oppure $\arctan x$</td><td>$\log x,\; \arctan x$</td><td>$1$</td></tr>
+                <tr><td>$x^n \log x$</td><td>$\log x$</td><td>$x^n$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout-box is-risk">
+            <strong class="co-title">Scelta buona vs cattiva su $\int xe^x\,dx$</strong>
+            • <strong>Buona:</strong> $f=x, g'=e^x \implies xe^x - \int e^x\,dx = (x-1)e^x + C$.<br>
+            • <strong>Cattiva:</strong> $f=e^x, g'=x \implies \frac{x^2}{2}e^x - \frac{1}{2}\int x^2e^x\,dx$ (corretta ma aumenta il grado!).<br>
+            <em>Nota:</em> scegli sempre la primitiva più semplice per $g'$ (senza costante).
+          </div>
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="flow-svg" viewBox="0 0 880 112" role="img" aria-label="Flusso operativo per integrare per parti"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Se l'integrale iniziale ricompare (come in $\sin^2 x$ o $e^x\cos x$), non è un fallimento: isolalo algebricamente risolvendo l'equazione!</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Esempi I e II (p. 28) — $xe^x$ e $\log x$</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. I · $\int_0^1 xe^x\,dx$</span><span class="chip ok">$1$</span></h3>
+            <p>$f=x, f'=1$ · $g'=e^x, g=e^x$.<br>
+            $I_1 = [xe^x]_0^1 - \int_0^1 e^x\,dx = e - (e-1) = \mathbf{1}$.<br>
+            <em>Verifica:</em> $[(x-1)e^x]_0^1 = 0 - (-1) = 1$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. II · $\int_1^e \log x\,dx$</span><span class="chip ok">$1$</span></h3>
+            <p>Scrivi $\log x\cdot 1$: $f=\log x, f'=\frac{1}{x}$ · $g'=1, g=x$.<br>
+            $I_2 = [x\log x]_1^e - \int_1^e 1\,dx = e - (e-1) = \mathbf{1}$.<br>
+            <strong>Nuova formula:</strong> $\int\log x\,dx = x\log x - x + C$ ($x&gt;0$); per $x\neq 0$, $x\log|x|-x+C$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Esempio III (p. 29) — $\int_0^\pi \sin^2 x\,dx$ per parti</h2>
+        <div class="prose">
+          <p>Scriviamo $\sin^2 x = \sin x \cdot \sin x$ con $f=\sin x$ ($f'=\cos x$) e $g'=\sin x$ ($g=-\cos x$). Applicando la formula e poi $\cos^2 x = 1 - \sin^2 x$:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$\begin{gathered}
+          I_3 = \bigl[-\sin x\cos x\bigr]_0^\pi + \int_0^\pi \cos^2 x\,dx = 0 + \int_0^\pi (1 - \sin^2 x)\,dx = \pi - I_3 \\
+          2I_3 = \pi \implies I_3 = \frac{\pi}{2}
+          \end{gathered}$$
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Identità di riduzione per $\sin^2 x$ e $\cos^2 x$ (p. 30)</h2>
+        <div class="prose">
+          <p>Dalla duplicazione $\cos(2x)=\cos^2 x - \sin^2 x$ e da $\sin^2 x + \cos^2 x = 1$ si ottengono $\sin^2 x = \frac{1-\cos(2x)}{2}$ e $\cos^2 x = \frac{1+\cos(2x)}{2}$. Per $I_3$: $\frac{1}{2}\int_0^\pi(1-\cos(2x))\,dx = \frac{\pi}{2}-\frac{1}{4}[\sin(2x)]_0^\pi = \frac{\pi}{2}$.</p>
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="sin2-svg" viewBox="0 0 880 174" role="img" aria-label="Grafico di sin al quadrato di x su [0, pi] simmetrico attorno a y = 1/2 con area pari a pi mezzi"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>$\sin^2 x$ oscilla simmetricamente attorno a $y=\frac{1}{2}$ su $[0,\pi]$: le parti sopra e sotto la linea media si compensano, dando area $\pi\cdot\frac{1}{2}=\frac{\pi}{2}$. Primitive: $\int\sin^2 x = \frac{x}{2}-\frac{\sin(2x)}{4}+C$ e $\int\cos^2 x = \frac{x}{2}+\frac{\sin(2x)}{4}+C$.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Esempio IV (p. 31) — $\int_0^2 \frac{\log(2x+1)}{(2x+1)^2}\,dx$</h2>
+        <div class="prose">
+          <p>Dominio $x &gt; -\frac{1}{2}$ (continua su $[0,2]$). <em>(A p. 31 del PDF è etichettato di nuovo (iii).)</em></p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Metodo A · Sostituzione + parti</span><span class="chip ok">Consigliato</span></h3>
+            <p>$u=2x+1,\; dx=\frac{1}{2}du,\; [0,2]\mapsto[1,5]$:<br>
+            $I_4 = \frac{1}{2}\int_1^5 \frac{\log u}{u^2}\,du$. Con $f=\log u$ e $g'=u^{-2}$ ($g=-1/u$):<br>
+            $J = \bigl[-\frac{\log u}{u}\bigr]_1^5 + \int_1^5 u^{-2}\,du = -\frac{\log 5}{5} + \frac{4}{5}$.<br>
+            <strong>Risultato:</strong> $I_4 = \frac{1}{2}J = \frac{4-\log 5}{10} \approx 0{,}23906$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Metodo B · Parti direttamente in $x$</span><span class="chip accent">Stesso esito</span></h3>
+            <p>$f=\log(2x+1)$ ($f'=\frac{2}{2x+1}$), $g'=(2x+1)^{-2}$ ($g=-\frac{1}{2(2x+1)}$):<br>
+            $I_4 = \bigl[-\frac{\log(2x+1)}{2(2x+1)}\bigr]_0^2 + \int_0^2 \frac{dx}{(2x+1)^2}$<br>
+            $= -\frac{\log 5}{10} + \bigl(-\frac{1}{10}+\frac{1}{2}\bigr) = \frac{4-\log 5}{10}$.<br>
+            <em>Primitiva:</em> $P(x) = -\frac{\log(2x+1)+1}{2(2x+1)}$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Applicazioni aggiuntive: parti ripetuta e ciclica</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Ripetuta · $\int x^2 e^x\,dx$</span><span class="chip accent">Riduzione</span></h3>
+            <p>$f=x^2, g'=e^x \implies x^2e^x - 2\int xe^x\,dx = x^2e^x - 2(x-1)e^x + C = e^x(x^2-2x+2)+C$. In generale: $\int x^ne^x = x^ne^x - n\int x^{n-1}e^x$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Ciclica · $\int e^x\cos x\,dx$</span><span class="chip ok">Equazione</span></h3>
+            <p>Due applicazioni per parti danno $I = e^x\cos x + (e^x\sin x - I) \implies 2I = e^x(\cos x+\sin x) \implies I = \frac{1}{2}e^x(\cos x+\sin x)+C$. (E $\int x\cos x = x\sin x+\cos x+C$.)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Scelta del metodo (ripasso M08), errori ed esercizi extra</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Struttura dell'integranda</th><th>Primo metodo</th></tr></thead>
+              <tbody>
+                <tr><td>Potenze, exp, sin/cos, $Q'/Q$, $\arctan$</td><td>Primitive elementari</td></tr>
+                <tr><td>Composta con derivata interna</td><td>Sostituzione (08.3)</td></tr>
+                <tr><td>Quoziente di polinomi</td><td>Divisione + fratti semplici (08.4)</td></tr>
+                <tr><td>Prodotto $x^n e^x$, $\log x$, $\sin^2/\cos^2$</td><td>Parti / identità trig. (08.5)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Esercizio extra (§15)</th><th>Risultato</th></tr></thead>
+              <tbody>
+                <tr><td>$\int_0^2 xe^x\,dx$</td><td>$e^2 + 1$</td></tr>
+                <tr><td>$\int_1^2 \log x\,dx$</td><td>$2\log 2 - 1$</td></tr>
+                <tr><td>$\int x\sin x\,dx$</td><td>$-x\cos x + \sin x + C$</td></tr>
+                <tr><td>$\int_0^{\pi/2}\cos^2 x\,dx$</td><td>$\pi/4$</td></tr>
+                <tr><td>$\int_0^1 \frac{\log(x+1)}{(x+1)^2}\,dx$</td><td>$(1 - \log 2)/2$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="callout-box is-risk" style="margin-top: var(--s-3);">
+          <strong class="co-title">Errori frequenti da evitare (§14)</strong>
+          Confondere $f$ con $f'$; dimenticare il segno $-$ davanti a $\int f'g$ o il termine $[fg]_a^b$; trascurare il fattore $1/2$ in $\int(2x+1)^{-2}dx = -\frac{1}{2(2x+1)}$; confondere $\sin^2 x$ con $\sin(2x)$; omettere $+C$ negli indefiniti.
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità e chiusura del Modulo 08</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Parti:</strong> $\int_a^b fg' = [fg]_a^b - \int_a^b f'g$ (indef.: $\int u\,dv = uv - \int v\,du$). Scegli $f$ che si semplifica derivando e $g'$ facile da integrare.</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Nuove primitive:</strong> $\int xe^x = (x-1)e^x+C$; $\int\log x = x\log x - x + C$ ($x&gt;0$); $\int\sin^2/\cos^2 = \frac{x}{2}\mp\frac{\sin(2x)}{4}+C$.</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>4 esempi PDF (pp. 28–31):</strong> $\int_0^1 xe^x = 1$; $\int_1^e \log x = 1$; $\int_0^\pi \sin^2 x = \frac{\pi}{2}$; $\int_0^2 \frac{\log(2x+1)}{(2x+1)^2} = \frac{4-\log 5}{10}$.</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Modulo 08 completo (31 pp.):</strong> Riemann e proprietà (08.1), FTC e primitive (08.2), sostituzione (08.3), fratti semplici (08.4), parti e trigonometrici (08.5).</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/08-5.js"></script>
+</body>
+</html>

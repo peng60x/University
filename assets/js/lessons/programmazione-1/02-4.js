@@ -207,7 +207,8 @@
       var right = (a + b) / 2.0;
       e5out.textContent =
         '((double)' + a + ' + ' + b + ') / 2.0 → Media: ' + right.toFixed(2) + '\n' +
-        'Se avessi scritto (' + a + ' + ' + b + ') / 2 → ' + wrong + ' (errato!)';
+        'Se avessi scritto (' + a + ' + ' + b + ') / 2 → ' + wrong +
+        (wrong !== right ? ' (troncato: errato!)' : ' (qui coincide, ma sbaglia con somma dispari)');
     }
     e5a.addEventListener('input', r5);
     e5b.addEventListener('input', r5);
@@ -295,7 +296,7 @@
           '</div>'
         );
       }).join('');
-      e9out.textContent = 'Banconote totali: ' + count + '\nTotale: ' + total + ' euro';
+      e9out.textContent = 'Totale: ' + total + ' euro  (' + count + ' banconote)';
     }
     e9Ids.forEach(function (it) { it.el.addEventListener('input', r9); });
     r9();

@@ -291,7 +291,7 @@ while (i &lt;= 5) {
         <h2>Fattoriale con <code>while</code></h2>
         <div class="prose">
           <p>$$n! = n \cdot (n - 1) \cdots 2 \cdot 1, \qquad 0! = 1, \qquad 5! = 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1 = 120$$</p>
-          <p><code>f</code> è un <strong>accumulatore</strong> inizializzato a <strong><code>1</code></strong> (mai a <code>0</code>, altrimenti il prodotto resterebbe sempre <code>0</code>). Con <code>unsigned long long</code> a 64 bit, <code>20!</code> è rappresentabile mentre <code>21!</code> genera overflow: controlliamo <code>f &gt; ULLONG_MAX / n</code> prima di moltiplicare.</p>
+          <p><code>f</code> è un <strong>accumulatore</strong> inizializzato a <strong><code>1</code></strong> (mai a <code>0</code>, altrimenti il prodotto resterebbe sempre <code>0</code>). Con <code>unsigned long long</code> a 64 bit, <code>20!</code> è rappresentabile mentre <code>21!</code> genera overflow: controlliamo <code>f &gt; ULLONG_MAX / n</code> prima di moltiplicare (la divisione per <code>n</code> è sempre sicura perché <code>while (n &gt; 0)</code> garantisce <code>n &gt; 0</code>).</p>
         </div>
 
         <figure class="fig" id="fig-3" style="margin-top: var(--s-4);">
@@ -353,6 +353,7 @@ int main(void)
     }
 
     printf("Fattoriale: %llu\n", f);
+    // Nota: n ora vale 0 perché il ciclo lo ha decrementato; per ristamparlo andrebbe salvato prima del ciclo.
     return 0;
 }</code></pre>
           <div class="table-wrap">

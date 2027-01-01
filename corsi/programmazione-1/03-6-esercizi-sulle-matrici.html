@@ -137,8 +137,8 @@
                 <button type="button" class="player-btn is-playing" data-id-sz="3">3×3</button>
                 <button type="button" class="player-btn" data-id-sz="8">8×8</button>
                 <button type="button" class="player-btn" data-id-pre="ok">Identità</button>
-                <button type="button" class="player-btn" data-id-pre="diag">A[1][1]=2</button>
-                <button type="button" class="player-btn" data-id-pre="off">B[1][0]=3</button>
+                <button type="button" class="player-btn" data-id-pre="diag">m[1][1]=2</button>
+                <button type="button" class="player-btn" data-id-pre="off">m[1][0]=3</button>
                 <button type="button" class="player-btn" data-id-pre="zero">Tutta 0</button>
               </div>
             </div>
@@ -296,7 +296,7 @@ int main(void)
         <figure class="fig" id="fig-3" style="margin-top: var(--s-4);">
           <div class="fig-frame">
             <div class="fig-toolbar">
-              <span class="fig-toolbar-title">Verificatore simmetria 5×5 · clicca una cella (i ≠ j)</span>
+              <span class="fig-toolbar-title">Verificatore simmetria 5×5 · clicca una cella (i ≠ j) per evidenziare la coppia</span>
               <div class="ctrl-row">
                 <button type="button" class="player-btn is-playing" id="sym-ok">Simmetrica (PDF)</button>
                 <button type="button" class="player-btn" id="sym-bad">Modifica m[0][4] = 10</button>
@@ -346,6 +346,16 @@ int main(void)
       <section class="unit" id="sec-5">
         <p class="sec-kicker">Sezione 05</p>
         <h2>Confronto ed errori frequenti</h2>
+        <div class="table-wrap" style="margin-bottom: var(--s-4);">
+          <table class="data-table">
+            <thead><tr><th>Esercizio</th><th>Dimensione</th><th>Operazione centrale</th><th>Risultato</th></tr></thead>
+            <tbody>
+              <tr><td>Identità</td><td><code>8 × 8</code></td><td><code>m[i][j] == (i == j)</code></td><td><code>1</code> oppure <code>0</code></td></tr>
+              <tr><td>Rotazione antioraria</td><td><code>5 × 5</code></td><td><code>b[DIM - 1 - j][i] = a[i][j]</code></td><td>Stampa della matrice ruotata</td></tr>
+              <tr><td>Simmetria</td><td><code>5 × 5</code></td><td><code>m[i][j] == m[j][i]</code> per <code>j &gt; i</code></td><td>Messaggio simmetrica / non simmetrica</td></tr>
+            </tbody>
+          </table>
+        </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th>Errore</th><th>Conseguenza</th></tr></thead>
@@ -355,6 +365,7 @@ int main(void)
               <tr><td>Reimpostare il flag a <code>1</code> dopo ogni cella corretta</td><td>Una cella valida cancella un errore precedente</td></tr>
               <tr><td>Pensare che <code>break</code> esca da entrambi i cicli</td><td>Il ciclo esterno prosegue comunque</td></tr>
               <tr><td>Usare <code>DIM − j</code> invece di <code>DIM − 1 − j</code></td><td>Accesso fuori dai limiti (indice <code>DIM</code>)</td></tr>
+              <tr><td>Usare la formula della rotazione oraria</td><td>Si ruota nel verso sbagliato</td></tr>
               <tr><td>Sovrascrivere <code>a</code> durante la rotazione</td><td>Perde valori originali ancora necessari</td></tr>
               <tr><td>Richiedere diagonale uguale a <code>1</code> per simmetria</td><td>Confonde simmetria con identità</td></tr>
               <tr><td>Confrontare <code>m[i][j]</code> con <code>m[i][j]</code></td><td>Confronta sempre la cella con se stessa</td></tr>

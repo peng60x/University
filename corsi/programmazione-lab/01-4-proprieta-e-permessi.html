@@ -184,6 +184,11 @@
       stroke: var(--ok);
       stroke-width: 2.4;
     }
+    .flow-branch.is-risk rect.node-box {
+      fill: var(--risk-dim);
+      stroke: var(--risk);
+      stroke-width: 2.4;
+    }
     .flow-branch.is-dim { opacity: 0.34; }
 
     /* Diff simbolico chmod (Fig. 5) */
@@ -452,7 +457,7 @@ drwxr-xr-x 2 fabio studenti 4096 Dec 23 10:35 ProgLab</code></pre>
         <figure class="fig" id="fig-2">
           <div class="fig-frame">
             <div class="fig-toolbar">
-              <span class="fig-toolbar-title">Simulazione accesso su -rwxr-xr-- (fabio : studenti)</span>
+              <span class="fig-toolbar-title" id="fb-title">Simulazione accesso su -rwxr-xr-- (fabio : studenti)</span>
               <div class="seg-group" id="actor-switch" role="group" aria-label="Scegli utente che richiede accesso">
                 <button type="button" class="seg-btn is-active" data-actor="u" aria-pressed="true">fabio (proprietario)</button>
                 <button type="button" class="seg-btn" data-actor="g" aria-pressed="false">anna (gruppo studenti)</button>
@@ -627,7 +632,7 @@ drwxr-xr-x 2 fabio studenti 4096 Dec 23 10:35 ProgLab</code></pre>
         <h2>La notazione ottale assegna r = 4, w = 2 e x = 1 a ciascuna categoria</h2>
         <div class="prose">
           <p>
-            Ogni cifra ottale (da <code>0</code> a <code>7</code>) somma i bit attivi di una sola categoria: le tre cifre sono indipendenti e <strong>non si sommano tra loro</strong>. I permessi iniziali alla creazione di un file dipendono dalla configurazione del sistema e dalla maschera <code>umask</code>.
+            Ogni cifra ottale (da <code>0</code> a <code>7</code>) somma i bit attivi di una sola categoria: le tre cifre sono indipendenti e <strong>non si sommano tra loro</strong>. I permessi iniziali alla creazione di un file dipendono dalla configurazione del sistema e dalla maschera <code>umask</code> (con il tipico <code>umask 022</code>, i nuovi file nascono spesso con <code>644</code> e le directory con <code>755</code>).
           </p>
         </div>
 
@@ -662,7 +667,7 @@ drwxr-xr-x 2 fabio studenti 4096 Dec 23 10:35 ProgLab</code></pre>
               <div class="chmod-readouts" aria-live="polite">
                 <div class="cr-card is-accent">
                   <span class="cr-k">Modalità numerica</span>
-                  <span class="cr-v" id="cr-oct">chmod 754 main.c</span>
+                  <span class="cr-v" id="cr-oct">chmod 754 programma</span>
                 </div>
                 <div class="cr-card">
                   <span class="cr-k">Stringa ls -l</span>
@@ -670,7 +675,7 @@ drwxr-xr-x 2 fabio studenti 4096 Dec 23 10:35 ProgLab</code></pre>
                 </div>
                 <div class="cr-card">
                   <span class="cr-k">Equivalente simbolico</span>
-                  <span class="cr-v" id="cr-sym">chmod u=rwx,g=rx,o=r main.c</span>
+                  <span class="cr-v" id="cr-sym">chmod u=rwx,g=rx,o=r programma</span>
                 </div>
               </div>
             </div>
@@ -740,7 +745,7 @@ drwxr-xr-x 2 fabio studenti 4096 Dec 23 10:35 ProgLab</code></pre>
         <figure class="fig" id="fig-6">
           <div class="fig-frame">
             <div class="fig-stage">
-              <svg class="diagram" viewBox="0 0 820 144" role="img" aria-label="Confronto tra chmod (permessi), chown (proprietario ed eventualmente gruppo) e chgrp (gruppo) sui metadati di main.c">
+              <svg class="diagram" viewBox="0 0 760 144" role="img" aria-label="Confronto tra chmod (permessi), chown (proprietario ed eventualmente gruppo) e chgrp (gruppo) sui metadati di main.c">
                 <rect class="node-box is-key" x="24" y="28" width="212" height="52" rx="6"/>
                 <text class="mono-t accent-t" x="130" y="51" text-anchor="middle" font-size="12" font-weight="700">-rw-r--r--</text>
                 <text class="dim-t" x="130" y="69" text-anchor="middle" font-size="10">permessi</text>

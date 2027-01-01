@@ -60,6 +60,22 @@
         noteEl.textContent = 'Inserisci due numeri interi (a e b) e scegli un carattere operatore.';
         return;
       }
+      if (a < -2147483648 || a > INT32_MAX || b < -2147483648 || b > INT32_MAX) {
+        validCard.className = 'out-card is-risk';
+        validV.className = 'out-big risk-t';
+        validV.textContent = 'Fuori int32';
+        validSub.textContent = '[-2147483648 .. 2147483647]';
+        guardCard.className = 'out-card';
+        guardV.className = 'out-big dim-t';
+        guardV.textContent = '—';
+        guardSub.textContent = 'overflow in lettura';
+        resCard.className = 'out-card is-risk';
+        resV.className = 'out-big risk-t';
+        resV.textContent = 'Intervallo int superato';
+        resSub.textContent = 'usa valori a 32 bit';
+        noteEl.textContent = 'In C un int a 32 bit rappresenta solo valori tra -2147483648 e 2147483647.';
+        return;
+      }
 
       var valid = curOp === '+' || curOp === '-' || curOp === '*' || curOp === '/';
       if (!valid) {

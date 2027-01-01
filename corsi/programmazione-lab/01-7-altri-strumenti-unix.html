@@ -349,7 +349,7 @@
               <span class="chip accent" id="jc-badge">Foreground</span>
             </div>
             <div class="fig-stage">
-              <svg class="diagram" viewBox="0 0 820 218" role="img" aria-label="Macchina a stati: Job in foreground, sospeso, in background e terminato">
+              <svg class="diagram" viewBox="0 0 820 226" role="img" aria-label="Macchina a stati: Job in foreground, sospeso, in background e terminato">
                 <path class="edge-path" d="M222 68 H326" marker-end="url(#ah-main)"/>
                 <text class="mono-t dim-t" x="274" y="59" text-anchor="middle" font-size="9.5">Ctrl+Z</text>
 
@@ -361,6 +361,12 @@
 
                 <path class="edge-path is-risk" d="M168 108 V155 H326" marker-end="url(#ah-risk)"/>
                 <text class="mono-t risk-t" x="248" y="147" text-anchor="middle" font-size="9.5">Ctrl+C (SIGINT)</text>
+
+                <path class="edge-path is-risk" d="M413 108 V130" marker-end="url(#ah-risk)"/>
+                <text class="mono-t risk-t halo" x="444" y="123" font-size="9">kill -9 %1</text>
+
+                <path class="edge-path is-risk" d="M648 108 V155 H500" marker-end="url(#ah-risk)"/>
+                <text class="mono-t risk-t" x="574" y="147" text-anchor="middle" font-size="9.5">kill %1</text>
 
                 <path class="edge-path" d="M695 108 V196 H96 V110" marker-end="url(#ah-main)"/>
                 <text class="mono-t dim-t halo" x="413" y="211" text-anchor="middle" font-size="9.5">fg %1 (riporta da background a foreground)</text>
@@ -399,7 +405,7 @@
               </div>
               <button type="button" class="btn" id="jc-reset">Ricomincia</button>
             </div>
-            <div class="term-shell" id="jc-term" aria-live="polite"></div>
+            <div class="term-shell" id="jc-term" style="max-height: 260px; overflow-y: auto;" aria-live="polite"></div>
           </div>
           <figcaption><span class="fig-n">Fig. 3.</span>Segui la sequenza della lezione: <code>sleep 60</code> → <kbd>Ctrl</kbd>+<kbd>Z</kbd> → <code>bg %1</code> → <code>fg %1</code> → <kbd>Ctrl</kbd>+<kbd>C</kbd>.</figcaption>
         </figure>
@@ -563,7 +569,16 @@
         <h2>Esercizio pratico finale (Parte A: compilazione · Parte B: job control)</h2>
         <div class="prose">
           <p>
-            Compilazione, esecuzione, redirezione e invio di <code>SIGTERM</code> a un processo <code>sleep</code> dedicato sono stati verificati in un ambiente Linux temporaneo.
+            <strong>Parte A — sorgente <code>main.c</code> di riferimento:</strong>
+          </p>
+          <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf("Laboratorio di Programmazione I\n");
+    return 0;
+}</code></pre>
+          <p>
+            Compilazione, esecuzione, redirezione e invio di <code>SIGTERM</code> a un processo <code>sleep</code> dedicato sono stati verificati in un ambiente Linux temporaneo (le scorciatoie interattive e i comandi storici dipendenti dalla configurazione non sono stati testati direttamente).
           </p>
         </div>
 

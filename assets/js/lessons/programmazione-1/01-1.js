@@ -621,8 +621,8 @@
     if (!svg || !modeGroup) return;
 
     var mode = 'exec';
-    modeGroup.querySelectorAll('button[data-mode]').forEach(function (b) {
-      var m = b.getAttribute('data-mode');
+    modeGroup.querySelectorAll('button[data-fmode]').forEach(function (b) {
+      var m = b.getAttribute('data-fmode');
       if (m === 'control') b.setAttribute('data-ref', 'fc');
       if (m === 'exec') b.setAttribute('data-ref', 'fe');
     });
@@ -781,12 +781,12 @@
         '<g opacity="' + sOp + '">' +
           '<rect class="node-box ' + sStroke + '" x="34" y="84" width="98" height="40" rx="20"/>' +
           '<polygon class="node-box ' + sStroke + '" points="190,82 324,82 312,126 178,126"/>' +
-          '<polygon class="node-box ' + sStroke + '" points="418,62 476,104 418,146 360,104"/>' +
+          '<rect class="node-box ' + sStroke + '" x="360" y="82" width="116" height="44" rx="6"/>' +
           '<polygon class="node-box ' + sStroke + '" points="538,82 688,82 676,126 526,126"/>' +
           '<rect class="node-box ' + sStroke + '" x="718" y="84" width="76" height="40" rx="20"/>' +
           '<text class="mono-t muted-t" x="83" y="54" text-anchor="middle" font-size="10">TERMINALE</text>' +
           '<text class="mono-t muted-t" x="251" y="54" text-anchor="middle" font-size="10">INPUT / OUTPUT</text>' +
-          '<text class="mono-t muted-t" x="418" y="46" text-anchor="middle" font-size="10">CONDIZIONE</text>' +
+          '<text class="mono-t muted-t" x="418" y="54" text-anchor="middle" font-size="10">OPERAZIONE</text>' +
           '<text class="mono-t muted-t" x="607" y="54" text-anchor="middle" font-size="10">OUTPUT</text>' +
           '<text class="mono-t muted-t" x="756" y="54" text-anchor="middle" font-size="10">TERMINALE</text>' +
         '</g>' +
@@ -795,8 +795,8 @@
         '<g opacity="' + tOp + '">' +
           '<text class="' + (layer === 'text' ? 'accent-t' : '') + '" x="83" y="109" text-anchor="middle" font-size="12.5" font-weight="600">Inizio</text>' +
           '<text class="mono-t ' + (layer === 'text' ? 'accent-t' : '') + '" x="251" y="109" text-anchor="middle" font-size="12" font-weight="600">Leggi N</text>' +
-          '<text class="mono-t ' + (layer === 'text' ? 'accent-t' : '') + '" x="418" y="109" text-anchor="middle" font-size="12" font-weight="600">N &gt; 0?</text>' +
-          '<text class="' + (layer === 'text' ? 'accent-t' : '') + '" x="607" y="109" text-anchor="middle" font-size="12" font-weight="600">Scrivi esito</text>' +
+          '<text class="mono-t ' + (layer === 'text' ? 'accent-t' : '') + '" x="418" y="109" text-anchor="middle" font-size="12" font-weight="600">N ← N * 2</text>' +
+          '<text class="' + (layer === 'text' ? 'accent-t' : '') + '" x="607" y="109" text-anchor="middle" font-size="12" font-weight="600">Scrivi N</text>' +
           '<text class="' + (layer === 'text' ? 'accent-t' : '') + '" x="756" y="109" text-anchor="middle" font-size="12.5" font-weight="600">Fine</text>' +
         '</g>' +
 
@@ -891,11 +891,11 @@
       }
 
       svg.innerHTML =
-        // Vertical connectors to BUS
-        '<path class="edge-path ' + (cpuHot ? 'is-hot' : '') + '" d="M270 108 V142" marker-end="url(#' + (cpuHot ? 'ah-accent' : 'ah-main') + ')"/>' +
-        '<path class="edge-path ' + (memHot ? 'is-hot' : '') + '" d="M590 108 V142" marker-end="url(#' + (memHot ? 'ah-accent' : 'ah-main') + ')"/>' +
-        '<path class="edge-path ' + (inHot || step === 1 ? 'is-hot' : '') + '" d="M270 164 V196"/>' +
-        '<path class="edge-path ' + (outHot ? 'is-ok' : '') + '" d="M590 164 V196" marker-end="url(#' + (outHot ? 'ah-ok' : 'ah-main') + ')"/>' +
+        // Vertical connectors to BUS (direction matches data flow per step)
+        '<path class="edge-path ' + (cpuHot || step === 4 ? 'is-hot' : '') + '" d="' + (step === 3 ? 'M270 138 V108' : 'M270 108 V138') + '" marker-end="url(#' + (cpuHot || step === 4 ? 'ah-accent' : 'ah-main') + ')"/>' +
+        '<path class="edge-path ' + (memHot ? 'is-hot' : '') + '" d="' + (step === 3 ? 'M590 108 V138' : 'M590 138 V108') + '" marker-end="url(#' + (memHot ? 'ah-accent' : 'ah-main') + ')"/>' +
+        '<path class="edge-path ' + (inHot || step === 1 ? 'is-hot' : '') + '" d="M270 198 V164" marker-end="url(#' + (inHot || step === 1 ? 'ah-accent' : 'ah-main') + ')"/>' +
+        '<path class="edge-path ' + (outHot ? 'is-ok' : '') + '" d="M590 164 V198" marker-end="url(#' + (outHot ? 'ah-ok' : 'ah-main') + ')"/>' +
 
         // Central BUS
         '<g class="node-group" data-ref="hw-bus">' +

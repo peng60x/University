@@ -8,11 +8,13 @@
   function parseInts(raw) {
     var s = raw.trim();
     if (!s) return { ok: true, vals: [] };
-    var parts = s.split(/[\s,;]+/);
+    var parts = s.split(/[\s,;]+/).filter(Boolean);
     var vals = [];
     for (var i = 0; i < parts.length; i++) {
-      var v = Number(parts[i]);
-      if (!isFinite(v) || Math.floor(v) !== v) return { ok: false, bad: parts[i], vals: [] };
+      var tk = parts[i];
+      if (!/^[+-]?\d+$/.test(tk)) return { ok: false, bad: tk, vals: [] };
+      var v = Number(tk);
+      if (!isFinite(v) || !Number.isSafeInteger(v)) return { ok: false, bad: tk, vals: [] };
       vals.push(v);
     }
     return { ok: true, vals: vals };
@@ -42,7 +44,13 @@
       if (!parsed.ok) {
         badge.className = 'chip risk';
         badge.textContent = 'Valore non valido: ' + parsed.bad;
+        inStrip.innerHTML = '';
+        distCnt.textContent = '0';
+        distStrip.innerHTML = '';
+        onceCnt.textContent = '0';
+        onceStrip.innerHTML = '';
         tbody.innerHTML = '';
+        note.textContent = 'Correggi il token non intero (' + parsed.bad + ') per aggiornare la traccia.';
         return;
       }
 
@@ -151,13 +159,24 @@
         b.classList.toggle('is-active', b.getAttribute('data-pm') === key);
       });
 
-      if (!pa.ok || !pb.ok || pa.vals.length === 0 || pa.vals.length !== pb.vals.length) {
+      if (!pa.ok || !pb.ok) {
+        card.className = 'out-card is-risk';
+        resEl.className = 'out-big risk-t';
+        var bad = !pa.ok ? pa.bad : pb.bad;
+        resEl.textContent = 'Token non intero: ' + bad;
+        subEl.textContent = 'Inserisci soltanto interi in base 10.';
+        note.textContent = 'Correggi il valore non valido (' + bad + ') e riprova.';
+        tbody.innerHTML = '';
+        return;
+      }
+      if (pa.vals.length === 0 || pa.vals.length !== pb.vals.length) {
         card.className = 'out-card is-warn';
         resEl.className = 'out-big warn-t';
         resEl.textContent = pa.vals.length !== pb.vals.length
           ? ('Lunghezze diverse (' + pa.vals.length + ' vs ' + pb.vals.length + '): non possono essere permutazioni')
           : 'Inserisci due sequenze di interi della stessa lunghezza.';
         subEl.textContent = 'Nell\'esercizio 8 la dimensione è fissa: DIM = 5 (0 è un dato valido!)';
+        note.textContent = 'Due permutazioni devono contenere lo stesso numero di elementi.';
         tbody.innerHTML = '';
         return;
       }

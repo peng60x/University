@@ -88,7 +88,7 @@
     .mem-cell {
       min-width: 48px;
       padding: 5px 8px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-bright);
       border-radius: var(--r-1);
       background: var(--bg);
       text-align: center;
@@ -166,7 +166,7 @@
             Partiamo da <code>is_ascending = 1</code> e <code>is_descending = 1</code> (entrambi ancora possibili) e confrontiamo ogni coppia adiacente a partire da <strong><code>i = 1</code></strong> (confrontare <code>i = 0</code> con <code>i - 1</code> sarebbe fuori limiti!). Una diminuzione (<code>prev &gt; values[i]</code>) azzera <code>is_ascending</code>; un aumento (<code>prev &lt; values[i]</code>) azzera <code>is_descending</code>. I flag non vanno <strong>mai</strong> rimessi a <code>1</code>!
           </p>
           <p>
-            Il ciclo continua con <code>is_ascending || is_descending</code> (<strong>OR</strong>, non AND!): se si azzerano entrambi, scatta la terminazione anticipata. Nota: il sorgente ammette valori consecutivi uguali (ordini <em>non stretto</em>: non decrescente / non crescente) e su sequenze costanti o di un solo elemento stampa «crescente» per priorità del primo <code>if</code>. L'array attivo nel sorgente è <code>{2, 3, 4, 8, 7, 9, STOP}</code>.
+            Il ciclo continua con <code>is_ascending || is_descending</code> (<strong>OR</strong>, non AND!): se si azzerano entrambi, scatta la terminazione anticipata. Nota: il sorgente ammette valori consecutivi uguali (ordini <em>non stretti</em>: non decrescente / non crescente) e su sequenze costanti o di un solo elemento stampa «crescente» per priorità del primo <code>if</code>. L'array attivo nel sorgente è <code>{2, 3, 4, 8, 7, 9, STOP}</code>.
           </p>
         </div>
 

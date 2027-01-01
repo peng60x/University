@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09.1 Disequazioni trigonometriche e limiti elementari — Analisi I · Università di Verona</title>
+  <meta name="description" content="Dispensa visiva e interattiva di Analisi I (Esercitazione 23 ottobre, pp. 1–7): circonferenza goniometrica, disequazioni trigonometriche e logaritmiche, razionalizzazione di radici quadrate e cubiche, limiti con esponenziali e potenze a base variabile.">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <script src="../../assets/js/boot.js"></script>
+  <style>
+    .katex {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+    .formula-box {
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-2);
+      background: var(--accent-dim);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.86rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .pair-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 1180px) { .pair-2 { grid-template-columns: 1fr; } }
+
+    .def-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .def-card h3 {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .def-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.48; }
+
+    .verdict-bar {
+      padding: var(--s-3) var(--s-4);
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2) var(--s-4);
+    }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip {
+      appearance: none;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--r-1);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+    }
+    .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ex-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .ex-chip.is-active { color: #0E131D; }
+
+    .callout-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3) var(--s-4);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .callout-box.is-risk { border-left-color: var(--risk); background: var(--risk-dim); }
+    .callout-box.is-ok { border-left-color: var(--ok); background: var(--ok-dim); }
+    .callout-box.is-info { border-left-color: var(--accent); background: var(--accent-dim); }
+    .co-title {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .callout-box.is-info strong.co-title { color: var(--accent); }
+    .callout-box.is-risk strong.co-title { color: var(--risk); }
+    .callout-box.is-ok strong.co-title { color: var(--ok); }
+
+    .compact-table {
+      width: 100%;
+      font-size: 0.76rem;
+    }
+    .compact-table th,
+    .compact-table td {
+      padding: 5px 6px;
+      white-space: normal;
+      line-height: 1.36;
+    }
+    .compact-table th { font-size: 0.68rem; }
+    .mono-t { font-family: var(--font-mono); }
+    .muted-t { fill: var(--text-dim); }
+    .halo {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-2);
+      background: var(--surface);
+      padding: var(--s-3);
+      display: flex;
+      gap: var(--s-3);
+      align-items: flex-start;
+      font-size: 0.85rem;
+      line-height: 1.46;
+    }
+    .s-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-1);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body data-root="../../" data-course-id="analisi-1" data-lesson-id="analisi-1/09.1" data-math-dollar="true">
+  <noscript><div class="noscript-bar"><span>JavaScript è disabilitato: i grafici interattivi e la barra superiore non sono disponibili. <a href="../../index.html">← Torna a Università di Verona</a></span></div></noscript>
+  <div class="lesson-shell">
+    <nav class="toc" id="lesson-toc" aria-label="Indice della lezione">
+      <div class="toc-head">
+        <span class="label">Indice</span>
+        <span class="toc-pos">1 / 10</span>
+      </div>
+      <ol>
+        <li><a href="#sec-1"><span class="toc-num">01</span>Circonferenza</a></li>
+        <li><a href="#sec-2"><span class="toc-num">02</span>Es. 1–2 · cos e sin</a></li>
+        <li><a href="#sec-3"><span class="toc-num">03</span>Es. 3 · Prodotto</a></li>
+        <li><a href="#sec-4"><span class="toc-num">04</span>Es. 4 · log(cos)</a></li>
+        <li><a href="#sec-5"><span class="toc-num">05</span>Es. 5–6 · Rad. quadrate</a></li>
+        <li><a href="#sec-6"><span class="toc-num">06</span>Es. 7 · Rad. cubiche</a></li>
+        <li><a href="#sec-7"><span class="toc-num">07</span>Es. 8–9 · Esponenziali</a></li>
+        <li><a href="#sec-8"><span class="toc-num">08</span>Errori ed extra</a></li>
+        <li><a href="#riassunto"><span class="toc-num">Σ</span>Riassunto</a></li>
+        <li><a href="#verifica"><span class="toc-num">?</span>Verifica rapida</a></li>
+      </ol>
+    </nav>
+
+    <main id="main-content" class="lesson">
+      <header class="lesson-header">
+        <p class="eyebrow"><span>Analisi I</span><span class="dot-sep">·</span><span>Modulo 09 · Esercitazioni</span><span class="dot-sep">·</span><span>Unità 09.1 (1/5)</span><span class="dot-sep">·</span><span>A1d-2026-10-23.pdf, pp. 1–7</span></p>
+        <h1>Disequazioni trigonometriche e limiti elementari</h1>
+        <p class="lead">Prima di 5 unità di esercitazione (31 pp. totali): risolviamo sulla <strong>circonferenza goniometrica</strong> le disequazioni trigonometriche e calcoliamo limiti per $x\to+\infty$ con <strong>razionalizzazione ed esponenziali</strong> ($\log = \ln$).</p>
+
+        <figure class="fig" id="fig-1">
+          <div class="fig-frame">
+            <div class="fig-toolbar">
+              <span class="fig-toolbar-title">Archi soluzione sulla circonferenza goniometrica</span>
+              <div class="ex-chips" id="circ-chips" role="group" aria-label="Scegli disequazione">
+                <button type="button" class="ex-chip is-active" data-d="ex1">Es. 1 · cos α ≥ 1/3</button>
+                <button type="button" class="ex-chip" data-d="ex2">Es. 2 · −1/2 &lt; sin x &lt; 1</button>
+                <button type="button" class="ex-chip" data-d="ex3">Es. 3 · cos(sin−cos) &lt; 0</button>
+              </div>
+            </div>
+            <div class="fig-stage">
+              <svg class="diagram" id="circ-svg" viewBox="0 0 880 260" role="img" aria-label="Circonferenza goniometrica interattiva con gli archi soluzione delle disequazioni di pp. 1–3"></svg>
+            </div>
+            <div class="verdict-bar" id="circ-verdict"></div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 1.</span>$\cos x$ è l'ascissa (taglio verticale $X=c$), $\sin x$ è l'ordinata (taglio orizzontale $Y=c$). Pallino pieno = estremo incluso; pallino cavo = escluso.</figcaption>
+        </figure>
+      </header>
+
+      <!-- ================= SEZIONE 1 ================= -->
+      <section class="unit" id="sec-1">
+        <p class="sec-kicker">Sezione 01</p>
+        <h2>Circonferenza goniometrica e piano del modulo (p. 1)</h2>
+        <div class="prose">
+          <p>Il percorso di esercitazione copre 3 PDF (31 pp.): <strong>09.1</strong> disequazioni trig. e limiti (23 ott, pp. 1–7); <strong>09.2</strong> derivate composte/esponente variabile (13–20 nov, pp. 1–5); <strong>09.3</strong> limiti con Taylor (4 dic, pp. 2–4); <strong>09.4</strong> studi logaritmici (13–20 nov pp. 6–12, 4 dic pp. 1–2); <strong>09.5</strong> studi esponenziali (13–20 nov pp. 13–17, 4 dic pp. 4–6; p. 7 vuota).</p>
+          <p>Su $X^2+Y^2=1$ ogni angolo $\alpha\in\mathbb{R}$ individua $P_\alpha = (\cos\alpha,\sin\alpha)$, con $\cos^2\alpha+\sin^2\alpha=1$, $|\cos\alpha|\le 1$, $|\sin\alpha|\le 1$ e periodicità $2k\pi$ ($k\in\mathbb{Z}$; alcuni prodotti hanno periodo $\pi$).</p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--s-3);">
+          <table class="data-table compact-table">
+            <thead><tr><th>Angolo</th><th>$0$</th><th>$\pi/6$</th><th>$\pi/4$</th><th>$\pi/3$</th><th>$\pi/2$</th><th>$\pi$</th><th>$3\pi/2$</th><th>$2\pi$</th></tr></thead>
+            <tbody>
+              <tr><td><strong>$\sin$</strong></td><td>$0$</td><td>$1/2$</td><td>$\sqrt{2}/2$</td><td>$\sqrt{3}/2$</td><td>$1$</td><td>$0$</td><td>$-1$</td><td>$0$</td></tr>
+              <tr><td><strong>$\cos$</strong></td><td>$1$</td><td>$\sqrt{3}/2$</td><td>$\sqrt{2}/2$</td><td>$1/2$</td><td>$0$</td><td>$-1$</td><td>$0$</td><td>$1$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 2 ================= -->
+      <section class="unit" id="sec-2">
+        <p class="sec-kicker">Sezione 02</p>
+        <h2>Es. 1 e Es. 2 (pp. 1–2) — Coseno e 2° grado nel seno</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. 1 · $\cos\alpha \ge \frac{1}{3}$</span><span class="chip ok">Inclusi</span></h3>
+            <p>Posto $\theta = \arccos(1/3) \in (0, \pi/2)$, per parità del coseno i confini sono $\pm\theta$.<br>
+            <strong>Soluzione:</strong> $-\theta+2k\pi \le \alpha \le \theta+2k\pi$ ($k\in\mathbb{Z}$).<br>
+            <em>Nota:</em> per $c&gt;1$, $\cos x&gt;c$ è impossibile; per $c\le -1$, $\cos x\ge c$ vale $\forall x\in\mathbb{R}$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. 2 · $2\sin^2 x - \sin x - 1 &lt; 0$</span><span class="chip accent">Escludi $\pi/2$</span></h3>
+            <p>Con $t=\sin x\in[-1,1]$: $(2t+1)(t-1)&lt;0 \implies -\frac{1}{2} &lt; \sin x &lt; 1$.<br>
+            Sopra $Y=-1/2$ si ha $(-\frac{\pi}{6},\frac{7\pi}{6})$, ma va <strong>escluso</strong> $x=\frac{\pi}{2}$ (dove $\sin x=1$!).<br>
+            <strong>Soluzione:</strong> $(-\frac{\pi}{6}+2k\pi,\frac{\pi}{2}+2k\pi)\cup(\frac{\pi}{2}+2k\pi,\frac{7\pi}{6}+2k\pi)$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 3 ================= -->
+      <section class="unit" id="sec-3">
+        <p class="sec-kicker">Sezione 03</p>
+        <h2>Es. 3 (p. 3) — Prodotto $\cos x\sin x - \cos^2 x &lt; 0$</h2>
+        <div class="prose">
+          <p>Raccogliamo: $\cos x(\sin x - \cos x) &lt; 0$. <strong>Non dividere mai per $\cos x$</strong> (cambia segno e può annullarsi!). Per il secondo fattore: $\sin x - \cos x &gt; 0 \iff Y &gt; X$ (o $\sqrt{2}\sin(x-\pi/4)&gt;0$), cioè su $(\pi/4, 5\pi/4)$.</p>
+        </div>
+        <figure class="fig" id="fig-2" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="sign-svg" viewBox="0 0 880 144" role="img" aria-label="Tabella dei segni di cos x e sin x meno cos x sul giro da meno pi mezzi a tre pi mezzi"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 2.</span>Il prodotto è negativo su $(-\frac{\pi}{2}+2k\pi,\frac{\pi}{4}+2k\pi)\cup(\frac{\pi}{2}+2k\pi,\frac{5\pi}{4}+2k\pi)$, che per periodo $\pi$ si riassume in <strong>$(-\frac{\pi}{2}+k\pi,\frac{\pi}{4}+k\pi)$</strong> ($k\in\mathbb{Z}$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 4 ================= -->
+      <section class="unit" id="sec-4">
+        <p class="sec-kicker">Sezione 04</p>
+        <h2>Es. 4 (pp. 3–4) — $\log\bigl(\cos(x^2-1)\bigr) \ge 0$</h2>
+        <div class="formula-box">
+          $$\begin{gathered}
+          \log t \ge 0 \iff t \ge 1 \quad (\text{include già } t &gt; 0) \\
+          \cos(x^2-1) \ge 1 \iff \cos(x^2-1) = 1 \iff x^2-1 = 2k\pi \\
+          x^2 = 1 + 2k\pi \ge 0 \implies k \in \mathbb{Z},\; k \ge 0 \implies x = \pm\sqrt{1+2k\pi}
+          \end{gathered}$$
+        </div>
+        <div class="prose" style="margin-top: var(--s-2);">
+          <p style="font-size:0.85rem;color:var(--text-dim);">Soluzioni = <strong>punti isolati</strong> ($\pm 1, \pm\sqrt{1+2\pi}, \pm\sqrt{1+4\pi}, \dots$), non intervalli! Esempio: $x=0$ dà $\log(\cos 1)&lt;0$, escluso.</p>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 5 ================= -->
+      <section class="unit" id="sec-5">
+        <p class="sec-kicker">Sezione 05</p>
+        <h2>Es. 5 e Es. 6 (pp. 5–6) — Razionalizzazione di radici quadrate</h2>
+        <div class="prose">
+          <p>La forma $+\infty-\infty$ è indeterminata (es. $(x+1)-x\to 1$, $2x-x\to+\infty$, $(x+1/x)-x\to 0$). Usando $\sqrt{P}-\sqrt{Q}=\frac{P-Q}{\sqrt{P}+\sqrt{Q}}$ e ricordando <strong>$\sqrt{x^2}=|x|$</strong> ($=x$ per $x\to+\infty$, $=-x$ per $x\to-\infty$):</p>
+        </div>
+        <div class="pair-2" style="margin-top: var(--s-3);">
+          <div class="def-card">
+            <h3><span>Es. 5 · $\sqrt{4x^2+3x}-\sqrt{4x^2-3x}$</span><span class="chip ok">$\frac{3}{2}$</span></h3>
+            <p>$\frac{(4x^2+3x)-(4x^2-3x)}{x\sqrt{4+3/x}+x\sqrt{4-3/x}} = \frac{6}{\sqrt{4+3/x}+\sqrt{4-3/x}} \to \frac{6}{2+2}=\mathbf{\frac{3}{2}}$.<br>
+            <em>Check Taylor:</em> $(2x+\frac{3}{4})-(2x-\frac{3}{4})+o(1)=\frac{3}{2}+o(1)$.</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. 6 · $\sqrt{x^2+3x}-x$ (proposto)</span><span class="chip ok">$\frac{3}{2}$</span></h3>
+            <p>$\frac{3x}{x\sqrt{1+3/x}+x} = \frac{3}{\sqrt{1+3/x}+1} \to \frac{3}{1+1}=\mathbf{\frac{3}{2}}$.<br>
+            <em>Formula generale:</em> $\lim_{x\to+\infty}(\sqrt{x^2+ax}-x) = \frac{a}{2}$.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEZIONE 6 ================= -->
+      <section class="unit" id="sec-6">
+        <p class="sec-kicker">Sezione 06</p>
+        <h2>Es. 7 (p. 6, proposto) — Differenza di radici cubiche</h2>
+        <div class="prose">
+          <p>Per le radici cubiche usiamo $A-B = \frac{A^3-B^3}{A^2+AB+B^2}$ con $A=\sqrt[3]{4x^2+3x}$, $B=\sqrt[3]{4x^2-3x}$. Il numeratore è $6x$, mentre ogni termine al denominatore cresce come $x^{4/3}$:</p>
+        </div>
+        <div class="formula-box" style="margin-top: var(--s-3);">
+          $$L_3 = \lim_{x\to+\infty}\frac{6/x^{1/3}}{(4+\frac{3}{x})^{2/3}+(16-\frac{9}{x^2})^{1/3}+(4-\frac{3}{x})^{2/3}} = \frac{0}{3\cdot 4^{2/3}} = 0$$
+        </div>
+        <figure class="fig" id="fig-3" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="rad-svg" viewBox="0 0 880 182" role="img" aria-label="Confronto grafico per x grande tra differenza di radici quadrate che tende a 3/2 e radici cubiche che tende a 0"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 3.</span>Stessi radicandi $4x^2\pm 3x$, ma ordine diverso: con $\sqrt{\cdot}$ il denominatore è $\sim x$ ($L=3/2$); con $\sqrt[3]{\cdot}$ è $\sim x^{4/3}$ ($L=0$).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 7 ================= -->
+      <section class="unit" id="sec-7">
+        <p class="sec-kicker">Sezione 07</p>
+        <h2>Es. 8 e Es. 9 (pp. 6–7) — Limiti con esponenziali</h2>
+        <div class="pair-2">
+          <div class="def-card">
+            <h3><span>Es. 8 · $\frac{4^x-3^{x+1}}{4^{x+2}+2^{x+8}}$</span><span class="chip ok">$\frac{1}{16}$</span></h3>
+            <p>Separa le costanti ($3\cdot 3^x$, $16\cdot 4^x$, $256\cdot 2^x$) e raccogli $4^x$:<br>
+            $\frac{1-3(3/4)^x}{16+256(1/2)^x} \to \frac{1}{16}$ (perché $3/4, 1/2 \in (0,1)$).</p>
+          </div>
+          <div class="def-card">
+            <h3><span>Es. 9 · $\bigl(\frac{5^x+53}{3^x+4^{x+3}}\bigr)^x$ (proposto)</span><span class="chip accent">$+\infty$</span></h3>
+            <p>La base è $B(x) = \bigl(\frac{5}{4}\bigr)^x\frac{1+53/5^x}{64+(3/4)^x} \to +\infty$ (<strong>non</strong> è $1^\infty$!). Definitivamente $B(x)&gt;2$, quindi $B(x)^x &gt; 2^x \to +\infty$.</p>
+          </div>
+        </div>
+        <figure class="fig" id="fig-4" style="margin-top: var(--s-3);">
+          <div class="fig-frame">
+            <div class="fig-stage">
+              <svg class="diagram" id="exp-svg" viewBox="0 0 880 122" role="img" aria-label="Quattro casi per il limite di B(x) alla x quando x tende a più infinito"></svg>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">Fig. 4.</span>Per $B(x)^x$ ($B&gt;0, x\to+\infty$): controlla sempre prima il limite della base $B(x)$! Solo se $B\to 1$ si ha la forma indeterminata $1^\infty$ (Unità 09.3).</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= SEZIONE 8 ================= -->
+      <section class="unit" id="sec-8">
+        <p class="sec-kicker">Sezione 08</p>
+        <h2>Errori frequenti e 5 esercizi extra</h2>
+        <div class="pair-2">
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Esercizio extra (§15)</th><th>Risultato</th></tr></thead>
+              <tbody>
+                <tr><td>$\cos x &gt; 1/2$</td><td>$(-\pi/3+2k\pi,\; \pi/3+2k\pi)$</td></tr>
+                <tr><td>$\sin^2 x - \sin x &lt; 0$</td><td>$(2k\pi,\frac{\pi}{2}+2k\pi)\cup(\frac{\pi}{2}+2k\pi,\pi+2k\pi)$</td></tr>
+                <tr><td>$\sqrt{x^2+6x}-x$ ($x\to+\infty$)</td><td>$3$</td></tr>
+                <tr><td>$(3^x+2^x)/(3^{x+2}+1)$</td><td>$1/9$</td></tr>
+                <tr><td>$((2^x+1)/3^x)^x$ ($x\to+\infty$)</td><td>$0$ (base $\to 0$)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead><tr><th>Errore frequente (§14)</th><th>Correzione</th></tr></thead>
+              <tbody>
+                <tr><td>Dimenticare $+2k\pi$ o escludere/includere male</td><td>In Es. 2 escludi $\pi/2+2k\pi$ ($\sin=1$)</td></tr>
+                <tr><td>Dividere per $\cos x$ in Es. 3</td><td>Raccogli e usa tabella dei segni</td></tr>
+                <tr><td>$\infty-\infty = 0$ o $\sqrt{x^2}=x$ ovunque</td><td>Razionalizza; $\sqrt{x^2}=|x|$</td></tr>
+                <tr><td>Usare coniugato quadratico per $\sqrt[3]{\cdot}$</td><td>Usa $A^3-B^3=(A-B)(A^2+AB+B^2)$</td></tr>
+                <tr><td>Trattare Es. 9 come $1^\infty$</td><td>La base tende a $+\infty$: confronto con $2^x$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RIASSUNTO ================= -->
+      <section class="unit" id="riassunto">
+        <p class="sec-kicker">Sintesi finale</p>
+        <h2>Riassunto dell'unità</h2>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="s-num">01</span><span><strong>Goniometria:</strong> $P_\alpha=(\cos\alpha,\sin\alpha)$; controlla dominio, archi, inclusione/esclusione degli estremi e periodicità ($2k\pi$ o $\pi$).</span></div>
+          <div class="summary-item"><span class="s-num">02</span><span><strong>Log + coseno:</strong> $\log t\ge 0 \iff t\ge 1$ trasforma $\log(\cos(x^2-1))\ge 0$ nei soli punti isolati $\pm\sqrt{1+2k\pi}$ ($k\ge 0$).</span></div>
+          <div class="summary-item"><span class="s-num">03</span><span><strong>Radicali ($\infty-\infty$):</strong> $\sqrt{P}-\sqrt{Q}=\frac{P-Q}{\sqrt{P}+\sqrt{Q}}$ (Es. 5–6: $3/2$); $\sqrt[3]{A}-\sqrt[3]{B}=\frac{A-B}{\dots}$ (Es. 7: $0$).</span></div>
+          <div class="summary-item"><span class="s-num">04</span><span><strong>Esponenziali:</strong> raccogli la base dominante (Es. 8: $1/16$); in $B(x)^x$ controlla prima $\lim B(x)$ (Es. 9: $+\infty$).</span></div>
+        </div>
+        <div class="prose" style="margin-top: var(--s-3);">
+          <p style="font-size:0.88rem;color:var(--text-dim);"><strong>Prossima unità (09.2):</strong> derivate di funzioni composte, logaritmi, potenze a esponente variabile e monotonia (13–20 novembre, pp. 1–5).</p>
+        </div>
+      </section>
+
+      <!-- ================= VERIFICA ================= -->
+      <section class="unit" id="verifica">
+        <p class="sec-kicker">Autovalutazione</p>
+        <h2>Verifica rapida</h2>
+        <div id="quiz-list" class="quiz-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/js/shell.js"></script>
+  <script src="../../assets/js/code-tools.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/ui-helpers.js"></script>
+  <script src="../../assets/js/lessons/analisi-1/09-1.js"></script>
+</body>
+</html>
